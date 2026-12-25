@@ -5,14 +5,15 @@ import { T } from './text.js';
 
 // How often they speak at ordinary moments. Big ones are always said.
 const OFTEN = { tace: 0, molcom: 0.34, slobod: 0.75 };
-const ALWAYS = ['start', 'anunt', 'runda_buna', 'runda_rea', 'castiga', 'pierde'];
+const ALWAYS = ['start', 'anunt', 'inchide', 'runda_buna', 'runda_rea', 'castiga', 'pierde'];
 
 // The face that goes with a moment, for those who have been drawn with it.
 const FACES = {
-  licitez: 'siret', anunt: 'siret', ia: 'vesel', bravo: 'vesel', runda_buna: 'vesel', castiga: 'vesel',
+  licitez: 'siret', anunt: 'siret', taie: 'siret', inchide: 'siret', ia: 'vesel', bravo: 'vesel', runda_buna: 'vesel', castiga: 'vesel',
   pierde_mana: 'ingrijorat', runda_rea: 'ingrijorat', pierde: 'ingrijorat', grabeste: 'banuitor',
 };
-const DRAWN = { florea: ['vesel', 'ingrijorat', 'banuitor', 'siret'] };
+const ALL = ['vesel', 'ingrijorat', 'banuitor', 'siret'];
+export const DRAWN = { florea: ALL, vasile: ALL, ileana: ['ingrijorat', 'banuitor', 'siret'] };
 export const faceFor = (id, moment) => (DRAWN[id]?.includes(FACES[moment]) ? FACES[moment] : 'normal');
 export const portrait = (id, face = 'normal') => `images/people/${id}-${face}.webp`;
 
@@ -30,6 +31,6 @@ export function createSpeech(random = Math.random) {
 
 // Words worth explaining in a line, with what they mean.
 export function rareWords(text) {
-  const found = text.toLowerCase().match(/[a-zăâîșț]+/g) ?? [];
+  const found = text.toLowerCase().match(/[a-záăâîșț]+/g) ?? [];
   return [...new Set(found)].filter((word) => Object.hasOwn(T.words, word)).map((word) => [word, T.words[word]]);
 }

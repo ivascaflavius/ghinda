@@ -1,0 +1,56 @@
+// ai/saizecisase.js
+// How the others play Sixty-six. They only receive view().
+
+import { DECK_24, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
+import * as Rules from '../games/saizecisase.js';
+import { explore, unseen } from './explore.js';
+
+const { callFor, legalMoves, winning } = Rules;
+
+function habit(state, random) {
+  const moves = legalMoves(state, state.turn).filter((m) => m.type === 'card');
+  if (moves.length === 1 || random() < 0.1) return moves[Math.floor(random() * moves.length)];
+  const { trick, trump, turn } = state;
+  const hand = state.hands[turn];
+  const cost = (card) => pointsOf(card) + (suitOf(card) === trump ? 9 : 0) + (callFor(hand, card, { trick: [], trump }) ? 8 : 0);
+  const cheap = (list) => list.reduce((a, b) => (cost(b.card) < cost(a.card) ? b : a));
+  if (!trick.length) {
+    const call = moves.filter((m) => callFor(hand, m.card, state));
+    if (call.length) return call.find((m) => suitOf(m.card) === trump) ?? call[0];
+    if (state.closed || !state.stock.length) return moves.reduce((a, b) => (strengthOf(b.card) > strengthOf(a.card) ? b : a));
+    return cheap(moves);
+  }
+  const over = moves.filter((m) => winning([trick[0], { seat: turn, card: m.card }], trump).seat === turn);
+  const plain = over.filter((m) => suitOf(m.card) !== trump);
+  if (plain.length) return plain.reduce((a, b) => (pointsOf(b.card) > pointsOf(a.card) ? b : a));
+  return over.length && pointsOf(trick[0].card) >= 10 ? cheap(over) : cheap(moves);
+}
+
+export function chooseMove(view, profile, random) {
+  const { seat, trump } = view;
+  const moves = legalMoves({ ...view, hands: { [seat]: view.hand }, stock: { length: view.left } }, seat);
+  // There's nothing to lose by taking the higher trump.
+  const swap = moves.find((m) => m.type === 'swap');
+  if (swap && random() < profile.memorie + 0.2) return swap;
+  const real = moves.filter((m) => m.type !== 'swap');
+  if (random() < profile.slips) return real.filter((m) => m.type === 'card')[Math.floor(random() * view.hand.length)] ?? real[0];
+  const other = 1 - seat;
+  const played = new Set([...view.tricks.flatMap((t) => t.cards), ...view.trick].map((p) => p.card));
+  // What the other one has shown: half of a pair, or the trump they swapped for.
+  const holds = view.calls.filter((c) => c.seat === other).flatMap((c) => ['4', '3'].map((rank) => cardOf(c.suit, rank)));
+  if (view.swapped?.seat === other) holds.push(view.swapped.card);
+  const shown = [...new Set(holds)].filter((card) => !played.has(card)).slice(0, view.counts[other]);
+  const guess = () => {
+    const free = unseen(DECK_24, view, [...shown, ...(view.left ? [view.up] : [])], profile, random, (card) => pointsOf(card) >= 10 || suitOf(card) === trump);
+    const hands = [];
+    hands[seat] = view.hand;
+    hands[other] = [...shown, ...free.splice(0, view.counts[other] - shown.length)];
+    return { ...view, hands, stock: view.left ? [...free.slice(0, view.left - 1), view.up] : [] };
+  };
+  return explore({
+    moves: real, tries: Math.ceil(profile.tries * 0.45), guess, rules: Rules, habit, random,
+    value: ({ summary: { change, points } }) => change[seat] - change[other] + (points[seat] - points[other]) / 200,
+    // Closing is for those with the nerve for it.
+    bonus: (move) => (move.type === 'close' ? (profile.curaj - 0.6) * 0.5 : 0),
+  });
+}

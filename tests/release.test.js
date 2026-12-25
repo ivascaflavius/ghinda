@@ -4,7 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { APP_VERSION } from '../js/version.js';
-import { DECK_24, DECK_32 } from '../js/deck.js';
+import { DECK_32 } from '../js/deck.js';
+import { DRAWN } from '../js/speech.js';
+import { IDS } from '../js/ai/characters.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const exists = (path) => existsSync(new URL(`../${path}`, import.meta.url));
@@ -26,14 +28,13 @@ test('the offline copy holds every file', () => {
 });
 
 test('every picture the game asks for exists and works offline', () => {
-  const people = ['florea', 'vasile', 'ileana'].map((id) => `images/people/${id}-normal.webp`);
-  const faces = ['vesel', 'ingrijorat', 'banuitor', 'siret'].map((face) => `images/people/florea-${face}.webp`);
+  const people = IDS.flatMap((id) => [`images/people/${id}-normal.webp`, `images/places/${id}-mic.webp`]);
+  const faces = Object.entries(DRAWN).flatMap(([id, list]) => list.map((face) => `images/people/${id}-${face}.webp`));
   const css = [...read('style.css').matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
-  for (const f of [...people, ...faces, ...css, ...DECK_24.map((card) => `images/cards/${card}.webp`)]) {
+  for (const f of [...people, ...faces, ...css, ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
     assert.ok(exists(f), f);
     assert.ok(listed.includes(f), `${f} is missing from sw.js`);
   }
-  for (const card of DECK_32) assert.ok(exists(`images/cards/${card}.webp`), card);
 });
 
 test('publishing copies everything, and stamps the build', () => {

@@ -1,0 +1,141 @@
+// Șeptic and Sixty-six. Cruce has its own file.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DECK_24, DECK_32 } from '../js/deck.js';
+import { createRandom } from '../js/random.js';
+import * as Septic from '../js/games/septic.js';
+import * as Sase from '../js/games/saizecisase.js';
+import { chooseMove as playSeptic } from '../js/ai/septic.js';
+import { chooseMove as playSase } from '../js/ai/saizecisase.js';
+import { profile } from '../js/ai/characters.js';
+
+const some = (list, random) => list[Math.floor(random() * list.length)];
+function run(Rules, options, seed, pick, check = () => {}) {
+  let state = Rules.create(options, seed);
+  for (let i = 0; i < 20000; i++) {
+    if (state.phase === 'over') return state;
+    check(state);
+    state = Rules.apply(state, state.phase === 'summary' ? { type: 'next' } : pick(state, state.turn));
+  }
+  throw new Error(`seed ${seed} never ends`);
+}
+const everyCard = (s) => [...s.hands.flat(), ...s.stock, ...s.trick.map((p) => p.card), ...s.tricks.flatMap((t) => t.cards.map((p) => p.card))];
+
+for (const [name, Rules, deck] of [['Șeptic', Septic, DECK_32], ['66', Sase, DECK_24]]) {
+  test(`${name}: 1000 random games end and lose no card`, () => {
+    for (let seed = 0; seed < 1000; seed++) {
+      const random = createRandom(seed);
+      const options = Object.fromEntries(Object.entries(Rules.OPTIONS).map(([key, values]) => [key, some(values, random)]));
+      const end = run(Rules, options, seed, (s, seat) => some(Rules.legalMoves(s, seat), random), (s) => {
+        assert.deepEqual(everyCard(s).sort(), [...deck].sort());
+        assert.equal(new Set(s.hands.map((h) => h.length)).size <= 2, true);
+        if (s.phase === 'summary' && Rules === Septic) assert.equal(s.points[0] + s.points[1], 8);
+      });
+      assert.ok(end.score[end.winner] >= end.options.target);
+    }
+  });
+  test(`${name}: nobody sees the cards of the others, the pack or the seed`, () => {
+    const s = Rules.create({ players: 4 }, 3);
+    const v = Rules.view(s, 0);
+    const text = JSON.stringify(v);
+    const hidden = [...s.hands.slice(1).flat(), ...s.stock].filter((card) => card !== s.up);
+    hidden.forEach((card) => assert.ok(!text.includes(`"${card}"`), card));
+    assert.ok(!('seed' in v));
+  });
+}
+
+// ---- Șeptic
+const septic = (change) => ({ ...Septic.create({ players: 2 }), turn: 0, leader: 0, stock: [], ...change });
+const card = (c) => ({ type: 'card', card: c });
+
+test('Șeptic: a seven or the same card takes, whatever the suit', () => {
+  const win = (...cards) => Septic.winning(cards.map((c, seat) => ({ seat, card: c }))).seat;
+  assert.equal(win('verde-10', 'rosu-as'), 0);
+  assert.equal(win('verde-10', 'rosu-10'), 1);
+  assert.equal(win('verde-10', 'duba-7'), 1);
+  assert.equal(win('verde-10', 'duba-7', 'rosu-as', 'ghinda-10'), 3, 'the last one takes it');
+});
+
+test('Șeptic: who began may go on or stop, but only while losing', () => {
+  let s = septic({ hands: [['verde-10', 'rosu-10', 'duba-9'], ['ghinda-7', 'duba-8', 'verde-8']] });
+  s = Septic.apply(Septic.apply(s, card('verde-10')), card('ghinda-7'));
+  assert.deepEqual(Septic.legalMoves(s, 0), [{ type: 'stop' }, card('rosu-10')]);
+  const stopped = Septic.apply(s, { type: 'stop' });
+  assert.deepEqual(stopped.points, [0, 1]);
+  assert.equal(stopped.turn, 1);
+  const on = Septic.apply(Septic.apply(s, card('rosu-10')), card('duba-8'));
+  assert.deepEqual(on.points, [2, 0], 'all the cards on the table');
+  // Winning already: the trick is simply over.
+  const won = Septic.apply(Septic.apply(septic({ hands: [['verde-10', 'rosu-10'], ['duba-8', 'verde-8']] }), card('verde-10')), card('duba-8'));
+  assert.deepEqual(won.points, [1, 0]);
+});
+
+test('Șeptic: hands are filled up to four, the winner first', () => {
+  const s = Septic.apply(Septic.apply(septic({ hands: [['verde-9', 'a-8', 'b-8', 'c-8'], ['duba-9', 'd-8', 'e-8', 'f-8']], stock: ['rosu-as', 'rosu-10'] }), card('verde-9')), card('duba-9'));
+  assert.ok(s.hands[1].includes('rosu-as') && s.hands[0].includes('rosu-10'));
+});
+
+// ---- 66
+const sase = (change) => ({ ...Sase.create(), turn: 0, trump: 'rosu', up: 'rosu-as', stock: ['duba-9', 'duba-2', 'duba-3', 'rosu-as'], ...change });
+
+test('66: anything goes while there is a pack, then suit, higher, trump', () => {
+  const trick = [{ seat: 1, card: 'verde-3' }];
+  assert.deepEqual(Sase.playable(['verde-as', 'duba-9'], trick, 'rosu', false), ['verde-as', 'duba-9']);
+  assert.deepEqual(Sase.playable(['verde-as', 'verde-2', 'duba-9'], trick, 'rosu', true), ['verde-as']);
+  assert.deepEqual(Sase.playable(['verde-2', 'duba-9'], trick, 'rosu', true), ['verde-2']);
+  assert.deepEqual(Sase.playable(['rosu-9', 'duba-9'], trick, 'rosu', true), ['rosu-9']);
+});
+
+test('66: the nine of trumps is swapped only after a trick, and before closing', () => {
+  const hands = [['rosu-9', 'verde-as'], ['duba-as', 'duba-10']];
+  const types = (s) => Sase.legalMoves(s, 0).map((m) => m.type);
+  assert.ok(!types(sase({ hands })).includes('swap'));
+  const s = sase({ hands, taken: [1, 0] });
+  assert.ok(types(s).includes('swap'));
+  const after = Sase.apply(s, { type: 'swap' });
+  assert.deepEqual(after.hands[0], ['verde-as', 'rosu-as']);
+  assert.equal(after.up, 'rosu-9');
+  assert.equal(after.stock.at(-1), 'rosu-9');
+  assert.ok(!types({ ...s, closed: { seat: 0, taken: 0 } }).includes('swap'));
+});
+
+test('66: a pair counts only from the first trick on', () => {
+  const s = sase({ hands: [['verde-4', 'verde-3', 'duba-as'], ['ghinda-9', 'ghinda-2', 'ghinda-3']] });
+  const led = Sase.apply(s, card('verde-4'));
+  assert.deepEqual(led.points, [0, 0]);
+  assert.deepEqual(Sase.apply(led, card('ghinda-9')).points, [24, 0]);
+});
+
+test('66: reaching 66 ends the round at once', () => {
+  const s = Sase.apply(sase({ hands: [['rosu-4', 'rosu-3'], ['duba-as', 'duba-10']], points: [30, 40], taken: [2, 2] }), card('rosu-4'));
+  assert.equal(s.phase, 'summary');
+  assert.deepEqual(s.score, [1, 0]);
+});
+
+test('66: one, two or three points, and a closing that fails', () => {
+  const end = (change) => Sase.apply(sase({ hands: [['rosu-4', 'rosu-3'], ['duba-as']], points: [30, 40], taken: [2, 2], ...change }), card('rosu-4')).score[0];
+  assert.equal(end({}), 1);
+  assert.equal(end({ points: [30, 32] }), 2);
+  assert.equal(end({ points: [30, 0], taken: [2, 0] }), 3);
+  const failed = (taken) => {
+    const s = sase({ hands: [['verde-9'], ['verde-as']], points: [30, 20], taken: [2, 1], closed: { seat: 0, taken } });
+    return Sase.apply(Sase.apply(s, card('verde-9')), card('verde-as')).score;
+  };
+  assert.deepEqual(failed(1), [0, 2]);
+  assert.deepEqual(failed(0), [0, 3]);
+});
+
+// ---- the computer
+for (const [name, Rules, choose, options, games] of [['Șeptic', Septic, playSeptic, { target: 3 }, 60], ['Șeptic in four', Septic, playSeptic, { players: 4, target: 1 }, 60], ['66', Sase, playSase, { target: 7 }, 60]]) {
+  test(`${name}: the hard level wins more often than the easy one`, () => {
+    let won = 0;
+    for (let seed = 0; seed < games; seed++) {
+      const random = createRandom(seed + 5);
+      const strong = seed % 2;
+      const players = [profile('ileana', 'greu'), profile('vasile', 'usor')];
+      const end = run(Rules, options, seed >> 1, (s, seat) => choose(Rules.view(s, seat), players[seat % 2 === strong ? 0 : 1], random));
+      if (end.winner === strong) won++;
+    }
+    assert.ok(won / games > 0.55, `${won} of ${games}`);
+  });
+}

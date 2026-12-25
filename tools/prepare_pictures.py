@@ -61,6 +61,34 @@ def things():
             save(one, f'things/{name}')
 
 
+def chest():
+    """Cut apart, so the drawers can stand in two columns or three."""
+    img = Image.open(ART / 'chest.jpg')
+    for i in range(6):
+        x, y = (218, 890)[i % 2], (420, 948, 1476)[i // 2]
+        save(img.crop((x, y, x + 624, y + 472)).resize((460, 348), Image.LANCZOS), f'chest/sertar-{i + 1}', 76)
+    save(img.crop((108, 216, 1620, 373)).resize((1000, 104), Image.LANCZOS), 'chest/capac', 72)
+    save(img.crop((118, 1952, 1612, 2150)).resize((1000, 132), Image.LANCZOS), 'chest/picioare', 72)
+    save(img.crop((230, 902, 830, 938)), 'chest/lemn', 70)
+
+
+# Who is from where.
+PLACES = {'florea': 'crisana', 'vasile': 'stana', 'patru': 'banat', 'ileana': 'maramures', 'hans': 'sibiu', 'aron': 'harghita'}
+
+
+def places():
+    for who, name in PLACES.items():
+        img = Image.open(ART / 'places' / f'{name}.jpg')
+        w, h = img.size
+        # Some have a border drawn round them: the same cut takes it off all.
+        img = img.crop((round(.035 * w), round(.14 * h), round(.965 * w), round(.94 * h)))
+        wide = min(img.width, round(img.height * 420 / 220))
+        tall = round(wide * 220 / 420)
+        x, y = (img.width - wide) // 2, img.height - tall
+        img = img.crop((x, y, x + wide, y + tall))
+        save(img.resize((420, 220), Image.LANCZOS), f'places/{who}-mic', 72)
+
+
 def font(name, size):
     f = TTFont(ROOT / 'fonts' / f'{name}.woff2')
     f.flavor = None
@@ -105,4 +133,6 @@ if __name__ == '__main__':
     tables()
     share(cover())
     things()
+    chest()
+    places()
     icons()

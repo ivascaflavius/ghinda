@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXTS } from '../js/text.js';
 import { rareWords, createSpeech } from '../js/speech.js';
+import { DRAWERS, KINDS } from '../js/kinds.js';
 import { IDS } from '../js/ai/characters.js';
 
 const flat = (v, path = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => flat(x, path ? `${path}.${k}` : k)) : [[path, v]]);
@@ -10,13 +11,41 @@ const { ro } = TEXTS;
 
 test('no phrase is empty, untrimmed, or written with a cedilla', () => {
   for (const [path, value] of flat(ro)) {
-    if (path === 'card') continue; // takes ids, tested below
-    const all = typeof value === 'function' ? (path === 'table.follow' ? ['rosu'] : [0, 1, 2, 19, 20, 101]).map((n) => value(n, path === 'table.call' ? 'rosu' : n, 'Mediu')) : [value];
+    if (typeof value === 'function') continue; // called below, each with what it expects
+    const all = [value];
     for (const text of all) {
       assert.ok(text && text === text.trim(), path);
       assert.doesNotMatch(text, /[şţŞŢ]|  |undefined|NaN/, `${path}: ${text}`);
     }
   }
+});
+
+test('phrases with names and numbers come out whole', () => {
+  const { table, round, end } = ro;
+  const { cruce, septic, saizecisase } = ro.games;
+  const all = [
+    table.upTo(11), table.round(0, 40), table.scoreSpoken('Noi', -3, 'Ei', 5), table.bidOf('Hans', 2), table.pack(0), table.pack(1), table.pack(20),
+    table.thinking('Hans'), table.follow('rosu'), table.call(40, 'duba'), table.call(20, 'verde'), table.played('Hans', 'As de roșu'), table.takes('Hans'),
+    end.won(true), end.won(false), end.lost(null), end.lost('Hans'), end.record(0, 1, 'Mediu'), ro.deal_no(5), ro.version('1.0.0'),
+    cruce.table.said(2, true), cruce.table.said(2, false), cruce.table.bid('Hans', 2), cruce.table.myBid(2),
+    ...[true, false].flatMap((a) => [true, false].map((b) => cruce.table.title(a, b))),
+    septic.table.stopped('Hans'), ...[1, 0, -1].map(septic.table.title),
+    ...[true, false].flatMap((mine) => [saizecisase.table.closed('Hans', mine), saizecisase.table.swapped('Hans', mine), saizecisase.table.title(mine),
+      ...['goal', 'most', 'failed'].map((how) => saizecisase.table.how(how, 'Hans', mine))]),
+  ];
+  for (const text of all) assert.ok(text && !/undefined|NaN|  /.test(text), text);
+  assert.ok(round);
+});
+
+test('every game has its rules named, its help and its tips', () => {
+  for (const [id, kind] of Object.entries(KINDS)) {
+    for (const [name, values] of Object.entries(kind.Rules.OPTIONS)) {
+      assert.ok([...kind.main, ...kind.house].includes(name), `${id}.${name}`);
+      for (const v of values) assert.ok(ro.games[id].rules[name].values[v], `${id}.${name}.${v}`);
+    }
+    assert.ok(ro.games[id].help.length > 2 && ro.games[id].about);
+  }
+  assert.ok(DRAWERS.every((id) => ro.games[id].name));
 });
 
 test('numbers read naturally', () => {

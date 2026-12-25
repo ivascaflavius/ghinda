@@ -5,7 +5,10 @@
 export const PEOPLE = {
   florea: { curaj: 0.85, memorie: 0.65 },
   vasile: { curaj: 0.2, memorie: 0.75 },
+  patru: { curaj: 0.7, memorie: 0.6 },
   ileana: { curaj: 0.5, memorie: 1 },
+  hans: { curaj: 0.4, memorie: 0.95 },
+  aron: { curaj: 0.3, memorie: 0.85 },
 };
 export const IDS = Object.keys(PEOPLE);
 

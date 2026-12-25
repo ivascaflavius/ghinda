@@ -89,7 +89,7 @@ Valorile implicite sunt **[de confirmat]** cu cineva care joacă des.
 32 de cărți, câte 4 în mână, în doi sau în patru pe echipe.
 
 - Primul dă orice carte. Mâna o ia ultimul care a dat o carte de aceeași valoare sau un șeptar. Culoarea nu contează.
-- După ce au dat toți, cel care a început poate continua cu o carte de aceeași valoare sau cu un șeptar, ori se oprește. Continuarea are rost când mâna e la adversar, dar e permisă oricând.
+- După ce au dat toți, cel care a început poate continua cu o carte de aceeași valoare sau cu un șeptar, ori se oprește. Poate continua numai cât mâna e la adversari; altfel mâna se încheie singură.
 - La sfârșitul mâinii se completează până la 4 cărți, începând cu câștigătorul, cât mai sunt în pachet.
 - Așii și zecile fac câte un punct: 8 în total. 4 la 4 este egal.
 - O partidă înseamnă 3 runde câștigate, sau 1 ori 5 la alegere.
@@ -101,9 +101,9 @@ Valorile implicite sunt **[de confirmat]** cu cineva care joacă des.
 
 - Cât mai sunt cărți în pachet nu ești obligat să dai la culoare. După fiecare mână trag amândoi, întâi câștigătorul.
 - Nouarul de tromf se poate schimba cu tromful întors, când ești la rând și ai câștigat cel puțin o mână.
-- Pătrar și treiar de aceeași culoare: 20, sau 40 la tromf, când începi mâna.
+- Pătrar și treiar de aceeași culoare: 20, sau 40 la tromf, când începi mâna. Se socotesc de la prima mână luată.
 - Poți închide pachetul când ești la rând. Din acel moment, sau când se termină pachetul, trebuie să dai la culoare și să bați dacă poți, altfel dai tromf.
-- Primul care ajunge la 66 spune că s-a închis. Dacă nu spune nimeni, ultima mână aduce 10 puncte și câștigă cine are mai mult.
+- Runda se încheie singură când cineva ajunge la 66. Dacă nu ajunge nimeni, ultima mână aduce 10 puncte și câștigă cine are mai mult.
 - Câștigi 1 punct de joc, 2 dacă adversarul are sub 33, 3 dacă n-a luat nicio mână. Dacă ai închis și n-ai ajuns la 66, adversarul ia 2, sau 3 dacă nu avea nicio mână la închidere.
 - Se joacă până la 7.
 
@@ -266,13 +266,14 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 |---|---|---|
 | `cards/<culoare>-as`, `-4`, `-3`, `-2` | planșele pe culori | decupat, jumătatea de sus oglindită prin rotire cu 180°, numele șterse |
 | `cards/<culoare>-7` până la `-10` | un simbol decupat din planșă | **compuse din cod**, cu numărul corect de simboluri |
-| `cards/popa` | carte nouă, **încă nedesenată** | un crai păcălit, călare pe măgar, nu un preot; până apare, un loc ținut de o carte simplă cu numele |
+| `cards/popa` | `art/cards/popa.jpg` | un crai păcălit, călare pe măgar, nu un preot; până apare, un loc ținut de o carte simplă cu numele |
 | `cards/semn-<culoare>` | același simbol | pentru tromf și semnele mari |
 | `cards/verso-rosu` | verso | decupat pe contur |
 | `people/<id>-<expresie>` | portrete | doar fața, 300 px, transparent |
 | `places/<loc>` | peisaje | chenarul tăiat, aceeași proporție |
 | `table-tall`, `table-wide` | cele două mese fără lampă | - |
-| `chest` | lada cu plăcuțe late | marginea întunecată tăiată |
+| `chest/sertar-1` până la `-6`, `capac`, `picioare`, `lemn` | lada cu plăcuțe late | tăiată bucăți, ca sertarele să stea pe două sau pe trei coloane |
+| `places/<id>-mic` | peisaje | pentru „De unde ești?” |
 | `cover` | coperta cu asul de ghindă | chenarul tăiat |
 | `things/<obiect>` | planșa cu obiecte | șase fișiere: boabe, cană, sticlă, lampă, tăbliță, răboj |
 
@@ -284,7 +285,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 - Lângă doiarul de ghindă a rămas un semn mic, ca un „®”. Se șterge.
 - Se folosesc planșele pe culori, nu cea cu toate cărțile, care are alte desene.
 
-**Expresii:** `normal`, `vesel`, `ingrijorat`, `banuitor`, `siret`. Florea le are pe toate. La ceilalți lipsesc deocamdată patru, iar jocul folosește `normal` până apar.
+**Expresii:** `normal`, `vesel`, `ingrijorat`, `banuitor`, `siret`. Florea și badea Vasile le au pe toate, iar Ileanei îi lipsește `vesel`. Unde lipsește una, jocul folosește `normal`. Ce există e trecut la `DRAWN` în `js/speech.js`.
 
 **Mărime:** prima deschidere sub 1,5 MB, un portret sub 90 KB, un peisaj sub 250 KB. Peisajele și expresiile se încarcă doar când e nevoie.
 
@@ -338,7 +339,8 @@ js/
   main.js        ecranele și dialogurile
   play.js        mersul unei partide: rândul, ritmul, cine ce spune
   deck.js  random.js  settings.js  speech.js  navigation.js  audio.js  ...
-  games/         regulile: cruce.js, apoi septic.js, saizecisase.js, american.js, douazecisiunu.js, minti.js, popa.js
+  games/         regulile: cruce.js, septic.js, saizecisase.js, apoi american.js, douazecisiunu.js, minti.js, popa.js
+  kinds/         ce arată și ce spune masa la fiecare joc; kinds.js le ține pe toate
   ai/            characters.js și câte un fișier pentru fiecare joc
   ui/table.js    masa
   text/ro.js     toate textele
@@ -359,7 +361,7 @@ images/  icons/  fonts/  tests/  tools/  art/
 
 ## 11. Faze
 
-Fiecare fază se termină testată și publicată. **Fazele 1 și 2 sunt gata.** Până la faza 3, coperta duce direct la Cruce, iar „De unde ești?” și lada vin odată cu ea.
+Fiecare fază se termină testată și publicată. **Fazele 1, 2 și 3 sunt gata.** Sertarele jocurilor care lipsesc se văd în ladă, stinse, cu „urmează”.
 
 1. **Pachetul și masa.** Proiectul de bază, imaginile pregătite, cele 32 de cărți corecte, masa, coperta, iconița.
 2. **Cruce.** Regulile complete, licitația, Florea, Ileana și badea Vasile, replici, indicii la prima partidă. Prima versiune de arătat altora.

@@ -29,7 +29,7 @@ const check = (touch) => {
   const top = document.querySelector('#overlay .sheet') ?? document.querySelector('#app');
   const wide = document.documentElement.scrollWidth;
   if (wide > innerWidth) bad.push(`the page is ${wide} wide`);
-  for (const el of top.querySelectorAll('button, a, summary, h1, h2, .trump, .bid-now, .slate')) {
+  for (const el of top.querySelectorAll('button, a, summary, h1, h2, .box, .slate')) {
     const box = el.getBoundingClientRect();
     if (!box.width || el.closest('.scroll')?.contains(el) || getComputedStyle(el).visibility === 'hidden') continue;
     const name = `"${(el.getAttribute('aria-label') || el.textContent).slice(0, 30)}"`;
@@ -53,6 +53,7 @@ const check = (touch) => {
 async function open(width, height, touch, settings = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch });
   const page = await context.newPage();
+  page.setDefaultTimeout(6000);
   const where = `${width}x${height}`;
   page.on('pageerror', (err) => problems.push(`${where}: ${err.stack}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${where}: ${m.text()}`); });
@@ -100,15 +101,29 @@ async function playOn(page, until = 'end', look = null) {
     else if (now === 'bid') {
       const bids = page.locator('.panel .plaque:enabled');
       await (i % 3 && await bids.count() ? bids.first() : page.locator('.panel .pass')).click();
+    } else if (now === 'card' && i % 9 === 8 && await page.locator('.actions button').count()) {
+      if (look && !looked.has('actions')) { looked.add('actions'); await look('actions'); }
+      await page.locator('.actions button').first().click();
     } else if (now === 'card') {
       const card = await page.locator('.held.can').first().getAttribute('data-card');
       const one = page.locator(`.held[data-card="${card}"]`);
-      await one.click({ position: { x: 14, y: 40 }, force: true });
-      if (await one.count() && await one.evaluate((el) => el.classList.contains('lifted'))) await one.click({ position: { x: 14, y: 40 }, force: true });
+      // The part that shows, clear of the slanted edge.
+      const box = await one.boundingBox();
+      const position = { x: box.width * 0.27, y: box.height * 0.3 };
+      await one.click({ position, force: true });
+      if (await one.count() && await one.evaluate((el) => el.classList.contains('lifted'))) await one.click({ position, force: true });
       await page.clock.runFor(60);
     } else throw new Error(now);
   }
   throw new Error(`never reached: ${until}`);
+}
+
+// From the chest to a table.
+async function begin(page, name, look = null, options = []) {
+  await page.locator('.drawer', { hasText: name }).first().click();
+  for (const option of options) await press(page, option);
+  if (look) await look(`${name}-setup`);
+  await page.locator('.foot .red').click();
 }
 
 for (const [width, height, touch] of SIZES) {
@@ -117,43 +132,52 @@ for (const [width, height, touch] of SIZES) {
     await look('cover');
     for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); await press(page, 'Închide'); }
     await press(page, 'No, dă!');
-    await page.locator('summary').click();
-    await look('setup');
-    await press(page, 'No, dă!');
-    await playOn(page, 'round', look);
+    await look('origin');
+    await page.locator('.place').nth(4).click();
+    await look('chest');
+    for (const [name, options] of [['Cruce', []], ['Șeptic', ['patru, pe echipe']], ['Șeptic', ['doi']], ['Șaizeci și șase', []]]) {
+      const label = `${name}${options[0] ?? ''}`.slice(0, 10);
+      await begin(page, name, look, options);
+      await playOn(page, 'round', (what) => look(`${label}-${what}`));
+      await page.goBack();
+      await press(page, 'La ladă');
+    }
+    await look('chest-going');
     await context.close();
   } catch (err) { problems.push(`${width}x${height}: ${err.message.split('\n')[0]}`); }
 }
 
-// One whole game on a phone, turned, reloaded and left halfway.
-try {
-  const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false });
-  await press(page, 'No, dă!');
-  await press(page, 'No, dă!');
-  await playOn(page, 'round');
-  const score = await page.locator('.chalk').textContent();
-  await page.reload();
-  await press(page, 'Continuă partida');
-  await wait(page);
-  if (await page.locator('.chalk').textContent() !== score) problems.push('the score changed after a reload');
-  await page.locator('.sheet .foot button').click();
-  await wait(page);
-  await page.setViewportSize({ width: 844, height: 390 });
-  await look('turned');
-  await page.goBack();
-  if (!await page.getByRole('dialog', { name: 'Pauză' }).count()) problems.push('Back does not pause');
-  await look('pause');
-  await page.goBack();
-  if (await page.getByRole('dialog').count()) problems.push('Back does not carry on');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await playOn(page, 'end');
-  await look('end');
-  await press(page, 'Încă una');
-  await wait(page);
-  await context.close();
-} catch (err) { problems.push(`a whole game: ${err.message.split('\n')[0]}`); }
+// Whole games on a phone, turned, reloaded and left halfway.
+for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
+  try {
+    const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'other', partner: 'aron' });
+    await press(page, 'No, dă!');
+    await begin(page, name);
+    await playOn(page, 'round');
+    const score = await page.locator('.chalk').textContent();
+    await page.reload();
+    await press(page, `Continuă partida: ${name}`);
+    await wait(page);
+    if (await page.locator('.chalk').textContent() !== score) problems.push(`${name}: the score changed after a reload`);
+    await page.locator('.sheet .foot button').click();
+    await wait(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await look(`${name}-turned`);
+    await page.goBack();
+    if (!await page.getByRole('dialog', { name: 'Pauză' }).count()) problems.push('Back does not pause');
+    await look(`${name}-pause`);
+    await page.goBack();
+    if (await page.getByRole('dialog').count()) problems.push('Back does not carry on');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await playOn(page, 'end');
+    await look(`${name}-end`);
+    await press(page, 'Încă una');
+    await wait(page);
+    await context.close();
+  } catch (err) { problems.push(`a whole game of ${name}: ${err.message.split('\n')[0]}`); }
+}
 
 await browser.close();
 server.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }
-console.log(`Fine at ${SIZES.length} sizes, and a whole game played.`);
+console.log(`Fine at ${SIZES.length} sizes, and a whole game of each played.`);

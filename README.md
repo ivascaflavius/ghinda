@@ -13,11 +13,13 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 ## Ce e în el
 
 - **Cruce**, în patru: tu și un partener contra altor doi, cu licitație, tromf și anunțuri
-- **Florea** din Crișana, **badea Vasile** din Ardealul de mijloc și **Ileana** din Maramureș
+- **Șeptic**, în doi sau în patru: șeptarii taie tot, iar tu aduni așii și zecile
+- **Șaizeci și șase**, în doi: cap la cap, cu tromf întors, anunțuri și pachet închis
+- **Șase adversari**: Florea din Crișana, badea Vasile din Ardealul de mijloc, uica Pătru din Banat, Ileana din Maramureș, Hans din Sibiu și Áron din Harghita
 - Trei niveluri și „regulile casei”, pentru că nu se joacă peste tot la fel
 - Calculatorul nu trișează: fiecare adversar știe doar ce ar vedea un om de pe locul lui
 
-Urmează Șeptic, Șaizeci și șase, Șeptic american, Douăzeci și unu, Minți! și Popa prostu'. Planul întreg e în [SPEC.md](SPEC.md).
+Urmează Șeptic american, Douăzeci și unu, Minți! și Popa prostu'. Planul întreg e în [SPEC.md](SPEC.md).
 
 ## Bine de știut
 
@@ -36,7 +38,7 @@ python3 -m http.server 4173
 ```bash
 npm test                # regulile, textele, publicarea
 npm ci && npx playwright install chromium
-npm run test:browser    # pagina adevărată, la zece mărimi de ecran, și o partidă întreagă
+npm run test:browser    # pagina adevărată, la zece mărimi de ecran, și câte o partidă întreagă
 ```
 
 Cărțile din `images/cards` se fac din planșele din `art/` cu `python3 tools/prepare_cards.py`, iar celelalte imagini cu `python3 tools/prepare_pictures.py`.

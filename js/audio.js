@@ -86,6 +86,7 @@ const SOUNDS = {
   no: () => tone(effects, 190, { to: 150, type: 'sine', gain: 0.2, long: 0.12 }),
   card: () => { rustle({ gain: 0.45 }); knock(ctx.currentTime + 0.05, 0.22); },
   slam: () => { knock(ctx.currentTime, 0.75); rustle({ freq: 1800, gain: 0.5, long: 0.12 }); },
+  drawer: () => { rustle({ freq: 420, wide: 0.6, gain: 0.5, long: 0.22 }); knock(ctx.currentTime + 0.18, 0.3); },
   collect: () => [0, 0.05, 0.1].forEach((d) => rustle({ at: ctx.currentTime + d, freq: 2000, gain: 0.22 })),
   shuffle: () => { for (let i = 0; i < 14; i++) rustle({ at: ctx.currentTime + i * 0.045 + (i > 6 ? 0.12 : 0), freq: 2600 + (i % 3) * 500, gain: 0.22, long: 0.05 }); },
   chalk: () => [0, 0.09].forEach((d) => rustle({ at: ctx.currentTime + d, freq: 4200, wide: 3, gain: 0.4, long: 0.07 })),

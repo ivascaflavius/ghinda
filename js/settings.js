@@ -9,7 +9,10 @@ const DEFAULTS = {
   signs: null, // null: decided by the size of the screen
   taps: null,
   points: true, hints: true, seen: [],
-  partner: 'florea', level: 'mediu', options: {},
+  from: null, // whose place the player is from, or 'other'
+  partner: 'florea', level: 'mediu', last: 'cruce',
+  options: {}, // of Cruce, from before there were other games
+  games: {}, // options, by game
 };
 
 export function load(name) {
@@ -40,3 +43,7 @@ export function addRecord(game, level, victory) {
   const { won, played } = getRecord(game, level);
   save('records.v1', { ...all, [game]: { ...all[game], [level]: [won + (victory ? 1 : 0), played + 1] } });
 }
+
+// The house rules somebody last used for a game.
+export const getOptions = (game) => settings.games[game] ?? (game === 'cruce' ? settings.options : {});
+export const saveOptions = (game, change) => saveSettings({ games: { ...settings.games, [game]: { ...getOptions(game), ...change } } });

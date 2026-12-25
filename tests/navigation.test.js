@@ -6,8 +6,10 @@ test('Back takes one step, and only leaves from the cover', () => {
   const back = (screen, dialog = null) => backAction({ screen, dialog });
   assert.equal(back('cover'), 'exit');
   assert.equal(back('cover', 'settings'), 'close-dialog');
-  assert.equal(back('setup'), 'home');
-  assert.equal(back('end'), 'home');
+  assert.equal(back('chest'), 'cover');
+  assert.equal(back('origin'), 'cover');
+  assert.equal(back('setup'), 'chest');
+  assert.equal(back('end'), 'chest');
   assert.equal(back('play'), 'pause');
   assert.equal(back('play', 'pause'), 'resume');
   assert.equal(back('play', 'hint'), 'close-dialog');
