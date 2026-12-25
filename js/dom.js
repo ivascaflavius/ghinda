@@ -34,4 +34,7 @@ export const cardBack = () => h('img', { class: 'back', src: backImage(currentBa
 // Something left lying about. Only to look at.
 export const prop = (name, cls = '') => h('img', { class: `prop ${name} ${cls}`, src: `images/things/${name}.webp`, alt: '', draggable: 'false' });
 
+// Standing on something, with its shadow.
+export const stands = (name, onclick) => { const img = prop(name); img.onclick = onclick ?? null; return h('span', { class: `stands ${name}` }, img); };
+
 export const corn = () => h('img', { class: 'corn', src: 'images/things/bob.webp', alt: T.corn, draggable: 'false' });

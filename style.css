@@ -69,7 +69,7 @@ button { font: inherit; color: inherit; }
 /* Paper: set-up, the end, and every dialog. The title and the last buttons
    stay put; what's between them scrolls. */
 .setup, .end, .origin, .map, .nunta { background: url('images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-.paper, .sheet { width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 22px solid transparent; border-image: url('images/stitch.svg') 24 fill / 20px round; filter: drop-shadow(0 8px 16px rgb(0 0 0 / .5)); }
+.paper, .sheet { width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 22px solid transparent; border-image: url('images/stitch.svg') 24 / 20px round; background: var(--paper) border-box; filter: drop-shadow(0 8px 16px rgb(0 0 0 / .5)); }
 .paper h2, .sheet h2 { font-size: 1.75rem; }
 .paper > *, .sheet > * { flex: none; }
 .scroll > * { flex: none; }
@@ -123,11 +123,16 @@ details .choices { margin-bottom: 12px; }
 
 /* The card somebody forgot on the lid */
 .furniture { position: relative; }
-.forgotten { position: absolute; z-index: 2; right: 13%; top: calc(var(--dw) * -.17); width: max(46px, calc(var(--dw) * .23)); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 5px; transform: rotate(68deg); transition: transform .15s, filter .15s; filter: drop-shadow(1px 3px 3px rgb(0 0 0 / .7)); }
-.forgotten img { width: 100%; height: auto; border-radius: 6% / 3.7%; }
-.forgotten:active { transform: rotate(62deg) scale(1.06); }
+.forgotten { --w: max(58px, calc(var(--dw) * .36)); position: absolute; z-index: 2; right: 11%; top: calc(var(--dw) * .075 - 24px); width: var(--w); height: 48px; padding: 0; border: 0; background: none; cursor: pointer; perspective: 260px; }
+/* Lying flat on the lid, as seen from where we stand. */
+.forgotten img { position: absolute; left: 50%; top: 50%; width: 62%; height: auto; border-radius: 6% / 3.7%; transform: translate(-50%, -50%) rotateX(58deg) rotateZ(58deg); transition: transform .15s; box-shadow: 2px 2px 0 #cbb488, 5px 6px 7px rgb(0 0 0 / .75); }
+.forgotten:active img { transform: translate(-50%, -56%) rotateX(50deg) rotateZ(52deg) scale(1.06); }
+/* With no lid on show it has dropped to the floor beside the chest. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .forgotten { right: 100%; margin-right: 4px; top: auto; bottom: 0; --w: min(64px, 7.9vw); } }
 
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .forgotten { right: 100%; margin-right: 9px; top: 30%; width: min(48px, 7vw); transform: rotate(-8deg); } }
+.home { position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(6px, env(safe-area-inset-top)); width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; }
+.home .suit { height: 32px; filter: drop-shadow(0 2px 3px #000); }
+.home:active { transform: scale(.93); }
 
 /* The map */
 .paper.wide { max-width: 760px; }
@@ -171,18 +176,37 @@ details .choices { margin-bottom: 12px; }
 .frame.bare .prop { display: none; }
 /* With room beside it, the corner goes into the hat like a head. */
 @media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 160px; left: -70px; top: -30px; transform: rotate(-24deg); transform-origin: 44% 31%; } }
-.furniture > .prop { bottom: calc(100% - 9px); }
-.furniture > .pisica { left: 1%; height: min(calc(var(--dw) * .3), 78px); pointer-events: auto; cursor: pointer; transform-origin: 40% 100%; }
-.pisica.stirs { animation: breathe .85s ease-in-out 3; }
+@keyframes rise { from { transform: translateY(26px); opacity: 0; } }
+.volume { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 12px; text-align: left; }
+.volume input { width: 100%; height: 44px; margin: 0; accent-color: var(--red); touch-action: pan-y; }
+.prose { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.prose h3 { font-size: 1.25rem; margin-top: 8px; color: var(--red); }
+.samples { display: flex; gap: 5px; }
+.samples .card { width: min(calc((100% - 25px) / 6), 80px); }
+table { border-collapse: collapse; width: 100%; font-size: 1.125rem; }
+th { font-weight: 400; }
+tbody th { text-align: left; }
+td, th { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+td { font-weight: 700; font-variant-numeric: tabular-nums; }
+.strong td { color: var(--red); font-size: 1.35rem; }
+.chalk th, .chalk td { background: var(--slate); color: var(--chalk); font-size: 1.35rem; border: 0; }
+
+/* On the lid: well in from its back edge, each with its shadow under it. */
+.furniture > .stands { position: absolute; bottom: calc(100% - var(--dw) * .1); }
+.stands .prop { position: relative; display: block; height: 100%; filter: none; }
+.stands::before { content: ''; position: absolute; left: 0; right: -14%; bottom: -5px; height: 15px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .85), rgb(0 0 0 / .5) 55%, transparent); }
+.furniture > .pisica { left: 3%; height: min(calc(var(--dw) * .28), 84px); }
+.pisica .prop { pointer-events: auto; cursor: pointer; transform-origin: 40% 100%; }
+.stirs { animation: breathe .85s ease-in-out 3; }
 @keyframes breathe { 50% { transform: scale(1.02, 1.045); } }
 .furniture > .sticla, .furniture > .cana, .furniture > .ardei { display: none; }
 @media (min-width: 640px) {
   .furniture > .sticla, .furniture > .cana { display: block; }
   .furniture > .sticla { left: 21%; height: 76px; }
-  .furniture > .cana { left: calc(21% + 42px); height: 48px; bottom: calc(100% - 12px); }
+  .furniture > .cana { left: calc(21% + 46px); height: 48px; bottom: calc(100% - var(--dw) * .125); }
 }
 @media (min-width: 1100px) and (min-aspect-ratio: 1/1) { .furniture > .ardei { display: block; position: fixed; right: 9vw; top: -14px; bottom: auto; height: 34dvh; } }
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .furniture > .prop { display: none; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .furniture > .stands, .furniture > .prop { display: none; } }
 
 .props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 46px); }
 .props .prop { pointer-events: auto; cursor: pointer; }

@@ -55,3 +55,15 @@ test('browsers are told not to darken the light look themselves', () => {
   assert.equal(first, 'only light');
   assert.ok(others.every((scheme) => scheme === 'dark'));
 });
+
+test('every class the pages use has its styles', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const code = ['main.js', 'dom.js', 'ui/table.js'].map((f) => readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8')).join('\n');
+  const used = [...code.matchAll(/(?:part\(|class: )['`]([a-z -]+)/g)].flatMap((m) => m[1].trim().split(' '));
+  const plain = ['foot']; // only to be found by
+  assert.ok(used.length > 50);
+  assert.deepEqual([...new Set(used)].filter((name) => name && !name.endsWith('-') && !plain.includes(name) && !new RegExp(`\\.${name}(?![a-z-])`).test(css)), []);
+  // Told apart by the element, so there's no class to look for.
+  ['table', 'td', 'tbody th'].forEach((el) => assert.match(css, new RegExp(`^${el} \\{`, 'm')));
+  [...css.matchAll(/animation: ([a-z-]+)/g)].forEach(([, name]) => assert.ok(name === 'none' || css.includes(`@keyframes ${name}`), name));
+});

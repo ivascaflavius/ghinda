@@ -6,7 +6,7 @@ import { T, language } from './text.js';
 import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { backImage, button, cardFace, corn, h, link, prop } from './dom.js';
+import { backImage, button, cardFace, corn, h, link, prop, stands, suitImage } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
@@ -190,10 +190,11 @@ const screens = {
     part('row foot', button(T.origin.other, () => { settle('other'); go('chest'); }, 'plaque'))),
 
   chest: () => [
+    h('button', { type: 'button', class: 'home', 'aria-label': T.chest.cover, title: T.chest.cover, onclick: () => go('cover') }, suitImage('ghinda')),
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
-      prop('sticla'), prop('cana'), prop('ardei'),
-      h('img', { class: 'prop pisica', src: 'images/things/pisica.webp', alt: '', draggable: 'false', onclick: (e) => { playSound('purr'); e.target.classList.remove('stirs'); void e.target.offsetWidth; e.target.classList.add('stirs'); } }),
+      stands('sticla'), stands('cana'), prop('ardei'),
+      stands('pisica', (e) => { playSound('purr'); e.target.classList.remove('stirs'); void e.target.offsetWidth; e.target.classList.add('stirs'); }),
       // Somebody forgot a card up there.
       h('button', { type: 'button', class: 'forgotten', 'aria-label': T.chest.popa, onclick: () => { playSound('card'); choose('popa'); go('setup'); } }, h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
       part('drawers', DRAWERS.map((id, i) => {

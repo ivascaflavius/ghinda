@@ -43,6 +43,7 @@ export const ro = {
     start: 'No, dă!',
   },
   chest: {
+    cover: 'Înapoi la copertă',
     title: 'Ce jucăm?',
     popa: 'Popa prostu\', cartea uitată pe capac',
     going: 'partidă începută',

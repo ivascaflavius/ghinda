@@ -223,7 +223,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 1. **Coperta:** imaginea mare, titlul în stânga sus, „No, dă!”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
-3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac o carte uitată, care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Jos: Harta, Recorduri, Setări, Despre. Un joc neterminat apare primul, cu „Continuă”.
+3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac, culcată, o carte uitată (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ghinda din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Un joc neterminat apare primul, cu „Continuă”.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Ultima alegere rămâne, deci se pornește dintr-o atingere.
 5. **Masa.**
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
