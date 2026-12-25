@@ -8,7 +8,7 @@ const ranks = { as: 'As', 10: 'Zece', 4: 'Pătrar', 3: 'Treiar', 2: 'Doiar', 9: 
 
 export const ro = {
   title: 'Ghindă',
-  tagline: 'Jocuri de cărți de peste munți',
+  tagline: 'Jocuri de cărți din Ardeal și Banat',
   deal: 'No, dă!',
   resumeGame: 'Continuă partida',
   newGame: 'Partidă nouă',
@@ -45,7 +45,7 @@ export const ro = {
   chest: {
     cover: 'Înapoi la copertă',
     title: 'Ce jucăm?',
-    popa: 'Popa prostu\', cartea uitată pe capac',
+    popa: 'Popa prostu\', pachetul de pe capac',
     going: 'partidă începută',
   },
   map: {

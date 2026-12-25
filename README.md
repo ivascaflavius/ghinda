@@ -1,4 +1,4 @@
-![Ghindă: jocuri de cărți de peste munți](art/share.jpg)
+![Ghindă: jocuri de cărți din Ardeal și Banat](art/share.jpg)
 
 # Ghindă
 

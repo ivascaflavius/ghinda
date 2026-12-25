@@ -314,7 +314,7 @@ def share(img):
     img.paste((24, 15, 8), mask=shade.filter(ImageFilter.GaussianBlur(90)))
     draw = ImageDraw.Draw(img)
     words(draw, (52, 150), 'Ghindă', 'abril-fatface-*-400-normal', 118, (250, 238, 212))
-    words(draw, (58, 208), 'Jocuri de cărți de peste munți', 'alegreya-sans-*-700-normal', 33, (244, 224, 186))
+    words(draw, (58, 208), 'Jocuri de cărți din Ardeal și Banat', 'alegreya-sans-*-700-normal', 33, (244, 224, 186))
     img.save(ART / 'share.jpg', quality=84)
 
 

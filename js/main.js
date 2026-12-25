@@ -10,7 +10,7 @@ import { backImage, button, cardBack, cardFace, corn, h, link, prop, signed, sta
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
-import { preload } from './ui/table.js';
+import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
 import { regionMap } from './ui/region.js';
@@ -135,6 +135,7 @@ function nextTune() {
   if (performance.now() - band.since < TURN) return;
   band = { from: band.from + 1, since: performance.now() };
   setMusic(tuneNow());
+  if (screen !== 'play' && document.readyState === 'complete') warmUp();
 }
 
 function noteRound(state) {
@@ -216,8 +217,9 @@ const screens = {
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
       stands('sticla'), stands('cana'),
       stands('pisica', (e) => { playSound('purr'); e.target.classList.remove('stirs'); void e.target.offsetWidth; e.target.classList.add('stirs'); }),
-      // Somebody forgot a card up there, or left a whole game of it.
-      h('button', { type: 'button', class: `forgotten${loadGame('popa') ? ' left' : ''}`, 'aria-label': [T.chest.popa, loadGame('popa') && T.chest.going].filter(Boolean).join(', '), onclick: () => { playSound('card'); choose('popa'); go('setup'); } }, loadGame('popa') && [0, 1, 2].map(() => cardBack()), h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
+      // A pack still tied up, with Popa on top, or a game of it left lying.
+      h('button', { type: 'button', class: `forgotten${loadGame('popa') ? ' left' : ''}`, 'aria-label': [T.chest.popa, loadGame('popa') && T.chest.going].filter(Boolean).join(', '), onclick: () => { playSound('card'); choose('popa'); go('setup'); } },
+        loadGame('popa') ? [[0, 1, 2].map(() => cardBack()), h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })] : h('span', { class: 'bundle' }, h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 }))),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
         return h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
@@ -553,6 +555,12 @@ function makeRoom() {
   document.querySelectorAll('.frame').forEach((frame) => frame.classList.toggle('bare', frame.getBoundingClientRect().top < 86));
 }
 addEventListener('resize', makeRoom);
+
+const warmUp = () => warm([
+  ...(screen === 'cover' ? [`images/room-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp`, 'images/grinda.webp', 'images/hartie.webp', 'images/chest/capac.webp', 'images/chest/picioare.webp', ...DRAWERS.map((id, i) => `images/chest/sertar-${i + 1}.webp`)] : []),
+  ...(['chest', 'setup'].includes(screen) ? [backImage(Progress.currentBack()), ...KINDS[chosen].deck.map((card) => `images/cards/${card}.webp`)] : []),
+]);
+addEventListener('load', warmUp);
 
 function go(next) { screen = next; dialog = null; under = []; render(); }
 // Closing goes back to the dialog beneath, if there was one.

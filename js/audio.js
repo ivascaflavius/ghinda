@@ -61,7 +61,8 @@ function start() {
 // Kept as the promise of a sound. One that doesn't arrive is only missed, and
 // asked for again the next time.
 function fetched(name) {
-  files[name] ??= fetch(`sounds/${name}.mp3`)
+  // Sounds can wait: cards and faces come first.
+  files[name] ??= fetch(`sounds/${name}.mp3`, { priority: 'low' })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .then((data) => new Promise((done, failed) => { ctx.decodeAudioData(data, done, failed); }))
     .catch(() => { delete files[name]; return null; });
@@ -112,6 +113,8 @@ async function addLayer(name, file) {
   layer.gain.connect(music);
   layers[name] = layer;
   const buffer = await fetched(file);
+  // Unpacked, a tune takes some 15 MB: only the one that's playing is kept.
+  if (name === 'tune') delete files[file];
   if (layers[name] !== layer) return; // another was asked for meanwhile
   if (!buffer) { delete layers[name]; return; }
   layer.source = ctx.createBufferSource();

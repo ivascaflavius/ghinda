@@ -150,7 +150,14 @@ details .choices { margin-bottom: 12px; }
 /* The card somebody forgot on the lid */
 .furniture { position: relative; }
 .forgotten { --w: max(58px, calc(var(--dw) * .36)); position: absolute; z-index: 2; right: 11%; top: calc(var(--dw) * .075 - 24px); width: var(--w); height: 48px; padding: 0; border: 0; background: none; cursor: pointer; perspective: 260px; }
-/* Lying flat on the lid, as seen from where we stand. */
+/* Lying flat on the lid, as seen from where we stand. A whole pack, tied with
+   a string: the edges of its cards are shadows straight down from the top one. */
+.bundle { position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 320 / 520; border-radius: 6% / 3.7%; transform: translate(-50%, -66%) rotateX(58deg) rotateZ(58deg); transition: transform .15s; box-shadow: 1.3px 0.8px 0 #efe0ba, 2.6px 1.6px 0 #8d7347, 3.9px 2.5px 0 #efe0ba, 5.3px 3.3px 0 #8d7347, 6.6px 4.1px 0 #efe0ba, 7.9px 4.9px 0 #8d7347, 9.2px 5.8px 0 #efe0ba, 10.5px 6.6px 0 #8d7347, 11.8px 7.4px 0 #efe0ba, 13.1px 8.2px 0 #8d7347, 14.5px 9.0px 0 #efe0ba, 15.8px 9.9px 0 #8d7347, 17.1px 10.7px 0 #efe0ba, 24px 17px 8px rgb(0 0 0 / .7); }
+.forgotten .bundle img { position: static; width: 100%; height: 100%; transform: none; box-shadow: none; }
+.bundle::before, .bundle::after { content: ''; position: absolute; background: repeating-linear-gradient(var(--way), #b3271c 0 2px, #f3e3c0 2px 4px); box-shadow: 0 0 2px rgb(0 0 0 / .7); }
+.bundle::before { --way: 0deg; left: 47%; width: 3px; top: 0; bottom: 0; }
+.bundle::after { --way: 90deg; top: 48%; height: 3px; left: 0; right: 0; }
+.forgotten:active .bundle { transform: translate(-50%, -74%) rotateX(50deg) rotateZ(52deg) scale(1.05); }
 .forgotten img { position: absolute; left: 50%; top: 50%; width: 62%; height: auto; border-radius: 6% / 3.7%; transform: translate(-50%, -50%) rotateX(58deg) rotateZ(58deg); transition: transform .15s; box-shadow: 2px 2px 0 #cbb488, 5px 6px 7px rgb(0 0 0 / .75); }
 .forgotten .back { margin: 0; }
 .forgotten.left { --w: max(76px, calc(var(--dw) * .52)); right: 6%; top: calc(var(--dw) * .075 - 31px); }

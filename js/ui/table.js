@@ -342,8 +342,27 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
 }
 
 // Fetched ahead, so no card appears blank.
+const tableImage = () => `images/table-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp`;
 export function preload(deck, people) {
-  const files = ['images/table-wide.webp', 'images/table-tall.webp', backImage(currentBack()),
+  const files = [tableImage(), backImage(currentBack()),
     ...deck.map((card) => `images/cards/${card}.webp`), ...people.map((id) => portrait(id))];
   files.forEach((src) => { new Image().src = src; });
+}
+
+// While somebody reads the menu, what they'll most likely need next is
+// fetched, one picture after another so nothing they're waiting for is slowed.
+const warmed = new Set();
+export async function warm(files) {
+  if (navigator.connection?.saveData) return;
+  for (const src of [...files, tableImage()]) {
+    if (warmed.has(src)) continue;
+    warmed.add(src);
+    await new Promise((done) => {
+      const img = new Image();
+      img.fetchPriority = 'low';
+      img.onload = done;
+      img.onerror = done;
+      img.src = src;
+    });
+  }
 }

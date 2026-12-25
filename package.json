@@ -1,9 +1,9 @@
 {
   "name": "ghinda",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "license": "MIT",
-  "description": "Jocuri de cărți de peste munți.",
+  "description": "Jocuri de cărți din Ardeal și Banat.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",

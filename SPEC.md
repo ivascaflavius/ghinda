@@ -1,10 +1,10 @@
 # Ghindă: specificație
 
-Jocuri de cărți de peste munți, cu pachetul de tip unguresc folosit în Ardeal, Banat, Crișana și Maramureș. **Doar pentru un jucător:** locurile celelalte sunt ținute de calculator, cu adversari care au fiecare locul, graiul și felul lor de a juca.
+Jocuri de cărți din Ardeal și Banat, cu pachetul de tip unguresc folosit în Ardeal, Banat, Crișana și Maramureș. **Doar pentru un jucător:** locurile celelalte sunt ținute de calculator, cu adversari care au fiecare locul, graiul și felul lor de a juca.
 
 - **Adresă:** `https://ivascaflavius.github.io/ghinda/`
 - **Titlu:** Ghindă
-- **Subtitlu:** Jocuri de cărți de peste munți
+- **Subtitlu:** Jocuri de cărți din Ardeal și Banat
 - **Butonul de start:** No, dă!
 - **Iconiță:** ghinda de pe cartea craiului, pe fond ivoriu, cu chenar de cusătură roșie. În tab-ul browserului, doar ghinda, fără chenar.
 
@@ -223,7 +223,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 1. **Coperta:** imaginea mare, titlul în stânga sus, „No, dă!”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
-3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac, culcată, o carte uitată (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', pe ladă rămân cărțile împrăștiate, cu Popa deasupra.
+3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac un pachet nedesfăcut, legat cu sfoară, cu Popa deasupra (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', pe ladă rămân cărțile împrăștiate, cu Popa deasupra.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Ultima alegere rămâne, deci se pornește dintr-o atingere.
 5. **Masa.**
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
@@ -307,7 +307,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 
 **Versouri:** `art/cards/verso.jpg` (Crișana), `-ardeal`, `-banat`, `-maramures`, `-sibiu`, `-harghita`.  La cel de Maramureș se folosește jumătatea de jos, fiindcă cea de sus are un cerc stricat. Nunta e în `art/wedding.jpg`.
 
-**Mărime:** prima deschidere sub 1,5 MB, un portret sub 90 KB, un peisaj sub 250 KB. Peisajele și expresiile se încarcă doar când e nevoie.
+**Mărime:** prima deschidere sub 1,5 MB, iar ce urmează se aduce din timp, pe rând, cât stai în meniu; din muzică se ține în memorie numai melodia care se aude, un portret sub 90 KB, un peisaj sub 250 KB. Peisajele și expresiile se încarcă doar când e nevoie.
 
 ## 8. Înfățișare și sunet
 
