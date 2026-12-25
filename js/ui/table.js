@@ -161,7 +161,8 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
 
   function showHand(view, { taps, busy }) {
     const cards = kind.sort(view.hand);
-    hand.classList.toggle('many', cards.length > 7);
+    // On two rows once they'd leave too little of each for a finger.
+    hand.classList.toggle('many', cards.length > (innerWidth < 350 ? 6 : 7));
     hand.style.setProperty('--cols', Math.ceil(cards.length / 2));
     const turn = view.phase === 'play' && view.turn === 0 && !busy;
     const can = turn ? kind.cards(view) : [];
