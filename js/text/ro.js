@@ -438,7 +438,7 @@ export const ro = {
   source: 'Codul sursă',
   privacy: 'Partida și setările rămân doar pe dispozitivul tău. Nu există conturi, reclame sau urmărire.',
   credits: 'Cărțile urmează modelul tradițional cu Wilhelm Tell, din secolul XIX. Imaginile sunt generate cu AI, alese de Flavius. Granițele hărții: Natural Earth. Fonturi: Abril Fatface și Alegreya Sans, sub licența OFL.',
-  oldFont: 'Literele vechi: Arhaic Romanesc, un font gratuit făcut de Liviu (Zamolxis) în 2004, după scrierea veche românească. Se pornesc din Setări.',
+  oldFont: 'Literele vechi: Arhaic Romanesc, un font gratuit făcut de Liviu (Zamolxis) în 2004, după scrierea veche românească. Se pot opri din Setări.',
   oldFontLink: 'Arhaic Romanesc pe dafont.com',
   license: 'Gratuit și open source, sub licența MIT.',
   version: (v) => `Versiunea ${v}`,

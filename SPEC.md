@@ -250,7 +250,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 - Tu jos, ceilalți în jur. Portretele au 64 până la 96 px pe telefon, cu numele, numărul de cărți și boabele sau scorul.
 - În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
-- Atingi o carte ca să o dai. Pe ecrane mici, prima atingere o ridică, a doua o joacă. Se poate schimba în Setări.
+- O atingere dă cartea. Din Setări se poate cere ca prima atingere doar să o ridice, iar a doua să o joace.
 - Tromful, licitația și scorul se văd tot timpul. Scorul, tromful și butonul de pauză (o clepsidră) sunt scânduri de nuc.
 - Masa verticală pe ecrane înalte, cea orizontală pe ecrane late. Ștergarul rămâne vizibil la orice proporție.
 - Lampa, văzută de sus, stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.
@@ -312,7 +312,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 ## 8. Înfățișare și sunet
 
 - Gravură colorată de secol XIX: ivoriu, roșu de cusătură, verde de ghindă, ocru, maro, contur aproape negru.
-- Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo. În Setări, „Titluri cu litere vechi” pune la titluri și pe sertare fontul Arhaic Romanesc, care are numai majuscule; cifrele și semnele de pe cărți rămân cum sunt. Oprit implicit, menționat la Despre.
+- Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo. În Setări, „Titluri cu litere vechi” pune la titluri și pe sertare fontul Arhaic Romanesc, care are numai majuscule; cifrele și semnele de pe cărți rămân cum sunt. Pornit implicit, menționat la Despre.
 - **Ferestrele** sunt foi de hârtie veche, ruptă. **Butoanele** sunt scânduri: stejar crestat, vopsite roșu pentru pasul principal, nuc în meniul lăzii, simple la masă. Opțiunile sunt scânduri simple: stejar cele libere, nuc cu bifă aurie cea aleasă. Glisoarele au drept buton o ghindă.
 - **Lada** stă într-o cameră de casă țărănească, cu titlul scris pe grindă, blide și ștergare pe perete și meniul pe podeaua de lut. Ușa din colț duce la copertă.
 - Iconițele stau lângă cuvinte, numai în meniul lăzii, la Pauză și la rezultat.

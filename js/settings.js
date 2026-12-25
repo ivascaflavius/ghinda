@@ -5,7 +5,7 @@
 const PREFIX = 'ghinda.';
 const DEFAULTS = {
   sound: 80, music: 35, muted: false,
-  speed: 'normal', ritual: true, old: false, chatter: 'molcom',
+  speed: 'normal', ritual: true, old: true, chatter: 'molcom',
   signs: null, // null: decided by the size of the screen
   taps: null,
   points: true, hints: true, seen: [],
@@ -31,7 +31,9 @@ let settings = { ...DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {
 // Until version 1 the music started switched off, so a zero from then was
 // nobody's choice.
 if (saved && !saved.v) settings.music = saved.music || DEFAULTS.music;
-settings.v = 1;
+// Until 1.8 the old letters started switched off, and that was saved as well.
+if (saved && !(saved.v >= 2)) settings.old = true;
+settings.v = 2;
 export const getSettings = () => settings;
 export function saveSettings(change) {
   settings = { ...settings, ...change };

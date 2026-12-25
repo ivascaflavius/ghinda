@@ -24,7 +24,7 @@ const NEAR = 0.6; // of the way to the target, from where every blow counts
 
 const smallScreen = () => Math.min(innerWidth, innerHeight) < 600;
 export const signsOn = () => getSettings().signs ?? smallScreen();
-export const tapsNow = () => getSettings().taps ?? (smallScreen() && matchMedia('(pointer: coarse)').matches ? 'two' : 'one');
+export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
 export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say }) {
