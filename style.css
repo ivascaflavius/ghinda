@@ -28,7 +28,9 @@ h1, h2, h3, p, ul { margin: 0; padding: 0; }
    it has nothing but capitals. */
 .old { --heads: 'Arhaic Romanesc', 'Abril Fatface', Georgia, serif; }
 .old :is(h1, h2, h3, .plate, .big) { letter-spacing: 0; word-spacing: -.12em; -webkit-text-stroke: .022em currentcolor; }
-.old .title h1 { line-height: 1.15; }
+.old .title h1 { display: flex; align-items: center; gap: .14em; }
+.title h1 img { height: .92em; width: auto; filter: drop-shadow(0 2px 5px rgb(0 0 0 / .6)); }
+.title h1 { line-height: 1.15; }
 h1, h2, h3 { font-family: var(--heads); font-weight: 400; line-height: 1.1; }
 img { display: block; }
 button { font: inherit; color: inherit; }
@@ -105,6 +107,8 @@ button { font: inherit; color: inherit; }
 /* min-height lets it shrink, or it would push the buttons off the screen. What
    goes on above or below fades out. */
 .paper > .foot, .sheet > .foot { position: relative; z-index: 1; }
+/* Three don't fit on a phone: the two that lead to a game stay side by side. */
+@media (min-width: 370px) and (max-width: 639px) { .foot > :first-child:nth-last-child(3) { order: 1; flex: 0 0 auto; margin: 0 30%; } }
 .paper > .scroll, .sheet > .scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 12px 4px; margin: -8px 0; -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); }
 .choices { display: flex; flex-direction: column; gap: 6px; }
 .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -261,6 +265,7 @@ details .choices { margin-bottom: 12px; }
 @media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 160px; left: -70px; top: -30px; transform: rotate(-24deg); transform-origin: 44% 31%; } }
 @keyframes rise { from { transform: translateY(26px); opacity: 0; } }
 .volume { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 12px; text-align: left; }
+.volume span { font-weight: 700; }
 .volume input { width: 100%; height: 44px; margin: 0; touch-action: pan-y; appearance: none; -webkit-appearance: none; background: url('images/wood/nuc-simplu.webp') center / 100% 12px no-repeat; cursor: pointer; }
 /* The knob is an acorn. */
 .volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 42px; border: 0; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }

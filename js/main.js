@@ -193,7 +193,7 @@ const choices = (label, options, chosen, pick) => h('div', { class: 'choices', r
 
 const screens = {
   cover: () => [
-    h('header', { class: 'title' }, h('h1', {}, T.title), h('p', {}, T.tagline)),
+    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/cards/semn-ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline)),
     part('menu',
       game
         ? [button(`${T.resumeGame}: ${T.games[chosen].name}`, startTable, 'red'), button(T.chest.title, enter, 'plaque')]

@@ -219,7 +219,12 @@ def drawer():
 
 
 def tap():
-    return wood(0.3, 3.5, 0.15) + np.pad(tick(0.004, 600, 2600), (0, int(0.15 * SR)))[:int(0.15 * SR)] * 0.06
+    """A fingertip on a small plank. Kept above what a phone can't sound."""
+    x = silence(0.16)
+    put(x, modes([(near(620, 0.05), 1.0, 0.055), (1040, 0.55, 0.035), (1730, 0.25, 0.02)], 0.12, 0.02), 0, 0.5)
+    put(x, wood(0.2, 3, 0.15), 0)
+    put(x, tick(0.003, 700, 3200), 0, 0.1)
+    return x
 
 
 def clink():
@@ -619,7 +624,7 @@ def trimmed(x):
 # How loud each is, and how many different ones there are.
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
-    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.12, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
+    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.2, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
 }
 STRUMS = {
     'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),
