@@ -48,7 +48,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
 
   const el = part(`table${two ? ' two' : ''}${people.length === 3 ? ' three' : ''} of-${kind.id}`,
     h('header', { class: 'bar' },
-      h('button', { type: 'button', class: 'icon', 'aria-label': T.table.pause, onclick: onPause }, h('span', { 'aria-hidden': 'true' })),
+      h('button', { type: 'button', class: 'icon', 'aria-label': T.table.pause, onclick: onPause }, h('img', { src: 'images/icons/clepsidra.webp', alt: '', width: 79, height: 132, draggable: 'false' })),
       part('slate', score, line), boxes),
     seats.map((s) => s?.el),
     part('middle', trick, deckEl, !two && stock, banner), two && stock,

@@ -84,8 +84,97 @@ def more_things():
         pixels = np.array(img)[spot]
         pixels[labels[spot] != label] = 0  # nothing of its neighbours
         one = Image.fromarray(pixels, 'RGBA')
+        if name == 'ardei':  # no place for them so far
+            continue
         one.thumbnail((340, 380), Image.LANCZOS)
         save(one, f'things/{name}')
+
+
+def cut_out(name, least):
+    """Each separate thing on a sheet, without specks or parts of the others."""
+    img = Image.open(ART / f'{name}.webp').convert('RGBA')
+    pixels = np.array(img)
+    pixels[pixels[:, :, 3] < 12] = 0
+    labels, _ = ndimage.label(ndimage.binary_dilation(pixels[:, :, 3] > 60, iterations=3))
+    out = []
+    for i, spot in enumerate(ndimage.find_objects(labels)):
+        if (spot[0].stop - spot[0].start) * (spot[1].stop - spot[1].start) < least:
+            continue
+        one = pixels[spot].copy()
+        one[labels[spot] != i + 1] = 0
+        out.append((spot[0].start, spot[1].start, Image.fromarray(one, 'RGBA')))
+    return out
+
+
+def icons_drawn():
+    found = cut_out('icons', 40000)
+    assert len(found) == 9, len(found)
+    found.sort(key=lambda f: (f[0] // 480, f[1]))
+    names = ['harta', 'raboj', 'carte', 'cheie', 'usa', 'carti', 'clepsidra', 'talanga', 'noroc']
+    for name, (_, _, one) in zip(names, found):
+        one.thumbnail((132, 132), Image.LANCZOS)
+        save(one, f'icons/{name}', 84)
+
+
+def wood_and_paper():
+    found = cut_out('wood', 100000)
+    assert len(found) == 4, len(found)
+    found.sort(key=lambda f: (f[0] // 700, f[1]))
+    planks = dict(zip(['stejar', 'rosu', 'nuc', 'placa'], [one for _, _, one in found]))
+    for name, one in planks.items():
+        if name != 'placa':  # without the carving, for buttons too small for it
+            w, h = one.size
+            plain = Image.new('RGBA', (w - 2 * 150, h))
+            plain.paste(one.crop((0, 0, 26, h)), (0, 0))
+            plain.paste(one.crop((176, 0, w - 176, h)), (26, 0))
+            plain.paste(one.crop((w - 26, 0, w, h)), (plain.width - 26, 0))
+            plain.thumbnail((300, 300), Image.LANCZOS)
+            save(plain, f'wood/{name}-simplu', 82)
+        one.thumbnail((440, 440), Image.LANCZOS)
+        save(one, f'wood/{name}', 82)
+    (_, _, sheet), = cut_out('paper', 1000000)
+    sheet.thumbnail((900, 1000), Image.LANCZOS)
+    save(sheet, 'hartie', 80)
+
+
+def room():
+    """The wall behind the chest. The floor goes on further down, so there's
+    room for the menu on it, and the wide one loses some of its bare wall."""
+    for name, floor, size, bare in (('tall', 2285, 1000, None), ('wide', 1318, 1900, (880, 1100))):
+        img = np.array(Image.open(ART / f'room-{name}.jpg').convert('RGB')).astype(float)
+        if bare:
+            top, low, soft = *bare, 70
+            fade = np.linspace(1, 0, soft)[:, None, None]
+            joint = img[top:top + soft] * fade + img[low:low + soft] * (1 - fade)
+            img = np.concatenate([img[:top], joint, img[low + soft:]])
+            floor -= low - top
+        more = img[floor + 20:][::-1].copy()
+        if bare:  # the corner of the room mustn't come back up
+            more[:, :430] = more[:, 430:860][:, ::-1]
+            low = img[-40:, :430]
+            mix = np.linspace(0, 1, 40)[:, None, None]
+            img[-40:, :430] = low * (1 - mix) + more[0, :430] * mix
+        img = np.concatenate([img, more]).astype(np.uint8)
+        out = Image.fromarray(img)
+        print(name, 'floor from', (floor / out.height).__round__(3), out.size)
+        out = out.resize((size, round(out.height * size / out.width)), Image.LANCZOS)
+        save(out, f'room-{name}', 70)
+    beam = Image.open(ART / 'room-tall.jpg').crop((0, 78, 1040, 210))
+    save(beam.resize((1000, 91), Image.LANCZOS), 'grinda', 74)
+
+
+def old_font():
+    """Arhaic Romanesc, by Liviu / Zamolxis. It has the Romanian letters under
+    their old codes, and no capital I or T of its own for them, although all
+    its letters are capitals."""
+    font = TTFont(ART / 'arhaic-romanesc.ttf')
+    for table in font['cmap'].tables:
+        if table.isUnicode():
+            c = table.cmap
+            for new, old in (('ș', 'ş'), ('Ș', 'Ş'), ('ț', 'ţ'), ('Ț', 'ţ'), ('Ţ', 'ţ'), ('Î', 'î'), ('’', "'"), ('–', '-')):
+                c[ord(new)] = c[ord(old)]
+    font.flavor = 'woff2'
+    font.save(ROOT / 'fonts' / 'arhaic-romanesc.woff2')
 
 
 # The hole for the head, on the picture cut at 480, 60 and drawn 810 wide.
@@ -130,14 +219,31 @@ def hats():
             save(layer, f'things/{name}{suffix}')
 
 
+# Outlines of the lid and the feet, at the size they're saved, so the room
+# shows around them.
+LID = [(104, 3), (895, 3), (996, 52), (998, 74), (978, 80), (982, 97), (976, 104), (24, 104), (18, 92), (20, 82), (2, 74), (2, 55)]
+FEET = [(28, 0), (972, 0), (992, 29), (997, 32), (997, 127), (890, 128), (885, 110), (870, 91), (836, 85), (814, 63), (187, 62), (165, 85), (127, 91), (111, 110), (106, 128), (3, 127), (3, 32), (9, 28)]
+
+
+def outlined(img, points, under=0):
+    big = Image.new('L', (img.width * 4, img.height * 4), 0)
+    pen = ImageDraw.Draw(big)
+    if under:  # the shadow beneath
+        pen.rectangle((440, 200, big.width - 440, big.height - 16), fill=under)
+    pen.polygon([(x * 4, y * 4) for x, y in points], fill=255)
+    img = img.convert('RGBA')
+    img.putalpha(big.resize(img.size, Image.LANCZOS))
+    return img
+
+
 def chest():
     """Cut apart, so the drawers can stand in two columns or three."""
     img = Image.open(ART / 'chest.jpg')
     for i in range(6):
         x, y = (218, 890)[i % 2], (420, 948, 1476)[i // 2]
         save(img.crop((x, y, x + 624, y + 472)).resize((460, 348), Image.LANCZOS), f'chest/sertar-{i + 1}', 76)
-    save(img.crop((108, 216, 1620, 373)).resize((1000, 104), Image.LANCZOS), 'chest/capac', 72)
-    save(img.crop((118, 1952, 1612, 2150)).resize((1000, 132), Image.LANCZOS), 'chest/picioare', 72)
+    save(outlined(img.crop((108, 216, 1620, 373)).resize((1000, 104), Image.LANCZOS), LID), 'chest/capac', 76)
+    save(outlined(img.crop((118, 1952, 1612, 2150)).resize((1000, 132), Image.LANCZOS), FEET, 175), 'chest/picioare', 76)
     save(img.crop((230, 902, 830, 938)), 'chest/lemn', 70)
 
 
@@ -212,6 +318,10 @@ if __name__ == '__main__':
     things()
     more_things()
     hats()
+    icons_drawn()
+    wood_and_paper()
+    room()
+    old_font()
     chest()
     places()
     icons()

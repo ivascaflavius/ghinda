@@ -223,7 +223,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 1. **Coperta:** imaginea mare, titlul în stânga sus, „No, dă!”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
-3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac, culcată, o carte uitată (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ghinda din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Un joc neterminat apare primul, cu „Continuă”.
+3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac, culcată, o carte uitată (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Un joc neterminat apare primul, cu „Continuă”.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Ultima alegere rămâne, deci se pornește dintr-o atingere.
 5. **Masa.**
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
@@ -235,7 +235,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 - **Pe masă**, privită de sus, stau numai lucruri care arată bine așa: pahare, o pipă, iar pe ecranele late o tablă cu slănină și o pâine. Dacă atingi paharele, se ciocnește și cineva zice „noroc” pe limba lui. La un pumn în masă, tremură și ele.
 - **Pe margini**, văzute din față: la Pauză și la sfârșitul rundei, colțul ferestrei poartă pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui uica Pătru sau a lui Áron. Pisica stă pe Recorduri, cu coada peste margine, tăblița pe indicii, sticla cu pahare pe o partidă câștigată, cu cana pe una pierdută, iar la sfârșitul nunții atârnă un ștergar.
-- **Pe ladă** doarme pisica. Dacă o atingi, toarce. Pe ecranele late mai sunt sticla, cana și un șirag de ardei.
+- **Pe ladă** doarme pisica. Dacă o atingi, toarce. Pe ecranele late mai sunt sticla și cana.
 - Sunt numai de decor: nu acoperă nimic, nu dau nicio informație și dispar când nu e loc de ele.
 
 ### Împărțitul
@@ -251,7 +251,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 - Tu jos, ceilalți în jur. Portretele au 64 până la 96 px pe telefon, cu numele, numărul de cărți și boabele sau scorul.
 - În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
 - Atingi o carte ca să o dai. Pe ecrane mici, prima atingere o ridică, a doua o joacă. Se poate schimba în Setări.
-- Tromful, licitația și scorul se văd tot timpul. Scorul e pe tăblița cu cretă.
+- Tromful, licitația și scorul se văd tot timpul. Scorul, tromful și butonul de pauză (o clepsidră) sunt scânduri de nuc.
 - Masa verticală pe ecrane înalte, cea orizontală pe ecrane late. Ștergarul rămâne vizibil la orice proporție.
 - Lampa stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.
 - Viteza: Tihnit, Normal, Iute.
@@ -312,8 +312,10 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 ## 8. Înfățișare și sunet
 
 - Gravură colorată de secol XIX: ivoriu, roșu de cusătură, verde de ghindă, ocru, maro, contur aproape negru.
-- Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo.
-- Butoane ca plăcuțele ivorii ale lăzii. Dialogurile au chenar de cusătură.
+- Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo. În Setări, „Titluri cu litere vechi” pune la titluri și pe sertare fontul Arhaic Romanesc, care are numai majuscule; cifrele și semnele de pe cărți rămân cum sunt. Oprit implicit, menționat la Despre.
+- **Ferestrele** sunt foi de hârtie veche, ruptă. **Butoanele** sunt scânduri: stejar crestat, vopsite roșu pentru pasul principal, nuc în meniul lăzii, simple la masă. Opțiunile din Setări rămân simple, ca să se citească ușor.
+- **Lada** stă într-o cameră de casă țărănească, cu titlul scris pe grindă, blide și ștergare pe perete și meniul pe podeaua de lut. Ușa din colț duce la copertă.
+- Iconițele stau lângă cuvinte, numai în meniul lăzii, la Pauză și la rezultat.
 - O singură înfățișare, caldă, ca seara la lampă. Fără temă deschisă sau închisă. `color-scheme` se pune explicit.
 - **Sunete de obiecte, nu tonuri electronice:** hârtie groasă pe lemn, masa de brad care răspunde, boabe, cretă, sertar. Sunt fișiere în `sounds/`, calculate toate de `tools/make_sounds.py`, deci fără licențe străine. Fiecare are până la patru variante. Amestecatul e cel de mână, nu cel de cazinou. Se pot înlocui oricând cu înregistrări adevărate, sub același nume.
 - **Trei feluri de a da cartea:** pusă, trântită (tai cu tromf sau cu șeptar) și **cu pumnul în masă**. Pumnul vine când tai o mână cu as sau zece, când dai ultima carte la Șeptic american, la „foc”, la închiderea pachetului, la „Minți!” și la prima bătaie de la Popa prostu'. Cărțile, portretele și lampa sar puțin, iar telefoanele care pot vibrează scurt.

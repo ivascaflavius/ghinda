@@ -37,4 +37,7 @@ export const prop = (name, cls = '') => h('img', { class: `prop ${name} ${cls}`,
 // Standing on something, with its shadow.
 export const stands = (name, onclick) => { const img = prop(name); img.onclick = onclick ?? null; return h('span', { class: `stands ${name}` }, img); };
 
+// A little picture before the words on a button.
+export const signed = (name, label) => [h('img', { class: 'sign-of', src: `images/icons/${name}.webp`, alt: '', draggable: 'false' }), label];
+
 export const corn = () => h('img', { class: 'corn', src: 'images/things/bob.webp', alt: T.corn, draggable: 'false' });

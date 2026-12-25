@@ -414,6 +414,7 @@ export const ro = {
   setting: {
     speed: 'Viteza',
     speeds: { tihnit: 'Tihnit', normal: 'Normal', iute: 'Iute' },
+    old: 'Titluri cu litere vechi',
     ritual: 'Pachetul se taie și se împarte',
     chatter: 'Vorbă',
     chatters: { tace: 'Tace', molcom: 'Molcom', slobod: 'Slobod la gură' },
@@ -437,6 +438,8 @@ export const ro = {
   source: 'Codul sursă',
   privacy: 'Partida și setările rămân doar pe dispozitivul tău. Nu există conturi, reclame sau urmărire.',
   credits: 'Cărțile urmează modelul tradițional cu Wilhelm Tell, din secolul XIX. Imaginile sunt generate cu AI, alese de Flavius. Fonturi: Abril Fatface și Alegreya Sans, sub licența OFL.',
+  oldFont: 'Literele vechi: Arhaic Romanesc, un font gratuit făcut de Liviu (Zamolxis) în 2004, după scrierea veche românească. Se pornesc din Setări.',
+  oldFontLink: 'Arhaic Romanesc pe dafont.com',
   license: 'Gratuit și open source, sub licența MIT.',
   version: (v) => `Versiunea ${v}`,
 

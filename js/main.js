@@ -6,7 +6,7 @@ import { T, language } from './text.js';
 import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { backImage, button, cardFace, corn, h, link, prop, stands, suitImage } from './dom.js';
+import { backImage, button, cardFace, corn, h, link, prop, signed, stands } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
@@ -190,10 +190,10 @@ const screens = {
     part('row foot', button(T.origin.other, () => { settle('other'); go('chest'); }, 'plaque'))),
 
   chest: () => [
-    h('button', { type: 'button', class: 'home', 'aria-label': T.chest.cover, title: T.chest.cover, onclick: () => go('cover') }, suitImage('ghinda')),
+    h('button', { type: 'button', class: 'home', 'aria-label': T.chest.cover, title: T.chest.cover, onclick: () => go('cover') }, h('img', { src: 'images/icons/usa.webp', alt: '', width: 105, height: 132 })),
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
-      stands('sticla'), stands('cana'), prop('ardei'),
+      stands('sticla'), stands('cana'),
       stands('pisica', (e) => { playSound('purr'); e.target.classList.remove('stirs'); void e.target.offsetWidth; e.target.classList.add('stirs'); }),
       // Somebody forgot a card up there.
       h('button', { type: 'button', class: 'forgotten', 'aria-label': T.chest.popa, onclick: () => { playSound('card'); choose('popa'); go('setup'); } }, h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
@@ -205,11 +205,12 @@ const screens = {
           going && h('small', { class: 'going' }, T.chest.going));
       })),
       h('img', { class: 'feet', src: 'images/chest/picioare.webp', alt: '', width: 1000, height: 132 })),
-    part('row',
-      button(T.map.title, () => go('map'), 'plaque'),
-      button(T.records.title, () => { problem = null; open('records'); }, 'quiet light'),
-      button(T.help, () => openHelp(chosen), 'quiet light'),
-      button(T.settings, () => open('settings'), 'quiet light')),
+    part('places-to-go', [
+      ['harta', T.map.title, () => go('map')],
+      ['raboj', T.records.title, () => { problem = null; open('records'); }],
+      ['carte', T.help, () => openHelp(chosen)],
+      ['cheie', T.settings, () => open('settings')],
+    ].map(([sign, label, act]) => button(signed(sign, label), act, 'walnut plain'))),
   ],
 
   map: () => part('paper wide',
@@ -298,7 +299,7 @@ const screens = {
         !party && h('p', { class: 'soft' }, (({ won, played }) => T.end.record(won, played, T.setup.levels[ending.level]))(getRecord(chosen, ending.level)))),
       party
         ? part('row foot', button(T.wedding.leave, () => go('map'), 'quiet'), button(done ? T.wedding.again : T.wedding.go, () => (done ? go('nunta') : weddingGame()), 'red'))
-        : part('row foot', button(T.end.home, () => go('chest'), 'quiet'), button(T.end.again, newGame, 'red'))));
+        : part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'quiet'), button(signed('carti', T.end.again), newGame, 'red'))));
   },
 };
 let houseOpen = false;
@@ -325,10 +326,10 @@ const dialogs = {
   pause: () => ({
     title: T.paused,
     body: [
-      button(T.help, () => openHelp(chosen), 'plaque'), button(T.settings, () => over('settings'), 'plaque'), mute(),
+      button(signed('carte', T.help), () => openHelp(chosen), 'plaque'), button(signed('cheie', T.settings), () => over('settings'), 'plaque'), mute(),
       h('p', { class: 'soft' }, T.leaveNote, ' ', T.deal_no(game.state.seed), ' ', atWedding() && T.wedding.game(Progress.getWedding().at + 1)),
     ],
-    end: [button(T.leave, () => leaveTable(atWedding() ? 'map' : 'chest'), 'quiet'), button(T.resume, () => open(null), 'red')],
+    end: [button(signed('usa', T.leave), () => leaveTable(atWedding() ? 'map' : 'chest'), 'quiet'), button(T.resume, () => open(null), 'red')],
   }),
   settings: () => {
     const s = getSettings();
@@ -338,6 +339,7 @@ const dialogs = {
       title: T.settings,
       body: [
         choices(T.setting.speed, T.setting.speeds, s.speed, (id) => set({ speed: id })),
+        bool(T.setting.old, 'old'),
         bool(T.setting.ritual, 'ritual'),
         choices(T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
         bool(T.setting.signs, 'signs', signsOn()),
@@ -442,7 +444,7 @@ const dialogs = {
   }),
   about: () => ({
     title: T.about,
-    body: [h('p', {}, T.author), link(T.profile, PROFILE), link(T.source, REPOSITORY), h('p', {}, T.privacy), h('p', {}, T.credits), h('p', {}, T.license), h('p', { class: 'soft' }, T.version(APP_VERSION))],
+    body: [h('p', {}, T.author), link(T.profile, PROFILE), link(T.source, REPOSITORY), h('p', {}, T.privacy), h('p', {}, T.credits), h('p', {}, T.oldFont), link(T.oldFontLink, 'https://www.dafont.com/arhaic-romanesc.font'), h('p', {}, T.license), h('p', { class: 'soft' }, T.version(APP_VERSION))],
   }),
   install: () => ({ title: T.install, body: [h('p', {}, T.installApple)] }),
   tabs: () => ({ title: T.update, body: [h('p', {}, T.otherTab)] }),
@@ -488,6 +490,7 @@ function render(fresh = false) {
     dress();
     if (seen === screen && app.querySelector('.scroll')) app.querySelector('.scroll').scrollTop = kept;
   }
+  document.documentElement.classList.toggle('old', getSettings().old);
   app.inert = !!dialog;
   if (dialog) {
     // The same dialog drawn again, after a choice: stay where the reader was.
