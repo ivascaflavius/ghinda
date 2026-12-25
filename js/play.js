@@ -48,7 +48,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
     onToast: () => toast(),
   });
 
-  // The bottle or the mug was tapped.
+  // The glasses were tapped.
   function toast() {
     if (paused) return;
     playSound('clink');

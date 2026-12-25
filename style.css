@@ -159,52 +159,50 @@ details .choices { margin-bottom: 12px; }
 
 /* Things left lying about. They stand behind the edge, so it hides their feet. */
 .prop { position: absolute; width: auto; height: auto; pointer-events: none; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .5)); }
-.frame .palarie-paie, .frame .palarie-neagra { width: 138px; left: 4px; top: -58px; transform: rotate(-13deg); }
-.frame .raboj { height: 104px; right: 26px; top: -70px; transform: rotate(6deg); }
+.frame .palarie-paie, .frame .palarie-neagra { width: 138px; left: 2px; top: -36px; transform: rotate(-11deg); }
+.frame .raboj { height: 104px; left: 30px; top: -72px; transform: rotate(-6deg); }
 .frame .tablita { height: 98px; right: 18px; top: -66px; }
-.frame .sticla { height: 94px; right: 84px; top: -82px; }
-.frame .cana { height: 60px; right: 16px; top: -48px; }
+.frame .pisica-spate { height: 104px; right: 16px; top: -84px; }
+.frame .sticla { height: 94px; right: 96px; top: -82px; }
+.frame .cana { height: 60px; right: 22px; top: -48px; }
+.frame .pahare { height: 62px; right: 18px; top: -50px; }
+.frame .stergar { height: 84px; left: 16px; top: -9px; }
+.frame.feast h2 { padding: 0 48px; }
 .frame.bare .prop { display: none; }
-/* With room beside it, the hat hangs right on the corner. */
-@media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 158px; left: -64px; top: -58px; transform: rotate(-24deg); } }
+/* With room beside it, the corner goes into the hat like a head. */
+@media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 160px; left: -70px; top: -30px; transform: rotate(-24deg); transform-origin: 44% 31%; } }
 .furniture > .prop { bottom: calc(100% - 9px); }
-.furniture > .sticla { left: 3%; height: min(calc(var(--dw) * .44), 76px); }
-.furniture > .cana { left: calc(3% + min(var(--dw) * .24, 42px)); height: min(calc(var(--dw) * .27), 48px); bottom: calc(100% - 12px); }
+.furniture > .pisica { left: 1%; height: min(calc(var(--dw) * .3), 78px); pointer-events: auto; cursor: pointer; transform-origin: 40% 100%; }
+.pisica.stirs { animation: breathe .85s ease-in-out 3; }
+@keyframes breathe { 50% { transform: scale(1.02, 1.045); } }
+.furniture > .sticla, .furniture > .cana, .furniture > .ardei { display: none; }
+@media (min-width: 640px) {
+  .furniture > .sticla, .furniture > .cana { display: block; }
+  .furniture > .sticla { left: 21%; height: 76px; }
+  .furniture > .cana { left: calc(21% + 42px); height: 48px; bottom: calc(100% - 12px); }
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 1/1) { .furniture > .ardei { display: block; position: fixed; right: 9vw; top: -14px; bottom: auto; height: 34dvh; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) { .furniture > .prop { display: none; } }
 
 .props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 46px); }
 .props .prop { pointer-events: auto; cursor: pointer; }
-.props .sticla { height: 13dvh; right: 10px; bottom: var(--up); }
-.props .cana { height: 8dvh; left: 10px; bottom: calc(var(--up) + 26px); }
-.props .boabe, .props.packed .cana { display: none; }
+.props .pahare { height: 8.5dvh; right: 10px; bottom: calc(var(--up) + 8px); }
+.props .pipa { height: 9dvh; left: 12px; bottom: calc(var(--up) + 34px); transform: rotate(38deg); }
+.props .slanina, .props .paine, .props.packed .pipa { display: none; }
 .middle, .mine-side { pointer-events: none; }
 .panel, .held { pointer-events: auto; }
 .middle > .stock { pointer-events: auto; }
 @media (min-aspect-ratio: 1/1) {
-  .props .sticla { height: 30dvh; right: 3.2vw; bottom: 3dvh; }
-  .props .cana, .props.packed .cana { display: block; height: 18dvh; left: auto; right: calc(3.2vw + 15dvh); bottom: 2dvh; }
+  .props .pipa { display: none; }
+  .props .pahare { height: 17dvh; right: 3.4vw; bottom: 6dvh; }
 }
-@media (min-aspect-ratio: 1/1) and (max-width: 999px) { .props .cana, .props.packed .cana { display: none; } }
-@media (min-aspect-ratio: 1/1) and (max-width: 700px) { .props .sticla { display: none; } }
+@media (min-aspect-ratio: 1/1) and (max-width: 700px) { .props .pahare { display: none; } }
 @media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
-  .props .sticla { height: 23dvh; right: auto; left: 5vw; bottom: 6dvh; }
-  .props .cana, .props.packed .cana { height: 14dvh; right: auto; left: calc(5vw + 12dvh); bottom: 5dvh; }
-  .props .boabe { display: block; height: 6dvh; left: calc(5vw + 5dvh); bottom: 2.5dvh; }
+  .mine-side .dealer.mine { left: 11vw; }
+  .props .slanina { display: block; height: 19dvh; left: 3.6vw; bottom: 5dvh; }
+  .props .pahare { height: 11dvh; right: auto; left: 4vw; bottom: 27dvh; }
 }
-@keyframes rise { from { transform: translateY(26px); opacity: 0; } }
-.volume { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 12px; text-align: left; }
-.volume input { width: 100%; height: 44px; margin: 0; accent-color: var(--red); touch-action: pan-y; }
-.prose { display: flex; flex-direction: column; gap: 8px; text-align: left; }
-.prose h3 { font-size: 1.25rem; margin-top: 8px; color: var(--red); }
-.samples { display: flex; gap: 5px; }
-.samples .card { width: min(calc((100% - 25px) / 6), 80px); }
-table { border-collapse: collapse; width: 100%; font-size: 1.125rem; }
-th { font-weight: 400; }
-tbody th { text-align: left; }
-td, th { padding: 5px 8px; border-bottom: 1px solid var(--line); }
-td { font-weight: 700; font-variant-numeric: tabular-nums; }
-.strong td { color: var(--red); font-size: 1.35rem; }
-.chalk th, .chalk td { background: var(--slate); color: var(--chalk); font-size: 1.35rem; border: 0; }
+@media (min-width: 1500px) and (min-height: 620px) and (min-aspect-ratio: 1/1) { .props .paine { display: block; height: 15dvh; right: 15vw; bottom: 5dvh; } }
 
 /* A card */
 .card { position: relative; container-type: inline-size; aspect-ratio: 320 / 520; border-radius: 6.5%; overflow: hidden; background: var(--paper); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 4px 8px rgb(0 0 0 / .28); padding: 0; border: 0; border-radius: 6% / 3.7%; }

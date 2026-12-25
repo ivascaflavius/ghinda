@@ -59,12 +59,10 @@ def things():
     found.sort(key=lambda s: (s[0].start > 460, s[1].start))
     for name, spot in zip(['boabe', 'cana', 'sticla', 'lampa', 'tablita', 'raboj'], found):
         one = img.crop((spot[1].start, spot[0].start, spot[1].stop, spot[0].stop))
-        heap = one
-        one = one.copy()
-        one.thumbnail((300, 340), Image.LANCZOS)
-        save(one, f'things/{name}')
-        one = heap
-        if name == 'boabe':  # a single one, from the bottom of the heap
+        if name != 'boabe':
+            one.thumbnail((300, 340), Image.LANCZOS)
+            save(one, f'things/{name}')
+        else:  # a single one, from the bottom of the heap
             x0, y0, x1, y1 = KERNEL
             kernel = one.crop((round(x0 * one.width), round(y0 * one.height), round(x1 * one.width), round(y1 * one.height)))
             # Without the tips of its neighbours.
@@ -76,10 +74,30 @@ def things():
             save(kernel.crop(kernel.getbbox()), 'things/bob', 86)
 
 
+def more_things():
+    img = Image.open(ART / 'things-2.webp').convert('RGBA')
+    labels, _ = ndimage.label(ndimage.binary_dilation(np.array(img)[:, :, 3] > 40, iterations=5))
+    found = [(s, i + 1) for i, s in enumerate(ndimage.find_objects(labels)) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 8000]
+    assert len(found) == 8, len(found)
+    found.sort(key=lambda f: (f[0][0].start > 750, f[0][1].start))
+    for name, (spot, label) in zip(['pisica', 'pisica-spate', 'pahare', 'slanina', 'paine', 'pipa', 'stergar', 'ardei'], found):
+        pixels = np.array(img)[spot]
+        pixels[labels[spot] != label] = 0  # nothing of its neighbours
+        one = Image.fromarray(pixels, 'RGBA')
+        one.thumbnail((340, 380), Image.LANCZOS)
+        save(one, f'things/{name}')
+
+
 # The hole for the head, on the picture cut at 480, 60 and drawn 810 wide.
 HATS = {
     'palarie-paie': ('vasile', [(205, 345), (222, 300), (240, 270), (270, 250), (310, 237), (375, 230), (440, 233), (490, 243), (530, 258), (560, 285), (580, 305), (605, 345), (622, 375), (622, 420), (600, 482), (590, 525), (225, 525), (222, 480), (200, 430), (193, 380)]),
     'palarie-neagra': ('aron', [(196, 352), (213, 328), (225, 305), (242, 290), (300, 280), (375, 275), (450, 270), (510, 268), (545, 272), (572, 290), (602, 325), (624, 345), (636, 375), (645, 410), (640, 470), (590, 525), (240, 525), (218, 480), (198, 430), (192, 385)]),
+}
+
+# The lower edge of what's nearest to us: the crown and the lip of the brim.
+LIPS = {
+    'palarie-paie': [(30, 352), (60, 330), (100, 300), (160, 268), (222, 248), (300, 235), (375, 230), (450, 233), (530, 247), (600, 266), (670, 292), (730, 320), (782, 348)],
+    'palarie-neagra': [(55, 338), (90, 312), (140, 295), (225, 291), (300, 282), (375, 277), (450, 272), (510, 269), (575, 271), (640, 279), (700, 293), (735, 306), (765, 320)],
 }
 
 
@@ -91,16 +109,25 @@ def hats():
         inside = Image.new('L', img.size)
         ImageDraw.Draw(inside).polygon(spots, fill=255)
         inside = inside.filter(ImageFilter.GaussianBlur(2))
+        # One layer goes behind the paper's corner, with the dark inside, and one
+        # in front of it, so the hat sits on the corner as on a head.
         dark = Image.new('RGBA', img.size, (38, 23, 12, 255))
+        lip = [(x * 4 / 3, y * 4 / 3) for x, y in LIPS[name]]
+        near = Image.new('L', img.size)
+        ImageDraw.Draw(near).polygon([(0, 0), (0, lip[0][1]), *lip, (img.width, lip[-1][1]), (img.width, 0)], fill=255)
+        front = Image.composite(img, Image.new('RGBA', img.size), near.filter(ImageFilter.GaussianBlur(1)))
         img = Image.composite(dark, img, inside)
         # Nothing of the shoulders below the brim.
         low = 655 if person == 'vasile' else 560
-        alpha = np.array(img)
-        alpha[low:, :, 3] = 0
-        img = Image.fromarray(alpha, 'RGBA')
-        img = img.crop(img.getbbox())
-        img.thumbnail((420, 420), Image.LANCZOS)
-        save(img, f'things/{name}')
+        box = None
+        for layer, suffix in ((img, ''), (front, '-fata')):
+            pixels = np.array(layer)
+            pixels[low:, :, 3] = 0
+            layer = Image.fromarray(pixels, 'RGBA')
+            box = box or layer.getbbox()
+            layer = layer.crop(box)
+            layer.thumbnail((420, 420), Image.LANCZOS)
+            save(layer, f'things/{name}{suffix}')
 
 
 def chest():
@@ -183,6 +210,7 @@ if __name__ == '__main__':
     tables()
     share(cover())
     things()
+    more_things()
     hats()
     chest()
     places()

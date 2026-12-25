@@ -192,7 +192,8 @@ const screens = {
   chest: () => [
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
-      prop('sticla'), prop('cana'),
+      prop('sticla'), prop('cana'), prop('ardei'),
+      h('img', { class: 'prop pisica', src: 'images/things/pisica.webp', alt: '', draggable: 'false', onclick: (e) => { playSound('purr'); e.target.classList.remove('stirs'); void e.target.offsetWidth; e.target.classList.add('stirs'); } }),
       // Somebody forgot a card up there.
       h('button', { type: 'button', class: 'forgotten', 'aria-label': T.chest.popa, onclick: () => { playSound('card'); choose('popa'); go('setup'); } }, h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
       part('drawers', DRAWERS.map((id, i) => {
@@ -281,7 +282,7 @@ const screens = {
     const { party } = ending;
     const now = party && Progress.getWedding();
     const done = party && now.at >= ORDER.length;
-    return part('frame for-end', LEFT.end.map((name) => prop(name)), part('paper',
+    return framed(`for-end${done ? ' feast' : ''}`, done ? 'feast' : ending.won ? 'won' : 'lost', part('paper',
       h('h2', {}, done ? T.wedding.done(now.won) : ending.title),
       part('scroll',
         done && h('p', { class: 'label' }, T.wedding.result(now.won)),
@@ -491,7 +492,7 @@ function render(fresh = false) {
     // The same dialog drawn again, after a choice: stay where the reader was.
     const place = dialog === shown && !fresh ? overlay.querySelector('.scroll').scrollTop : 0;
     const { title, body = [], end = [button(T.close, () => open(null), 'red')] } = dialogs[dialog]();
-    overlay.replaceChildren(h('div', { class: 'backdrop' }, h('div', { class: `frame for-${dialog}${dialog === shown ? ' steady' : ''}` }, leftOn(dialog).map((name) => prop(name)), h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    overlay.replaceChildren(h('div', { class: 'backdrop' }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('h2', {}, title), h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
     overlay.querySelector('.scroll').scrollTop = place;
   } else overlay.replaceChildren();
@@ -511,10 +512,17 @@ function render(fresh = false) {
 }
 
 // What somebody left on the edge of a dialog, or of the result.
-const LEFT = { about: ['palarie-neagra'], records: ['raboj'], hint: ['tablita'], end: ['sticla', 'cana'] };
+const LEFT = { about: ['palarie-neagra'], records: ['raboj', 'pisica-spate'], hint: ['tablita'], won: ['sticla', 'pahare'], lost: ['sticla', 'cana'], feast: ['sticla', 'pahare', 'stergar'] };
+// These come over the edge too: a brim, a tail, a towel.
+const OVER = { 'palarie-paie': 'palarie-paie-fata', 'palarie-neagra': 'palarie-neagra-fata', 'pisica-spate': 'pisica-spate', stergar: 'stergar' };
 // At the table it's the hat of somebody who's playing.
 const HATS = { vasile: 'palarie-paie', patru: 'palarie-neagra', aron: 'palarie-neagra' };
 const leftOn = (id) => (['pause', 'round'].includes(id) ? [HATS[game.people.find((person) => HATS[person])]].filter(Boolean) : LEFT[id] ?? []);
+function framed(cls, what, paper) {
+  const names = leftOn(what);
+  return h('div', { class: `frame ${cls}` }, names.filter((name) => OVER[name] !== name).map((name) => prop(name)), paper,
+    names.filter((name) => OVER[name]).map((name) => prop(OVER[name], name)));
+}
 // Only where there's room above the edge.
 function makeRoom() {
   document.querySelectorAll('.frame').forEach((frame) => frame.classList.toggle('bare', frame.getBoundingClientRect().top < 86));

@@ -55,10 +55,10 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     part('mine-side', panel, strip, status, hand, mine, myPack),
     h('img', { class: 'lamp', src: 'images/things/lampa.webp', alt: '', width: 139, height: 340 }));
 
-  // What people have beside them. A bottle or a mug can be raised.
-  const drinks = [prop('sticla'), prop('cana')];
-  drinks.forEach((drink) => { drink.onclick = onToast; });
-  el.prepend(part(`props${kind.pile ? ' packed' : ''}`, ...drinks, prop('boabe')));
+  // What people have beside them. The glasses can be raised.
+  const glasses = prop('pahare');
+  glasses.onclick = onToast;
+  el.prepend(part(`props${kind.pile ? ' packed' : ''}`, glasses, prop('pipa'), prop('slanina'), prop('paine')));
 
   let lifted = null;
 

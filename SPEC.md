@@ -233,9 +233,9 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 ### Lucruri uitate prin jur
 
-- Pe masă stau o sticlă de pălincă și o cană, iar pe ecranele late și un pumn de boabe. Dacă le atingi, se ciocnește și cineva zice „noroc” pe limba lui. La un pumn în masă, tremură și ele.
-- La Pauză și la sfârșitul rundei, pe colțul ferestrei e pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui uica Pătru sau a lui Áron.
-- Tăblița stă pe indicii, răbojul pe Recorduri, sticla și cana pe rezultat și pe capacul lăzii.
+- **Pe masă**, privită de sus, stau numai lucruri care arată bine așa: pahare, o pipă, iar pe ecranele late o tablă cu slănină și o pâine. Dacă atingi paharele, se ciocnește și cineva zice „noroc” pe limba lui. La un pumn în masă, tremură și ele.
+- **Pe margini**, văzute din față: la Pauză și la sfârșitul rundei, colțul ferestrei poartă pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui uica Pătru sau a lui Áron. Pisica stă pe Recorduri, cu coada peste margine, tăblița pe indicii, sticla cu pahare pe o partidă câștigată, cu cana pe una pierdută, iar la sfârșitul nunții atârnă un ștergar.
+- **Pe ladă** doarme pisica. Dacă o atingi, toarce. Pe ecranele late mai sunt sticla, cana și un șirag de ardei.
 - Sunt numai de decor: nu acoperă nimic, nu dau nicio informație și dispar când nu e loc de ele.
 
 ### Împărțitul

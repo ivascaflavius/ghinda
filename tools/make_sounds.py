@@ -232,6 +232,17 @@ def clink():
     return x
 
 
+def purr():
+    """A cat, in and out: little pulses in the throat, 26 a second."""
+    x = silence(2.6)
+    at = 0.0
+    while at < 2.5:
+        breath = 0.35 + 0.65 * abs(np.sin(np.pi * at / 1.25))
+        put(x, lowpass(tick(near(0.013, 0.1), 70, 700), 520), at, breath * near(1, 0.15))
+        at += near(0.0385 if at % 2.5 < 1.25 else 0.043, 0.04)
+    return x * np.minimum(1, np.minimum(np.arange(len(x)) / 4000, np.arange(len(x))[::-1] / 9000))
+
+
 def no():
     x = silence(0.35)
     put(x, lowpass(wood(0.7, 7, 0.2), 420), 0)
@@ -436,7 +447,7 @@ def trimmed(x):
 # How loud each is, and how many different ones there are.
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
-    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.16, 2), no: (0.3, 1), clink: (0.3, 2),
+    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.16, 2), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1),
 }
 STRUMS = {
     'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),
