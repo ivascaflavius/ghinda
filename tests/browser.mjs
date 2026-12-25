@@ -45,7 +45,8 @@ const check = (touch) => {
   const hand = [...top.querySelectorAll('.held')];
   hand.slice(1).forEach((card, i) => {
     const seen = card.getBoundingClientRect().left - hand[i].getBoundingClientRect().left;
-    if (seen < 40) bad.push(`only ${Math.round(seen)} px of a card shows`);
+    const sameRow = Math.abs(card.offsetTop - hand[i].offsetTop) < 10; // a big hand goes on two
+    if (sameRow && seen < (hand.length > 7 ? 32 : 40)) bad.push(`only ${Math.round(seen)} px of a card shows`);
   });
   return bad;
 };

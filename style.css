@@ -338,6 +338,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
   .of-minti .hand:empty, .of-douazecisiunu .hand:empty { min-height: 34px; }
   .three .left, .three .right { margin-top: 44px; }
   .deck.by-me { --dx: 15vw; --dy: 0px; }
+  .dealer.mine { top: auto; bottom: 26px; }
   .sight { width: 56%; margin: 0 auto; }
 }
 
