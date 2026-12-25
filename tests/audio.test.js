@@ -1,16 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { beat } from '../js/audio.js';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { EFFECTS, TUNES, levels } from '../js/audio.js';
 
-test('the music stays gentle, in range, and never stops for long', () => {
-  for (const [name, tense] of [['masa', false], ['nunta', false], ['masa', true], ['nunta', true]]) {
-    let quiet = 0;
-    for (let n = 0; n < 700; n++) {
-      const notes = beat(n, name, tense);
-      quiet = notes.length ? 0 : quiet + 1;
-      assert.ok(quiet < 4, `${name} silent at ${n}`);
-      assert.ok(notes.reduce((sum, { gain }) => sum + gain, 0) <= 0.5);
-      for (const { freq } of notes) assert.ok(freq > 60 && freq < 1200, `${name} ${freq}`);
-    }
+const files = [...Object.entries(EFFECTS).flatMap(([name, n]) => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`)), ...Object.values(TUNES), 'soba', 'ceas'];
+
+test('every sound has its file, and no file is left over', () => {
+  files.forEach((f) => assert.ok(existsSync(`sounds/${f}.mp3`), f));
+  assert.equal(readdirSync('sounds').length, files.length);
+  assert.ok(files.reduce((sum, f) => sum + statSync(`sounds/${f}.mp3`).size, 0) < 2.5e6);
+});
+test('whatever the game asks for exists', () => {
+  const code = ['js/play.js', 'js/main.js', ...readdirSync('js/kinds').map((f) => `js/kinds/${f}`)].map((f) => readFileSync(f, 'utf8')).join('\n');
+
+  for (const line of code.split('\n').filter((l) => /playSound\(|sound: /.test(l))) {
+    for (const [, name] of line.matchAll(/(?:playSound\(|sound: )'([a-z]+)'/g)) assert.ok(EFFECTS[name], name);
   }
+
+});
+test('when it is tense the music steps back and the clock is heard', () => {
+  const [calm, tense] = [levels(false), levels(true)];
+  assert.ok(tense.tune < calm.tune / 3 && tense.ceas > 0.4 && !calm.ceas);
 });

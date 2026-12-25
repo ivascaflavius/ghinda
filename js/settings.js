@@ -5,7 +5,7 @@
 const PREFIX = 'ghinda.';
 const DEFAULTS = {
   sound: 80, music: 35, muted: false,
-  speed: 'normal', chatter: 'molcom',
+  speed: 'normal', ritual: true, chatter: 'molcom',
   signs: null, // null: decided by the size of the screen
   taps: null,
   points: true, hints: true, seen: [],

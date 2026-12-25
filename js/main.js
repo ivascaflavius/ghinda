@@ -335,6 +335,7 @@ const dialogs = {
       title: T.settings,
       body: [
         choices(T.setting.speed, T.setting.speeds, s.speed, (id) => set({ speed: id })),
+        bool(T.setting.ritual, 'ritual'),
         choices(T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
         bool(T.setting.signs, 'signs', signsOn()),
         choices(T.setting.tap, T.setting.taps, tapsNow(), (id) => set({ taps: id })),

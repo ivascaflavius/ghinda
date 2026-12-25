@@ -15,6 +15,7 @@ export default {
   chooseMove,
   solo: true,
   deck: DECK_32,
+  packets: [3, 2], // how many cards at a time
   main: ['players', 'target'],
   house: ['drawUntil', 'aceSkips'],
   short: { target: 5 },

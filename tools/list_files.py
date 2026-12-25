@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LATER = set()
 
 files = ['./', 'index.html', 'style.css', 'manifest.webmanifest']
-for folder in ('fonts', 'icons', 'images', 'js'):
+for folder in ('fonts', 'icons', 'images', 'js', 'sounds'):
     files += sorted(str(p.relative_to(ROOT)) for p in (ROOT / folder).rglob('*') if p.is_file() and p.suffix != '.txt')
 lines = ''.join(f"  '{f}',\n" for f in files if f not in LATER)
 sw = ROOT / 'sw.js'

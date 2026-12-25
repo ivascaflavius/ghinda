@@ -3,7 +3,8 @@
 // the screen, the clock or Math.random().
 
 import { DECK_32, rankOf } from '../deck.js';
-import { createRandom, mixSeed, shuffle } from '../random.js';
+import { createRandom } from '../random.js';
+import { pack } from './pack.js';
 
 export const OPTIONS = { players: [2, 4], target: [3, 1, 5] };
 export const DEFAULTS = { players: 2, target: 3 };
@@ -16,7 +17,7 @@ export const cuts = (card, trick) => !trick.length || rankOf(card) === '7' || ra
 
 function deal(state) {
   const { players } = state.options;
-  const cards = shuffle(DECK_32, createRandom(mixSeed(state.seed, state.dealNo)));
+  const cards = pack(DECK_32, state);
   return {
     ...state,
     phase: 'play',
@@ -31,9 +32,12 @@ function deal(state) {
   };
 }
 
+// The same deal again, now that the pack was cut.
+export const cut = (state, at) => deal({ ...state, cut: at });
+
 export function create(options = {}, seed = 1) {
   const all = { ...DEFAULTS, ...options };
-  return deal({ game: 'septic', options: all, seed: seed >>> 0, dealNo: 0, dealer: Math.floor(createRandom(seed)() * all.players), score: [0, 0], winner: null });
+  return deal({ game: 'septic', options: all, seed: seed >>> 0, dealNo: 0, cut: null, dealer: Math.floor(createRandom(seed)() * all.players), score: [0, 0], winner: null });
 }
 
 // The last card that matched the first one, or a seven, takes the lot.
@@ -74,7 +78,7 @@ export function apply(state, move) {
   if (!legal) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
   if (move.type === 'next') {
     if (state.winner !== null) return { ...state, phase: 'over' };
-    return deal({ ...state, dealNo: state.dealNo + 1, dealer: (state.dealer + 1) % state.options.players });
+    return deal({ ...state, dealNo: state.dealNo + 1, cut: null, dealer: (state.dealer + 1) % state.options.players });
   }
   if (move.type === 'stop') return take(state);
   const seat = state.turn;

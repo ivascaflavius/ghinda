@@ -3,7 +3,8 @@
 // or Math.random(). Seats go round 0 (you), 1, 2 (your partner), 3.
 
 import { DECK_24, POINTS, cardOf, pointsOf, rankOf, strengthOf, suitOf } from '../deck.js';
-import { createRandom, mixSeed, shuffle } from '../random.js';
+import { createRandom } from '../random.js';
+import { pack } from './pack.js';
 
 export const LEVEL = 33; // card points for one point of score
 export const OPTIONS = {
@@ -20,7 +21,7 @@ export const teamOf = (seat) => seat % 2;
 const next = (seat) => (seat + 1) % 4;
 
 function deal(state) {
-  const cards = shuffle(DECK_24, createRandom(mixSeed(state.seed, state.dealNo)));
+  const cards = pack(DECK_24, state);
   const hands = [[], [], [], []];
   // Three at a time, twice round, starting after the dealer.
   cards.forEach((card, i) => hands[(state.dealer + 1 + Math.floor(i / 3)) % 4].push(card));
@@ -42,9 +43,12 @@ function deal(state) {
   };
 }
 
+// The same deal again, now that the pack was cut.
+export const cut = (state, at) => deal({ ...state, cut: at });
+
 export function create(options = {}, seed = 1) {
   return deal({
-    game: 'cruce', options: { ...DEFAULTS, ...options }, seed: seed >>> 0, dealNo: 0,
+    game: 'cruce', options: { ...DEFAULTS, ...options }, seed: seed >>> 0, dealNo: 0, cut: null,
     dealer: Math.floor(createRandom(seed)() * 4), score: [0, 0], winner: null,
   });
 }
@@ -101,7 +105,7 @@ function applyBid(state, value) {
   const after = { ...state, bids, ...(value > state.bid ? { bid: value, bidder: seat } : {}) };
   if (seat !== state.dealer) return { ...after, turn: next(seat) };
   // The dealer speaks last.
-  if (after.bidder === null) return { ...deal({ ...after, dealNo: state.dealNo + 1, dealer: next(state.dealer) }), redealt: true };
+  if (after.bidder === null) return { ...deal({ ...after, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer) }), redealt: true };
   return { ...after, phase: 'play', seen: 6, turn: after.bidder, redealt: false };
 }
 
@@ -148,7 +152,7 @@ export function apply(state, move) {
   if (move.type === 'bid') return applyBid(state, move.value);
   if (move.type === 'card') return applyCard(state, move.card);
   if (state.winner !== null) return { ...state, phase: 'over' };
-  return deal({ ...state, dealNo: state.dealNo + 1, dealer: next(state.dealer), redealt: false });
+  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer), redealt: false });
 }
 
 // Everything somebody sitting at this place can see. The computer players get

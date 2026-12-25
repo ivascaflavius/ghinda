@@ -14,6 +14,7 @@ export default {
   Rules,
   chooseMove,
   deck: DECK_24,
+  packets: [3, 3], // how many cards at a time
   main: ['target'],
   house: [],
   short: { target: 3 }, // at the wedding

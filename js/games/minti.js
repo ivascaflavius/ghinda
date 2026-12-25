@@ -3,7 +3,8 @@
 // Nothing here knows about the screen, the clock or Math.random().
 
 import { DECK_32, RANKS, rankOf } from '../deck.js';
-import { createRandom, mixSeed, shuffle } from '../random.js';
+import { createRandom } from '../random.js';
+import { pack } from './pack.js';
 
 export const OPTIONS = { players: [4, 2, 3] };
 export const DEFAULTS = { players: 4 };
@@ -23,13 +24,16 @@ function draw(state) {
   return { ...state, phase: 'play', turn: next, claimer: next, card: state.stock[0], stock: state.stock.slice(1), claim: null, next: (next + 1) % players };
 }
 
+// The same deal again, now that the pack was cut.
+export const cut = (state, at) => draw({ ...state, next: state.dealer, stock: pack(DECK_32, { ...state, cut: at }), cut: at });
+
 export function create(options = {}, seed = 1) {
   const all = { ...DEFAULTS, ...options };
   const { players } = all;
   const first = Math.floor(createRandom(seed)() * players);
   return draw({
-    game: 'minti', options: all, seed: seed >>> 0, dealNo: 0, n: 0, dealer: first, next: first, winner: null, summary: null,
-    stock: shuffle(DECK_32, createRandom(mixSeed(seed, 0))), purse: new Array(players).fill(PURSE), score: new Array(players).fill(PURSE),
+    game: 'minti', options: all, seed: seed >>> 0, dealNo: 0, cut: null, n: 0, dealer: first, next: first, winner: null, summary: null,
+    stock: pack(DECK_32, { seed, dealNo: 0 }), purse: new Array(players).fill(PURSE), score: new Array(players).fill(PURSE),
     hands: Array.from({ length: players }, () => []),
     log: [], // every claim that's settled: { seat, rank, by, card, lied }; card and lied only if it was turned over
     drawn: Array.from({ length: players }, () => []), // what each has seen for themselves

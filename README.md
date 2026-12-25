@@ -52,6 +52,6 @@ Fiecare push pe `main` rulează testele și publică pe GitHub Pages. Trebuie ca
 
 ## Mulțumiri și licență
 
-O idee de [Flavius Ivașca](https://github.com/ivascaflavius), dezvoltată și construită cu ajutorul AI. Imaginile sunt generate cu AI, după modelul tradițional din secolul XIX. Fonturile Abril Fatface și Alegreya Sans sunt sub licența OFL, cu textele ei în `fonts/`.
+O idee de [Flavius Ivașca](https://github.com/ivascaflavius), dezvoltată și construită cu ajutorul AI. Imaginile sunt generate cu AI, după modelul tradițional din secolul XIX. Sunetele și muzica sunt originale, făcute cu `tools/make_sounds.py`. Fonturile Abril Fatface și Alegreya Sans sunt sub licența OFL, cu textele ei în `fonts/`.
 
 Codul e sub licența [MIT](LICENSE).

@@ -38,10 +38,12 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
     const purse = kind.solo && part('purse');
     const bubble = h('button', { type: 'button', class: 'bubble', hidden: true });
     const el = h('section', { class: `seat ${places[seat]}`, 'aria-label': names[seat] },
-      part('portrait', face, h('span', { class: 'dealer', title: T.table.deals, hidden: true }, suitImage('ghinda', T.table.deals)), tag),
+      part('portrait', face, h('span', { class: 'dealer', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack()), tag),
       part('who', h('p', { class: 'name' }, names[seat]), purse, backs), bubble);
     return { el, face, backs, tag, purse, bubble, timer: null };
   });
+  const myPack = h('span', { class: 'dealer mine', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack());
+  const deckEl = h('div', { class: 'deck', hidden: true, 'aria-hidden': 'true' }, h('div', { class: 'card half low' }, cardBack()), h('div', { class: 'card half high' }, cardBack()));
   const mine = h('span', { class: 'tag mine' });
 
   const el = part(`table${two ? ' two' : ''}${people.length === 3 ? ' three' : ''} of-${kind.id}`,
@@ -49,8 +51,8 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
       h('button', { type: 'button', class: 'icon', 'aria-label': T.table.pause, onclick: onPause }, h('span', { 'aria-hidden': 'true' })),
       part('slate', score, line), boxes),
     seats.map((s) => s?.el),
-    part('middle', trick, !two && stock, banner), two && stock,
-    part('mine-side', panel, strip, status, hand, mine),
+    part('middle', trick, deckEl, !two && stock, banner), two && stock,
+    part('mine-side', panel, strip, status, hand, mine, myPack),
     h('img', { class: 'lamp', src: 'images/things/lampa.webp', alt: '', width: 139, height: 340 }));
 
   let lifted = null;
@@ -68,6 +70,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
   }
 
   function showSeats(view) {
+    myPack.hidden = view.dealer !== 0;
     seats.forEach((seat, i) => {
       const said = kind.tag(view, i);
       const tag = seat?.tag ?? mine;
@@ -105,8 +108,8 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
     strip?.replaceChildren(...kind.strip(view).map(({ label, left }) => h('li', { class: left ? '' : 'gone' }, h('b', {}, label), h('span', {}, `×${left}`))));
   }
 
-  function showStock(view, busy) {
-    const now = kind.pile?.(view);
+  function showStock(view, busy, dealing) {
+    const now = !dealing && kind.pile?.(view);
     stock.hidden = !now;
     if (!now) return;
     const { count, up, closed } = now;
@@ -202,14 +205,16 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
   }
 
   // busy: something is still moving, or the trick is being looked at.
-  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0 } = {}) {
+  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, dealing = false } = {}) {
     showScore(view, showPoints);
+    if (dealing) boxes.replaceChildren();
     showSeats(view);
-    showStock(view, busy);
+    showStock(view, busy, dealing);
     showTrick(plays, view.trump, slam);
     showHand(view, { taps, busy });
     showPanel(view, busy);
     showStrip(view);
+    if (dealing) return; // the words are for whoever's dealing
     if (kind.live) status.textContent = !busy && (view.turn === 0 || view.phase === 'knock') && view.phase !== 'summary' ? kind.status(view) : '';
     else if (busy || !['bid', 'bet', 'play'].includes(view.phase)) status.textContent = '';
     else status.textContent = view.turn === 0 ? kind.status(view) : T.table.thinking(names[view.turn]);
@@ -256,10 +261,29 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
   }
 
   // A card, face down, from one place to the next.
-  function pass(from, to) {
-    const item = h('div', { class: `card thrown passing from-${places[from]} on-${places[to]}` }, cardBack());
-    item.addEventListener('animationend', () => item.remove(), { once: true });
-    trick.append(item);
+  function pass(from, to, n = 1) {
+    for (let i = 0; i < n; i++) {
+      const item = h('div', { class: `card thrown passing from-${places[from]} on-${places[to]}`, style: `margin: ${i * 5}px 0 0 ${i * 7}px` }, cardBack());
+      item.addEventListener('animationend', () => item.remove(), { once: true });
+      trick.append(item);
+    }
+  }
+
+  // The whole pack, in front of somebody: mixing, cutting or knocked. null
+  // puts it away.
+  function deck(doing, seat) {
+    deckEl.hidden = doing === null;
+    if (doing === null) return;
+    deckEl.className = `deck by-${places[seat]}`;
+    void deckEl.offsetWidth; // starts the animation again
+    if (doing) deckEl.classList.add(doing);
+  }
+  // A question that isn't part of the game's own rules.
+  function ask(question) {
+    panel.hidden = !question;
+    panel.classList.remove('wide');
+    panel.dataset.now = question ? 'ask' : '';
+    panel.replaceChildren(...(question ? [h('p', {}, question.title), part('row', question.buttons.map(({ label, act }) => button(label, act, 'plaque')))] : []));
   }
 
   // A fist on the table: everything on it jumps a little.
@@ -298,7 +322,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
     clearTimeout(thumpTimer);
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, render, collect, cleared, speak, look, pass, thump, countdown, announce, tell, destroy };
+  return { el, names, sides, render, collect, cleared, speak, look, pass, deck, ask, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.

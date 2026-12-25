@@ -3,7 +3,8 @@
 // Nothing here knows about the screen, the clock or Math.random().
 
 import { DECK_32, rankOf } from '../deck.js';
-import { createRandom, mixSeed, shuffle } from '../random.js';
+import { createRandom } from '../random.js';
+import { pack } from './pack.js';
 
 export const OPTIONS = { players: [4, 2, 3], target: [2, 1, 3] }; // target: deals with each bank
 export const DEFAULTS = { players: 4, target: 2 };
@@ -42,7 +43,7 @@ function deal(state) {
   const s = { ...state, purse, helped, out, score: purse };
   if (out[0] || out.filter((o) => !o).length < 2) return close(s);
   const bank = bankOf(state);
-  const start = { ...s, bank, dealer: bank, phase: 'bet', hands: Array.from({ length: players }, () => []), bets: new Array(players).fill(null), done: new Array(players).fill(false), summary: null, stock: shuffle(DECK_32, createRandom(mixSeed(state.seed, state.dealNo))) };
+  const start = { ...s, bank, dealer: bank, phase: 'bet', hands: Array.from({ length: players }, () => []), bets: new Array(players).fill(null), done: new Array(players).fill(false), summary: null, stock: pack(DECK_32, state) };
   return { ...start, turn: after(start, bank, out.map((o) => !o)) };
 }
 
@@ -51,11 +52,14 @@ function close(state) {
   return { ...state, phase: 'summary', winner, score: state.purse, summary: state.summary ?? { change: state.purse.map(() => 0) } };
 }
 
+// The same deal again, now that the pack was cut.
+export const cut = (state, at) => deal({ ...state, cut: at });
+
 export function create(options = {}, seed = 1) {
   const all = { ...DEFAULTS, ...options };
   const { players } = all;
   return deal({
-    game: 'douazecisiunu', options: all, seed: seed >>> 0, dealNo: 0, n: 0, first: Math.floor(createRandom(seed)() * players),
+    game: 'douazecisiunu', options: all, seed: seed >>> 0, dealNo: 0, cut: null, n: 0, first: Math.floor(createRandom(seed)() * players),
     purse: new Array(players).fill(PURSE), helped: new Array(players).fill(false), winner: null,
   });
 }
@@ -109,7 +113,7 @@ export function apply(state, move) {
   if (!legal) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
   const s = { ...state, n: state.n + 1 };
   const seat = state.turn;
-  if (move.type === 'next') return state.winner !== null ? { ...s, phase: 'over' } : deal({ ...s, dealNo: state.dealNo + 1 });
+  if (move.type === 'next') return state.winner !== null ? { ...s, phase: 'over' } : deal({ ...s, dealNo: state.dealNo + 1, cut: null });
   if (move.type === 'bet') {
     const bets = state.bets.map((bet, i) => (i === seat ? move.value : bet));
     const next = after(state, seat, state.out.map((o) => !o));

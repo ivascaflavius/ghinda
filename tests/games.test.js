@@ -1,6 +1,7 @@
 // Șeptic and Sixty-six. Cruce has its own file.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { KINDS } from '../js/kinds.js';
 import { DECK_24, DECK_32 } from '../js/deck.js';
 import { createRandom } from '../js/random.js';
 import * as Septic from '../js/games/septic.js';
@@ -139,3 +140,18 @@ for (const [name, Rules, choose, options, games] of [['Șeptic', Septic, playSep
     assert.ok(won / games > 0.55, `${won} of ${games}`);
   });
 }
+
+test('a cut only changes who gets what, and a knock changes nothing', () => {
+  for (const { Rules, deck } of Object.values(KINDS)) {
+    for (let seed = 1; seed < 40; seed++) {
+      const fresh = Rules.create({}, seed);
+      assert.equal(fresh.cut, null);
+      assert.deepEqual({ ...Rules.cut(fresh, 0), cut: null }, fresh);
+      const cut = Rules.cut(fresh, 7);
+      const all = (s) => [...s.hands.flat(), ...(s.stock ?? []), ...(s.pile ?? []).map((p) => p.card), ...(s.card ? [s.card] : [])].sort();
+      assert.deepEqual(all(cut), [...deck].sort());
+      assert.deepEqual([cut.turn, cut.dealer, cut.phase, cut.cut], [fresh.turn, fresh.dealer, fresh.phase, 7]);
+      assert.notDeepEqual([cut.hands, cut.stock], [fresh.hands, fresh.stock]);
+    }
+  }
+});

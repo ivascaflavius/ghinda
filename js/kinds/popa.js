@@ -19,6 +19,7 @@ export default {
   live: true, // everybody may knock at any moment
   quick: true, // one tap is enough, whatever the settings say
   deck: DECK,
+  packets: [1, 1, 1, 1, 1], // how many cards at a time
   main: ['pace', 'target'],
   house: [],
   short: { target: 2 },
@@ -52,7 +53,7 @@ export default {
   },
   why: () => W.wait,
   hint: () => 'popa',
-  react: (before, after, seat, move, names) => ({ sound: before.knocks.length ? 'knock' : 'pound', say: W.knocked(names[seat]) }),
+  react: (before, after, seat, move, names) => ({ sound: before.knocks.length ? 'knuckles' : 'pound', say: W.knocked(names[seat]) }),
   moment: (before, after, seat, move) => (move.type === 'knock' && !before.knocks.length ? 'bate' : null),
   afterwards({ summary }) {
     if (summary.how === 'long') return null;

@@ -231,6 +231,14 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
 9. Setări, Recorduri, Despre, Pauză, Eroare.
 
+### Împărțitul
+
+- Un pachet mic lângă portret arată cine împarte.
+- La fiecare rundă, cel care împarte amestecă, cel dinaintea lui **taie sau bate**, apoi cărțile pleacă în pachete, ca la masă: câte trei la Cruce și 66, câte două la Șeptic, una câte una la Popa.
+- Când vine rândul tău, te întreabă „Tai sau bați?”. Tăiatul chiar schimbă cărțile: partea de sus trece dedesubt. Dacă bați, pachetul rămâne cum e.
+- Florea și uica Pătru bat des, Hans taie aproape mereu.
+- Se poate opri din Setări („Pachetul se taie și se împarte”).
+
 ### Masa
 
 - Tu jos, ceilalți în jur. Portretele au 64 până la 96 px pe telefon, cu numele, numărul de cărți și boabele sau scorul.
@@ -300,10 +308,10 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 - Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo.
 - Butoane ca plăcuțele ivorii ale lăzii. Dialogurile au chenar de cusătură.
 - O singură înfățișare, caldă, ca seara la lampă. Fără temă deschisă sau închisă. `color-scheme` se pune explicit.
-- Efecte făcute din cod: amestecat, carte dată, boabe, cretă, lemn, sertar. Același sunet nu iese niciodată identic.
+- **Sunete de obiecte, nu tonuri electronice:** hârtie groasă pe lemn, masa de brad care răspunde, boabe, cretă, sertar. Sunt fișiere în `sounds/`, calculate toate de `tools/make_sounds.py`, deci fără licențe străine. Fiecare are până la patru variante. Amestecatul e cel de mână, nu cel de cazinou. Se pot înlocui oricând cu înregistrări adevărate, sub același nume.
 - **Trei feluri de a da cartea:** pusă, trântită (tai cu tromf sau cu șeptar) și **cu pumnul în masă**. Pumnul vine când tai o mână cu as sau zece, când dai ultima carte la Șeptic american, la „foc”, la închiderea pachetului, la „Minți!” și la prima bătaie de la Popa prostu'. Cărțile, portretele și lampa sar puțin, iar telefoanele care pot vibrează scurt.
 - **Firea se aude:** Florea și uica Pătru trântesc des, badea Vasile și Áron rar, iar Hans nu dă niciodată cu pumnul. După 60% din drum spre țintă trântesc toți mai des.
-- **Muzica** e originală, ciupită ca la țiteră, pe o scară populară cu treapta a patra urcată: una lentă la masă și un joc la nuntă. În momentele strânse melodia tace și rămâne doar basul, ca o bătaie de inimă. Pornită încet de la început (35 din 100), numai la masă, cu volum separat și „Fără sunet”.
+- **Muzica** e originală, pentru corzi ciupite și contrabas: un vals lent la masă, o polcă la nuntă. Nu e populară, ci mai degrabă de casă ardelenească de pe la 1900. În fundal trosnește soba. În momentele strânse muzica se dă la o parte și se aude ceasul de perete. Pornită încet de la început (35 din 100), numai la masă, cu volum separat și „Fără sunet”.
 - Totul tace când pagina e ascunsă. Niciun lucru nu se află doar din sunet.
 - Mai târziu, eventual: replici înregistrate de oameni din fiecare zonă. Nu se folosesc voci sintetice.
 
@@ -382,7 +390,7 @@ Flavius a confirmat specificația pe 25 decembrie 2026. Rămân de văzut la joc
 4. Minți!: dacă seamănă destul cu jocul din amintire.
 5. Douăzeci și unu: după câte ture trece banca și cât plătește focul.
 6. Popa prostu': dacă așa se juca, sau se trăgea din mâna vecinului și se făceau perechi.
-7. Cum sună pe telefon pumnul în masă și muzica.
+7. Cum sună pe telefon cărțile, pumnul în masă și muzica.
 8. Replicile, citite de oameni din fiecare zonă.
 
 ## Surse pentru reguli

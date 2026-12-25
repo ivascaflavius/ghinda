@@ -5,6 +5,7 @@
 
 import { deckOf, rankOf, strengthOf } from '../deck.js';
 import { createRandom, mixSeed, shuffle } from '../random.js';
+import { pack } from './pack.js';
 
 export const OPTIONS = { pace: ['iute', 'tihnit'], target: [4, 2] };
 export const DEFAULTS = { pace: 'iute', target: 4 };
@@ -17,14 +18,17 @@ const TOO_LONG = 60;
 export const teamOf = (seat) => seat;
 
 function deal(state) {
-  const cards = shuffle(DECK, createRandom(mixSeed(state.seed, state.dealNo)));
+  const cards = pack(DECK, state);
   const hands = [[], [], [], []];
   cards.forEach((card, i) => hands[(state.dealer + i) % SEATS].push(card)); // the dealer gets the fifth
   return { ...state, phase: 'play', hands, turn: state.dealer, passes: 0, knocks: [], draws: null, summary: null };
 }
 
+// The same deal again, now that the pack was cut.
+export const cut = (state, at) => deal({ ...state, cut: at });
+
 export function create(options = {}, seed = 1) {
-  return deal({ game: 'popa', options: { ...DEFAULTS, ...options }, seed: seed >>> 0, dealNo: 0, n: 0, dealer: Math.floor(createRandom(seed)() * SEATS), score: [0, 0, 0, 0], winner: null, loser: null });
+  return deal({ game: 'popa', options: { ...DEFAULTS, ...options }, seed: seed >>> 0, dealNo: 0, cut: null, n: 0, dealer: Math.floor(createRandom(seed)() * SEATS), score: [0, 0, 0, 0], winner: null, loser: null });
 }
 
 const same = (hand) => {
@@ -83,7 +87,7 @@ export function apply(state, move) {
   const s = { ...state, n: state.n + 1 };
   if (move.type === 'next') {
     if (state.winner !== null) return { ...s, phase: 'over' };
-    return deal({ ...s, dealNo: state.dealNo + 1, dealer: (state.dealer + 1) % SEATS });
+    return deal({ ...s, dealNo: state.dealNo + 1, cut: null, dealer: (state.dealer + 1) % SEATS });
   }
   if (move.type === 'card') {
     const to = (state.turn + 1) % SEATS;

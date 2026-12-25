@@ -13,6 +13,7 @@ export default {
   Rules,
   chooseMove,
   deck: DECK_24,
+  packets: [3, 3], // how many cards at a time
   main: ['target'],
   house: ['bidAfter', 'maxBid', 'mustBeat', 'callOn', 'leadByTwo'],
   short: { target: 5 }, // at the wedding
@@ -62,7 +63,7 @@ export default {
   },
   // What a move that isn't a card sets off.
   react(before, after, seat, move, names) {
-    if (after.dealNo !== before.dealNo) return { announce: W.redealt, sound: 'shuffle' };
+    if (after.dealNo !== before.dealNo) return { announce: W.redealt };
     return { moment: move.value ? 'licitez' : 'pas', sound: 'chalk', say: T.table.bidOf(names[seat], move.value || W.pass) };
   },
 

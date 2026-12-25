@@ -210,8 +210,25 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .backs { display: flex; min-height: calc(var(--face) * .34); }
 .back { width: calc(var(--face) * .21); height: calc(var(--face) * .34); border-radius: 2px; box-shadow: 0 0 0 .5px var(--ink), 0 1px 2px rgb(0 0 0 / .5); }
 .back + .back { margin-left: calc(var(--face) * -.075); }
-.dealer { position: absolute; left: -6px; bottom: -3px; width: 28px; height: 28px; border-radius: 50%; background: var(--cream); display: grid; place-items: center; box-shadow: 0 0 0 1.5px var(--ink); }
-.dealer .suit { height: 21px; }
+.dealer { position: absolute; left: -9px; bottom: 3px; width: 22px; height: 34px; transform: rotate(-9deg); }
+.dealer[hidden] { display: none; }
+.dealer .back { position: absolute; inset: 0; width: 100%; height: auto; margin: 0; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--cream), 0 0 0 2.5px var(--ink), 0 2px 4px rgb(0 0 0 / .5); }
+.dealer .back + .back { margin: 0; transform: translate(4px, -2px) rotate(9deg); }
+.dealer.mine { left: 10px; top: -10px; bottom: auto; z-index: 4; }
+/* The pack while it's shuffled, cut and dealt */
+.deck { --dw: calc(var(--tw) * .72); --dx: 0px; --dy: 0px; position: absolute; z-index: 1; width: var(--dw); height: calc(var(--dw) * 1.625); transform: translate(var(--dx), var(--dy)); transition: transform .32s ease-out; }
+.deck[hidden] { display: none; }
+.deck.by-me { --dy: 7dvh; } .deck.by-top { --dy: -9dvh; } .deck.by-left { --dx: -20vw; } .deck.by-right { --dx: 20vw; }
+.half { position: absolute; inset: 0; width: 100%; box-shadow: 0 0 0 .5px var(--ink), 2px 2px 0 #cbb488, 3px 3px 0 var(--ink), 5px 5px 8px rgb(0 0 0 / .5); }
+.half .back { width: 100%; height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
+.high { translate: 0 -4px; z-index: 1; }
+.mixing .high { animation: mix .4s ease-in-out 2; }
+.mixing .low { animation: mix .4s ease-in-out 2 reverse; }
+.cutting .high { animation: cut .6s ease-in-out; }
+.knocked { animation: knocked .3s ease-out; }
+@keyframes mix { 30% { translate: 56% -6%; rotate: 5deg; z-index: 1; } 60% { translate: 50% 4%; rotate: -3deg; z-index: 0; } 100% { translate: 0 -4px; z-index: 1; } }
+@keyframes cut { 45% { translate: 112% -10%; z-index: 2; } 60% { translate: 108% 6%; z-index: 0; } 100% { translate: 0 3px; z-index: 0; } }
+@keyframes knocked { 25% { translate: 0 5px; scale: .96; } 60% { translate: 0 -3px; } }
 .tag { position: absolute; right: -10px; top: -4px; min-width: 30px; padding: 2px 8px; border-radius: 15px; background: var(--slate); color: var(--chalk); font-weight: 700; text-align: center; box-shadow: 0 0 0 2px var(--cream); }
 .tag.high { background: var(--red); }
 .bubble { position: absolute; z-index: 6; width: max-content; max-width: min(56vw, 250px); min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 16px; background: var(--cream); font-size: 1.0625rem; line-height: 1.2; text-align: left; cursor: pointer; animation: pop .16s ease-out; box-shadow: 0 3px 8px rgb(0 0 0 / .4); }
@@ -320,6 +337,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
   .of-douazecisiunu .middle > .stock { left: 14%; }
   .of-minti .hand:empty, .of-douazecisiunu .hand:empty { min-height: 34px; }
   .three .left, .three .right { margin-top: 44px; }
+  .deck.by-me { --dx: 15vw; --dy: 0px; }
   .sight { width: 56%; margin: 0 auto; }
 }
 
