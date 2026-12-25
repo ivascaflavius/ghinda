@@ -114,12 +114,15 @@ async function playOn(page, until = 'end', look = null) {
       if (look && !looked.has('actions')) { looked.add('actions'); await look('actions'); }
       await page.locator('.actions button').first().click();
     } else if (now === 'card') {
-      const card = await page.locator('.held.can').first().getAttribute('data-card');
+      // At Popa prostu' the clock may have passed a card on in the meantime.
+      const card = await page.evaluate(() => document.querySelector('.held.can')?.dataset.card);
+      if (!card) continue;
       const one = page.locator(`.held[data-card="${card}"]`);
       // The part that shows, clear of the slanted edge.
-      const box = await one.boundingBox();
+      const box = await one.boundingBox({ timeout: 1000 }).catch(() => null);
+      if (!box) continue;
       const position = { x: box.width * 0.27, y: box.height * 0.3 };
-      await one.click({ position, force: true });
+      if (!await one.click({ position, force: true, timeout: 2000 }).then(() => true, () => one.count().then((n) => { if (n) throw new Error(`${card} can't be tapped`); }))) continue;
       if (await one.count() && await one.evaluate((el) => el.classList.contains('lifted'))) await one.click({ position, force: true });
       await page.clock.runFor(60);
     } else throw new Error(now);
