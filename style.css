@@ -127,7 +127,7 @@ details .choices { margin-bottom: 12px; }
 
 /* The chest. The room behind it is as dark as in the picture. */
 /* The chest stands in the room, its feet on the floor and the menu before it. */
-.screen.chest { --dw: min(43.5vw, (100dvh - 222px) / 3.02, 290px); background: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-tall.webp') 50% 100% / auto max(104dvh, 216vw) no-repeat #3b2a19; color: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 0 max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.screen.chest { --dw: min(43.5vw, (100dvh - 222px) / 3.13, 290px); background: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-tall.webp') 50% 100% / auto max(104dvh, 216vw) no-repeat #3b2a19; color: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 0 max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 .screen.chest > h2 { flex: none; align-self: stretch; margin: 0 -8px; min-height: 54px; padding: max(6px, env(safe-area-inset-top)) 56px 8px; display: grid; place-items: center; font-size: 1.8rem; text-shadow: 0 2px 3px #000; background: url('images/grinda.webp') center / 100% 100%; box-shadow: 0 6px 12px rgb(20 10 2 / .6); }
 .screen.chest > .furniture { margin-top: auto; flex: none; filter: drop-shadow(0 6px 8px rgb(20 10 2 / .55)); }
 .places-to-go { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(100%, 372px); flex: none; }
@@ -139,13 +139,14 @@ details .choices { margin-bottom: 12px; }
 .lid, .feet { width: calc(100% + 26px); margin: 0 -13px; }
 .lid { height: calc(var(--dw) * .24); }
 .feet { height: calc(var(--dw) * .28); }
-.drawers { display: grid; grid-template-columns: repeat(2, var(--dw)); gap: 8px; padding: 8px; background: #2f3734 url('images/chest/lemn.webp') 0 0 / 300px 18px; box-shadow: inset 0 0 0 2px #14100b; }
-.drawer { position: relative; container-type: inline-size; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 460 / 348; box-shadow: 0 0 0 2px #14100b; transition: transform .12s, filter .12s; }
+.drawers { display: grid; grid-template-columns: repeat(2, var(--dw)); gap: 7px; padding: 7px; background: #2b3c42 url('images/chest/lemn.webp') 0 0 / 300px 18px; box-shadow: inset 0 0 0 2px #14100b; }
+.drawer { position: relative; container-type: inline-size; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 5 / 4; box-shadow: 0 0 0 2px #14100b; transition: transform .12s, filter .12s; }
 .drawer > img { width: 100%; height: 100%; }
 .drawer:disabled { cursor: default; filter: brightness(.55) saturate(.7); }
 .drawer:active:not(:disabled) { transform: translateY(3px) scale(1.02); }
-.plate { position: absolute; left: 17%; right: 17%; top: 34%; height: 30.5%; display: grid; place-items: center; color: var(--ink); font: 400 11.5cqw/1 var(--heads); text-align: center; }
-.old .plate { font-size: 11.6cqw; } .old .plate.long { font-size: 8.3cqw; }
+.plate { position: absolute; left: 11%; right: 11%; top: 70.5%; height: 18.5%; display: grid; place-items: center; color: var(--ink); font: 400 12cqw/1 var(--heads); text-align: center; white-space: nowrap; }
+.plate.long { font-size: 10cqw; }
+.old .plate { font-size: 12.4cqw; } .old .plate.long { font-size: 8.5cqw; }
 .plate.long { font-size: 9.4cqw; }
 /* Said, not shown: a drawer that's been left open tells it well enough. */
 .drawer small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -157,8 +158,8 @@ details .choices { margin-bottom: 12px; }
 .going .front { translate: 0 8.6cqw; scale: 1.02 .93; }
 .going .plate { translate: 0 8.2cqw; }
 .going .front { position: relative; filter: drop-shadow(0 -1.4cqw 1cqw rgb(0 0 0 / .65)) drop-shadow(0 2.4cqw 1.6cqw rgb(0 0 0 / .7)); }
-@media (min-aspect-ratio: 1/1) { .screen.chest { background-image: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-wide.webp'); background-size: auto, auto max(104dvh, 54vw); --dw: min(28.5vw, (100dvh - 156px) / 2.3, 400px); } .drawers { grid-template-columns: repeat(3, var(--dw)); } }
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .screen.chest { gap: 4px; padding-top: 6px; padding-bottom: 4px; --dw: min((100vw - 140px) / 3, (100dvh - 92px) / 2 * 1.32); } .screen.chest > h2, .lid, .feet { display: none; } }
+@media (min-aspect-ratio: 1/1) { .screen.chest { background-image: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-wide.webp'); background-size: auto, auto max(104dvh, 54vw); --dw: min(28.5vw, (100dvh - 156px) / 2.36, 400px); } .drawers { grid-template-columns: repeat(3, var(--dw)); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .screen.chest { gap: 4px; padding-top: 6px; padding-bottom: 4px; --dw: min((100vw - 140px) / 3, (100dvh - 92px) / 2 * 1.25); } .screen.chest > h2, .lid, .feet { display: none; } }
 
 /* The card somebody forgot on the lid */
 .furniture { position: relative; }

@@ -289,7 +289,8 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 | `people/<id>-<expresie>` | portrete | doar fața, 300 px, transparent |
 | `places/<loc>` | peisaje | chenarul tăiat, aceeași proporție |
 | `table-tall`, `table-wide` | cele două mese fără lampă | - |
-| `chest/sertar-1` până la `-6`, `capac`, `picioare`, `lemn` | lada cu plăcuțe late | tăiată bucăți, ca sertarele să stea pe două sau pe trei coloane |
+| `chest/sertar-1` până la `-6` | `art/drawers.webp` | plăcuța mărită, iar cărțile greșite înlocuite cu ale noastre |
+| `chest/capac`, `picioare`, `lemn` | lada veche | decupate, vopseaua dusă spre albastru |
 | `places/<id>-mic`, `<id>-mare` | peisaje | mic pentru „De unde ești?” și hartă, mare în spatele mesei |
 | `wedding` | nunta | - |
 | `cover` | coperta cu asul de ghindă | chenarul tăiat |
@@ -314,10 +315,11 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 - Gravură colorată de secol XIX: ivoriu, roșu de cusătură, verde de ghindă, ocru, maro, contur aproape negru.
 - Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo. În Setări, „Titluri cu litere vechi” pune la titluri și pe sertare fontul Arhaic Romanesc, care are numai majuscule; cifrele și semnele de pe cărți rămân cum sunt. Pornit implicit, menționat la Despre.
 - **Ferestrele** sunt foi de hârtie veche, ruptă. **Butoanele** sunt scânduri: stejar crestat, vopsite roșu pentru pasul principal, nuc în meniul lăzii, simple la masă. Opțiunile sunt scânduri simple: stejar cele libere, nuc cu bifă aurie cea aleasă. Glisoarele au drept buton o ghindă.
+- **Sertarele** sunt de lemn crestat, vopsit albastru și ros de vreme, cu belciuge de fier și câte un desen pentru fiecare joc: cărți în cruce, șeptarul de roșu, craiul și crăiasa, cele patru culori, doi ași cu boabe, un viclean după o carte.
 - **Lada** stă într-o cameră de casă țărănească, cu titlul scris pe grindă, blide și ștergare pe perete și meniul pe podeaua de lut. Ușa din colț duce la copertă.
 - Iconițele stau lângă cuvinte, numai în meniul lăzii, la Pauză și la rezultat.
 - O singură înfățișare, caldă, ca seara la lampă. Fără temă deschisă sau închisă. `color-scheme` se pune explicit.
-- **Sunete de obiecte, nu tonuri electronice:** hârtie groasă pe lemn, masa de brad care răspunde, boabe, cretă, sertar. Sunt fișiere în `sounds/`, calculate toate de `tools/make_sounds.py`, deci fără licențe străine. Fiecare are până la patru variante. Amestecatul e cel de mână, nu cel de cazinou. Se pot înlocui oricând cu înregistrări adevărate, sub același nume.
+- **Sunete de obiecte, nu tonuri electronice:** hârtie groasă pe lemn, masa de brad care răspunde, boabe, cretă, sertar. Sunt fișiere în `sounds/`, calculate toate de `tools/make_sounds.py`, deci fără licențe străine. Fiecare are până la patru variante. Amestecatul e cel de mână, nu cel de cazinou. Ferestrele de hârtie foșnesc ca o pagină întoarsă când se deschid și mai încet când se închid. Se pot înlocui oricând cu înregistrări adevărate, sub același nume.
 - **Trei feluri de a da cartea:** pusă, trântită (tai cu tromf sau cu șeptar) și **cu pumnul în masă**. Pumnul vine când tai o mână cu as sau zece, când dai ultima carte la Șeptic american, la „foc”, la închiderea pachetului, la „Minți!” și la prima bătaie de la Popa prostu'. Cărțile, portretele și lampa sar puțin, iar telefoanele care pot vibrează scurt.
 - **Firea se aude:** Florea și uica Pătru trântesc des, badea Vasile și Áron rar, iar Hans nu dă niciodată cu pumnul. După 60% din drum spre țintă trântesc toți mai des.
 - **Muzica** e originală, compusă în `tools/make_sounds.py`, câte o melodie în felul fiecărui loc: Florea o învârtită bihoreană cu vioară, badea Vasile o purtată la fluier, uica Pătru un joc bănățean la taragot, Ileana vioară cu zongoră și dobă, Hans un ländler săsesc la țiteră, Áron un csárdás la țambal, întâi rar, apoi iute. La nuntă e o polcă.

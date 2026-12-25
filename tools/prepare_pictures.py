@@ -249,12 +249,76 @@ def outlined(img, points, under=0):
     return img
 
 
+def laid(front, card, x, y, high, turn):
+    """One of our own cards, laid where the sheet had one that couldn't be."""
+    one = Image.open(OUT / 'cards' / f'{card}.webp').convert('RGBA')
+    one = one.resize((round(high * one.width / one.height), high), Image.LANCZOS)
+    corners = Image.new('L', (one.width * 4, one.height * 4), 0)
+    ImageDraw.Draw(corners).rounded_rectangle((0, 0, one.width * 4 - 1, one.height * 4 - 1), one.width * .26, fill=255)
+    one.putalpha(corners.resize(one.size, Image.LANCZOS))
+    edge = Image.new('RGBA', (one.width + 6, one.height + 6), (0, 0, 0, 0))
+    ImageDraw.Draw(edge).rounded_rectangle((0, 0, edge.width - 1, edge.height - 1), one.width * .08, fill=(34, 22, 13, 255))
+    edge.alpha_composite(one, (3, 3))
+    edge = edge.rotate(turn, Image.BICUBIC, expand=True)
+    shade = Image.new('RGBA', edge.size, (10, 14, 16, 0))
+    shade.putalpha(edge.getchannel('A').point(lambda a: a * .55))
+    at = (round(x - edge.width / 2), round(y - edge.height / 2))
+    soft = Image.new('RGBA', front.size, (0, 0, 0, 0))
+    soft.paste(shade, (at[0] + 5, at[1] + 7))
+    front.alpha_composite(soft.filter(ImageFilter.GaussianBlur(5)))
+    front.alpha_composite(edge, at)
+
+
+def drawers():
+    found = cut_out('drawers', 100000)
+    assert len(found) == 6, len(found)
+    found.sort(key=lambda f: (round(f[0] / 600), f[1]))
+    plate = found[0][2].resize((752, 620), Image.LANCZOS).crop((207, 446, 546, 516))
+    for i, (_, _, front) in enumerate(found):
+        front = front.resize((752, 620), Image.LANCZOS)
+        if i == 1:  # it had ten hearts
+            laid(front, 'rosu-7', 376, 262, 322, 0)
+        if i == 4:  # and these had nothing on them; the corn goes back on top
+            corn = front.crop((356, 298, 590, 430))
+            laid(front, 'ghinda-as', 274, 284, 262, 12)
+            laid(front, 'verde-as', 408, 268, 262, -8)
+            pixels = np.array(corn).astype(int)
+            gold = (pixels[:, :, 0] - pixels[:, :, 2] > 62) & (pixels[:, :, 0] > 120)
+            gold = ndimage.binary_closing(gold, iterations=5)
+            gold = ndimage.binary_fill_holes(ndimage.binary_opening(gold, iterations=3))
+            pixels[:, :, 3] = ndimage.gaussian_filter(ndimage.binary_dilation(gold, iterations=2).astype(float), .8) * 255
+            front.alpha_composite(Image.fromarray(pixels.astype(np.uint8), 'RGBA'), (356, 298))
+        # The plate is made bigger, its corners as they were.
+        wide, high, c = 590, 116, 30
+        big = Image.new('RGBA', (wide, high))
+        w, h = plate.size
+        xs, ys = [(0, c, 0, c), (c, w - c, c, wide - c), (w - c, w, wide - c, wide)], [(0, c, 0, c), (c, h - c, c, high - c), (h - c, h, high - c, high)]
+        for x0, x1, X0, X1 in xs:
+            for y0, y1, Y0, Y1 in ys:
+                big.paste(plate.crop((x0, y0, x1, y1)).resize((X1 - X0, Y1 - Y0), Image.LANCZOS), (X0, Y0))
+        # What shows at its cut corners is the drawer, not the plate's own corner.
+        seen = Image.new('L', (wide * 4, high * 4), 0)
+        pen = ImageDraw.Draw(seen)
+        pen.rectangle((0, 0, wide * 4, high * 4), fill=255)
+        for X in (0, wide * 4):
+            for Y in (0, high * 4):
+                pen.ellipse((X - 68, Y - 68, X + 68, Y + 68), fill=0)
+        seen = seen.resize((wide, high), Image.LANCZOS)
+        around = Image.new('L', front.size, 0)
+        around.paste(seen, ((752 - wide) // 2, 436))
+        front.paste((30, 20, 12), (0, 0), around.filter(ImageFilter.MaxFilter(7)))
+        front.paste(big, ((752 - wide) // 2, 436), seen)
+        save(front.resize((500, 400), Image.LANCZOS), f'chest/sertar-{i + 1}', 80)
+
+
 def chest():
-    """Cut apart, so the drawers can stand in two columns or three."""
-    img = Image.open(ART / 'chest.jpg')
-    for i in range(6):
-        x, y = (218, 890)[i % 2], (420, 948, 1476)[i // 2]
-        save(img.crop((x, y, x + 624, y + 472)).resize((460, 348), Image.LANCZOS), f'chest/sertar-{i + 1}', 76)
+    """The lid and the feet of the first chest, with the drawers of the second."""
+    drawers()
+    # Its paint, turned a little towards the blue of the drawers.
+    img = Image.open(ART / 'chest.jpg').convert('RGB')
+    paint = np.array(img).astype(float)
+    blue = np.clip((paint[:, :, 1] - paint[:, :, 0] + 14) / 26, 0, 1)[:, :, None]
+    img = Image.fromarray(np.clip(paint * (1 + blue * np.array([-.12, .2, .42])), 0, 255).astype(np.uint8))
     save(outlined(img.crop((108, 216, 1620, 373)).resize((1000, 104), Image.LANCZOS), LID), 'chest/capac', 76)
     save(outlined(img.crop((118, 1952, 1612, 2150)).resize((1000, 132), Image.LANCZOS), FEET, 175), 'chest/picioare', 76)
     save(img.crop((230, 902, 830, 938)), 'chest/lemn', 70)

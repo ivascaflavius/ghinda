@@ -13,7 +13,7 @@ const REPEAT = 0.05; // the same effect again sooner than this only adds loudnes
 // twice in a row.
 export const EFFECTS = {
   card: 4, slam: 3, pound: 3, draw: 4, collect: 2, shuffle: 2, cut: 2, knuckles: 3, corn: 3,
-  chalk: 2, drawer: 2, tap: 2, no: 1, clink: 2, purr: 1, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
+  chalk: 2, drawer: 2, tap: 2, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
 // Each brings the music of their own place; the wedding has its polka.

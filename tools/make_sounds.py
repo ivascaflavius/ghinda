@@ -243,6 +243,32 @@ def purr():
     return x * np.minimum(1, np.minimum(np.arange(len(x)) / 4000, np.arange(len(x))[::-1] / 9000))
 
 
+def page():
+    """An old, stiff sheet lifted, swung over and laid down."""
+    x = silence(0.75)
+    t = np.arange(int(0.34 * SR)) / SR / 0.34
+    # The swish rises and falls as the sheet passes through the air.
+    air = band(noise(0.34), 250, 1500) * np.sin(np.pi * t) ** 2 * 0.5
+    air += band(noise(0.34), 1500, 5200) * np.sin(np.pi * t ** 0.75) ** 3 * 0.35
+    put(x, rub(0.13, 1400, 7000, 70, 0.3), 0, 0.3)
+    put(x, air, 0.05)
+    for _ in range(9):  # it crackles while it bends
+        put(x, tick(near(0.0016, 0.5), 1300, 7500), rng.uniform(0.04, 0.34), rng.uniform(0.08, 0.3))
+    put(x, slap(0.45, near(0.02, 0.2)), 0.36, 0.4)
+    put(x, rub(0.1, 900, 4200, 60, 0.2), 0.37, 0.14)
+    return x
+
+
+def leaf():
+    """The same sheet put away: shorter and softer."""
+    x = silence(0.45)
+    put(x, rub(near(0.2, 0.1), 700, 4800, 80, 0.55), 0, 0.42)
+    for _ in range(4):
+        put(x, tick(0.0015, 1300, 6500), rng.uniform(0.02, 0.18), rng.uniform(0.06, 0.18))
+    put(x, slap(0.3, 0.012), 0.19, 0.3)
+    return x
+
+
 def no():
     x = silence(0.35)
     put(x, lowpass(wood(0.7, 7, 0.2), 420), 0)
@@ -601,7 +627,7 @@ def trimmed(x):
 # How loud each is, and how many different ones there are.
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
-    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.16, 2), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1),
+    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.16, 2), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.34, 3), leaf: (0.24, 2),
 }
 STRUMS = {
     'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),

@@ -225,7 +225,7 @@ const screens = {
         return h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
           // One that's in use was left pulled out, with its cards in it.
           going && h('span', { class: 'inside', 'aria-hidden': 'true' }, [0, 1, 2].map(() => cardBack())),
-          h('img', { class: 'front', src: `images/chest/sertar-${i + 1}.webp`, alt: '', width: 460, height: 348 }),
+          h('img', { class: 'front', src: `images/chest/sertar-${i + 1}.webp`, alt: '', width: 500, height: 400 }),
           h('span', { class: `plate${T.games[id].name.length > 9 ? ' long' : ''}` }, T.games[id].name),
           going && h('small', { class: 'going' }, T.chest.going));
       })),
@@ -526,6 +526,7 @@ function render(fresh = false) {
   makeRoom();
   const closed = shown && !dialog;
   const same = screen === seen;
+  rustle(fresh);
   shown = dialog;
   seen = screen;
   // Redrawing replaces the button that was just used, so hand the focus on.
@@ -555,6 +556,20 @@ function makeRoom() {
   document.querySelectorAll('.frame').forEach((frame) => frame.classList.toggle('bare', frame.getBoundingClientRect().top < 86));
 }
 addEventListener('resize', makeRoom);
+
+// Everything on paper sounds like it: a page turned as it opens, or put away.
+// A result has a sound of its own, and so has a drawer.
+const PAGES = ['origin', 'map', 'nunta'];
+function rustle(fresh) {
+  if (dialog !== shown) {
+    if (dialog === 'round') return;
+    if (shown !== 'round' || dialog) playSound(dialog ? 'page' : 'leaf');
+  } else if (fresh) playSound('page');
+  else if (screen !== seen) {
+    if (PAGES.includes(screen)) playSound('page');
+    else if (screen === 'chest' && [...PAGES, 'setup'].includes(seen)) playSound('leaf');
+  }
+}
 
 const warmUp = () => warm([
   ...(screen === 'cover' ? [`images/room-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp`, 'images/grinda.webp', 'images/hartie.webp', 'images/chest/capac.webp', 'images/chest/picioare.webp', ...DRAWERS.map((id, i) => `images/chest/sertar-${i + 1}.webp`)] : []),
