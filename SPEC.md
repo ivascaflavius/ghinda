@@ -1,0 +1,361 @@
+# Ghindă: specificație
+
+Jocuri de cărți de peste munți, cu pachetul de tip unguresc folosit în Ardeal, Banat, Crișana și Maramureș. Joci singur, cu adversari care au fiecare locul, graiul și felul lor de a juca.
+
+- **Adresă:** `https://ivascaflavius.github.io/ghinda/`
+- **Titlu:** Ghindă
+- **Subtitlu:** Jocuri de cărți de peste munți
+- **Butonul de start:** No, dă!
+- **Iconiță:** ghinda de pe cartea craiului, pe fond ivoriu, cu chenar de cusătură roșie. În tab-ul browserului, doar ghinda, fără chenar.
+
+Punctele marcate cu **[de confirmat]** sunt propuneri. Se construiesc așa cum sunt scrise, dar trebuie ușor de schimbat.
+
+## 1. Principii
+
+1. **Cartea e vedeta.** Trebuie recunoscută dintr-o privire și pe un ecran de 320 px.
+2. **Adversarii nu trișează.** Calculatorul decide doar din ce ar vedea un om așezat pe locul lui.
+3. **Umor cu respect.** Glumim pe seama firii personajelor, nu a etniei sau a accentului.
+4. **Regulile casei.** Unde se joacă diferit de la o zonă la alta, există o opțiune, cu o valoare implicită bună.
+5. **Fără bani.** Se joacă pe boabe de porumb. Nu există plăți, reclame sau pariuri reale.
+
+## 2. Pachetul
+
+32 de cărți, patru culori, opt valori. În cod, id-ul este `culoare-valoare`, de exemplu `ghinda-as`.
+
+| Culoare | Id | Ce se vede |
+|---|---|---|
+| Ghindă | `ghinda` | ghinde maro cu verde |
+| Verde | `verde` | frunze |
+| Roșu | `rosu` | inimi |
+| Dubă | `duba` | clopoței galben, roșu și verde |
+
+| Carte | Id | Puncte la Cruce și 66 | Desen |
+|---|---|---|---|
+| As | `as` | 11 | anotimpul |
+| Zece | `10` | 10 | X |
+| Pătrar (craiul) | `4` | 4 | crai călare |
+| Treiar | `3` | 3 | personaj, semnul în colțul de sus |
+| Doiar | `2` | 2 | personaj, semnul jos, lângă linia din mijloc |
+| Nouar | `9` | 0 | IX |
+| Optar | `8` | - | VIII |
+| Șeptar | `7` | - | VII |
+
+- Numele cărților: as, zece, pătrar, treiar, doiar, nouar, optar, șeptar.
+- Așii: primăvara pe roșu, vara pe dubă, toamna pe verde, iarna pe ghindă.
+- **Lizibilitate:** în Setări, „Cărți cu semne mari” pune valoarea și culoarea mărite în colțuri. Pornit implicit pe ecrane înguste.
+- Pentru cititoare de ecran, fiecare carte are nume întreg: „As de ghindă”.
+
+## 3. Jocurile
+
+Toate regulile stau în module fără ecran, ceas sau `Math.random()`. Hazardul vine dintr-un generator cu seed.
+
+### 3.1 Cruce
+
+Vedeta colecției. Patru jucători, două echipe față în față, 24 de cărți (fără șeptari și optari).
+
+**Mersul jocului**
+
+1. Fiecare primește 6 cărți.
+2. Licitația începe de la jucătorul de după cel care împarte. Fiecare vorbește o singură dată: pas sau un număr de la 1 la 4, mai mare decât ultimul spus. Dacă toți zic pas, se împarte din nou, iar împărțitul trece mai departe.
+3. Cine câștigă licitația dă prima carte. Culoarea ei devine tromf.
+4. La fiecare mână trebuie să dai la culoare. Dacă nu ai, dai tromf. Dacă nu ai nici tromf, dai orice.
+5. Câștigă cel mai mare tromf, iar fără tromf cea mai mare carte din culoarea cerută. Ordinea este as, zece, pătrar, treiar, doiar, nouar. Câștigătorul începe mâna următoare.
+
+**Anunțul:** pătrarul și treiarul de aceeași culoare aduc 20 de puncte, sau 40 la tromf. Se anunță când începi mâna cu una dintre ele și o ai și pe cealaltă. Jocul îl face automat și personajul îl strigă.
+
+**Scorul**
+
+- Punctele echipei din mâini și anunțuri se împart la 33, fără rest.
+- Echipa care a licitat primește tot ce a făcut dacă și-a atins licitația. Altfel pierde cât a licitat.
+- Cealaltă echipă primește mereu ce a făcut.
+- Se joacă până la 11, 15 sau 21. Dacă ambele echipe trec pragul în aceeași rundă, câștigă scorul mai mare. La egalitate se mai joacă o rundă.
+- Verificare pentru teste: cărțile dau exact 120 de puncte, iar cu toate anunțurile 220.
+
+**Regulile casei**
+
+| Opțiune | Implicit | Alternativă |
+|---|---|---|
+| Până la | 11 | 15, 21 |
+| Când licitezi | după toate cele 6 cărți | după primele 3 |
+| Licitația maximă | 4 | 6 |
+| Musai să bați, dacă poți | nu | da |
+| Anunțul | când începi mâna | la prima carte din perechea jucată |
+| Avans de 2 puncte la final | nu | da |
+
+Valorile implicite sunt **[de confirmat]** cu cineva care joacă des.
+
+### 3.2 Șeptic
+
+32 de cărți, câte 4 în mână, în doi sau în patru pe echipe.
+
+- Primul dă orice carte. Mâna o ia ultimul care a dat o carte de aceeași valoare sau un șeptar. Culoarea nu contează.
+- După ce au dat toți, cel care a început poate continua cu o carte de aceeași valoare sau cu un șeptar, ori se oprește. Continuarea are rost când mâna e la adversar, dar e permisă oricând.
+- La sfârșitul mâinii se completează până la 4 cărți, începând cu câștigătorul, cât mai sunt în pachet.
+- Așii și zecile fac câte un punct: 8 în total. 4 la 4 este egal.
+- O partidă înseamnă 3 runde câștigate, sau 1 ori 5 la alegere.
+- **În trei**, mai târziu: 30 de cărți, fără doi optari, iar ceilalți doi taie ca șeptarii.
+
+### 3.3 Șaizeci și șase
+
+În doi, 24 de cărți, câte 6 în mână. Următoarea carte se întoarce și arată tromful.
+
+- Cât mai sunt cărți în pachet nu ești obligat să dai la culoare. După fiecare mână trag amândoi, întâi câștigătorul.
+- Nouarul de tromf se poate schimba cu tromful întors, când ești la rând și ai câștigat cel puțin o mână.
+- Pătrar și treiar de aceeași culoare: 20, sau 40 la tromf, când începi mâna.
+- Poți închide pachetul când ești la rând. Din acel moment, sau când se termină pachetul, trebuie să dai la culoare și să bați dacă poți, altfel dai tromf.
+- Primul care ajunge la 66 spune că s-a închis. Dacă nu spune nimeni, ultima mână aduce 10 puncte și câștigă cine are mai mult.
+- Câștigi 1 punct de joc, 2 dacă adversarul are sub 33, 3 dacă n-a luat nicio mână. Dacă ai închis și n-ai ajuns la 66, adversarul ia 2, sau 3 dacă nu avea nicio mână la închidere.
+- Se joacă până la 7.
+
+### 3.4 Șeptic american
+
+Doi până la patru jucători, 32 de cărți, câte 5 în mână.
+
+- Dai o carte de aceeași culoare sau valoare cu cea de sus.
+- Șeptarul merge oricând și alegi tu culoarea care urmează.
+- Dacă nu poți da, tragi o carte. O poți da imediat dacă se potrivește.
+- Când se termină pachetul, se amestecă toate cărțile jucate, în afară de cea de sus.
+- La ultima carte personajul strigă. Pentru jucător anunțul e automat.
+- Cine termină primul ia de la ceilalți câte un bob pentru fiecare carte rămasă.
+
+**Regulile casei [de confirmat]:** tragi până poți da (implicit nu), asul sare peste următorul (implicit nu).
+
+### 3.5 Douăzeci și unu
+
+Unul ține banca, ceilalți joacă fiecare cu ea. 32 de cărți.
+
+- Valori: as 11, zece 10, nouar 9, optar 8, șeptar 7, pătrar 4, treiar 3, doiar 2. Asul e mereu 11.
+- Pui 1 până la 5 boabe, primești două cărți, apoi ceri sau stai.
+- Peste 21 pierzi. Doi ași din prima sunt „foc” și câștigă imediat. **[de confirmat]**
+- Banca trage până la 17. La egalitate câștigă banca.
+- Banca trece la următorul după 4 ture.
+- Toți încep cu 20 de boabe. Cine rămâne fără primește 10 de la gazdă, o singură dată pe partidă.
+- Partida are două rânduri complete de bancă.
+
+### 3.6 Cacealma
+
+Joc propriu, pornit de la „iei o carte, spui ce ai luat, poți să minți”. Doi până la patru jucători, 32 de cărți, câte 20 de boabe și o grămadă comună. **[de confirmat după primele partide]**
+
+1. La rândul tău tragi o carte, te uiți la ea și spui ce ai luat, adevărat sau nu.
+2. Pe rând, ceilalți te cred sau zic „Minți!”. Primul care te acuză oprește întrebarea.
+3. **Te cred toți:** iei din grămadă valoarea spusă, iar cartea rămâne cu fața în jos.
+4. **Te acuză și ai mințit:** îi plătești acuzatorului valoarea spusă.
+5. **Te acuză și ai zis adevărul:** acuzatorul îți plătește dublu.
+6. Cărțile arătate rămân la vedere, deci poți socoti ce mai e posibil.
+7. Se termină odată cu pachetul. Câștigă cine are mai multe boabe. Cine rămâne fără iese.
+
+| Ce spui | Boabe |
+|---|---|
+| șeptar, optar, nouar | 1 |
+| doiar | 2 |
+| treiar | 3 |
+| pătrar | 4 |
+| zece | 5 |
+| as | 6 |
+
+**Vorba îi dă de gol.** Fiecare personaj are un semn când minte: Florea devine prea vesel, badea Vasile răspunde prea repede, Ileana îți zice pe nume, uica Pătru se laudă, Hans dă o explicație în plus, Áron vorbește. Semnul apare în circa 65% din minciuni și în 15% din adevăruri, deci ajută, dar nu e sigur.
+
+Echilibrul se reglează prin simulare: niciun mod simplu de joc (mereu adevărul, mereu asul, mereu „Minți!”) nu are voie să câștige peste 40% din mesele de patru împotriva unor adversari de nivel mediu.
+
+## 4. Personajele
+
+| Id | Nume | De unde | Fire | Joc |
+|---|---|---|---|---|
+| `florea` | Florea | Crișana | gălăgios, vesel | licitează mult, blufează des |
+| `vasile` | badea Vasile | Ardealul de mijloc | molcom, bun la suflet | sigur, rar riscă |
+| `patru` | uica Pătru | Banat | mândru | ține la licitație, riscă pentru scor mare |
+| `ileana` | Ileana | Maramureș | ageră | ține minte cărțile jucate |
+| `hans` | Hans, dascălul | Sibiu | exact | numără punctele, joacă la procent |
+| `aron` | Áron | Harghita | tăcut, sec | răbdător, lovește la final |
+
+### Cum gândesc
+
+- Fiecare are patru reglaje de la 0 la 1: `curaj`, `bluf`, `memorie`, `rabdare`.
+- La Cruce și 66: din ce știe, împarte de mai multe ori la întâmplare cărțile nevăzute, joacă până la capăt cu reguli simple și alege media cea mai bună. Respectă ce s-a aflat, de exemplu cine nu mai are o culoare.
+- La Șeptic și Șeptic american: reguli scrise, plus aceeași încercare la întâmplare spre final.
+- **Nivel:** Ușor (uită multe, puține încercări), Mediu, Greu. Nivelul schimbă memoria și numărul de încercări, niciodată cărțile primite.
+- O decizie ia cel mult 150 ms pe un telefon obișnuit. Dacă e mai mult, calculul se mută într-un worker. Pauza de „gândire” vizibilă este de 500 până la 1200 ms.
+- Partenerul de la Cruce joacă pentru echipă: nu taie mâna pe care o iei deja și îți pune puncte.
+
+### Replici
+
+- Apar într-o bulă lângă portret, cel mult una odată. Atingerea o închide.
+- Cam una la trei mâini, plus momentele mari. Aceeași replică nu revine în aceeași partidă până nu s-au terminat celelalte.
+- În Setări: **Vorbă** cu Tace, Molcom, Slobod la gură.
+- **În afară de Cacealma, replicile nu dau de gol cărțile ascunse.**
+- Cuvintele rare au explicație la atingere: batăr (măcar), bugăt (destul), tumna (tocmai), tulai (vai), uică (nene).
+- Momente: `start`, `mana_buna`, `gandesti_mult`, `ia_mana`, `pierde_mana`, `partener`, `acuza`, `castiga`, `pierde`.
+- Țintă la lansare: cel puțin 4 replici de personaj pentru fiecare moment.
+
+Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]**:
+
+| | Începe | Te grăbește | Pierde | Câștigă |
+|---|---|---|---|---|
+| Florea | No, servus! Dă cărțile, că nu stăm pân' mâne. | Amu, ori dai, ori merem acasă? | Tulai, Doamne, că rău mi-o mărs! | No, bugăt pe amu! |
+| badea Vasile | No, apăi, să fie într-un ceas bun. | Nu-i bai, cugetă liniștit. | D-apăi, așa-i la cărți. | No, că s-o nimerit. |
+| uica Pătru | Hai, măi, să vezi cum să joacă la noi. | Ce faci, măi, le numeri? | Lasă, măi, că vine ea și a mea. | Tăt Banatu-i fruncea! |
+| Ileana | No, hai, că-s gata de mult. | Mă, da' mult te mai gândești! | Bine, mă. Țin minte. | Ți-am știut cărțile, mă. |
+| Hans | Bun. Începem la timp. | Avem tot timpul. Dar nu chiar tot. | Am greșit cu două puncte. | Ordnung. Așa am socotit și eu. |
+| Áron | Hát... să jucăm. | ... | Hm. | Ai pierdut. |
+
+## 5. Ecranele
+
+1. **Coperta:** imaginea mare, titlul în stânga sus, „No, dă!”.
+2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
+3. **Lada:** meniul. Șase sertare, câte un joc. Jos: Harta, Recorduri, Setări, Despre. Un joc neterminat apare primul, cu „Continuă”.
+4. **Înainte de joc:** adversarii, nivelul, regulile casei. Ultima alegere rămâne, deci se pornește dintr-o atingere.
+5. **Masa.**
+6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
+7. **Harta:** șase locuri, câte unul pentru fiecare personaj.
+8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
+9. Setări, Recorduri, Despre, Pauză, Eroare.
+
+### Masa
+
+- Tu jos, ceilalți în jur. Portretele au 64 până la 96 px pe telefon, cu numele, numărul de cărți și boabele sau scorul.
+- În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
+- Atingi o carte ca să o dai. Pe ecrane mici, prima atingere o ridică, a doua o joacă. Se poate schimba în Setări.
+- Tromful, licitația și scorul se văd tot timpul. Scorul e pe tăblița cu cretă.
+- Masa verticală pe ecrane înalte, cea orizontală pe ecrane late. Ștergarul rămâne vizibil la orice proporție.
+- Lampa stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.
+- Viteza: Tihnit, Normal, Iute.
+
+## 6. Harta și nunta
+
+Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni.
+
+- La fiecare gazdă câștigi trei partide, din orice joc, ca să primești **verso-ul locului** și **masa locului** (peisajul din jurul mesei).
+- După toate șase vine **nunta**: un turneu cu câte o partidă scurtă din fiecare joc, cu toată lumea.
+- Recorduri: partide câștigate pe joc și nivel, cea mai lungă serie, cea mai mare licitație reușită, cele mai multe minciuni crezute.
+- Se poate salva și încărca progresul dintr-un fișier.
+
+| Loc | Gazda | Imagine |
+|---|---|---|
+| Curte din Crișana | Florea | `crisana` |
+| Stână | badea Vasile | `stana` |
+| Uliță din Banat | uica Pătru | `banat` |
+| Șură din Maramureș | Ileana | `maramures` |
+| Sat cu biserică fortificată | Hans | `sibiu` |
+| Poartă secuiască | Áron | `harghita` |
+
+## 7. Imaginile
+
+Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg în `images/`, în format WebP.
+
+| Fișier pregătit | Din | Pregătire |
+|---|---|---|
+| `cards/<culoare>-as`, `-4`, `-3`, `-2` | planșele pe culori | decupat, jumătatea de sus oglindită prin rotire cu 180°, numele șterse |
+| `cards/<culoare>-7` până la `-10` | un simbol decupat din planșă | **compuse din cod**, cu numărul corect de simboluri |
+| `cards/verso-rosu` | verso | decupat pe contur |
+| `people/<id>-<expresie>` | portrete | 640 px, transparent |
+| `places/<loc>` | peisaje | chenarul tăiat, aceeași proporție |
+| `table-tall`, `table-wide` | cele două mese fără lampă | - |
+| `chest` | lada cu plăcuțe late | marginea întunecată tăiată |
+| `cover` | coperta cu asul de ghindă | chenarul tăiat |
+| `things/<obiect>` | planșa cu obiecte | șase fișiere: boabe, cană, sticlă, lampă, tăbliță, răboj |
+
+**Atenție la planșele cu cărți:**
+
+- Toate cele 16 cărți numerice au un număr greșit de simboluri. Nu se folosesc ca atare.
+- Doiarul de verde are semnul sus, ca un treiar. Se mută jos, lângă linia din mijloc, ca la celelalte culori.
+- Pe asul de dubă sunt două semne, iar pe ceilalți ași patru. Se completează la patru.
+- Lângă doiarul de ghindă a rămas un semn mic, ca un „®”. Se șterge.
+- Se folosesc planșele pe culori, nu cea cu toate cărțile, care are alte desene.
+
+**Expresii:** `normal`, `vesel`, `ingrijorat`, `banuitor`, `siret`. Florea le are pe toate. La ceilalți lipsesc deocamdată patru, iar jocul folosește `normal` până apar.
+
+**Mărime:** prima deschidere sub 1,5 MB, un portret sub 90 KB, un peisaj sub 250 KB. Peisajele și expresiile se încarcă doar când e nevoie.
+
+## 8. Înfățișare și sunet
+
+- Gravură colorată de secol XIX: ivoriu, roșu de cusătură, verde de ghindă, ocru, maro, contur aproape negru.
+- Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo.
+- Butoane ca plăcuțele ivorii ale lăzii. Dialogurile au chenar de cusătură.
+- O singură înfățișare, caldă, ca seara la lampă. Fără temă deschisă sau închisă. `color-scheme` se pune explicit.
+- Efecte: amestecat, carte dată, carte trântită la tromf, boabe, cretă, lemn. Muzică în surdină, originală, în spirit popular, oprită implicit. Totul tace când pagina e ascunsă.
+- Mai târziu, eventual: replici înregistrate de oameni din fiecare zonă. Nu se folosesc voci sintetice.
+
+## 9. Limbi
+
+**Prima versiune este doar în română.** Meniurile și regulile sunt în română obișnuită, iar graiul apare numai în replici.
+
+Tot textul stă de la început în `js/text/ro.js`, ca engleza să se poată adăuga fără umblat prin cod. Când vine:
+
+- Titlul rămâne **Ghindă**, iar subtitlul devine **Transylvanian Card Games**.
+- Graiul **nu se traduce în dialect englezesc**. Replica rămâne în original, iar dedesubt apare sensul în engleză simplă, cu gluma păstrată: „Tulai, Doamne, că rău mi-o mărs!” / *Oh Lord, that went badly.*
+- Jocurile își păstrează numele, cu o explicație scurtă.
+
+| Română | Engleză |
+|---|---|
+| Ghindă, Verde, Roșu, Dubă | Acorns, Leaves, Hearts, Bells |
+| As, Pătrar, Treiar, Doiar | Ace, King, Over, Under |
+| Tromf, licitație, anunț | Trump, bid, marriage |
+| Cruce | Cruce, *partners and trumps* |
+| Șeptic | Șeptic, *sevens take all* |
+| Șaizeci și șase | Sixty-Six |
+| Șeptic american | American Sevens |
+| Douăzeci și unu | Twenty-One |
+| Cacealma | Cacealma, *the bluffing game* |
+| No, dă! | Go on, deal! |
+
+## 10. Tehnic
+
+- HTML, CSS și module ES simple, fără framework și fără build. GitHub Pages, publicat prin GitHub Actions după teste.
+- Pornit din proiectul de bază al skill-ului `responsive-webapp`. Codul și comentariile în engleză, textele în română.
+- Merge fără internet și se poate instala. Buton de actualizare când apare o versiune nouă.
+- 320 × 568 până la 2560 × 1080, în picioare și pe lat. Doar atingere sau mouse, plus tastatură pentru accesibilitate. Fără comenzi pe ecran.
+- Butonul Înapoi merge câte un pas în aplicație și nu te scoate din joc.
+- Partida se salvează după fiecare carte. Pauză când pagina e ascunsă.
+- Fiecare partidă are un seed, afișat la Pauză, ca o problemă să poată fi reprodusă.
+- Fără conturi, server sau urmărire.
+
+```
+index.html  sw.js  manifest.webmanifest  SPEC.md  README.md
+js/
+  deck.js  random.js  state.js  navigation.js  storage.js
+  games/   cruce.js  septic.js  saizecisase.js  american.js  douazecisiunu.js  cacealma.js
+  ai/      sampling.js  cruce.js  ...  characters.js
+  ui/      table.js  cards.js  chest.js  map.js  speech.js  ...
+  text/    ro.js
+images/  sounds/  fonts/  tests/  art/
+```
+
+**Fiecare joc oferă același lucru:** `create(options, seed)`, `legalMoves(state, seat)`, `apply(state, move)`, `view(state, seat)`, `result(state)`. Calculatorul primește doar `view`, niciodată `state`, iar un test verifică asta.
+
+**Teste**
+
+- 1000 de partide la întâmplare pentru fiecare joc: se termină, nu dispare nicio carte, nu apare nicio mutare ilegală.
+- Cruce: 120 de puncte pe rundă fără anunțuri, scorul la licitație reușită și ratată, toate opțiunile casei.
+- `view` nu conține cărțile altora.
+- Nivelul Greu câștigă mai mult decât Ușor, pe 500 de partide.
+- Diacritice corecte, cu virgulă, și nicio replică goală.
+- În browser: o partidă întreagă doar prin atingere, în picioare și pe lat, la 320 px.
+
+## 11. Faze
+
+Fiecare fază se termină testată și publicată.
+
+1. **Pachetul și masa.** Proiectul de bază, imaginile pregătite, cele 32 de cărți corecte, masa, coperta, iconița.
+2. **Cruce.** Regulile complete, licitația, Florea, Ileana și badea Vasile, replici, indicii la prima partidă. Prima versiune de arătat altora.
+3. **Lada, Șeptic și Șaizeci și șase.** Toate cele șase personaje.
+4. **Șeptic american și Douăzeci și unu.** Boabele.
+5. **Cacealma.** Semnele, simularea pentru echilibru.
+6. **Harta, versourile și nunta.** Recorduri, sunete, README, imagine pentru distribuire, curățenie.
+
+Mai târziu, dacă place: engleza, Filcău, Cruce și Șeptic în trei, replici înregistrate, joc online în doi sau patru.
+
+## 12. De confirmat de Flavius
+
+1. Regulile implicite de la Cruce: 6 cărți înainte de licitație, licitație până la 4, partida până la 11.
+2. Dacă la Cruce anunțul se face doar când începi mâna.
+3. Dacă la Șeptic american mai contau și alte cărți în afară de șeptar.
+4. Cacealma: dacă seamănă destul cu jocul din amintire.
+5. Replicile, citite de oameni din fiecare zonă.
+
+## Surse pentru reguli
+
+- Cruce: [dam-o-cruce.ro](https://dam-o-cruce.ro/reguli), [joci-cruce.ro](https://joci-cruce.ro/en/regulament), [cazinouri.info](https://www.cazinouri.info/blog/cum-se-joaca-cruce.php)
+- Jocuri din România și numele cărților: [pagat.com](https://www.pagat.com/national/romania.html)
+- Șeptic: [Wikipedia, Sedma](https://en.wikipedia.org/wiki/Sedma)
+- Șaizeci și șase: [Wikipedia, Sixty-six](https://en.wikipedia.org/wiki/Sixty-six_(card_game))
+- Modelul cărților: [International Playing-Card Society](https://i-p-c-s.org/pattern/tell-4.html)
