@@ -1,6 +1,6 @@
 # Ghindă: specificație
 
-Jocuri de cărți de peste munți, cu pachetul de tip unguresc folosit în Ardeal, Banat, Crișana și Maramureș. Joci singur, cu adversari care au fiecare locul, graiul și felul lor de a juca.
+Jocuri de cărți de peste munți, cu pachetul de tip unguresc folosit în Ardeal, Banat, Crișana și Maramureș. **Doar pentru un jucător:** locurile celelalte sunt ținute de calculator, cu adversari care au fiecare locul, graiul și felul lor de a juca.
 
 - **Adresă:** `https://ivascaflavius.github.io/ghinda/`
 - **Titlu:** Ghindă
@@ -157,6 +157,25 @@ Joc propriu, pornit de la „iei o carte, spui ce ai luat, poți să minți”. 
 
 Echilibrul se reglează prin simulare: niciun mod simplu de joc (mereu adevărul, mereu asul, mereu „Minți!”) nu are voie să câștige peste 40% din mesele de patru împotriva unor adversari de nivel mediu.
 
+### 3.7 Popa Prostul
+
+Jocul ascuns de pe capacul lăzii. Tu și trei personaje, partide de un minut, pe reflexe. **[de confirmat]**
+
+- Se folosesc 17 cărți: câte patru de as, pătrar, treiar și doiar, plus **Popa**. Fiecare primește patru, iar cel care împarte primește cinci.
+- Cine are cinci cărți dă una vecinului din stânga, cu fața în jos. Vecinul are acum cinci și dă și el una mai departe. Popa se poate da ca orice altă carte.
+- Cine are patru cărți de aceeași valoare, oricare ar fi a cincea, trântește mâna pe masă: atingi butonul mare „Bate!”.
+- Ceilalți trebuie să bată și ei cât mai repede. Ultimul ia o literă.
+- Dacă bați fără să ai patru la fel și înainte să fi bătut altcineva, iei tu litera.
+- Cine are Popa în mână când se bate și nu e primul ia și el o literă. Dacă e tot ultimul, ia două.
+- Cine adună P-O-P-A pierde partida și e popa prostu'.
+- Dacă nu bate nimeni după 60 de pasări, se împarte din nou, fără litere.
+
+**Ritmul:** la început ai 4 secunde să dai o carte, apoi din ce în ce mai puțin, până la 2. Dacă nu alegi, jocul dă cartea cea mai puțin folositoare. Personajele bat după 350 până la 1200 ms, după fire și nivel, iar uneori se păcălesc.
+
+**Tihnit:** o opțiune fără ceas și fără reflexe. Când bate cineva, fiecare trage o carte din celelalte rămase, iar cea mai mică ia litera. La egalitate se trage din nou.
+
+**Fețele:** Florea se bucură prea devreme când mai are nevoie de o carte, iar Áron nu clipește când îți dă Popa.
+
 ## 4. Personajele
 
 | Id | Nume | De unde | Fire | Joc |
@@ -182,8 +201,9 @@ Echilibrul se reglează prin simulare: niciun mod simplu de joc (mereu adevărul
 - Apar într-o bulă lângă portret, cel mult una odată. Atingerea o închide.
 - Cam una la trei mâini, plus momentele mari. Aceeași replică nu revine în aceeași partidă până nu s-au terminat celelalte.
 - În Setări: **Vorbă** cu Tace, Molcom, Slobod la gură.
-- **În afară de Cacealma, replicile nu dau de gol cărțile ascunse.**
+- **În afară de Cacealma și Popa Prostul, replicile și fețele nu dau de gol cărțile ascunse.**
 - Cuvintele rare au explicație la atingere: batăr (măcar), bugăt (destul), tumna (tocmai), tulai (vai), uică (nene).
+- La Popa Prostul fețele pot trăda, ca la Cacealma.
 - Momente: `start`, `mana_buna`, `gandesti_mult`, `ia_mana`, `pierde_mana`, `partener`, `acuza`, `castiga`, `pierde`.
 - Țintă la lansare: cel puțin 4 replici de personaj pentru fiecare moment.
 
@@ -202,7 +222,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 1. **Coperta:** imaginea mare, titlul în stânga sus, „No, dă!”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
-3. **Lada:** meniul. Șase sertare, câte un joc. Jos: Harta, Recorduri, Setări, Despre. Un joc neterminat apare primul, cu „Continuă”.
+3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac o carte uitată, care deschide Popa Prostul. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Jos: Harta, Recorduri, Setări, Despre. Un joc neterminat apare primul, cu „Continuă”.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Ultima alegere rămâne, deci se pornește dintr-o atingere.
 5. **Masa.**
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
@@ -225,7 +245,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni.
 
 - La fiecare gazdă câștigi trei partide, din orice joc, ca să primești **verso-ul locului** și **masa locului** (peisajul din jurul mesei).
-- După toate șase vine **nunta**: un turneu cu câte o partidă scurtă din fiecare joc, cu toată lumea.
+- După toate șase vine **nunta**: un turneu cu câte o partidă scurtă din fiecare dintre cele șapte jocuri, cu toată lumea.
 - Recorduri: partide câștigate pe joc și nivel, cea mai lungă serie, cea mai mare licitație reușită, cele mai multe minciuni crezute.
 - Se poate salva și încărca progresul dintr-un fișier.
 
@@ -246,6 +266,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 |---|---|---|
 | `cards/<culoare>-as`, `-4`, `-3`, `-2` | planșele pe culori | decupat, jumătatea de sus oglindită prin rotire cu 180°, numele șterse |
 | `cards/<culoare>-7` până la `-10` | un simbol decupat din planșă | **compuse din cod**, cu numărul corect de simboluri |
+| `cards/popa` | carte nouă, **încă nedesenată** | un crai păcălit, călare pe măgar, nu un preot; până apare, un loc ținut de o carte simplă cu numele |
 | `cards/verso-rosu` | verso | decupat pe contur |
 | `people/<id>-<expresie>` | portrete | 640 px, transparent |
 | `places/<loc>` | peisaje | chenarul tăiat, aceeași proporție |
@@ -296,6 +317,7 @@ Tot textul stă de la început în `js/text/ro.js`, ca engleza să se poată ad�
 | Șeptic american | American Sevens |
 | Douăzeci și unu | Twenty-One |
 | Cacealma | Cacealma, *the bluffing game* |
+| Popa Prostul | Popa Prostul, *the fool's card* |
 | No, dă! | Go on, deal! |
 
 ## 10. Tehnic
@@ -313,7 +335,7 @@ Tot textul stă de la început în `js/text/ro.js`, ca engleza să se poată ad�
 index.html  sw.js  manifest.webmanifest  SPEC.md  README.md
 js/
   deck.js  random.js  state.js  navigation.js  storage.js
-  games/   cruce.js  septic.js  saizecisase.js  american.js  douazecisiunu.js  cacealma.js
+  games/   cruce.js  septic.js  saizecisase.js  american.js  douazecisiunu.js  cacealma.js  popa.js
   ai/      sampling.js  cruce.js  ...  characters.js
   ui/      table.js  cards.js  chest.js  map.js  speech.js  ...
   text/    ro.js
@@ -326,6 +348,7 @@ images/  sounds/  fonts/  tests/  art/
 
 - 1000 de partide la întâmplare pentru fiecare joc: se termină, nu dispare nicio carte, nu apare nicio mutare ilegală.
 - Cruce: 120 de puncte pe rundă fără anunțuri, scorul la licitație reușită și ratată, toate opțiunile casei.
+- Popa Prostul: exact 17 cărți, un singur Popa, regulile de bătut date cu timpi ficși, fără ceas real.
 - `view` nu conține cărțile altora.
 - Nivelul Greu câștigă mai mult decât Ușor, pe 500 de partide.
 - Diacritice corecte, cu virgulă, și nicio replică goală.
@@ -339,10 +362,11 @@ Fiecare fază se termină testată și publicată.
 2. **Cruce.** Regulile complete, licitația, Florea, Ileana și badea Vasile, replici, indicii la prima partidă. Prima versiune de arătat altora.
 3. **Lada, Șeptic și Șaizeci și șase.** Toate cele șase personaje.
 4. **Șeptic american și Douăzeci și unu.** Boabele.
-5. **Cacealma.** Semnele, simularea pentru echilibru.
-6. **Harta, versourile și nunta.** Recorduri, sunete, README, imagine pentru distribuire, curățenie.
+5. **Popa Prostul.** Cartea de pe capac, ritmul, varianta tihnită.
+6. **Cacealma.** Semnele, simularea pentru echilibru.
+7. **Harta, versourile și nunta.** Recorduri, sunete, README, imagine pentru distribuire, curățenie.
 
-Mai târziu, dacă place: engleza, Filcău, Cruce și Șeptic în trei, replici înregistrate, joc online în doi sau patru.
+Mai târziu, dacă place: engleza, Filcău, Cruce și Șeptic în trei, replici înregistrate. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
 
 ## 12. De confirmat de Flavius
 
@@ -350,7 +374,8 @@ Mai târziu, dacă place: engleza, Filcău, Cruce și Șeptic în trei, replici 
 2. Dacă la Cruce anunțul se face doar când începi mâna.
 3. Dacă la Șeptic american mai contau și alte cărți în afară de șeptar.
 4. Cacealma: dacă seamănă destul cu jocul din amintire.
-5. Replicile, citite de oameni din fiecare zonă.
+5. Popa Prostul: dacă așa se juca, sau se trăgea din mâna vecinului și se făceau perechi.
+6. Replicile, citite de oameni din fiecare zonă.
 
 ## Surse pentru reguli
 
