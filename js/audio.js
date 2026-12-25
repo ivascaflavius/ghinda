@@ -16,7 +16,8 @@ export const EFFECTS = {
   chalk: 2, drawer: 2, tap: 2, no: 1, clink: 2, purr: 1, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
-export const TUNES = { masa: 'vals', nunta: 'polca' };
+// Each brings the music of their own place; the wedding has its polka.
+export const TUNES = { florea: 'crisana', vasile: 'ardeal', patru: 'banat', ileana: 'maramures', hans: 'sibiu', aron: 'harghita', nunta: 'polca' };
 
 // How loud each layer is. When it's tense the music steps back, and what's
 // left is the stove and the clock on the wall.
@@ -100,13 +101,18 @@ function glide(param, to, seconds = FADE) {
 
 async function addLayer(name, file) {
   if (layers[name]?.file === file) return;
-  layers[name]?.source?.stop();
+  const old = layers[name];
+  if (old) { // one tune fades out as the next comes in
+    glide(old.gain.gain, 0);
+    old.source?.stop(ctx.currentTime + FADE);
+    old.source = null;
+  }
   const layer = { file, gain: ctx.createGain(), source: null };
   layer.gain.gain.value = 0;
   layer.gain.connect(music);
   layers[name] = layer;
   const buffer = await fetched(file);
-  if (layers[name] !== layer) return;
+  if (layers[name] !== layer) return; // another was asked for meanwhile
   if (!buffer) { delete layers[name]; return; }
   layer.source = ctx.createBufferSource();
   layer.source.buffer = buffer;

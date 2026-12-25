@@ -256,6 +256,7 @@ STRINGS = {
     # rings: seconds until an A3 has faded; soft: how dull the pluck is
     'chitara': dict(rings=5.0, dull=0.42, pick=0.17, soft=3400, body=[(104, 1.0), (207, 0.8), (392, 0.35)]),
     'bas': dict(rings=3.6, dull=0.62, pick=0.28, soft=900, body=[(62, 1.0), (108, 0.9), (190, 0.4)]),
+    'tambal': dict(rings=4.2, dull=0.22, pick=0.08, soft=6800, body=[(150, 0.6), (290, 0.6), (520, 0.4)]),
     'cobza': dict(rings=2.6, dull=0.34, pick=0.12, soft=5200, body=[(180, 0.7), (330, 0.6), (610, 0.4)]),
 }
 
@@ -311,25 +312,48 @@ def few(notes, gap=0.09, seconds=1.6, kind='chitara', velocity=0.7):
 # ---------- the tunes
 
 CHORDS = {
-    'Dm': ('D2', ['A3', 'D4', 'F4']), 'Gm': ('G2', ['Bb3', 'D4', 'G4']), 'Bb': ('Bb1', ['Bb3', 'D4', 'F4']), 'F': ('F2', ['A3', 'C4', 'F4']),
-    'A7': ('A1', ['G3', 'C#4', 'E4']), 'D7': ('D2', ['A3', 'C4', 'F#4']), 'C7': ('C2', ['Bb3', 'E4', 'G4']), 'Fa': ('A1', ['A3', 'C4', 'F4']),
-    'G': ('G2', ['B3', 'D4', 'G4']), 'C': ('C2', ['C4', 'E4', 'G4']), 'Em': ('E2', ['B3', 'E4', 'G4']), 'Am': ('A1', ['A3', 'C4', 'E4']), 'Dd': ('D2', ['A3', 'C4', 'F#4']),
+    'Dm': ('D2', ['A3', 'D4', 'F4']), 'C': ('C2', ['C4', 'E4', 'G4']), 'G': ('G2', ['B3', 'D4', 'G4']), 'Em': ('E2', ['B3', 'E4', 'G4']),
+    'Am': ('A1', ['A3', 'C4', 'E4']), 'D7': ('D2', ['A3', 'C4', 'F#4']), 'D': ('D2', ['A3', 'D4', 'F#4']), 'A': ('A1', ['A3', 'C#4', 'E4']),
+    'A7': ('A1', ['G3', 'C#4', 'E4']), 'E': ('E2', ['B3', 'E4', 'G#4']), 'E7': ('E2', ['B3', 'D4', 'G#4']), 'F': ('F2', ['A3', 'C4', 'F4']), 'G7': ('G2', ['B3', 'D4', 'F4']),
 }
-FIFTH = {'G': 'D2', 'C': 'G2', 'Em': 'B1', 'Am': 'E2', 'Dd': 'A1'}
+FIFTH = {'G': 'D2', 'C': 'G2', 'Em': 'B1', 'Am': 'E2', 'D7': 'A1', 'D': 'A1', 'A': 'E2', 'A7': 'E2', 'E': 'B1', 'E7': 'B1', 'Dm': 'A1', 'F': 'C2', 'G7': 'D2'}
 
-# A slow waltz for the evening: chord, then the melody as note:beats.
-WALTZ = """
-Dm A4:2 D5:1 | Dm F5:2 E5:1 | Gm Bb4:1 D5:1 G5:1 | Dm F5:3 | Bb D5:2 C5:1 | F A4:2 C5:1 | A7 Bb4:1 A4:1 G4:1 | Dm A4:3
-Dm A4:2 D5:1 | D7 F#5:2 D5:1 | Gm G5:2 F5:1 | Gm D5:2 Bb4:1 | Dm A4:1 D5:1 F5:1 | A7 E5:2 C#5:1 | Dm D5:3 | Dm -:3
-F C5:1 F5:1 A5:1 | C7 G5:2 E5:1 | C7 G5:1 F5:1 E5:1 | F F5:2 C5:1 | Bb D5:1 F5:1 Bb5:1 | Fa A5:2 F5:1 | Gm G5:1 F5:1 D5:1 | A7 E5:2 C#5:1
-Dm A4:2 D5:1 | Dm F5:2 E5:1 | Gm D5:1 G5:1 Bb5:1 | Dm A5:3 | Bb F5:1 D5:1 Bb4:1 | A7 C#5:1.5 E5:.5 A4:1 | Dm D5:3 | Dm -:3
-"""
-A1 = 'G B4:.5 D5:.5 G5:.5 D5:.5 | G B5:.5 A5:.5 G5:1 | C E5:.5 G5:.5 E5:.5 C5:.5 | G D5:1 B4:1 | Dd A4:.5 C5:.5 F#5:.5 C5:.5 | Dd E5:.5 D5:.5 C5:1 |'
+# Tunes of our own, each in the manner of the place somebody comes from. A bar
+# is a chord and then the melody as note:beats; ~ is a quick turn on the note.
+A1 = 'G B4:.5 D5:.5 G5:.5 D5:.5 | G B5:.5 A5:.5 G5:1 | C E5:.5 G5:.5 E5:.5 C5:.5 | G D5:1 B4:1 | D7 A4:.5 C5:.5 F#5:.5 C5:.5 | D7 E5:.5 D5:.5 C5:1 |'
 POLKA = f"""
-{A1} G B4:.5 D5:.5 G5:.5 B5:.5 | Dd A5:1 F#5:1
-{A1} Dd A5:.5 F#5:.5 E5:.5 F#5:.5 | G G5:1.5 -:.5
-Em G5:1 E5:.5 F#5:.5 | Em G5:.5 F#5:.5 E5:1 | Am C5:.5 E5:.5 A5:1 | Am G5:.5 F#5:.5 E5:1 | Dd F#5:1 D5:.5 E5:.5 | Dd F#5:.5 E5:.5 D5:1 | G B4:.5 D5:.5 G5:.5 F#5:.5 | Dd E5:.5 D5:.5 C5:.5 A4:.5
-{A1} Dd A5:.5 F#5:.5 E5:.5 F#5:.5 | G G5:1.5 -:.5
+{A1} G B4:.5 D5:.5 G5:.5 B5:.5 | D7 A5:1 F#5:1
+{A1} D7 A5:.5 F#5:.5 E5:.5 F#5:.5 | G G5:1.5 -:.5
+Em G5:1 E5:.5 F#5:.5 | Em G5:.5 F#5:.5 E5:1 | Am C5:.5 E5:.5 A5:1 | Am G5:.5 F#5:.5 E5:1 | D7 F#5:1 D5:.5 E5:.5 | D7 F#5:.5 E5:.5 D5:1 | G B4:.5 D5:.5 G5:.5 F#5:.5 | D7 E5:.5 D5:.5 C5:.5 A4:.5
+{A1} D7 A5:.5 F#5:.5 E5:.5 F#5:.5 | G G5:1.5 -:.5
+"""
+# Crisana: quick, with the raised fourth and the lowered seventh.
+BIHOR_A = 'D D5:.5 F#5:.5 A5:.5 F#5:.5 | D G#5:.5~ A5:.5 F#5:1 | D D5:.5 F#5:.5 A5:.5 B5:.5 | A7 A5:.75 G5:.25 E5:1~ | G G5:.5 B5:.5 A5:.5 G5:.5 | D F#5:.5 A5:.5 F#5:.5 D5:.5 | A7 E5:.5 F#5:.25 E5:.25 C#5:.5 E5:.5 | D D5:1.5~ -:.5 |'
+BIHOR_B = 'D A5:.75 B5:.25 C6:.5 B5:.5 | D A5:.5 G#5:.5 A5:1~ | G B5:.5 A5:.5 G5:.5 B5:.5 | D A5:.5 F#5:.5 D5:1 | C G5:.5 E5:.5 C5:.5 E5:.5 | G D5:.5 G5:.5 B5:1~ | A7 A5:.5 G5:.25 F#5:.25 E5:.5 C#5:.5 | D D5:1.5~ -:.5 |'
+# The middle of Transylvania: a walking dance, for a shepherd's flute.
+PURTATA = """
+Am A4:1 E5:1.5~ D5:.5 C5:1 | G B4:1 D5:1.5 C5:.5 B4:1 | Am C5:.5 D5:.5 E5:1 F#5:.5 E5:.5 D5:1 | Em E5:3~ -:1
+C E5:1 G5:1.5 F#5:.5 E5:1 | D D5:1 F#5:1 A5:1.5~ G5:.5 | Am E5:.5 D5:.5 C5:1 B4:.5 C5:.5 B4:1 | Am A4:3~ -:1
+Am A5:1.5~ G5:.5 E5:1 F#5:1 | D F#5:.5 G5:.5 A5:2 -:1 | G G5:1 F#5:.5 E5:.5 D5:1 B4:1 | Em E5:2.5~ -:1.5
+C C5:1 E5:1 D5:.5 C5:.5 G4:1 | G B4:1 D5:1~ B4:1 G4:1 | Em B4:.5 C5:.5 D5:1 B4:1 G4:1 | Am A4:3~ -:1
+"""
+# Banat: two reeds, a third apart.
+BANAT_A = 'G B4:.5 D5:.5 G5:.5 F#5:.25 E5:.25 | G D5:.5 E5:.25 D5:.25 B4:1 | C C5:.5 E5:.5 G5:.5 E5:.5 | G D5:1~ B4:1 | D7 A4:.5 B4:.25 C5:.25 D5:.5 F#5:.5 | D7 E5:.5 D5:.5 C5:.5 A4:.5 | G B4:.5 C5:.25 B4:.25 A4:.5 B4:.5 | G G4:1.5~ -:.5 |'
+BANAT_B = 'Em G5:.5 F#5:.25 E5:.25 B5:1~ | Em A5:.5 G5:.25 F#5:.25 E5:1 | C E5:.5 G5:.5 C6:.5 G5:.5 | G B5:.5 A5:.25 G5:.25 D5:1~ | Am C5:.5 E5:.5 A5:.5 G5:.5 | D7 F#5:.5 A5:.25 F#5:.25 D5:1 | D7 C5:.5 D5:.25 C5:.25 A4:.5 F#4:.5 | G G4:1.5~ -:.5 |'
+# Maramures: a fiddle over a strummed zongora, every chord major, and a drum.
+MARA_A = 'A A4:.5 C#5:.25 D#5:.25 E5:.5 E5:.5 | A E5:.5~ F#5:.25 E5:.25 D#5:.5 C#5:.5 | D D5:.5 F#5:.5 A5:.5 F#5:.5 | A E5:1~ C#5:1 | A C#5:.5 D#5:.25 E5:.25 F#5:.5 E5:.5 | G D5:.5 B4:.5 G4:.5 B4:.5 | E B4:.5 C#5:.25 B4:.25 G#4:.5 B4:.5 | A A4:1 A4:.5 -:.5 |'
+MARA_B = 'A A5:.5 G5:.25 A5:.25 E5:.5 A5:.5 | A A5:.5~ B5:.25 A5:.25 G5:.5 E5:.5 | D F#5:.5 A5:.5 F#5:.5 D5:.5 | A E5:.5 D#5:.25 C#5:.25 E5:1~ | G D5:.5 G5:.5 F#5:.25 E5:.25 D5:.5 | D D5:.5 F#5:.25 E5:.25 D5:.5 A4:.5 | E B4:.5 D5:.25 C#5:.25 B4:.5 G#4:.5 | A A4:1 A4:.5 -:.5 |'
+# The Saxons of Sibiu: a landler on the zither.
+LAND_A = 'C G4:1 C5:1 E5:1 | C G5:2 E5:1 | G7 F5:1 D5:1 B4:1 | G D5:2 G4:1 | G G4:1 B4:1 D5:1 | G7 F5:2 D5:1 | C E5:1 G5:1 E5:1 | C C5:2 -:1 |'
+LAND_B = 'F A5:1 F5:1 C5:1 | F A5:2 G5:1 | C G5:1 E5:1 C5:1 | C E5:3 | G7 D5:1 F5:1 B5:1 | G A5:1 G5:1 F5:1 | C E5:1 D5:.5 E5:.5 G5:1 | C C5:2 -:1 |'
+# Harghita: a csardas on the cimbalom, slow and then fast.
+LASSU = """
+Am A4:1 C5:.5 E5:1.5 D#5:.5 E5:.5 | Am A5:1.5 G#5:.5 E5:2 | Dm F5:1 E5:.5 D5:1.5 C5:1 | Am E5:3 -:1
+Dm D5:1 F5:.5 A5:1.5 G#5:1 | Am A5:1 E5:.5 C5:1.5 A4:1 | E7 B4:1 D5:.5 C5:1.5 B4:1 | Am A4:3 -:1
+"""
+FRISS = """
+Am A4:.5 B4:.5 C5:.5 D#5:.5 E5:1 E5:1 | Dm F5:.5 E5:.5 D5:.5 F5:.5 E5:1 C5:1 | Am A5:.5 G#5:.5 A5:.5 E5:.5 C5:1 E5:1 | E7 G#5:.5 E5:.5 D5:.5 B4:.5 G#4:1 B4:1
+Am C5:.5 E5:.5 A5:.5 E5:.5 C5:1 A4:1 | Dm D5:.5 F5:.5 A5:.5 F5:.5 D5:1 F5:1 | E7 E5:.5 D5:.5 C5:.5 B4:.5 G#4:.5 B4:.5 D5:1 | Am A4:1 E5:1 A4:1 -:1
 """
 
 
@@ -337,53 +361,183 @@ def bars(text):
     for bar in text.replace('\n', '|').split('|'):
         if bar.split():
             chord, *melody = bar.split()
-            yield chord, [(m.split(':')[0], float(m.split(':')[1])) for m in melody]
+            yield chord, [(m.split(':')[0], float(m.split(':')[1].rstrip('~')), m.endswith('~')) for m in melody]
 
 
-def tune(text, beat, beats, waltz):
-    """Three players: bass, chords and the melody. Nobody is quite on time."""
-    parts = list(bars(text))
-    total = len(parts) * beats * beat
-    tracks = {name: silence(total + 3) for name in ('bas', 'acorduri', 'melodie')}
-    late = lambda by=0.011: max(0, rng.normal(0.012, by))
-    for i, (chord, melody) in enumerate(parts):
-        at = i * beats * beat
-        low, high = CHORDS[chord]
-        ends = waltz and i % 8 == 7
-        put(tracks['bas'], pluck(hz(low), beats * beat * 1.05, 'bas', near(0.85, 0.1)), at + late())
-        if waltz:
-            for b in ([1] if ends or i % 4 == 3 else [1, 2]):
-                for k, note in enumerate(high):
-                    put(tracks['acorduri'], pluck(hz(note), beat * (2.2 if b == 1 else 1.1), 'chitara', near(0.42 if b == 1 else 0.3, 0.15)), at + b * beat + k * 0.022 + late())
+# Instruments that hold a note. partials(k, hz) says how loud each harmonic is.
+def near_peak(f, centre, wide):
+    return np.exp(-((np.log2(f / centre) / wide) ** 2))
+
+
+def violin(k, f):
+    body = 0.25 + near_peak(f, 285, 0.25) + 0.9 * near_peak(f, 460, 0.3) + 0.7 * near_peak(f, 1100, 0.6) + 0.55 * near_peak(f, 2700, 0.45)
+    return body / k * np.exp(-f / 5200)
+
+
+def flute(k, f):
+    return {1: 1.0, 2: 0.32, 3: 0.16, 4: 0.05, 5: 0.03}.get(k, 0) * np.exp(-f / 6000)
+
+
+def reed(k, f):
+    return (1.0 if k % 2 else 0.38) / k ** 0.85 * (0.5 + near_peak(f, 1250, 0.7)) * np.exp(-f / 4200)
+
+
+HELD = {
+    # how each harmonic goes, how fast it speaks, the shake, and the breath or bow
+    'vioara': (violin, 0.035, 5.6, 0.0045, (1500, 6500, 0.016)),
+    'fluier': (flute, 0.045, 4.8, 0.0055, (900, 5200, 0.05)),
+    'taragot': (reed, 0.028, 5.2, 0.0035, (1200, 5000, 0.012)),
+}
+
+
+def hold(freq, seconds, kind, velocity=0.8, before=None):
+    partials, speaks, rate, depth, (low, high, air) = HELD[kind]
+    n = int((seconds + 0.06) * SR)
+    t = np.arange(n) / SR
+    wander = lowpass(rng.standard_normal(n), 7) * 0.02
+    shake = 1 + depth * np.sin(2 * np.pi * near(rate, 0.05) * t + rng.uniform(0, 6)) * np.clip((t - 0.14) / 0.25, 0, 1) + np.clip(wander, -0.004, 0.004)
+    if before:  # slides into it a little, as a finger does
+        shake = shake * (before / freq) ** (0.35 * np.exp(-t / 0.013))
+    pitch = freq * shake
+    phase = 2 * np.pi * np.cumsum(pitch) / SR
+    x = np.zeros(n)
+    for k in range(1, 26):
+        if freq * k > 9500:
+            break
+        x += partials(k, pitch * k) * np.sin(k * phase + k * k * 0.7)
+    x /= np.abs(x).max() + 1e-9
+    x += band(rng.standard_normal(n), low, high) * air * (1 + 1.6 * np.exp(-t / 0.05))
+    swell = 1 - np.exp(-t / speaks)
+    swell *= 0.82 + 0.18 * np.sin(np.pi * np.clip(t / seconds, 0, 1))
+    out = np.clip((seconds + 0.06 - t) / 0.07, 0, 1)
+    return velocity * x * swell * out
+
+
+def hammered(freq, seconds, velocity):
+    """A cimbalom: two or three strings to a note, never quite together."""
+    x = pluck(freq, seconds, 'tambal', velocity) * 0.6
+    x += pluck(freq * 1.0016, seconds, 'tambal', velocity) * 0.5
+    return x
+
+
+def drum(velocity=0.7):
+    t = np.arange(int(0.3 * SR)) / SR
+    skin = np.sin(2 * np.pi * (74 * t + 5 * (1 - np.exp(-t / 0.03)))) * np.exp(-t / 0.075)
+    return velocity * (skin + lowpass(rng.standard_normal(len(t)), 900) * np.exp(-t / 0.012) * 0.4)
+
+
+def play_part(lead, track, note, long, at, velocity, beat, turn, before):
+    """One note of the melody, on whatever the melody's played on."""
+    f = hz(note)
+    if lead in HELD:
+        if turn and long * beat > 0.2:
+            quick = 0.062
+            put(track, hold(f, quick, lead, velocity * 0.9, before), at)
+            put(track, hold(f * 2 ** (2 / 12), quick, lead, velocity * 0.75), at + quick)
+            put(track, hold(f, long * beat - 2 * quick - 0.02, lead, velocity), at + 2 * quick)
         else:
-            put(tracks['bas'], pluck(hz(FIFTH[chord]), beat, 'bas', near(0.65, 0.1)), at + beat + late(0.006))
-            for b in (0.5, 1.5):
-                for k, note in enumerate(high):
-                    put(tracks['acorduri'], pluck(hz(note), beat * 0.42, 'chitara', near(0.42, 0.15)), at + b * beat + k * 0.007 + late(0.006))
-        b = 0
-        for note, long in melody:
-            if note != '-':
-                strong = 0.85 if b == 0 else 0.68
-                put(tracks['melodie'], pluck(hz(note), min(long * beat * 1.7 + 0.4, 3), 'chitara' if waltz else 'cobza', near(strong, 0.1)), at + b * beat + late())
-                # Long notes at the waltz get an echo an octave below.
-                if waltz and long >= 3:
-                    put(tracks['melodie'], pluck(hz(note) / 2, 2.4, 'chitara', 0.32), at + (b + 1) * beat + late())
-            b += long
+            put(track, hold(f, long * beat - 0.02, lead, velocity, before), at)
+        return
+    if lead == 'tambal':
+        if long * beat > 0.62:  # long notes are kept alive with quick strokes
+            strokes = int(long * beat / 0.085)
+            for i in range(strokes):
+                put(track, hammered(f if i % 2 == 0 else f / 2, 0.7, velocity * (0.55 + 0.3 * np.sin(np.pi * i / strokes))), at + i * 0.085 + rng.uniform(0, 0.008))
+        else:
+            put(track, hammered(f, long * beat * 1.8 + 0.4, velocity), at)
+        return
+    if lead == 'titera':
+        put(track, pluck(f, long * beat * 1.7 + 0.7, 'cobza', velocity * 0.65), at)
+        put(track, pluck(f / 2, long * beat * 1.7 + 0.7, 'chitara', velocity * 0.4), at + 0.012)
+        return
+    put(track, pluck(f, min(long * beat * 1.7 + 0.4, 3), lead, velocity), at)
+
+
+def tune(sections, mix, wet=0.2):
+    """sections: (bars, beats a minute, beats in a bar, manner, lead). Bass,
+    chords and melody; nobody is quite on time."""
+    total = sum(len(list(bars(text))) * beats * 60 / speed for text, speed, beats, _, _ in sections)
+    tracks = {name: silence(total + 3.5) for name in ('bas', 'acorduri', 'melodie', 'doba')}
+    late = lambda by=0.009: max(0, rng.normal(0.011, by))
+    start = 0.0
+    for text, speed, beats, manner, lead in sections:
+        beat = 60 / speed
+        before = None
+        for i, (chord, melody) in enumerate(bars(text)):
+            at = start + i * beats * beat
+            low, high = CHORDS[chord]
+            chords = tracks['acorduri']
+
+            def strum(when, long, loud, spread=0.007, up=False):
+                for k, note in enumerate(high[::-1] if up else high):
+                    put(chords, pluck(hz(note), long, 'chitara', near(loud, 0.15)), when + k * spread + late(0.006))
+
+            if manner == 'vals':
+                put(tracks['bas'], pluck(hz(low if i % 2 == 0 else FIFTH[chord]), beats * beat, 'bas', near(0.85, 0.1)), at + late())
+                strum(at + beat, beat * 1.1, 0.36)
+                strum(at + 2 * beat, beat * 1.0, 0.3)
+            elif manner == 'rar':  # slow walking: a rolled chord on every other beat
+                for b in range(0, beats, 2):
+                    put(tracks['bas'], pluck(hz(low if b == 0 else FIFTH[chord]), beat * 2, 'bas', near(0.8, 0.1)), at + b * beat + late())
+                    strum(at + (b + 1) * beat, beat * 1.7, 0.4, 0.03)
+            elif manner == 'duvo':  # slow csardas: pairs of strokes that lean on each other
+                for b in range(beats):
+                    if b % 2 == 0:
+                        put(tracks['bas'], pluck(hz(low if b == 0 else FIFTH[chord]), beat * 2, 'bas', near(0.8, 0.1)), at + b * beat + late())
+                    strum(at + b * beat, beat * 0.6, 0.24, 0.012)
+                    strum(at + (b + 0.5) * beat, beat * 0.9, 0.38, 0.012)
+            elif manner == 'zongora':
+                for b in range(beats):
+                    put(tracks['doba'], drum(near(0.75, 0.1)), at + b * beat + late(0.004))
+                    put(tracks['doba'], band(noise(0.05), 2500, 8000) * np.exp(-np.arange(int(0.05 * SR)) / 500) * 0.12, at + (b + 0.5) * beat + late(0.004))
+                    put(chords, pluck(hz(low) * 2, beat, 'chitara', near(0.45, 0.1)), at + b * beat + late(0.004))
+                    strum(at + b * beat, beat * 0.45, 0.42, 0.006)
+                    strum(at + (b + 0.5) * beat, beat * 0.45, 0.52, 0.006)
+                    strum(at + (b + 0.75) * beat, beat * 0.3, 0.26, 0.005, True)
+            else:
+                for b in range(beats):
+                    put(tracks['bas'], pluck(hz(low if b % 2 == 0 else FIFTH[chord]), beat, 'bas', near(0.8, 0.1)), at + b * beat + late(0.006))
+                    strum(at + (b + 0.5) * beat, beat * 0.42, 0.42)
+            b = 0
+            for note, long, turn in melody:
+                if note != '-':
+                    velocity = near(0.85 if b == 0 else 0.7, 0.08)
+                    play_part(lead, tracks['melodie'], note, long, at + b * beat + late(0.006), velocity, beat, turn, before)
+                    if lead == 'taragot':  # the second player, a third or so below
+                        chosen = [n for n in high for n in (n, n[:-1] + str(int(n[-1]) + 1)) if hz(n) < hz(note) * 0.92]
+                        second = max(chosen, key=hz) if chosen else high[0]
+                        put(tracks['melodie'], hold(hz(second), long * beat - 0.02, lead, velocity * 0.42), at + b * beat + late())
+                    before = hz(note)
+                else:
+                    before = None
+                b += long
+        start += len(list(bars(text))) * beats * beat
     n = int(total * SR)
     # The end rings on into the beginning, so it comes round without a seam.
     round_ = lambda x: x[:n] + np.pad(x[n:], (0, n - (len(x) - n)))
-    mix = {'bas': (0.62, 0.0), 'acorduri': (0.5, -0.35), 'melodie': (0.8, 0.22)}
     left, right = np.zeros(n), np.zeros(n)
-    for name, (gain, pan) in mix.items():
+    pans = {'bas': 0.0, 'acorduri': -0.35, 'melodie': 0.2, 'doba': 0.1}
+    for name, gain in mix.items():
         x = round_(tracks[name]) * gain
-        left += x * np.sqrt((1 - pan) / 2)
-        right += x * np.sqrt((1 + pan) / 2)
+        left += x * np.sqrt((1 - pans[name]) / 2)
+        right += x * np.sqrt((1 + pans[name]) / 2)
     out = []
     for x in (left, right):
         hall = np.pad(small_room(1.1, 2900), (int(0.018 * SR), 0))
-        wet = fftconvolve(x, hall)
-        out.append(lowpass(x + 0.2 * (wet[:n] + np.pad(wet[n:2 * n], (0, max(0, n - len(wet[n:2 * n]))))), 7500, 1))
+        back = fftconvolve(x, hall)
+        out.append(lowpass(x + wet * (back[:n] + np.pad(back[n:2 * n], (0, max(0, n - len(back[n:2 * n]))))), 7500, 1))
     return np.stack(out, 1)
+
+
+TUNES = {
+    'polca': ([(POLKA, 112, 2, 'iute', 'cobza')], dict(bas=0.62, acorduri=0.5, melodie=0.8)),
+    'crisana': ([(BIHOR_A * 2 + BIHOR_B * 2, 126, 2, 'iute', 'vioara')], dict(bas=0.62, acorduri=0.5, melodie=0.42)),
+    'ardeal': ([(PURTATA, 96, 4, 'rar', 'fluier')], dict(bas=0.6, acorduri=0.55, melodie=0.42)),
+    'banat': ([(BANAT_A * 2 + BANAT_B * 2, 108, 2, 'iute', 'taragot')], dict(bas=0.62, acorduri=0.5, melodie=0.4)),
+    'maramures': ([(MARA_A * 2 + MARA_B * 2, 136, 2, 'zongora', 'vioara')], dict(acorduri=0.55, melodie=0.42, doba=0.4)),
+    'sibiu': ([((LAND_A + LAND_A + LAND_B + LAND_A), 128, 3, 'vals', 'titera')], dict(bas=0.6, acorduri=0.45, melodie=0.9)),
+    'harghita': ([(LASSU, 84, 4, 'duvo', 'tambal'), (FRISS, 138, 4, 'iute', 'tambal'), (FRISS, 152, 4, 'iute', 'tambal')], dict(bas=0.6, acorduri=0.42, melodie=0.7)),
+}
 
 
 # ---------- the room
@@ -465,5 +619,9 @@ if __name__ == '__main__':
         write(f'{name}-1', trimmed(in_room(x, 0.2, 0.7)), peak)
     write('soba', stove(), 0.5, '56k')
     write('ceas', in_room(clock(), 0.25, 0.4)[:8 * SR], 0.5, '56k')
-    write('vals', tune(WALTZ, 60 / 88, 3, True), 0.72, '96k')
-    write('polca', tune(POLKA, 60 / 112, 2, False), 0.62, '96k')
+    for name, (sections, mix) in TUNES.items():
+        for text, _, beats, _, _ in sections:  # every bar has to be full
+            assert all(abs(sum(long for _, long, _ in melody) - beats) < 1e-6 for _, melody in bars(text)), name
+        x = tune(sections, mix)
+        # All equally loud to the ear, however sharp their notes are.
+        write(name, x, min(0.85, 0.13 * np.abs(x).max() / np.sqrt((x ** 2).mean())), '72k')

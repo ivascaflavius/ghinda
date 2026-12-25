@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { IDS } from '../js/ai/characters.js';
 import { EFFECTS, TUNES, levels } from '../js/audio.js';
 
 const files = [...Object.entries(EFFECTS).flatMap(([name, n]) => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`)), ...Object.values(TUNES), 'soba', 'ceas'];
@@ -8,7 +9,7 @@ const files = [...Object.entries(EFFECTS).flatMap(([name, n]) => Array.from({ le
 test('every sound has its file, and no file is left over', () => {
   files.forEach((f) => assert.ok(existsSync(`sounds/${f}.mp3`), f));
   assert.equal(readdirSync('sounds').length, files.length);
-  assert.ok(files.reduce((sum, f) => sum + statSync(`sounds/${f}.mp3`).size, 0) < 2.5e6);
+  assert.ok(files.reduce((sum, f) => sum + statSync(`sounds/${f}.mp3`).size, 0) < 3e6);
 });
 test('whatever the game asks for exists', () => {
   const code = ['js/play.js', 'js/main.js', ...readdirSync('js/kinds').map((f) => `js/kinds/${f}`)].map((f) => readFileSync(f, 'utf8')).join('\n');
@@ -21,4 +22,9 @@ test('whatever the game asks for exists', () => {
 test('when it is tense the music steps back and the clock is heard', () => {
   const [calm, tense] = [levels(false), levels(true)];
   assert.ok(tense.tune < calm.tune / 3 && tense.ceas > 0.4 && !calm.ceas);
+});
+
+test('everybody has music of their own', () => {
+  IDS.forEach((id) => assert.ok(TUNES[id], id));
+  assert.equal(new Set(Object.values(TUNES)).size, IDS.length + 1);
 });

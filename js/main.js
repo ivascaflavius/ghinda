@@ -98,7 +98,11 @@ function startTable() {
   const { slot } = game;
   preload(KINDS[chosen].deck, game.people.slice(1));
   play = startPlay(game, {
-    onChange(state) { game = { ...game, state }; save(slot, state.phase === 'over' ? null : game); },
+    onChange(state) {
+      if (state.dealNo !== game.state.dealNo) nextTune();
+      game = { ...game, state };
+      save(slot, state.phase === 'over' ? null : game);
+    },
     onPause: pause,
     onHint(id) { hint = id; open('hint'); },
     onRound(state) {
@@ -111,8 +115,25 @@ function startTable() {
     onEnd: finish,
     say,
   });
+  band = { from: 0, since: performance.now() };
   go('play');
   play.begin();
+}
+
+// Whoever was chosen plays first, then the others by turns: with a new deal,
+// but only once a tune has been heard for a while.
+let band = { from: 0, since: 0 };
+const TURN = 45000;
+function tuneNow() {
+  if (screen !== 'play') return null;
+  if (atWedding()) return 'nunta';
+  const others = [game.guest, ...game.people.filter((id) => id !== game.guest)].filter(Boolean);
+  return others[band.from % others.length];
+}
+function nextTune() {
+  if (performance.now() - band.since < TURN) return;
+  band = { from: band.from + 1, since: performance.now() };
+  setMusic(tuneNow());
 }
 
 function noteRound(state) {
@@ -511,7 +532,7 @@ function render(fresh = false) {
   const next = (same || dialog) && wanted && buttons.find((b) => b.textContent === wanted);
   (next || (dialog ? buttons.at(-1) : document.querySelector('.screen'))).focus({ preventScroll: true });
   keepAwake(screen === 'play' && !dialog ? 5 : 0);
-  setMusic(screen === 'play' ? (atWedding() ? 'nunta' : 'masa') : null);
+  setMusic(tuneNow());
   navigation.refresh();
 }
 
