@@ -147,7 +147,7 @@ for (const [width, height, touch] of SIZES) {
     for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); await press(page, 'Închide'); }
     await press(page, 'No, dă!');
     await look('origin');
-    await page.locator('.place').nth(4).click();
+    await page.locator('.spot').nth(4).click();
     await look('chest');
     for (const [name, options] of [['Cruce', []], ['Șeptic', ['patru, pe echipe']], ['Șeptic', ['doi']], ['Șaizeci și șase', []], ['Șeptic american', ['patru']], ['Șeptic american', ['trei']], ['Douăzeci și unu', ['patru']], ['Minți!', ['patru']], ['Popa', []]]) {
       const label = `${name}${options[0] ?? ''}`.slice(0, 10);
@@ -160,7 +160,7 @@ for (const [width, height, touch] of SIZES) {
     await press(page, 'Recorduri'); await look('records'); await press(page, 'Închide');
     await press(page, 'Harta');
     await look('map');
-    await page.locator('.place').nth(2).click();
+    await page.locator('.spot').nth(2).click();
     await look('visit');
     await context.close();
   } catch (err) { problems.push(`${width}x${height}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }

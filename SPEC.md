@@ -223,11 +223,11 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 1. **Coperta:** imaginea mare, titlul în stânga sus, „No, dă!”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
-3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac, culcată, o carte uitată (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Un joc neterminat apare primul, cu „Continuă”.
+3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac, culcată, o carte uitată (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', pe ladă rămân cărțile împrăștiate, cu Popa deasupra.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Ultima alegere rămâne, deci se pornește dintr-o atingere.
 5. **Masa.**
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
-7. **Harta:** șase locuri, câte unul pentru fiecare personaj.
+7. **Harta:** o hartă veche a celor șase regiuni, cu tuș și acuarelă, după granițele reale ale județelor (`tools/make_map.py`). **Se vede că sunt parte din România:** linia groasă e granița țării, iar restul județelor și numele țării continuă spre sud și est, din ce în ce mai șterse. Pe fiecare regiune stă portretul gazdei, cu trei boabe care se umplu pe măsură ce câștigi. Regiunile câștigate au culoarea mai puternică. Aceeași hartă, cu peisajele, întreabă la început „De unde ești?”. Cum se împart județele e doar o alegere pentru joc.
 8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
 9. Setări, Recorduri, Despre, Pauză, Eroare.
 
@@ -313,7 +313,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 
 - Gravură colorată de secol XIX: ivoriu, roșu de cusătură, verde de ghindă, ocru, maro, contur aproape negru.
 - Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo. În Setări, „Titluri cu litere vechi” pune la titluri și pe sertare fontul Arhaic Romanesc, care are numai majuscule; cifrele și semnele de pe cărți rămân cum sunt. Oprit implicit, menționat la Despre.
-- **Ferestrele** sunt foi de hârtie veche, ruptă. **Butoanele** sunt scânduri: stejar crestat, vopsite roșu pentru pasul principal, nuc în meniul lăzii, simple la masă. Opțiunile din Setări rămân simple, ca să se citească ușor.
+- **Ferestrele** sunt foi de hârtie veche, ruptă. **Butoanele** sunt scânduri: stejar crestat, vopsite roșu pentru pasul principal, nuc în meniul lăzii, simple la masă. Opțiunile sunt scânduri simple: stejar cele libere, nuc cu bifă aurie cea aleasă. Glisoarele au drept buton o ghindă.
 - **Lada** stă într-o cameră de casă țărănească, cu titlul scris pe grindă, blide și ștergare pe perete și meniul pe podeaua de lut. Ușa din colț duce la copertă.
 - Iconițele stau lângă cuvinte, numai în meniul lăzii, la Pauză și la rezultat.
 - O singură înfățișare, caldă, ca seara la lampă. Fără temă deschisă sau închisă. `color-scheme` se pune explicit.

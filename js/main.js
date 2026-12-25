@@ -6,13 +6,14 @@ import { T, language } from './text.js';
 import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { backImage, button, cardFace, corn, h, link, prop, signed, stands } from './dom.js';
+import { backImage, button, cardBack, cardFace, corn, h, link, prop, signed, stands } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
 import { preload } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
+import { regionMap } from './ui/region.js';
 import { playSound, setMusic, startAudio, updateSound } from './audio.js';
 import * as Updates from './updates.js';
 
@@ -203,11 +204,10 @@ const screens = {
   ],
 
   // Asked once, on the first visit. Settings can change it.
-  origin: () => part('paper',
+  origin: () => part('paper wide',
     h('h2', {}, T.origin.title),
     part('scroll', h('p', { class: 'soft' }, T.origin.note),
-      part('places', IDS.map((id) => h('button', { type: 'button', class: 'place', onclick: () => { settle(id); go('chest'); } },
-        h('img', { src: `images/places/${id}-mic.webp`, alt: '', width: 420, height: 220 }), h('b', {}, T.people[id].place))))),
+      regionMap(IDS, (id) => ({ picture: `images/places/${id}-mic.webp`, name: T.people[id].short ?? T.people[id].place, spoken: T.people[id].place, onclick: () => { settle(id); go('chest'); } }))),
     part('row foot', button(T.origin.other, () => { settle('other'); go('chest'); }, 'plaque'))),
 
   chest: () => [
@@ -216,12 +216,14 @@ const screens = {
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
       stands('sticla'), stands('cana'),
       stands('pisica', (e) => { playSound('purr'); e.target.classList.remove('stirs'); void e.target.offsetWidth; e.target.classList.add('stirs'); }),
-      // Somebody forgot a card up there.
-      h('button', { type: 'button', class: 'forgotten', 'aria-label': T.chest.popa, onclick: () => { playSound('card'); choose('popa'); go('setup'); } }, h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
+      // Somebody forgot a card up there, or left a whole game of it.
+      h('button', { type: 'button', class: `forgotten${loadGame('popa') ? ' left' : ''}`, 'aria-label': [T.chest.popa, loadGame('popa') && T.chest.going].filter(Boolean).join(', '), onclick: () => { playSound('card'); choose('popa'); go('setup'); } }, loadGame('popa') && [0, 1, 2].map(() => cardBack()), h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
-        return h('button', { type: 'button', class: 'drawer', onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
-          h('img', { src: `images/chest/sertar-${i + 1}.webp`, alt: '', width: 460, height: 348 }),
+        return h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
+          // One that's in use was left pulled out, with its cards in it.
+          going && h('span', { class: 'inside', 'aria-hidden': 'true' }, [0, 1, 2].map(() => cardBack())),
+          h('img', { class: 'front', src: `images/chest/sertar-${i + 1}.webp`, alt: '', width: 460, height: 348 }),
           h('span', { class: `plate${T.games[id].name.length > 9 ? ' long' : ''}` }, T.games[id].name),
           going && h('small', { class: 'going' }, T.chest.going));
       })),
@@ -237,13 +239,11 @@ const screens = {
   map: () => part('paper wide',
     h('h2', {}, T.map.title),
     part('scroll', h('p', { class: 'soft' }, T.map.note),
-      part('places', IDS.map((id) => {
+      regionMap(IDS, (id) => {
         const wins = Progress.winsWith(id);
-        return h('button', { type: 'button', class: `place${Progress.hasPlace(id) ? ' won' : ''}`, 'aria-label': `${T.people[id].place}, ${T.people[id].name}, ${T.map.winsSpoken(wins)}`, onclick: () => { visited = id; open('visit'); } },
-          h('img', { src: `images/places/${id}-mic.webp`, alt: '', width: 420, height: 220 }),
-          h('img', { class: 'host', src: portrait(id), alt: '', width: 300, height: 300 }),
-          h('b', {}, T.people[id].place), h('small', {}, T.map.wins(wins)));
-      }))),
+        const { place, name } = T.people[id];
+        return { picture: portrait(id), name: T.people[id].short ?? place, wins: Math.min(wins, Progress.NEEDED), of: Progress.NEEDED, won: Progress.hasPlace(id), spoken: `${place}, ${name}, ${T.map.winsSpoken(wins)}`, onclick: () => { visited = id; open('visit'); } };
+      })),
     part('row foot', button(T.back, () => go('chest'), 'quiet'), (() => {
       const left = Progress.placesLeft();
       const party = Progress.getWedding();

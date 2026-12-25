@@ -50,8 +50,8 @@ export const ro = {
   },
   map: {
     title: 'Harta',
+    country: 'România',
     note: 'Câștigă de trei ori cu cineva la masă și primești verso-ul și locul lui.',
-    wins: (n) => (n >= 3 ? 'ale tale' : `${n} din 3`),
     winsSpoken: (n) => (n >= 3 ? 'câștigate' : `${n} din 3 câștigate`),
     wedding: 'Nunta',
     weddingLocked: (n) => `Nunta: încă ${count(n, 'un loc', 'locuri')}`,
@@ -437,7 +437,7 @@ export const ro = {
   profile: 'Flavius pe GitHub',
   source: 'Codul sursă',
   privacy: 'Partida și setările rămân doar pe dispozitivul tău. Nu există conturi, reclame sau urmărire.',
-  credits: 'Cărțile urmează modelul tradițional cu Wilhelm Tell, din secolul XIX. Imaginile sunt generate cu AI, alese de Flavius. Fonturi: Abril Fatface și Alegreya Sans, sub licența OFL.',
+  credits: 'Cărțile urmează modelul tradițional cu Wilhelm Tell, din secolul XIX. Imaginile sunt generate cu AI, alese de Flavius. Granițele hărții: Natural Earth. Fonturi: Abril Fatface și Alegreya Sans, sub licența OFL.',
   oldFont: 'Literele vechi: Arhaic Romanesc, un font gratuit făcut de Liviu (Zamolxis) în 2004, după scrierea veche românească. Se pornesc din Setări.',
   oldFontLink: 'Arhaic Romanesc pe dafont.com',
   license: 'Gratuit și open source, sub licența MIT.',
@@ -479,7 +479,7 @@ export const ro = {
       },
     },
     vasile: {
-      name: 'badea Vasile', from: 'din Ardealul de mijloc', place: 'Ardealul de mijloc', about: 'Molcom și sigur. Când zice, face.',
+      name: 'badea Vasile', from: 'din Ardealul de mijloc', place: 'Ardealul de mijloc', short: 'Ardeal', about: 'Molcom și sigur. Când zice, face.',
       lines: {
         start: ['No, apăi, să fie într-un ceas bun.', 'No, hai să jucăm, că-i vreme.', 'Apăi, cu voie bună, zic.', 'Stați oleacă, să-mi pun ochelarii.'],
         licitez: ['Apăi, parcă aș zice ceva.', 'No, atâta pot, atâta zic.', 'Am cugetat și zic.', 'Încet, da\' sigur.'],

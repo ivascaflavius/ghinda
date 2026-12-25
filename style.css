@@ -54,9 +54,10 @@ button { font: inherit; color: inherit; }
 .btn.big { font-family: var(--heads); font-weight: 400; font-size: 1.6rem; padding: 6px 26px; }
 .btn.quiet, .btn.choice { padding: 8px 14px; border-radius: 10px; }
 .btn.quiet.light { color: var(--cream); text-shadow: 0 1px 3px #000; }
-.btn.choice { border: 2px solid var(--line); background: #fffaf0; font-size: 1rem; font-weight: 400; min-height: 44px; }
-.btn.choice[aria-pressed='true'], .person[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); font-weight: 700; }
-.btn.choice[aria-pressed='true']::before { content: '✓'; margin-right: 6px; color: var(--red); }
+.btn.choice { border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 4px 11px; font-size: 1rem; min-height: 46px; filter: drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
+.btn.choice[aria-pressed='true'] { border-image-source: url('images/wood/nuc-simplu.webp'); background-color: #5f3a22; color: var(--cream); font-weight: 700; text-shadow: 0 1px 2px #1a0d04; }
+.btn.choice[aria-pressed='true']::before { content: '✓'; margin-right: 6px; color: var(--gold); }
+.person[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red); font-weight: 700; }
 .btn:disabled { opacity: .42; cursor: default; }
 .btn:active:not(:disabled) { transform: translateY(2px); }
 .btn.quiet:active:not(:disabled) { background-color: color-mix(in srgb, currentcolor 16%, transparent); transform: scale(.97); }
@@ -94,7 +95,7 @@ button { font: inherit; color: inherit; }
 .paper > .scroll, .sheet > .scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 12px 4px; margin: -8px 0; -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); }
 .choices { display: flex; flex-direction: column; gap: 6px; }
 .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.person { min-width: 0; padding: 6px 4px; border: 2px solid var(--line); border-radius: 12px; background: #fffaf0; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.person { min-width: 0; padding: 6px 4px; border: 2px solid #a98a5a; border-radius: 4px; background: linear-gradient(#fbf3da, #ecdcb2); cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .person img { width: min(100%, 104px); height: auto; aspect-ratio: 1; }
 .person small { color: var(--soft); font-weight: 400; }
 details { border-top: 1px solid var(--line); }
@@ -133,23 +134,33 @@ details .choices { margin-bottom: 12px; }
 .plate { position: absolute; left: 17%; right: 17%; top: 34%; height: 30.5%; display: grid; place-items: center; color: var(--ink); font: 400 11.5cqw/1 var(--heads); text-align: center; }
 .old .plate { font-size: 11.6cqw; } .old .plate.long { font-size: 8.3cqw; }
 .plate.long { font-size: 9.4cqw; }
-.drawer small { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); padding: 1px 9px; border-radius: 9px; background: #14100b; color: var(--cream); font-size: max(.8125rem, 6.4cqw); line-height: 1.35; white-space: nowrap; }
-.drawer .going { background: var(--red); }
+/* Said, not shown: a drawer that's been left open tells it well enough. */
+.drawer small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.drawer.going { z-index: 1; }
+.inside { position: absolute; inset: 0 0 auto; height: 24cqw; overflow: hidden; background: linear-gradient(#0d0905, #2c1b0e 55%, #1a1008); box-shadow: inset 0 5cqw 5cqw -2cqw #000, inset 3cqw 0 3cqw -2cqw #000, inset -3cqw 0 3cqw -2cqw #000; }
+.inside .back { position: absolute; left: 25%; top: 3.4cqw; width: 19cqw; height: auto; margin: 0; border-radius: 1cqw; transform: rotate(-7deg); box-shadow: 0 0 0 .5px var(--ink), 0 1cqw 2cqw #000; }
+.inside .back:nth-child(2) { left: 41%; top: 2.2cqw; transform: rotate(3deg); }
+.inside .back:nth-child(3) { left: 55%; top: 4cqw; transform: rotate(11deg); }
+.going .front { translate: 0 8.6cqw; scale: 1.02 .93; }
+.going .plate { translate: 0 8.2cqw; }
+.going .front { position: relative; filter: drop-shadow(0 -1.4cqw 1cqw rgb(0 0 0 / .65)) drop-shadow(0 2.4cqw 1.6cqw rgb(0 0 0 / .7)); }
 @media (min-aspect-ratio: 1/1) { .screen.chest { background-image: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-wide.webp'); background-size: auto, auto max(104dvh, 54vw); --dw: min(28.5vw, (100dvh - 156px) / 2.3, 400px); } .drawers { grid-template-columns: repeat(3, var(--dw)); } }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) { .screen.chest { gap: 4px; padding-top: 6px; padding-bottom: 4px; --dw: min((100vw - 140px) / 3, (100dvh - 92px) / 2 * 1.32); } .screen.chest > h2, .lid, .feet { display: none; } }
-.places { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.place { min-width: 0; padding: 0 0 6px; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: #fffaf0; cursor: pointer; line-height: 1.2; }
-.place img { width: 100%; height: auto; margin-bottom: 6px; }
-@media (min-width: 560px) { .places { grid-template-columns: repeat(3, 1fr); } }
 
 /* The card somebody forgot on the lid */
 .furniture { position: relative; }
 .forgotten { --w: max(58px, calc(var(--dw) * .36)); position: absolute; z-index: 2; right: 11%; top: calc(var(--dw) * .075 - 24px); width: var(--w); height: 48px; padding: 0; border: 0; background: none; cursor: pointer; perspective: 260px; }
 /* Lying flat on the lid, as seen from where we stand. */
 .forgotten img { position: absolute; left: 50%; top: 50%; width: 62%; height: auto; border-radius: 6% / 3.7%; transform: translate(-50%, -50%) rotateX(58deg) rotateZ(58deg); transition: transform .15s; box-shadow: 2px 2px 0 #cbb488, 5px 6px 7px rgb(0 0 0 / .75); }
+.forgotten .back { margin: 0; }
+.forgotten.left { --w: max(76px, calc(var(--dw) * .52)); right: 6%; top: calc(var(--dw) * .075 - 31px); }
+.forgotten.left img { width: 47%; }
+.forgotten.left .back:nth-child(1) { transform: translate(-108%, -62%) rotateX(58deg) rotateZ(24deg); }
+.forgotten.left .back:nth-child(2) { transform: translate(12%, -66%) rotateX(58deg) rotateZ(108deg); }
+.forgotten.left .back:nth-child(3) { transform: translate(-128%, -44%) rotateX(58deg) rotateZ(74deg); }
 .forgotten:active img { transform: translate(-50%, -56%) rotateX(50deg) rotateZ(52deg) scale(1.06); }
 /* With no lid on show it has dropped to the floor beside the chest. */
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .forgotten { right: 100%; margin-right: 4px; top: auto; bottom: 0; --w: min(64px, 7.9vw); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .forgotten, .forgotten.left { right: 100%; margin-right: 4px; top: auto; bottom: 0; --w: min(64px, 7.9vw); } }
 
 .home { position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(6px, env(safe-area-inset-top)); width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; }
 .home img { height: 42px; width: auto; filter: drop-shadow(0 2px 3px #000); }
@@ -157,10 +168,40 @@ details .choices { margin-bottom: 12px; }
 
 /* The map */
 .paper.wide { max-width: 760px; }
-.place { position: relative; }
-.place small { display: block; color: var(--soft); }
-.place.won { border-color: var(--red); }
-.place.won small { color: var(--red); font-weight: 700; }
+/* Drawn as old maps were: ink, and a wash of colour that's darker at the edge. */
+.region-map { position: relative; flex: none; width: min(100% + 24px, max(440px, (100dvh - 232px) * 1.115)); margin: 14px -12px 0; align-self: center; }
+.region-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.region-map path { fill: none; stroke: #3b2716; stroke-linecap: round; stroke-linejoin: round; }
+.region { --wash: #c98a2b; }
+.region.of-vasile { --wash: #6d8b3a; } .region.of-patru { --wash: #b4452e; } .region.of-ileana { --wash: #3f7793; } .region.of-hans { --wash: #83527a; } .region.of-aron { --wash: #2f7d6a; }
+.region-map .wash { fill: var(--wash); fill-opacity: .2; stroke: none; }
+.region-map .rim { stroke: var(--wash); stroke-width: 34; stroke-opacity: .34; }
+.region-map .won .wash { fill-opacity: .5; }
+.region-map .won .rim { stroke-opacity: .55; }
+.region-map .border { stroke-width: 3; }
+/* The country's own frontier is the strong line, and goes on around the rest. */
+.region-map .frontier { stroke-width: 5.5; }
+.region-map .land { fill: #d9c08a; fill-opacity: .38; stroke: none; }
+.region-map .land-rim { stroke: #a8763c; stroke-width: 30; stroke-opacity: .3; }
+.country-name { font: 400 62px/1 var(--heads); letter-spacing: .34em; text-anchor: middle; fill: #6b4a28; opacity: .62; }
+.region-map .county { stroke-width: 2; stroke-dasharray: 9 8; opacity: .55; }
+.region-map .river { stroke: #46718a; stroke-width: 3.6; opacity: .75; }
+.region-map .peak { fill: #efe0b6; stroke-width: 3; }
+.region-map .shade { stroke-width: 2.4; opacity: .7; }
+.region-map .tree { fill: #7f9152; stroke-width: 2; opacity: .85; }
+.spot { --f: 46px; position: absolute; transform: translate(-50%, calc(var(--f) / -2)); min-width: 46px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1; white-space: nowrap; color: var(--ink); }
+.face-of { width: var(--f); height: var(--f); object-fit: cover; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e, 0 4px 7px rgb(20 10 4 / .6); }
+.spot b { margin-top: 5px; font: 400 .9375rem/1 var(--heads); text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper), 0 0 5px var(--paper), 0 0 6px var(--paper); }
+.old .spot b { font-size: .8125rem; }
+/* What's been won with each, counted in corn. */
+.kernels { display: flex; gap: 1px; margin-top: -9px; padding: 2px 4px; border-radius: 9px; background: var(--walnut); box-shadow: 0 0 0 1.5px var(--paper); z-index: 1; }
+.kernels .corn { height: 9px; }
+.kernels .due { filter: grayscale(1) brightness(.62); opacity: .75; }
+.kernels + b { margin-top: 3px; }
+.spot.won .face-of { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--gold), 0 0 0 6px #5b3b1e, 0 4px 7px rgb(20 10 4 / .6); }
+.spot:active { filter: brightness(1.1); }
+@media (max-width: 359px) { .spot { --f: 38px; } .spot b { font-size: .8125rem; } .old .spot b { font-size: .6875rem; } .kernels .corn { height: 7px; } }
+@media (min-width: 560px) and (min-height: 560px) { .spot { --f: 76px; } .spot b, .old .spot b { font-size: 1.3rem; } .kernels .corn { height: 13px; } }
 .host { position: absolute; right: 2px; top: 6px; width: 34% !important; aspect-ratio: 1; margin: 0 !important; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e; transform: scale(.86); }
 .sight { position: relative; }
 .sight > img:first-child { width: 100%; height: auto; border-radius: 10px; }
@@ -199,7 +240,11 @@ details .choices { margin-bottom: 12px; }
 @media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 160px; left: -70px; top: -30px; transform: rotate(-24deg); transform-origin: 44% 31%; } }
 @keyframes rise { from { transform: translateY(26px); opacity: 0; } }
 .volume { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 12px; text-align: left; }
-.volume input { width: 100%; height: 44px; margin: 0; accent-color: var(--red); touch-action: pan-y; }
+.volume input { width: 100%; height: 44px; margin: 0; touch-action: pan-y; appearance: none; -webkit-appearance: none; background: url('images/wood/nuc-simplu.webp') center / 100% 12px no-repeat; cursor: pointer; }
+/* The knob is an acorn. */
+.volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 42px; border: 0; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
+.volume input::-moz-range-thumb { width: 30px; height: 42px; border: 0; border-radius: 0; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; }
+.volume input::-moz-range-track { background: none; }
 .prose { display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .prose h3 { font-size: 1.25rem; margin-top: 8px; color: var(--red); }
 .samples { display: flex; gap: 5px; }
@@ -506,10 +551,11 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Only with a mouse: on a touch screen a highlight would stay behind after a tap. */
 @media (hover: hover) and (pointer: fine) {
   .drawer:hover:not(:disabled, :active) { transform: translateY(2px) scale(1.015); filter: brightness(1.12); }
-  .place:hover { border-color: var(--red); }
+  .spot:hover .face-of { filter: brightness(1.08); }
   .btn.plaque:hover:not(:disabled, :active), .btn.red:hover:not(:disabled, :active), .btn.pass:hover:not(:active) { filter: brightness(1.08) drop-shadow(0 3px 2px rgb(20 10 4 / .5)); transform: translateY(-1px); }
   .btn.quiet:hover:not(:active) { background-color: color-mix(in srgb, currentcolor 10%, transparent); }
-  .btn.choice:hover, .person:hover { border-color: var(--red); }
+  .btn.choice:hover { filter: brightness(1.07) drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
+  .person:hover { border-color: var(--red); }
   .held.can:hover { transform: translateY(-20px) rotate(calc(var(--off) * 1.6deg)); z-index: 1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } .banner.show { animation: none; opacity: 1; } }

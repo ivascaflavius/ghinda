@@ -1,0 +1,55 @@
+// ui/region.js
+// The map with the six places on it, each a button. They're a part of Romania,
+// so the rest of the country is there as well, fading to the south and the east. Used to say where somebody
+// is from, and to see what's been won.
+
+import { corn, h } from '../dom.js';
+import { T } from '../text.js';
+import { COUNTIES, COUNTRY, OTHERS, PEAKS, REGIONS, RIVERS, SHADES, SIZE, SPOTS, TREES } from '../map.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const draw = (tag, attributes, ...children) => {
+  const el = document.createElementNS(NS, tag);
+  Object.entries(attributes).forEach(([name, value]) => el.setAttribute(name, value));
+  el.append(...children);
+  return el;
+};
+
+function fade(name, along) {
+  return [
+    draw('linearGradient', { id: `to-${name}`, ...along }, draw('stop', { offset: 0, 'stop-color': '#fff' }), draw('stop', { offset: 1, 'stop-color': '#000' })),
+    draw('mask', { id: `fade-${name}`, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: SIZE[0], height: SIZE[1] }, draw('rect', { width: SIZE[0], height: SIZE[1], fill: `url(#to-${name})` })),
+  ];
+}
+
+// place(id) -> { picture, name, wins, of, spoken, won, onclick }
+export function regionMap(ids, place) {
+  const places = ids.map((id) => [id, place(id)]);
+  const svg = draw('svg', { viewBox: `0 0 ${SIZE.join(' ')}`, 'aria-hidden': 'true' },
+    draw('defs', {}, ...ids.map((id) => draw('clipPath', { id: `in-${id}` }, draw('path', { d: REGIONS[id] }))),
+      draw('clipPath', { id: 'in-country' }, draw('path', { d: COUNTRY })),
+      ...fade('south', { x1: 0, y1: 0.68, x2: 0, y2: 1 }), ...fade('east', { x1: 0.8, y1: 0, x2: 1, y2: 0 })),
+    // One mask inside the other, since each fades one way.
+    draw('g', { mask: 'url(#fade-south)' }, draw('g', { mask: 'url(#fade-east)' },
+      draw('path', { class: 'land', d: COUNTRY }),
+      draw('path', { class: 'land-rim', d: COUNTRY, 'clip-path': 'url(#in-country)' }),
+      draw('path', { class: 'county', d: OTHERS }),
+      draw('path', { class: 'river', d: RIVERS }),
+      draw('path', { class: 'frontier', d: COUNTRY }))),
+    draw('text', { class: 'country-name', x: 655, y: 742 }, T.map.country),
+    ...places.map(([id, { won }]) => draw('g', { class: `region of-${id}${won ? ' won' : ''}` },
+      draw('path', { class: 'wash', d: REGIONS[id] }),
+      // Old maps were painted darker along the border, on the inside.
+      draw('path', { class: 'rim', d: REGIONS[id], 'clip-path': `url(#in-${id})` }))),
+    draw('path', { class: 'county', d: COUNTIES }),
+    ...ids.map((id) => draw('path', { class: 'border', d: REGIONS[id] })),
+    draw('path', { class: 'tree', d: TREES }),
+    ...PEAKS.map((d) => draw('path', { class: 'peak', d })),
+    draw('path', { class: 'shade', d: SHADES }));
+  return h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg,
+    places.map(([id, { picture, name, wins, of, spoken, won, onclick }]) => h('button', {
+      type: 'button', class: `spot${won ? ' won' : ''}`, style: `left: ${SPOTS[id][0]}%; top: ${SPOTS[id][1]}%`, 'aria-label': spoken, onclick,
+    }, h('img', { class: 'face-of', src: picture, alt: '', draggable: 'false' }),
+    of && h('span', { class: 'kernels' }, Array.from({ length: of }, (_, i) => { const one = corn(); one.alt = ''; if (i >= wins) one.classList.add('due'); return one; })),
+    h('b', {}, name))));
+}

@@ -624,4 +624,4 @@ if __name__ == '__main__':
             assert all(abs(sum(long for _, long, _ in melody) - beats) < 1e-6 for _, melody in bars(text)), name
         x = tune(sections, mix)
         # All equally loud to the ear, however sharp their notes are.
-        write(name, x, min(0.85, 0.13 * np.abs(x).max() / np.sqrt((x ** 2).mean())), '72k')
+        write(name, x, min(0.76, 0.13 * np.abs(x).max() / np.sqrt((x ** 2).mean())), '72k')
