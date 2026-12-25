@@ -1,0 +1,108 @@
+"""Makes everything in images/ and icons/ except the cards, from art/.
+
+    python3 tools/prepare_pictures.py      (needs pillow, numpy, cairosvg, fonttools, brotli)
+"""
+import io
+from pathlib import Path
+
+import cairosvg
+import numpy as np
+from fontTools.ttLib import TTFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from scipy import ndimage
+
+ROOT = Path(__file__).resolve().parent.parent
+ART, OUT, ICONS = ROOT / 'art', ROOT / 'images', ROOT / 'icons'
+# The centre of each face and how much to show around it, on the 2048 px originals.
+FACES = {'florea': (1030, 590), 'vasile': (1030, 560), 'patru': (1030, 540), 'ileana': (1010, 560), 'hans': (1010, 520), 'aron': (1030, 600)}
+FACE = 1130
+
+
+def save(img, name, quality=80):
+    path = OUT / f'{name}.webp'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, quality=quality, method=6)
+    print(f'{name:28} {img.width}x{img.height} {path.stat().st_size // 1024} KB')
+
+
+def people():
+    for path in sorted((ART / 'people').glob('*.webp')):
+        img = Image.open(path).convert('RGBA')
+        x, y = FACES[path.stem.split('-')[0]]
+        half = FACE // 2
+        face = img.crop((x - half, max(0, y - half), x + half, max(0, y - half) + FACE))
+        save(face.resize((300, 300), Image.LANCZOS), f'people/{path.stem}')
+
+
+def tables():
+    save(Image.open(ART / 'table-tall.jpg').resize((900, 1600), Image.LANCZOS), 'table-tall', 68)
+    save(Image.open(ART / 'table-wide.jpg').resize((1920, 1080), Image.LANCZOS), 'table-wide', 66)
+
+
+def cover():
+    img = Image.open(ART / 'cover.jpg')
+    w, h = img.size
+    img = img.crop((round(.018 * w), round(.026 * h), round(.982 * w), round(.974 * h)))
+    save(img.resize((1600, round(1600 * img.height / img.width)), Image.LANCZOS), 'cover', 70)
+    return img
+
+
+def things():
+    img = Image.open(ART / 'things.webp').convert('RGBA')
+    alpha = np.array(img)[:, :, 3] > 40
+    labels, count = ndimage.label(ndimage.binary_dilation(alpha, iterations=9))
+    found = [s for s in ndimage.find_objects(labels) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 8000]
+    assert len(found) == 6, len(found)
+    found.sort(key=lambda s: (s[0].start > 460, s[1].start))
+    for name, spot in zip(['boabe', 'cana', 'sticla', 'lampa', 'tablita', 'raboj'], found):
+        if name in ('lampa', 'boabe'):  # the others wait for their games
+            one = img.crop((spot[1].start, spot[0].start, spot[1].stop, spot[0].stop))
+            one.thumbnail((260, 340), Image.LANCZOS)
+            save(one, f'things/{name}')
+
+
+def font(name, size):
+    f = TTFont(ROOT / 'fonts' / f'{name}.woff2')
+    f.flavor = None
+    data = io.BytesIO()
+    f.save(data)
+    data.seek(0)
+    return ImageFont.truetype(data, size)
+
+
+def words(draw, at, text, name, size, fill):
+    """The letters are spread over two files: plain ones, and ă ș ț."""
+    plain, extra = (font(f'{name.replace("*", part)}', size) for part in ('latin', 'latin-ext'))
+    x, y = at
+    for letter in text:
+        f = extra if letter in 'ășțĂȘȚ' else plain
+        draw.text((x, y), letter, font=f, fill=fill, anchor='ls')
+        x += f.getlength(letter)
+
+
+def share(img):
+    """The picture shown when somebody shares the link."""
+    w, h = img.size
+    tall = round(w / 2)
+    img = img.crop((0, (h - tall) // 2 - 40, w, (h - tall) // 2 - 40 + tall)).resize((1280, 640), Image.LANCZOS)
+    shade = Image.new('L', (1280, 640), 0)
+    ImageDraw.Draw(shade).ellipse([-420, -330, 700, 420], fill=190)
+    img.paste((24, 15, 8), mask=shade.filter(ImageFilter.GaussianBlur(90)))
+    draw = ImageDraw.Draw(img)
+    words(draw, (52, 150), 'Ghindă', 'abril-fatface-*-400-normal', 118, (250, 238, 212))
+    words(draw, (58, 208), 'Jocuri de cărți de peste munți', 'alegreya-sans-*-700-normal', 33, (244, 224, 186))
+    img.save(ART / 'share.jpg', quality=84)
+
+
+def icons():
+    ICONS.mkdir(exist_ok=True)
+    for size in (180, 192, 512):
+        cairosvg.svg2png(url=str(ICONS / 'icon.svg'), write_to=str(ICONS / f'icon-{size}.png'), output_width=size)
+
+
+if __name__ == '__main__':
+    people()
+    tables()
+    share(cover())
+    things()
+    icons()

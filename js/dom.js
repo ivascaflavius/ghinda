@@ -1,0 +1,30 @@
+// dom.js
+// Making elements, and the few shared pieces of the screens.
+
+import { T } from './text.js';
+import { rankOf, suitOf } from './deck.js';
+
+export function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [name, value] of Object.entries(props)) {
+    if (value === null || value === undefined || value === false) continue;
+    if (name.startsWith('on')) el.addEventListener(name.slice(2), value);
+    else el.setAttribute(name, value === true ? '' : value);
+  }
+  el.append(...children.flat(Infinity).filter((c) => c || c === 0));
+  return el;
+}
+export const button = (label, onclick, kind = '') => h('button', { type: 'button', class: `btn ${kind}`, onclick }, label);
+export const link = (label, href) => h('a', { class: 'btn quiet', href, target: '_blank', rel: 'noopener' }, label);
+
+export const cardName = (card) => T.card(suitOf(card), rankOf(card));
+export const suitImage = (suit, alt = '') => h('img', { class: 'suit', src: `images/cards/semn-${suit}.webp`, alt, draggable: 'false' });
+const SIGNS = { as: 'A' };
+
+// What's drawn on a card. The large sign in the corner only shows where the
+// table asks for it.
+export const cardFace = (card, alt = cardName(card)) => [
+  h('img', { src: `images/cards/${card}.webp`, alt, draggable: 'false', width: 320, height: 520 }),
+  h('span', { class: 'sign', 'aria-hidden': 'true' }, h('b', {}, SIGNS[rankOf(card)] ?? rankOf(card)), suitImage(suitOf(card))),
+];
+export const cardBack = () => h('img', { class: 'back', src: 'images/cards/verso-rosu.webp', alt: '', draggable: 'false', width: 320, height: 520 });
