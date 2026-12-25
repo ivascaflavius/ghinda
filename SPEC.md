@@ -251,6 +251,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 - Tu jos, ceilalți în jur. Portretele au 64 până la 96 px pe telefon, cu numele, numărul de cărți și boabele sau scorul.
 - În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
 - O atingere dă cartea. Din Setări se poate cere ca prima atingere doar să o ridice, iar a doua să o joace.
+- Cine a dat primul are lângă portret semnul culorii cerute (la Șeptic, valoarea), până se ia mâna. Când ești la rând scrie și în cuvinte: „badea Vasile cere verde” sau „N-ai verde, tai cu tromf”.
 - Tromful, licitația și scorul se văd tot timpul. Scorul, tromful și butonul de pauză (o clepsidră) sunt scânduri de nuc.
 - Masa verticală pe ecrane înalte, cea orizontală pe ecrane late. Ștergarul rămâne vizibil la orice proporție.
 - Lampa, văzută de sus, stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.

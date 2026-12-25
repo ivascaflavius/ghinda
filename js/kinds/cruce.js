@@ -43,10 +43,14 @@ export default {
     for (let value = 1; value <= v.options.maxBid; value++) buttons.push({ label: String(value), move: { type: 'bid', value }, disabled: value <= v.bid });
     return { title: W.yourBid, buttons };
   },
-  status(v) {
+  led: (card) => ({ suit: suitOf(card) }),
+  status(v, names) {
     if (v.phase === 'bid') return '';
     if (!v.trump) return W.yourTrump;
-    return v.trick.length ? T.table.yourTurn : T.table.yourLead;
+    if (!v.trick.length) return T.table.yourLead;
+    const asked = suitOf(v.trick[0].card);
+    if (v.hand.some((card) => suitOf(card) === asked)) return T.table.asks(names[v.trick[0].seat], asked);
+    return v.hand.some((card) => suitOf(card) === v.trump) ? T.table.voidCut(asked) : T.table.voidAny(asked);
   },
   why(v, card) {
     if (v.phase !== 'play') return T.table.wait;

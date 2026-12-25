@@ -37,9 +37,10 @@ export default {
   tag: () => null,
   pile: (v) => ({ count: v.left }),
   panel: (v) => (Rules.mayGoOn(v) ? { title: W.goOn, buttons: [{ label: W.stop, move: { type: 'stop' }, kind: 'pass' }] } : null),
-  status: (v) => {
+  led: (card) => ({ rank: rankOf(card) }),
+  status: (v, names) => {
     if (Rules.mayGoOn(v)) return '';
-    return v.trick.length ? T.table.yourTurn : T.table.yourLead;
+    return v.trick.length ? T.table.asksRank(names[v.trick[0].seat], rankOf(v.trick[0].card)) : T.table.yourLead;
   },
   why: () => W.mustCut,
   hint(v) {

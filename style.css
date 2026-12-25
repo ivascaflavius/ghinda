@@ -318,41 +318,41 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 46px); }
 .props .prop { pointer-events: auto; cursor: pointer; }
-.props .tava { height: 10dvh; right: 8px; bottom: calc(var(--up) + 4px); }
-.props .snack { height: 9.5dvh; left: 10px; bottom: calc(var(--up) + 26px); }
+.props .tava { height: 17.5dvh; right: -5vw; bottom: calc(var(--up) - 3.5dvh); }
+.props .snack { height: 16.5dvh; left: -4vw; bottom: calc(var(--up) - 2dvh); }
 .props .paine, .props .ulcior, .props .lampa-sus, .props.packed .snack { display: none; }
-.props .pahar-gol { --g: 3.4dvh; height: var(--g); right: 12px; bottom: calc(var(--up) + 10.6dvh); animation: set-down .3s ease-out; }
-.props .gol-2 { right: calc(16px + var(--g)); bottom: calc(var(--up) + 11.4dvh); }
-.props .gol-3 { right: calc(12px + 10dvh); bottom: calc(var(--up) + 7dvh); }
+.props .pahar-gol { --g: 5.4dvh; height: var(--g); right: 9vw; bottom: calc(var(--up) + 14.5dvh); animation: set-down .3s ease-out; }
+.props .gol-2 { right: calc(-5vw + 17dvh); bottom: calc(var(--up) + 10dvh); }
+.props .gol-3 { right: calc(-4vw + 18dvh); bottom: calc(var(--up) + 3.5dvh); }
 @keyframes set-down { from { transform: scale(1.7); opacity: 0; } }
 .middle, .mine-side { pointer-events: none; }
 .panel, .held { pointer-events: auto; }
 .middle > .stock { pointer-events: auto; }
 @media (min-aspect-ratio: 1/1) {
-  .props .tava { height: 24dvh; right: 3.4vw; bottom: 3dvh; }
-  .props .snack, .props.packed .snack { display: block; height: 22dvh; left: calc(3.4vw + 34px); bottom: 3dvh; }
-  .props .pahar-gol { --g: 8dvh; right: 3.4vw; bottom: 28dvh; }
-  .props .gol-2 { right: calc(4vw + var(--g)); bottom: 28.5dvh; }
-  .props .gol-3 { right: calc(4.4vw + 2 * var(--g)); bottom: 27.5dvh; }
+  .props .tava { height: 34dvh; right: 1vw; bottom: -2dvh; }
+  .props .snack, .props.packed .snack { display: block; height: 32dvh; left: 1.5vw; bottom: -2dvh; }
+  .props .pahar-gol { --g: 11dvh; right: 2vw; bottom: 33dvh; }
+  .props .gol-2 { right: calc(4vw + var(--g)); bottom: 32dvh; }
+  .props .gol-3 { right: calc(1.5vw + 33dvh); bottom: 22dvh; }
 }
 @media (min-aspect-ratio: 1/1) and (max-width: 700px) { .props .prop { display: none !important; } }
 @media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
   .mine-side .dealer.mine { left: 14vw; }
-  .props .snack, .props.packed .snack { height: 19dvh; left: 3.4vw; bottom: 5dvh; }
-  .props .tava { height: 18dvh; right: auto; left: 3.2vw; bottom: 26dvh; }
-  .props .pahar-gol { --g: 5dvh; right: auto; left: calc(3.6vw + 18dvh); bottom: 29dvh; }
-  .props .gol-2 { left: calc(4vw + 18dvh); bottom: 35dvh; }
-  .props .gol-3 { left: calc(3vw + 17dvh); bottom: 41dvh; }
-  .props .lampa-sus { display: block; height: 16dvh; right: 4vw; bottom: 7dvh; filter: drop-shadow(0 0 34px rgb(255 190 80 / .65)); animation: flicker 5s ease-in-out infinite; }
-  .props .ulcior { display: block; height: 13dvh; right: 4.6vw; bottom: 27dvh; }
+  .props .snack, .props.packed .snack { height: 28dvh; left: 1.4vw; bottom: -1dvh; }
+  .props .tava { height: 25dvh; right: auto; left: 1vw; bottom: 25dvh; }
+  .props .pahar-gol { --g: 7.5dvh; right: auto; left: calc(1.4vw + 25dvh); bottom: 28dvh; }
+  .props .gol-2 { left: calc(1.8vw + 25dvh); bottom: 36.5dvh; }
+  .props .gol-3 { left: calc(.4vw + 23dvh); bottom: 44.5dvh; }
+  .props .lampa-sus { display: block; height: 22dvh; right: 2.4vw; bottom: 3dvh; filter: drop-shadow(0 0 34px rgb(255 190 80 / .65)); animation: flicker 5s ease-in-out infinite; }
+  .props .ulcior { display: block; height: 18dvh; right: 3vw; bottom: 27dvh; }
   /* The pack lies on the left, so the tray goes where the wine was. */
-  .props.packed .tava { left: auto; right: 3.6vw; }
+  .props.packed .tava { left: auto; right: 1vw; bottom: 26dvh; }
   .props.packed .ulcior { display: none; }
-  .props.packed .pahar-gol { left: auto; right: calc(4.4vw + 18dvh); }
-  .props.packed .gol-2 { right: calc(4.8vw + 18dvh); }
-  .props.packed .gol-3 { right: calc(3.4vw + 17dvh); }
+  .props.packed .pahar-gol { left: auto; right: calc(1.4vw + 25dvh); }
+  .props.packed .gol-2 { right: calc(1.8vw + 25dvh); }
+  .props.packed .gol-3 { right: calc(.4vw + 23dvh); }
 }
-@media (min-width: 1500px) and (min-height: 620px) and (min-aspect-ratio: 1/1) { .props .paine { display: block; height: 15dvh; left: calc(3.6vw + 22dvh); bottom: 4dvh; } }
+@media (min-width: 1500px) and (min-height: 620px) and (min-aspect-ratio: 1/1) { .props .paine { display: block; height: 20dvh; left: calc(1.4vw + 28dvh); bottom: -4dvh; } }
 
 /* A card */
 .card { position: relative; container-type: inline-size; aspect-ratio: 320 / 520; border-radius: 6.5%; overflow: hidden; background: var(--paper); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 4px 8px rgb(0 0 0 / .28); padding: 0; border: 0; border-radius: 6% / 3.7%; }
@@ -420,6 +420,12 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 @keyframes cut { 45% { translate: 112% -10%; z-index: 2; } 60% { translate: 108% 6%; z-index: 0; } 100% { translate: 0 3px; z-index: 0; } }
 @keyframes knocked { 25% { translate: 0 5px; scale: .96; } 60% { translate: 0 -3px; } }
 .tag { position: absolute; right: -10px; top: -4px; min-width: 30px; padding: 2px 8px; border-radius: 15px; background: var(--walnut); color: var(--chalk); font-weight: 700; text-align: center; box-shadow: 0 0 0 2px var(--cream); }
+/* Who played first, with what they asked for. */
+.led { position: absolute; right: -11px; bottom: -6px; z-index: 2; min-width: 36px; height: 36px; padding: 0 4px; display: grid; place-items: center; border-radius: 18px; background: var(--cream); color: var(--ink); font: 400 1.3rem/1 var(--title); box-shadow: 0 0 0 3px var(--gold), 0 0 0 4px #5b3b1e, 0 3px 6px rgb(20 10 4 / .6); animation: pop .2s ease-out; }
+.led[hidden] { display: none; }
+.led .suit { height: 27px; }
+.led.mine { right: 10px; bottom: auto; top: -8px; }
+.status .suit { height: 1.35em; margin: -.2em .35em -.2em 0; display: inline-block; vertical-align: middle; }
 .tag.high { background: var(--red); }
 .bubble { position: absolute; z-index: 6; width: max-content; max-width: min(56vw, 250px); min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 16px; background: var(--cream); font-size: 1.0625rem; line-height: 1.2; text-align: left; cursor: pointer; animation: pop .16s ease-out; box-shadow: 0 3px 8px rgb(0 0 0 / .4); }
 .bubble small { display: block; margin-top: 4px; color: var(--red); font-size: .9375rem; }

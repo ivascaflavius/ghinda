@@ -50,13 +50,18 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   const deckEl = h('div', { class: 'deck', hidden: true, 'aria-hidden': 'true' }, h('div', { class: 'card half low' }, cardBack()), h('div', { class: 'card half high' }, cardBack()));
   const mine = h('span', { class: 'tag mine' });
 
+  const leds = people.map((id, seat) => {
+    const led = h('span', { class: `led${id ? '' : ' mine'}`, role: 'img', hidden: true });
+    seats[seat]?.el.querySelector('.portrait').append(led);
+    return led;
+  });
   const el = part(`table${two ? ' two' : ''}${people.length === 3 ? ' three' : ''} of-${kind.id}`,
     h('header', { class: 'bar' },
       h('button', { type: 'button', class: 'icon', 'aria-label': T.table.pause, onclick: onPause }, h('img', { src: 'images/icons/clepsidra.webp', alt: '', width: 79, height: 132, draggable: 'false' })),
       part('slate', score, line), boxes),
     seats.map((s) => s?.el),
     part('middle', trick, deckEl, !two && stock, banner), two && stock,
-    part('mine-side', panel, strip, status, hand, mine, myPack));
+    part('mine-side', panel, strip, status, hand, mine, myPack, leds[0]));
 
   // What people have beside them. The glasses can be raised,
   // and each time an empty one is left beside the tray.
@@ -118,6 +123,22 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     backs.setAttribute('role', 'img');
     backs.setAttribute('aria-label', cards.map((card) => (card ? cardName(card) : T.table.faceDown)).join(', '));
     backs.replaceChildren(...cards.map((card) => h('div', { class: 'card' }, card ? cardFace(card, '') : cardBack())));
+  }
+
+  // Who played first, and what everybody has to answer: a suit, or in Șeptic a
+  // rank. It stays by them until the trick is taken.
+  function showLed(plays) {
+    const first = kind.led && plays[0];
+    const sign = first && kind.led(first.card);
+    leds.forEach((el, seat) => {
+      const on = !!first && first.seat === seat;
+      el.hidden = !on;
+      if (!on || el.dataset.now === first.card) return;
+      el.dataset.now = first.card;
+      el.setAttribute('aria-label', T.table.led(sign.suit ? T.suits[sign.suit] : T.ranks[sign.rank]));
+      el.replaceChildren(sign.suit ? suitImage(sign.suit) : sign.rank === 'as' ? 'A' : sign.rank);
+    });
+    return sign?.suit;
   }
 
   function showStrip(view) {
@@ -231,10 +252,14 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     showHand(view, { taps, busy });
     showPanel(view, busy);
     showStrip(view);
+    const leadSuit = showLed(plays);
     if (dealing) return; // the words are for whoever's dealing
-    if (kind.live) status.textContent = !busy && (view.turn === 0 || view.phase === 'knock') && view.phase !== 'summary' ? kind.status(view) : '';
+    if (kind.live) status.textContent = !busy && (view.turn === 0 || view.phase === 'knock') && view.phase !== 'summary' ? kind.status(view, names) : '';
     else if (busy || !['bid', 'bet', 'play'].includes(view.phase)) status.textContent = '';
-    else status.textContent = view.turn === 0 ? kind.status(view) : T.table.thinking(names[view.turn]);
+    else {
+      status.textContent = view.turn === 0 ? kind.status(view, names) : T.table.thinking(names[view.turn]);
+      if (view.turn === 0 && plays.length && kind.led && leadSuit) status.prepend(suitImage(leadSuit));
+    }
   }
 
   const collect = (winner) => trick.classList.add(`to-${places[winner]}`);

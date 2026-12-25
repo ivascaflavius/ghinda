@@ -121,7 +121,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
     if (kind.live) { live(); return; }
     if (state.turn === 0) {
       if (hint()) return;
-      if (state.phase === 'play') say(kind.status(seen()) || T.table.yourTurn);
+      if (state.phase === 'play') say(kind.status(seen(), table.names) || T.table.yourTurn);
       hurry = setTimeout(() => speak(1 + Math.floor(Math.random() * (people.length - 1)), 'grabeste'), HURRY);
       return;
     }

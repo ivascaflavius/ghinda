@@ -41,8 +41,14 @@ export default {
     Rules.canClose(v, v.left) && { label: W.close, move: { type: 'close' } },
   ].filter(Boolean),
   panel: () => null,
-  status(v) {
-    if (v.trick.length) return Rules.strict(v) ? W.strict : T.table.yourTurn;
+  led: (card) => ({ suit: suitOf(card) }),
+  status(v, names) {
+    if (v.trick.length) {
+      if (!Rules.strict(v)) return T.table.yourTurn;
+      const asked = suitOf(v.trick[0].card);
+      if (v.hand.some((card) => suitOf(card) === asked)) return T.table.asks(names[1], asked);
+      return v.hand.some((card) => suitOf(card) === v.trump) ? T.table.voidCut(asked) : T.table.voidAny(asked);
+    }
     return T.table.yourLead;
   },
   why(v, card) {
