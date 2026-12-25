@@ -6,7 +6,8 @@ import { T, language } from './text.js';
 import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { button, cardFace, h, link } from './dom.js';
+import { backImage, button, cardFace, corn, h, link } from './dom.js';
+import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
 import { preload } from './ui/table.js';
@@ -18,8 +19,8 @@ import * as Updates from './updates.js';
 const PROFILE = 'https://github.com/ivascaflavius';
 const REPOSITORY = `${PROFILE}/ghinda`;
 
-let screen = 'cover'; // cover | origin | chest | setup | play | end
-let dialog = null; // pause | settings | help | about | install | tabs | hint | round
+let screen = 'cover'; // cover | origin | chest | setup | play | end | map | nunta
+let dialog = null; // pause | settings | help | about | install | tabs | hint | round | visit | records | replace
 let under = []; // dialogs waiting beneath the one that's open
 let shown = null; // the dialog on screen, which only slides in once
 let seen = null; // the screen that was drawn last
@@ -29,17 +30,22 @@ let game = loadGame(chosen);
 let play = null; // the running table
 let hint = null;
 let ending = null;
+let visited = null; // the place that's being looked at on the map
+let unpacked = null; // a file waiting for a yes
+let problem = null;
 let mood = null; // what somebody says about the round
 const talk = createSpeech();
+const WEDDING = 'game.nunta.v1';
+const ORDER = Object.keys(KINDS); // of the games at the wedding
 
 function placeOf(id) { return id === 'cruce' ? 'game.v1' : `game.${id}.v1`; }
 
-function loadGame(id) {
-  const saved = load(placeOf(id));
+function loadGame(id, from = placeOf(id)) {
+  const saved = load(from);
   const kind = KINDS[id];
   const fine = saved?.state?.game === id && saved.people?.length === kind.seats(saved.state.options) && saved.state.hands?.length === saved.people.length
     && saved.people.slice(1).every((who) => IDS.includes(who)) && Object.hasOwn(LEVELS, saved.level);
-  return fine && saved.state.phase !== 'over' ? saved : null;
+  return fine && saved.state.phase !== 'over' ? { ...saved, slot: from } : null;
 }
 
 function choose(id) {
@@ -48,53 +54,107 @@ function choose(id) {
   game = loadGame(id);
 }
 
-function newGame() {
-  const { partner, level } = getSettings();
-  const { Rules, seats } = KINDS[chosen];
-  const options = { ...Rules.DEFAULTS, ...getOptions(chosen) };
-  const [left, right] = IDS.filter((id) => id !== partner).sort(() => Math.random() - 0.5);
-  const people = seats(options) === 2 ? [null, partner] : [null, left, partner, right];
-  game = { people, level, state: Rules.create(options, Math.floor(Math.random() * 2 ** 32)) };
-  save(placeOf(chosen), game);
+const mixed = (list) => [...list].sort(() => Math.random() - 0.5);
+// guest: whoever was asked to the table. In teams they sit across from the player.
+function seat(count, guest) {
+  const [a, b] = mixed(IDS.filter((id) => id !== guest));
+  return { 2: [null, guest], 3: [null, guest, a], 4: [null, a, guest, b] }[count];
+}
+function begin(id, guest, options, slot) {
+  const { Rules, seats } = KINDS[id];
+  game = { people: seat(seats(options), guest), guest, level: getSettings().level, slot, state: Rules.create(options, Math.floor(Math.random() * 2 ** 32)) };
+  save(slot, game);
   startTable();
+}
+function newGame() {
+  begin(chosen, getSettings().partner, { ...KINDS[chosen].Rules.DEFAULTS, ...getOptions(chosen) }, placeOf(chosen));
+}
+
+// At the wedding: one short game of each, with somebody else every time.
+const atWedding = () => game?.slot === WEDDING;
+function weddingGame() {
+  let party = Progress.getWedding();
+  if (!party || party.at >= ORDER.length) {
+    party = { at: 0, won: 0, guests: mixed(IDS) };
+    Progress.setWedding(party);
+  }
+  chosen = ORDER[party.at];
+  game = loadGame(chosen, WEDDING);
+  if (game) { startTable(); return; }
+  const kind = KINDS[chosen];
+  begin(chosen, party.guests[party.at % IDS.length], { ...kind.Rules.DEFAULTS, ...kind.short }, WEDDING);
+}
+// Back among the drawers, where the wedding's game isn't one of them.
+function leaveTable(to) {
+  play?.stop();
+  play = null;
+  if (atWedding()) choose(getSettings().last in KINDS ? getSettings().last : 'cruce');
+  go(to);
 }
 
 function startTable() {
   play?.stop();
   mood = null;
+  const { slot } = game;
   preload(KINDS[chosen].deck, game.people.slice(1));
   play = startPlay(game, {
-    onChange(state) { game = { ...game, state }; save(placeOf(chosen), state.phase === 'over' ? null : game); },
+    onChange(state) { game = { ...game, state }; save(slot, state.phase === 'over' ? null : game); },
     onPause: pause,
     onHint(id) { hint = id; open('hint'); },
     onRound(state) {
       const [us, them] = state.summary.change;
       playSound(us === them ? 'chalk' : us > them ? 'good' : 'bad');
       if (!mood || mood.deal !== state.dealNo) mood = { deal: state.dealNo, ...play.afterRound() };
+      noteRound(state);
       open('round');
     },
+    onEnd: finish,
     say,
   });
   go('play');
   play.begin();
 }
 
+function noteRound(state) {
+  if (state.game === 'cruce' && state.bidder === 0 && state.summary.kept) Progress.noteBest('bid', state.bid);
+}
+
 function finish() {
-  const { winner, score } = game.state;
-  const won = winner === 0;
-  addRecord(chosen, game.level, won);
-  const { sides } = play;
-  const two = game.people.length === 2;
-  ending = { won, score, sides, two, level: game.level, other: two ? T.people[game.people[1]].name : null, lines: game.people.slice(1).map((id, i) => {
-    const moment = play.kind.Rules.teamOf(i + 1) === winner ? 'castiga' : 'pierde';
-    return { id, face: faceFor(moment), line: talk(id, moment, getSettings().chatter) };
-  }) };
+  const { state, level, people } = game;
+  const { winner, score } = state;
+  const { kind, sides, names } = play;
+  const won = kind.won ? kind.won(state) : winner === 0;
+  const party = atWedding();
+  const guest = game.guest ?? people[2] ?? people[1];
+  addRecord(chosen, level, won);
+  Progress.noteResult(won);
+  Object.entries(kind.records?.(state) ?? {}).forEach(([name, value]) => Progress.noteBest(name, value));
+  const earned = won && !party && Progress.addWin(guest) ? guest : null;
+  const two = people.length === 2;
+  const glad = (seatNo) => (kind.glad ? kind.glad(state, seatNo) : kind.Rules.teamOf(seatNo) === winner);
+  let title = won ? T.end.won(!two && !kind.solo) : T.end.lost(two || kind.solo ? names[winner] : null);
+  if (kind.title && !(won && kind.won && state.loser === 0)) title = kind.title(state, names);
+  ending = {
+    won, level, earned, title, party, sides: kind.solo ? null : sides, score,
+    standing: kind.solo ? names.map((name, i) => ({ name, value: kind.purse({ ...state, score }, i), points: score[i] })).sort((a, b) => (kind.live ? a.points - b.points : b.points - a.points)) : null,
+    corn: !!kind.solo && !kind.live, letters: !!kind.live,
+    lines: people.slice(1).map((id, i) => {
+      const moment = glad(i + 1) ? 'castiga' : 'pierde';
+      return { id, face: faceFor(moment), line: talk(id, moment, getSettings().chatter) };
+    }),
+  };
   play.nextDeal(); // marks it as over
   play.stop();
   play = null;
-  game = null;
   mood = null;
   playSound(won ? 'good' : 'bad');
+  if (party) {
+    const now = Progress.getWedding();
+    const next = { ...now, at: now.at + 1, won: now.won + (won ? 1 : 0) };
+    Progress.setWedding(next);
+    if (next.at >= ORDER.length) Progress.noteBest('wedding', next.won);
+    choose(getSettings().last);
+  } else game = null;
   go('end');
 }
 
@@ -132,19 +192,54 @@ const screens = {
   chest: () => [
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
+      // Somebody forgot a card up there.
+      h('button', { type: 'button', class: 'forgotten', 'aria-label': T.chest.popa, onclick: () => { playSound('card'); choose('popa'); go('setup'); } }, h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
       part('drawers', DRAWERS.map((id, i) => {
-        const ready = Object.hasOwn(KINDS, id);
-        const going = ready && !!loadGame(id);
-        const el = h('button', { type: 'button', class: 'drawer', onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
+        const going = !!loadGame(id);
+        return h('button', { type: 'button', class: 'drawer', onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
           h('img', { src: `images/chest/sertar-${i + 1}.webp`, alt: '', width: 460, height: 348 }),
           h('span', { class: `plate${T.games[id].name.length > 9 ? ' long' : ''}` }, T.games[id].name),
-          (going || !ready) && h('small', { class: going ? 'going' : '' }, going ? T.chest.going : T.chest.soon));
-        el.disabled = !ready;
-        return el;
+          going && h('small', { class: 'going' }, T.chest.going));
       })),
       h('img', { class: 'feet', src: 'images/chest/picioare.webp', alt: '', width: 1000, height: 132 })),
-    links(),
+    part('row',
+      button(T.map.title, () => go('map'), 'plaque'),
+      button(T.records.title, () => { problem = null; open('records'); }, 'quiet light'),
+      button(T.help, () => openHelp(chosen), 'quiet light'),
+      button(T.settings, () => open('settings'), 'quiet light')),
   ],
+
+  map: () => part('paper wide',
+    h('h2', {}, T.map.title),
+    part('scroll', h('p', { class: 'soft' }, T.map.note),
+      part('places', IDS.map((id) => {
+        const wins = Progress.winsWith(id);
+        return h('button', { type: 'button', class: `place${Progress.hasPlace(id) ? ' won' : ''}`, 'aria-label': `${T.people[id].place}, ${T.people[id].name}, ${T.map.winsSpoken(wins)}`, onclick: () => { visited = id; open('visit'); } },
+          h('img', { src: `images/places/${id}-mic.webp`, alt: '', width: 420, height: 220 }),
+          h('img', { class: 'host', src: portrait(id), alt: '', width: 300, height: 300 }),
+          h('b', {}, T.people[id].place), h('small', {}, T.map.wins(wins)));
+      }))),
+    part('row foot', button(T.back, () => go('chest'), 'quiet'), (() => {
+      const left = Progress.placesLeft();
+      const party = Progress.getWedding();
+      const on = party && party.at < ORDER.length;
+      const el = button(left ? T.map.weddingLocked(left) : on ? T.map.weddingOn(party.at + 1) : T.map.wedding, () => go('nunta'), 'red');
+      el.disabled = left > 0;
+      return el;
+    })())),
+
+  nunta: () => {
+    const party = Progress.getWedding();
+    const on = party && party.at < ORDER.length ? party : null;
+    const best = Progress.getBest().wedding;
+    return part('paper',
+      h('h2', {}, T.wedding.title),
+      part('scroll', h('p', {}, T.wedding.text),
+        on?.at > 0 && h('p', {}, T.wedding.score(on.won)),
+        h('p', { class: 'label' }, T.wedding.next(T.games[ORDER[on?.at ?? 0]].name)),
+        best > 0 && h('p', { class: 'soft' }, T.wedding.best(best))),
+      part('row foot', button(T.back, () => go('map'), 'quiet'), button(on?.at > 0 ? T.wedding.go : T.wedding.start, weddingGame, 'red')));
+  },
 
   setup: () => {
     const { partner, level } = getSettings();
@@ -158,7 +253,7 @@ const screens = {
       saveOptions(chosen, { [name]: kind.Rules.OPTIONS[name].find((v) => String(v) === id) });
       render();
     });
-    const who = two ? T.setup.against : T.setup.partner;
+    const who = two ? T.setup.against : (kind.solo ? T.setup.guest : T.setup.partner);
     return part('paper',
       h('h2', {}, words.name),
       part('scroll',
@@ -181,14 +276,27 @@ const screens = {
 
   play: () => play.el,
 
-  end: () => part('paper',
-    h('h2', {}, ending.won ? T.end.won(!ending.two) : T.end.lost(ending.other)),
-    part('scroll',
-      h('p', { class: 'final' }, ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(ending.score[i]))])),
-      h('ul', { class: 'said' }, ending.lines.map(({ id, face, line }) => h('li', {}, h('img', { src: portrait(id, face), alt: '', width: 300, height: 300 }),
-        h('p', {}, h('b', {}, T.people[id].name), line && h('span', {}, line))))),
-      h('p', { class: 'soft' }, (({ won, played }) => T.end.record(won, played, T.setup.levels[ending.level]))(getRecord(chosen, ending.level)))),
-    part('row foot', button(T.end.home, () => go('chest'), 'quiet'), button(T.end.again, newGame, 'red'))),
+  end: () => {
+    const { party } = ending;
+    const now = party && Progress.getWedding();
+    const done = party && now.at >= ORDER.length;
+    return part('paper',
+      h('h2', {}, done ? T.wedding.done(now.won) : ending.title),
+      part('scroll',
+        done && h('p', { class: 'label' }, T.wedding.result(now.won)),
+        done && h('p', {}, ending.title),
+        party && !done && h('p', { class: 'soft' }, `${T.wedding.game(now.at)}. ${T.wedding.score(now.won)}`),
+        ending.earned && part('earned', h('img', { src: backImage(ending.earned), alt: '', width: 320, height: 520 }), h('p', {}, T.unlocked(T.people[ending.earned].place))),
+        ending.standing
+          ? h('ol', { class: 'standing', 'aria-label': ending.letters ? T.end.letters : T.end.standing }, ending.standing.map(({ name, value }) => h('li', {}, h('span', {}, name), h('b', {}, value, ending.corn && corn()))))
+          : h('p', { class: 'final' }, ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(ending.score[i]))])),
+        h('ul', { class: 'said' }, ending.lines.map(({ id, face, line }) => h('li', {}, h('img', { src: portrait(id, face), alt: '', width: 300, height: 300 }),
+          h('p', {}, h('b', {}, T.people[id].name), line && h('span', {}, line))))),
+        !party && h('p', { class: 'soft' }, (({ won, played }) => T.end.record(won, played, T.setup.levels[ending.level]))(getRecord(chosen, ending.level)))),
+      party
+        ? part('row foot', button(T.wedding.leave, () => go('map'), 'quiet'), button(done ? T.wedding.again : T.wedding.go, () => (done ? go('nunta') : weddingGame()), 'red'))
+        : part('row foot', button(T.end.home, () => go('chest'), 'quiet'), button(T.end.again, newGame, 'red')));
+  },
 };
 let houseOpen = false;
 let helped = 'cruce'; // the game that the help is about
@@ -215,9 +323,9 @@ const dialogs = {
     title: T.paused,
     body: [
       button(T.help, () => openHelp(chosen), 'plaque'), button(T.settings, () => over('settings'), 'plaque'), mute(),
-      h('p', { class: 'soft' }, T.leaveNote, ' ', T.deal_no(game.state.seed)),
+      h('p', { class: 'soft' }, T.leaveNote, ' ', T.deal_no(game.state.seed), ' ', atWedding() && T.wedding.game(Progress.getWedding().at + 1)),
     ],
-    end: [button(T.leave, () => { play.stop(); play = null; go('chest'); }, 'quiet'), button(T.resume, () => open(null), 'red')],
+    end: [button(T.leave, () => leaveTable(atWedding() ? 'map' : 'chest'), 'quiet'), button(T.resume, () => open(null), 'red')],
   }),
   settings: () => {
     const s = getSettings();
@@ -234,6 +342,14 @@ const dialogs = {
         // Asking for the tips again starts them from the beginning.
         choices(T.setting.hints, yesNo, s.hints, (id) => set({ hints: id === 'true', seen: [] })),
         choices(T.setting.from, { ...Object.fromEntries(IDS.map((id) => [id, T.people[id].place])), other: T.origin.other }, s.from, (id) => { settle(id); render(); }),
+        (() => {
+          const mine = IDS.filter(Progress.hasBack);
+          return mine.length > 1 && choices(T.setting.backs, Object.fromEntries(mine.map((id) => [id, T.people[id].place])), Progress.currentBack(), (id) => set({ back: id }));
+        })(),
+        (() => {
+          const mine = IDS.filter(Progress.hasPlace);
+          return mine.length > 0 && choices(T.setting.place, { none: T.setting.inside, ...Object.fromEntries(mine.map((id) => [id, T.people[id].place])) }, Progress.currentPlace() ?? 'none', (id) => { set({ place: id }); dress(); });
+        })(),
         ...volumes(), mute(),
       ],
     };
@@ -277,6 +393,49 @@ const dialogs = {
       end: [button(last ? T.round.end : T.round.next, () => { if (last) finish(); else { closeAll(); play.nextDeal(); } }, 'red')],
     };
   },
+  visit: () => {
+    const id = visited;
+    const wins = Progress.winsWith(id);
+    const { name, about, place } = T.people[id];
+    const set = (change) => { saveSettings(change); render(); };
+    const used = (on) => (on ? ` (${T.map.used})` : '');
+    return {
+      title: place,
+      body: [
+        part('sight', h('img', { src: `images/places/${id}-mic.webp`, alt: '', width: 420, height: 220 }), h('img', { class: 'host', src: portrait(id), alt: '', width: 300, height: 300 }), h('img', { class: 'verso', src: backImage(id), alt: '', width: 320, height: 520 })),
+        h('p', {}, h('b', {}, name), `. ${about}`),
+        h('p', { class: 'soft' }, Progress.hasPlace(id) ? T.map.yours : [Progress.hasBack(id) && `${T.map.onlyBack} `, T.map.locked(Progress.NEEDED - wins, name)].filter(Boolean).join('')),
+        Progress.hasBack(id) && button(T.map.back + used(Progress.currentBack() === id), () => set({ back: id }), 'plaque'),
+        Progress.hasPlace(id) && (Progress.currentPlace() === id ? button(T.map.inside, () => set({ place: null }), 'plaque') : button(T.map.table, () => set({ place: id }), 'plaque')),
+      ],
+      end: [button(T.close, () => open(null), 'quiet'), button(T.map.playHere, () => { saveSettings({ partner: id }); go('chest'); }, 'red')],
+    };
+  },
+  records: () => {
+    const levels = Object.keys(T.setup.levels);
+    const rows = Object.keys(KINDS).map((id) => [id, levels.map((level) => getRecord(id, level))]).filter(([, list]) => list.some((r) => r.played));
+    const best = Progress.getBest();
+    return {
+      title: T.records.title,
+      body: [
+        rows.length ? h('table', {},
+          h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, T.records.game), levels.map((level) => h('th', { scope: 'col' }, T.setup.levels[level])))),
+          h('tbody', {}, rows.map(([id, list]) => h('tr', {}, h('th', { scope: 'row' }, T.games[id].name), list.map(({ won, played }) => h('td', {}, played ? `${won}/${played}` : '–')))))) : h('p', {}, T.records.none),
+        best.streak > 0 && h('p', {}, T.records.streak(best.streak)),
+        best.bid > 0 && h('p', {}, T.records.bid(best.bid)),
+        best.lies > 0 && h('p', {}, T.records.lies(best.lies)),
+        best.wedding > 0 && h('p', {}, T.wedding.best(best.wedding)),
+        h('p', { class: 'soft' }, T.records.fileNote),
+        problem && h('p', { class: 'problem', role: 'alert' }, problem),
+        part('row', button(T.records.save, saveFile, 'plaque'), button(T.records.load, chooseFile, 'plaque')),
+      ],
+    };
+  },
+  replace: () => ({
+    title: T.records.load,
+    body: [h('p', {}, T.records.sure)],
+    end: [button(T.close, () => open(null), 'quiet'), button(T.records.replace, () => { Progress.restore(unpacked); location.reload(); }, 'red')],
+  }),
   about: () => ({
     title: T.about,
     body: [h('p', {}, T.author), link(T.profile, PROFILE), link(T.source, REPOSITORY), h('p', {}, T.privacy), h('p', {}, T.credits), h('p', {}, T.license), h('p', { class: 'soft' }, T.version(APP_VERSION))],
@@ -284,6 +443,30 @@ const dialogs = {
   install: () => ({ title: T.install, body: [h('p', {}, T.installApple)] }),
   tabs: () => ({ title: T.update, body: [h('p', {}, T.otherTab)] }),
 };
+
+function saveFile() {
+  const url = URL.createObjectURL(new Blob([Progress.packUp()], { type: 'application/json' }));
+  h('a', { href: url, download: 'ghinda.json' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function chooseFile() {
+  const input = h('input', { type: 'file', accept: '.json,application/json' });
+  input.onchange = async () => {
+    unpacked = Progress.unpack(await input.files[0].text());
+    problem = unpacked ? null : T.records.bad;
+    if (unpacked) over('replace'); else render();
+  };
+  input.click();
+}
+
+// The table stands wherever it was put: indoors, or in one of the places won.
+function dress() {
+  const el = document.querySelector('.screen.play');
+  if (!el) return;
+  const place = Progress.currentPlace();
+  el.classList.toggle('placed', !!place);
+  el.style.setProperty('--place', place ? `url('${new URL(`images/places/${place}-mare.webp`, document.baseURI)}')` : 'none');
+}
 
 // For screen readers: what changed by itself, or as a result. The element is
 // always there and only its text changes, or it wouldn't be read out.
@@ -298,6 +481,7 @@ function render(fresh = false) {
   const kept = app.querySelector('.scroll')?.scrollTop ?? 0;
   if (screen !== 'play' || seen !== 'play' || !app.contains(play.el)) {
     app.replaceChildren(h('div', { class: `screen ${screen}`, tabindex: -1 }, screens[screen]()));
+    dress();
     if (seen === screen && app.querySelector('.scroll')) app.querySelector('.scroll').scrollTop = kept;
   }
   app.inert = !!dialog;
@@ -319,7 +503,7 @@ function render(fresh = false) {
   const next = (same || dialog) && wanted && buttons.find((b) => b.textContent === wanted);
   (next || (dialog ? buttons.at(-1) : document.querySelector('.screen'))).focus({ preventScroll: true });
   keepAwake(screen === 'play' && !dialog ? 5 : 0);
-  setMusic(screen === 'play');
+  setMusic(screen === 'play' ? (atWedding() ? 'nunta' : 'masa') : null);
   navigation.refresh();
 }
 
@@ -342,14 +526,14 @@ const navigation = createNavigation({
   where: () => ({ screen, dialog }),
   act: (action) => {
     if (action === 'pause') pause();
-    else if (action === 'cover' || action === 'chest') go(action);
+    else if (['cover', 'chest', 'map'].includes(action)) go(action);
     else open(null);
   },
 });
 
 document.documentElement.lang = language;
 document.documentElement.dataset.version = APP_VERSION; // for errors.js
-window.addEventListener('app-broken', () => { play?.stop(); keepAwake(0); setMusic(false); });
+window.addEventListener('app-broken', () => { play?.stop(); keepAwake(0); setMusic(null); });
 preventAccidents();
 watchTouches();
 startAudio();

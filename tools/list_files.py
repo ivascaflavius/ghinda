@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LATER = {'images/things/boabe.webp'}  # prepared, but not shown by any game yet
+LATER = set()
 
 files = ['./', 'index.html', 'style.css', 'manifest.webmanifest']
 for folder in ('fonts', 'icons', 'images', 'js'):

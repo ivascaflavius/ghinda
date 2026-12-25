@@ -3,6 +3,7 @@
 
 import { T } from './text.js';
 import { rankOf, suitOf } from './deck.js';
+import { currentBack } from './progress.js';
 
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -17,7 +18,7 @@ export function h(tag, props = {}, ...children) {
 export const button = (label, onclick, kind = '') => h('button', { type: 'button', class: `btn ${kind}`, onclick }, label);
 export const link = (label, href) => h('a', { class: 'btn quiet', href, target: '_blank', rel: 'noopener' }, label);
 
-export const cardName = (card) => T.card(suitOf(card), rankOf(card));
+export const cardName = (card) => (card === 'popa' ? T.popa : T.card(suitOf(card), rankOf(card)));
 export const suitImage = (suit, alt = '') => h('img', { class: 'suit', src: `images/cards/semn-${suit}.webp`, alt, draggable: 'false' });
 const SIGNS = { as: 'A' };
 
@@ -25,6 +26,9 @@ const SIGNS = { as: 'A' };
 // table asks for it.
 export const cardFace = (card, alt = cardName(card)) => [
   h('img', { src: `images/cards/${card}.webp`, alt, draggable: 'false', width: 320, height: 520 }),
-  h('span', { class: 'sign', 'aria-hidden': 'true' }, h('b', {}, SIGNS[rankOf(card)] ?? rankOf(card)), suitImage(suitOf(card))),
+  card !== 'popa' && h('span', { class: 'sign', 'aria-hidden': 'true' }, h('b', {}, SIGNS[rankOf(card)] ?? rankOf(card)), suitImage(suitOf(card))),
 ];
-export const cardBack = () => h('img', { class: 'back', src: 'images/cards/verso-rosu.webp', alt: '', draggable: 'false', width: 320, height: 520 });
+export const backImage = (id) => `images/cards/verso-${id}.webp`;
+export const cardBack = () => h('img', { class: 'back', src: backImage(currentBack()), alt: '', draggable: 'false', width: 320, height: 520 });
+
+export const corn = () => h('img', { class: 'corn', src: 'images/things/bob.webp', alt: T.corn, draggable: 'false' });

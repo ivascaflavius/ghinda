@@ -4,12 +4,13 @@
 
 const PREFIX = 'ghinda.';
 const DEFAULTS = {
-  sound: 80, music: 0, muted: false,
+  sound: 80, music: 35, muted: false,
   speed: 'normal', chatter: 'molcom',
   signs: null, // null: decided by the size of the screen
   taps: null,
   points: true, hints: true, seen: [],
   from: null, // whose place the player is from, or 'other'
+  back: null, place: null, // what the cards and the table look like, once won
   partner: 'florea', level: 'mediu', last: 'cruce',
   options: {}, // of Cruce, from before there were other games
   games: {}, // options, by game
@@ -27,6 +28,10 @@ export function save(name, value) {
 
 const saved = load('settings.v1');
 let settings = { ...DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {}) };
+// Until version 1 the music started switched off, so a zero from then was
+// nobody's choice.
+if (saved && !saved.v) settings.music = saved.music || DEFAULTS.music;
+settings.v = 1;
 export const getSettings = () => settings;
 export function saveSettings(change) {
   settings = { ...settings, ...change };

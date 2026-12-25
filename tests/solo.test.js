@@ -1,0 +1,163 @@
+// The four games where everybody plays for themselves, and what's won.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DECK_32 } from '../js/deck.js';
+import { createRandom } from '../js/random.js';
+import * as American from '../js/games/american.js';
+import * as Bank from '../js/games/douazecisiunu.js';
+import * as Lies from '../js/games/minti.js';
+import * as Popa from '../js/games/popa.js';
+import { profile, IDS } from '../js/ai/characters.js';
+import { chooseMove as lie, trust } from '../js/ai/minti.js';
+import { KINDS } from '../js/kinds.js';
+import { packUp, unpack } from '../js/progress.js';
+
+const some = (list, random) => list[Math.floor(random() * list.length)];
+function run(Rules, options, seed, pick, check = () => {}) {
+  let state = Rules.create(options, seed);
+  for (let i = 0; i < 60000; i++) {
+    if (state.phase === 'over') return state;
+    check(state);
+    state = Rules.apply(state, state.phase === 'summary' ? { type: 'next' } : pick(state, state.turn));
+  }
+  throw new Error(`seed ${seed} never ends`);
+}
+const anyOptions = (Rules, random) => Object.fromEntries(Object.entries(Rules.OPTIONS).map(([key, values]) => [key, some(values, random)]));
+const same = (cards, deck) => assert.deepEqual([...cards].sort(), [...deck].sort());
+
+test('Șeptic american: 500 random games end and lose no card', () => {
+  for (let seed = 0; seed < 500; seed++) {
+    const random = createRandom(seed);
+    const end = run(American, anyOptions(American, random), seed, (s, seat) => some(American.legalMoves(s, seat), random), (s) => same([...s.hands.flat(), ...s.stock, ...s.pile.map((p) => p.card)], DECK_32));
+    assert.ok(end.score[end.winner] >= end.options.target);
+  }
+});
+test('Șeptic american: suit, rank or a seven, and a seven asks for a suit', () => {
+  const s = { ...American.create({ players: 2 }), pile: [{ seat: 1, card: 'verde-9' }], suit: 'verde', turn: 0, hands: [['verde-as', 'duba-9', 'rosu-7', 'rosu-4'], ['duba-2', 'duba-3']] };
+  assert.deepEqual(American.legalMoves(s, 0).filter((m) => m.card).map((m) => m.card), ['verde-as', 'duba-9', 'rosu-7']);
+  const seven = American.apply(s, { type: 'card', card: 'rosu-7' });
+  assert.equal(seven.turn, 0);
+  const asked = American.apply(seven, { type: 'suit', suit: 'duba' });
+  assert.equal(asked.turn, 1);
+  assert.deepEqual(American.legalMoves(asked, 1).filter((m) => m.card).length, 2);
+});
+test('Șeptic american: the first one out gets a kernel for each card left', () => {
+  const s = { ...American.create({ players: 3 }), pile: [{ seat: 1, card: 'verde-9' }], suit: 'verde', turn: 0, hands: [['verde-as'], ['duba-2', 'duba-3'], ['duba-4']] };
+  assert.deepEqual(American.apply(s, { type: 'card', card: 'verde-as' }).score, [3, 0, 0]);
+});
+
+test('21: 500 random games end, and no purse goes below nothing', () => {
+  for (let seed = 0; seed < 500; seed++) {
+    const random = createRandom(seed);
+    run(Bank, anyOptions(Bank, random), seed, (s, seat) => some(Bank.legalMoves(s, seat), random), (s) => {
+      assert.ok(s.purse.every((p) => p >= 0));
+      if (s.phase === 'play') same([...s.hands.flat(), ...s.stock], DECK_32);
+    });
+  }
+});
+test('21: level goes to the bank, two aces pay double, too much loses', () => {
+  const play = (mine, bank) => {
+    const s = { ...Bank.create({ players: 2 }), phase: 'play', bank: 1, turn: 1, bets: [3, null], done: [true, false], hands: [mine, bank], purse: [20, 20] };
+    return Bank.apply(s, { type: 'stop' }).summary.change;
+  };
+  assert.deepEqual(play(['verde-10', 'rosu-8'], ['duba-10', 'duba-8']), [-3, 3]);
+  assert.deepEqual(play(['verde-10', 'rosu-9'], ['duba-10', 'duba-8']), [3, -3]);
+  assert.deepEqual(play(['verde-as', 'rosu-as'], ['duba-10', 'duba-9']), [6, -6]);
+  assert.deepEqual(play(['verde-10', 'rosu-9', 'rosu-8'], ['duba-10', 'duba-8']), [-3, 3]);
+});
+test('21: only the first card of the bank can be seen', () => {
+  let s = Bank.create({ players: 4 }, 5);
+  while (s.phase === 'bet') s = Bank.apply(s, { type: 'bet', value: 1 });
+  const v = Bank.view(s, s.turn);
+  assert.equal(v.shown[s.bank].filter(Boolean).length, 1);
+  assert.ok(!('hands' in v) && !('stock' in v));
+});
+
+test('Minți!: 500 random games end, and count right', () => {
+  for (let seed = 0; seed < 500; seed++) {
+    const random = createRandom(seed);
+    run(Lies, anyOptions(Lies, random), seed, (s, seat) => some(Lies.legalMoves(s, seat), random), (s) => assert.ok(s.purse.every((p) => p >= 0)));
+  }
+});
+test('Minți!: a lie found out costs the claim, a false alarm costs double', () => {
+  const s = { ...Lies.create({ players: 2 }), turn: 0, claimer: 0, card: 'verde-9', claim: null, next: 1 };
+  const claimed = (rank) => Lies.apply(s, { type: 'claim', rank });
+  assert.deepEqual(Lies.apply(claimed('as'), { type: 'accuse' }).purse, [14, 26]);
+  assert.deepEqual(Lies.apply(claimed('9'), { type: 'accuse' }).purse, [22, 18]);
+  const believed = Lies.apply(claimed('as'), { type: 'believe' });
+  assert.deepEqual(believed.purse, [26, 20]);
+  assert.equal(believed.fooled[0], 1);
+});
+test('Minți!: a hidden card stays hidden, and so does a lie that worked', () => {
+  let s = Lies.create({ players: 3 }, 8);
+  const { card, turn } = s;
+  s = Lies.apply(s, { type: 'claim', rank: 'as' });
+  const other = (turn + 1) % 3;
+  assert.ok(!JSON.stringify(Lies.view(s, other)).includes(card));
+  s = Lies.apply(Lies.apply(s, { type: 'believe' }), { type: 'believe' });
+  const text = JSON.stringify(Lies.view(s, other));
+  assert.ok(!text.includes(`"${card}"`) && !text.includes('fooled'));
+});
+test('Minți!: nobody believes in a fifth ace', () => {
+  const v = { claimer: 1, claim: 'as', log: [], known: ['verde-as', 'rosu-as', 'duba-as', 'ghinda-as'] };
+  assert.equal(trust(v, profile('ileana', 'greu')), 0);
+});
+test('Minți!: no simple way of playing wins more than 40% at a table of four', () => {
+  const rank = (v) => v.hand[0].split('-')[1];
+  const ways = {
+    'always the truth': (v) => (v.claim === null ? { type: 'claim', rank: rank(v) } : null),
+    'always an ace': (v) => (v.claim === null ? { type: 'claim', rank: 'as' } : null),
+    'always "Minți!"': (v) => (v.claim === null ? null : { type: 'accuse' }),
+    'always believing': (v) => (v.claim === null ? null : { type: 'believe' }),
+  };
+  for (const [name, way] of Object.entries(ways)) {
+    let won = 0;
+    for (let seed = 0; seed < 300; seed++) {
+      const random = createRandom(seed);
+      const ids = IDS.slice(seed % 3, (seed % 3) + 4);
+      const end = run(Lies, {}, seed, (s, seat) => { const v = Lies.view(s, seat); return (seat === 1 && way(v)) || lie(v, profile(ids[seat], 'mediu'), random); });
+      if (end.winner === 1) won++;
+    }
+    assert.ok(won / 300 <= 0.4, `${name}: ${won} of 300`);
+  }
+});
+
+test('Popa: 17 cards, one Popa, and every random game ends', () => {
+  assert.equal(new Set(Popa.DECK).size, 17);
+  for (let seed = 0; seed < 300; seed++) {
+    const random = createRandom(seed);
+    const end = run(Popa, anyOptions(Popa, random), seed, (s) => {
+      if (s.phase === 'knock' || random() < 0.03) { const seat = some([0, 1, 2, 3].filter((i) => !s.knocks.includes(i)), random); return { type: 'knock', seat }; }
+      return some(Popa.legalMoves(s, s.turn).filter((m) => m.type === 'card'), random);
+    }, (s) => same(s.hands.flat(), Popa.DECK));
+    assert.ok(end.score[end.loser] >= end.options.target);
+  }
+});
+test('Popa: the last to knock gets a letter, and so does whoever holds Popa', () => {
+  const hands = [['a-as', 'b-as', 'c-as', 'd-as'], ['popa', 'a-3', 'b-3', 'a-2'], ['c-3', 'd-3', 'b-2', 'c-2'], ['d-2', 'a-4', 'b-4', 'c-4', 'd-4']];
+  const knocks = (...seats) => seats.reduce((s, seat) => Popa.apply(s, { type: 'knock', seat }), { ...Popa.create(), hands, turn: 3 });
+  assert.deepEqual(knocks(0, 1, 2).score, [0, 1, 0, 1]);
+  assert.deepEqual(knocks(0, 2, 3).score, [0, 2, 0, 0]);
+  assert.deepEqual(knocks(1).score, [0, 1, 0, 0], 'without four alike');
+});
+test('Popa without a clock: lots decide at once', () => {
+  const hands = [['a-as', 'b-as', 'c-as', 'd-as'], ['popa', 'a-3', 'b-3', 'a-2'], ['c-3', 'd-3', 'b-2', 'c-2'], ['d-2', 'a-4', 'b-4', 'c-4', 'd-4']];
+  const s = Popa.apply({ ...Popa.create({ pace: 'tihnit' }), hands }, { type: 'knock', seat: 0 });
+  assert.equal(s.phase, 'summary');
+  assert.notEqual(s.summary.last, 0);
+});
+
+test('the computer plays all of them by the rules', () => {
+  for (const id of ['american', 'douazecisiunu', 'minti']) {
+    const { Rules, chooseMove } = KINDS[id];
+    for (let seed = 0; seed < 20; seed++) {
+      const random = createRandom(seed);
+      run(Rules, anyOptions(Rules, random), seed, (s, seat) => chooseMove(Rules.view(s, seat), profile(IDS[seat], ['usor', 'mediu', 'greu'][seed % 3]), random));
+    }
+  }
+});
+
+test('a file is only taken back if it is one of ours', () => {
+  assert.ok(unpack(packUp()));
+  for (const text of ['', '{}', '[]', '{"app":"ghinda"}', '{"app":"ghinda","data":{"wins.v1":5}}', 'null']) assert.equal(unpack(text), null, text);
+});

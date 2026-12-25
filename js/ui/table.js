@@ -4,23 +4,25 @@
 // decides nothing about the game.
 
 import { T } from '../text.js';
-import { button, cardBack, cardFace, cardName, h, suitImage } from '../dom.js';
+import { backImage, button, cardBack, cardFace, cardName, corn, h, suitImage } from '../dom.js';
 import { portrait, rareWords } from '../speech.js';
+import { currentBack } from '../progress.js';
 
-export const placesFor = (count) => (count === 2 ? ['me', 'top'] : ['me', 'left', 'top', 'right']);
+export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
 export function createTable({ kind, people, target, onMove, onPause, onRefused }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   const places = placesFor(people.length);
   const two = people.length === 2;
-  const sides = two ? [T.you, names[1]] : [T.we, T.they];
+  const sides = kind.solo ? names : (two ? [T.you, names[1]] : [T.we, T.they]);
   const part = (cls, ...children) => h('div', { class: cls }, ...children);
 
   const score = h('p', { class: 'score' });
   const line = h('p', { class: 'line' });
   const boxes = part('boxes');
   const status = h('p', { class: 'status' });
-  const trick = part('trick');
+  const trick = part(`trick${kind.heap ? ' heap' : ''}`);
+  const strip = kind.strip && h('ul', { class: 'strip', 'aria-label': T.table.leftOver });
   const banner = h('p', { class: 'banner', 'aria-hidden': 'true' });
   const hand = h('div', { class: 'hand', role: 'group', 'aria-label': T.table.hand });
   const panel = part('panel');
@@ -33,28 +35,33 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
     const face = h('img', { class: 'face', src: portrait(id), alt: '', width: 300, height: 300, draggable: 'false' });
     const backs = part('backs');
     const tag = h('span', { class: 'tag' });
+    const purse = kind.solo && part('purse');
     const bubble = h('button', { type: 'button', class: 'bubble', hidden: true });
     const el = h('section', { class: `seat ${places[seat]}`, 'aria-label': names[seat] },
       part('portrait', face, h('span', { class: 'dealer', title: T.table.deals, hidden: true }, suitImage('ghinda', T.table.deals)), tag),
-      part('who', h('p', { class: 'name' }, names[seat]), backs), bubble);
-    return { el, face, backs, tag, bubble, timer: null };
+      part('who', h('p', { class: 'name' }, names[seat]), purse, backs), bubble);
+    return { el, face, backs, tag, purse, bubble, timer: null };
   });
   const mine = h('span', { class: 'tag mine' });
 
-  const el = part(`table${two ? ' two' : ''}`,
+  const el = part(`table${two ? ' two' : ''}${people.length === 3 ? ' three' : ''} of-${kind.id}`,
     h('header', { class: 'bar' },
       h('button', { type: 'button', class: 'icon', 'aria-label': T.table.pause, onclick: onPause }, h('span', { 'aria-hidden': 'true' })),
       part('slate', score, line), boxes),
     seats.map((s) => s?.el),
     part('middle', trick, !two && stock, banner), two && stock,
-    part('mine-side', panel, status, hand, mine),
+    part('mine-side', panel, strip, status, hand, mine),
     h('img', { class: 'lamp', src: 'images/things/lampa.webp', alt: '', width: 139, height: 340 }));
 
   let lifted = null;
 
   function showScore(view, showPoints) {
-    score.replaceChildren(...sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(view.score[i]))]));
-    score.setAttribute('aria-label', T.table.scoreSpoken(sides[0], view.score[0], sides[1], view.score[1]));
+    if (kind.solo) {
+      score.replaceChildren(h('span', {}, T.you), kind.corn ? corn() : '', h('b', {}, kind.purse(view, 0)));
+    } else {
+      score.replaceChildren(...sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(view.score[i]))]));
+      score.setAttribute('aria-label', T.table.scoreSpoken(sides[0], view.score[0], sides[1], view.score[1]));
+    }
     line.textContent = (showPoints && kind.line(view)) || T.table.upTo(target);
     boxes.replaceChildren(...kind.boxes(view, names).filter(Boolean).map(({ label, value, suit }) => h('div', { class: `box${suit ? ' known' : ''}` },
       h('span', {}, label), suit ? suitImage(suit, T.suits[suit]) : h('b', {}, value))));
@@ -67,14 +74,35 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
       tag.textContent = said?.text ?? '';
       tag.hidden = !said;
       tag.classList.toggle('high', !!said?.high);
+      tag.classList.toggle('word', /\p{L}{3}/u.test(said?.text));
       if (!seat) return;
       seat.el.classList.toggle('turn', view.turn === i && ['bid', 'play'].includes(view.phase));
       seat.el.querySelector('.dealer').hidden = view.dealer !== i;
+      seat.purse?.replaceChildren(kind.corn ? corn() : '', h('b', {}, kind.purse(view, i)));
+      const cards = kind.open?.(view, i);
+      if (cards) { showOpen(seat, cards); return; }
+      if (seat.backs.dataset.now) { seat.backs.replaceChildren(); seat.backs.dataset.now = ''; }
+      seat.backs.classList.remove('open');
       const count = view.counts[i];
       while (seat.backs.children.length > count) seat.backs.lastChild.remove();
       while (seat.backs.children.length < count) seat.backs.append(cardBack());
       seat.backs.setAttribute('aria-label', T.cardsLeft(count));
     });
+  }
+
+  // Somebody's cards on the table, some of them perhaps still face down.
+  function showOpen({ backs }, cards) {
+    const now = cards.join();
+    if (backs.dataset.now === now) return;
+    backs.dataset.now = now;
+    backs.classList.add('open');
+    backs.setAttribute('role', 'img');
+    backs.setAttribute('aria-label', cards.map((card) => (card ? cardName(card) : T.table.faceDown)).join(', '));
+    backs.replaceChildren(...cards.map((card) => h('div', { class: 'card' }, card ? cardFace(card, '') : cardBack())));
+  }
+
+  function showStrip(view) {
+    strip?.replaceChildren(...kind.strip(view).map(({ label, left }) => h('li', { class: left ? '' : 'gone' }, h('b', {}, label), h('span', {}, `×${left}`))));
   }
 
   function showStock(view, busy) {
@@ -100,10 +128,11 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
   // Cards already on the table stay as they are, so only the new one moves.
   function showTrick(plays, trump, slam) {
     const wanted = new Set(plays.map((p) => p.card));
-    [...trick.children].forEach((c) => { if (!wanted.has(c.dataset.card)) c.remove(); });
-    plays.forEach(({ seat, card }, i) => {
+    [...trick.children].forEach((c) => { if (!wanted.has(c.dataset.card) && !c.classList.contains('passing')) c.remove(); });
+    plays.forEach(({ seat, card, hidden }, i) => {
       if (trick.querySelector(`[data-card="${card}"]`)) return;
-      const item = h('div', { class: `card thrown from-${places[seat]}${slam ? ' slam' : ''}`, 'data-card': card }, cardFace(card));
+      const item = h('div', { class: `card thrown from-${places[seat]}${slam ? ' slam' : ''}${slam === 2 ? ' hard' : ''}`, 'data-card': card }, hidden ? cardBack() : cardFace(card));
+      item.style.setProperty('--tilt', `${((i * 37 + card.length * 23 + seat * 41) % 17) - 8}deg`);
       item.style.setProperty('--lap', Math.floor(i / people.length)); // a later round lies a little further
       trick.append(item);
     });
@@ -113,6 +142,8 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
 
   function showHand(view, { taps, busy }) {
     const cards = kind.sort(view.hand);
+    hand.classList.toggle('many', cards.length > 7);
+    hand.style.setProperty('--cols', Math.ceil(cards.length / 2));
     const turn = view.phase === 'play' && view.turn === 0 && !busy;
     const can = turn ? kind.cards(view) : [];
     if (!can.includes(lifted)) lifted = null;
@@ -128,7 +159,8 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
       const ok = can.includes(card);
       item.style.setProperty('--i', i);
       item.style.setProperty('--off', i - mid);
-      item.classList.toggle('off', turn && !ok);
+      item.classList.toggle('off', turn && !ok && !kind.still);
+      item.classList.toggle('still', !!kind.still);
       item.classList.toggle('can', ok);
       item.classList.toggle('lifted', card === lifted);
       item.classList.toggle('pair', ok && kind.pair(view, card));
@@ -152,32 +184,40 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
   }
 
   function showPanel(view, busy) {
-    const now = !busy && view.turn === 0 && ['bid', 'play'].includes(view.phase) ? kind.panel(view) : null;
+    const mineNow = (view.turn === 0 && ['bid', 'bet', 'play'].includes(view.phase)) || (kind.solo && view.phase === 'summary') || (kind.live && ['play', 'knock'].includes(view.phase));
+    const now = !busy && mineNow ? kind.panel(view, names) : null;
     panel.hidden = !now;
-    if (!now) { panel.replaceChildren(); return; }
-    if (panel.children.length) return;
-    panel.replaceChildren(h('p', {}, now.title), part('row', now.buttons.map(({ label, move, kind: look = 'plaque', disabled }) => {
-      const b = button(label, () => onMove(move), look);
+    if (!now) { panel.replaceChildren(); panel.dataset.now = ''; return; }
+    // Drawing it again would lose the button somebody is on.
+    const key = JSON.stringify([now.title, now.buttons.map((b) => [b.label, b.disabled])]);
+    if (panel.dataset.now === key) return;
+    panel.dataset.now = key;
+    panel.classList.toggle('wide', !!now.wide);
+    panel.replaceChildren(...[now.title && h('p', {}, now.title), part('row', now.buttons.map(({ label, move, kind: look = 'plaque', disabled, suit, corn: worth }) => {
+      const b = button(suit ? [suitImage(suit), label] : label, () => onMove(move), look);
+      if (worth) b.append(h('small', {}, String(worth), corn()));
       b.disabled = !!disabled;
       return b;
-    })));
+    }))].filter(Boolean));
   }
 
   // busy: something is still moving, or the trick is being looked at.
-  function render(view, { plays = view.trick, busy = false, taps = 'one', showPoints = true, slam = false } = {}) {
+  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0 } = {}) {
     showScore(view, showPoints);
     showSeats(view);
     showStock(view, busy);
     showTrick(plays, view.trump, slam);
     showHand(view, { taps, busy });
     showPanel(view, busy);
-    if (busy || !['bid', 'play'].includes(view.phase)) status.textContent = '';
+    showStrip(view);
+    if (kind.live) status.textContent = !busy && (view.turn === 0 || view.phase === 'knock') && view.phase !== 'summary' ? kind.status(view) : '';
+    else if (busy || !['bid', 'bet', 'play'].includes(view.phase)) status.textContent = '';
     else status.textContent = view.turn === 0 ? kind.status(view) : T.table.thinking(names[view.turn]);
   }
 
   const collect = (winner) => trick.classList.add(`to-${places[winner]}`);
   function cleared() {
-    trick.className = 'trick';
+    trick.className = `trick${kind.heap ? ' heap' : ''}`;
     trick.replaceChildren();
   }
 
@@ -206,6 +246,42 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
     s.timer = setTimeout(() => quiet(seat), ms);
   }
 
+  // Only the look on somebody's face.
+  function look(seat, face, ms = 2200) {
+    const s = seats[seat];
+    if (!s || !s.bubble.hidden) return;
+    clearTimeout(s.timer);
+    s.face.src = portrait(people[seat], face);
+    s.timer = setTimeout(() => { s.face.src = portrait(people[seat]); }, ms);
+  }
+
+  // A card, face down, from one place to the next.
+  function pass(from, to) {
+    const item = h('div', { class: `card thrown passing from-${places[from]} on-${places[to]}` }, cardBack());
+    item.addEventListener('animationend', () => item.remove(), { once: true });
+    trick.append(item);
+  }
+
+  // A fist on the table: everything on it jumps a little.
+  let thumpTimer = null;
+  function thump(ms) {
+    clearTimeout(thumpTimer);
+    el.classList.remove('thump');
+    thumpTimer = setTimeout(() => {
+      el.classList.add('thump');
+      thumpTimer = setTimeout(() => el.classList.remove('thump'), 450);
+    }, ms);
+  }
+
+  // How long is left to choose a card.
+  function countdown(ms) {
+    hand.classList.remove('counting');
+    if (!ms) return;
+    void hand.offsetWidth;
+    hand.style.setProperty('--time', `${ms}ms`);
+    hand.classList.add('counting');
+  }
+
   let bannerTimer = null;
   function announce(text) {
     banner.textContent = text;
@@ -219,14 +295,15 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
 
   function destroy() {
     clearTimeout(bannerTimer);
+    clearTimeout(thumpTimer);
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, render, collect, cleared, speak, announce, tell, destroy };
+  return { el, names, sides, render, collect, cleared, speak, look, pass, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.
 export function preload(deck, people) {
-  const files = ['images/table-wide.webp', 'images/table-tall.webp', 'images/cards/verso-rosu.webp',
+  const files = ['images/table-wide.webp', 'images/table-tall.webp', backImage(currentBack()),
     ...deck.map((card) => `images/cards/${card}.webp`), ...people.map((id) => portrait(id))];
   files.forEach((src) => { new Image().src = src; });
 }

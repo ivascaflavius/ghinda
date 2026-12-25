@@ -16,6 +16,7 @@ export default {
   deck: DECK_32,
   main: ['players', 'target'],
   house: [],
+  short: { target: 1, players: 4 }, // at the wedding
   seats: ({ players }) => players,
   // Suits mean nothing here, so the same ranks stay together.
   sort: (cards) => [...cards].sort((a, b) => ORDER.indexOf(rankOf(a)) - ORDER.indexOf(rankOf(b)) || SUITS.indexOf(suitOf(a)) - SUITS.indexOf(suitOf(b))),
@@ -24,7 +25,11 @@ export default {
   best: (plays) => Rules.winning(plays).card,
   cards: (v) => (v.phase !== 'play' ? [] : v.hand.filter((card) => !Rules.mayGoOn(v) || Rules.cuts(card, v.trick))),
   pair: () => false,
-  slam: (before, { card }) => before.trick.length > 0 && rankOf(card) === '7' && rankOf(before.trick[0].card) !== '7',
+  // How hard a card comes down: 0 laid, 1 slammed, 2 with the fist.
+  slam(before, { card }) {
+    if (!before.trick.length || rankOf(card) !== '7' || rankOf(before.trick[0].card) === '7') return 0;
+    return before.trick.some((p) => Rules.worth(p.card)) ? 2 : 1;
+  },
 
   boxes: () => [],
   line: (v) => T.table.round(...v.points),

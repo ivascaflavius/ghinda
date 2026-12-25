@@ -179,6 +179,28 @@ def number(rank, one, paper):
     return img
 
 
+BACKS = {'florea': 'verso', 'vasile': 'verso-ardeal', 'patru': 'verso-banat', 'ileana': 'verso-maramures', 'hans': 'verso-sibiu', 'aron': 'verso-harghita'}
+
+
+def back(sheet, who):
+    if who == 'florea':  # the only one that came as a whole card
+        b, _, r = cv2.split(sheet.astype(int))
+        ys, xs = np.where((r - b) > 25)
+        sheet = sheet[ys.min() + 6:ys.max() - 6, xs.min() + 6:xs.max() - 6]
+    else:
+        # Down to the drawn frame, with the same margin as on every card.
+        dark = cv2.cvtColor(sheet, cv2.COLOR_BGR2GRAY) < 125
+        h, w = dark.shape
+        xs = np.where(dark[int(.3 * h):int(.7 * h)].mean(0) > .5)[0]
+        ys = np.where(dark[:, int(.3 * w):int(.7 * w)].mean(1) > .5)[0]
+        mx, my = (round((xs[-1] - xs[0]) * .055), round((ys[-1] - ys[0]) * .035))
+        sheet = sheet[max(0, ys[0] - my):ys[-1] + my, max(0, xs[0] - mx):xs[-1] + mx]
+    img = Image.fromarray(sheet[:, :, ::-1]).resize((W, H), Image.LANCZOS)
+    if who == 'ileana':  # its upper half has a broken circle
+        img = img.rotate(180)
+    return both_ways(img)
+
+
 def save(img, name):
     img.resize(SIZE, Image.LANCZOS).save(OUT / f'{name}.webp', quality=82, method=6)
 
@@ -217,12 +239,13 @@ def main():
         for rank in LAYOUT:
             assert len(places(rank)) == int(rank)
             save(number(rank, one, paper), f'{suit}-{rank}')
-    # The back: cut to the card, and made exactly the same both ways.
-    back = cv2.imread(str(ROOT / 'art' / 'cards' / 'verso.jpg'))
-    b, _, r = cv2.split(back.astype(int))
-    ys, xs = np.where((r - b) > 25)
-    back = Image.fromarray(back[ys.min() + 6:ys.max() - 6, xs.min() + 6:xs.max() - 6, ::-1]).resize((W, H), Image.LANCZOS)
-    save(both_ways(back), 'verso-rosu')
+    # The backs, one for each place, made exactly the same both ways.
+    for who, name in BACKS.items():
+        save(back(cv2.imread(str(ROOT / 'art' / 'cards' / f'{name}.jpg')), who), f'verso-{who}')
+    popa = cv2.imread(str(ROOT / 'art' / 'cards' / 'popa.jpg'))
+    b, _, r = cv2.split(popa.astype(int))
+    ys, xs = np.where((r - b) > 14)
+    save(picture(popa[ys.min():ys.max(), xs.min():xs.max()]), 'popa')
 
 
 if __name__ == '__main__':

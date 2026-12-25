@@ -81,7 +81,8 @@ async function wait(page) {
       if (document.querySelector('.broken')) return 'broken';
       if (document.querySelector('.sheet')) return [...document.querySelector('.sheet').classList].at(-1);
       if (document.querySelector('.screen.end')) return 'end';
-      if (document.querySelector('.panel:not([hidden])')) return 'bid';
+      if (document.querySelector('.of-popa') && document.querySelector('.held.can')) return 'card';
+      if (document.querySelector('.panel:not([hidden]) .btn:enabled') && !(document.querySelector('.of-popa') && document.querySelector('.panel .big'))) return 'bid';
       return document.querySelector('.held.can') ? 'card' : null;
     });
     if (now) return now;
@@ -99,8 +100,15 @@ async function playOn(page, until = 'end', look = null) {
     if (now === 'hint') await press(page, 'Am înțeles');
     else if (now === 'round') await page.locator('.sheet .foot button').click();
     else if (now === 'bid') {
+      const next = page.locator('.panel .red:not(.big)');
+      if (until === 'round' && await next.count() && await page.locator('.panel .btn').count() === 1) return;
       const bids = page.locator('.panel .plaque:enabled');
-      await (i % 3 && await bids.count() ? bids.first() : page.locator('.panel .pass')).click();
+      const others = page.locator('.panel .btn:enabled');
+      const pass = page.locator('.panel .pass');
+      const kind = await page.evaluate(() => (document.querySelector('.panel .red:not(.big)') ? 'red' : document.querySelector('.panel').className.trim()));
+      if (look && !looked.has(kind)) { looked.add(kind); await look(kind); }
+      if (i % 3 && await bids.count()) await bids.nth(i % await bids.count()).click();
+      else await (await pass.count() ? pass : others.last()).click();
     } else if (now === 'card' && i % 9 === 8 && await page.locator('.actions button').count()) {
       if (look && !looked.has('actions')) { looked.add('actions'); await look('actions'); }
       await page.locator('.actions button').first().click();
@@ -120,8 +128,10 @@ async function playOn(page, until = 'end', look = null) {
 
 // From the chest to a table.
 async function begin(page, name, look = null, options = []) {
-  await page.locator('.drawer', { hasText: name }).first().click();
-  for (const option of options) await press(page, option);
+  if (name === 'Popa') await page.locator('.forgotten').click();
+  else await page.locator('.drawer .plate').getByText(name, { exact: true }).click();
+  // The one that's chosen already has a tick before its name.
+  for (const option of options) { const el = page.locator('.setup .choice').filter({ hasText: new RegExp(`^${option}$`) }).first(); if (await el.getAttribute('aria-pressed') === 'false') await el.click(); }
   if (look) await look(`${name}-setup`);
   await page.locator('.foot .red').click();
 }
@@ -135,7 +145,7 @@ for (const [width, height, touch] of SIZES) {
     await look('origin');
     await page.locator('.place').nth(4).click();
     await look('chest');
-    for (const [name, options] of [['Cruce', []], ['Șeptic', ['patru, pe echipe']], ['Șeptic', ['doi']], ['Șaizeci și șase', []]]) {
+    for (const [name, options] of [['Cruce', []], ['Șeptic', ['patru, pe echipe']], ['Șeptic', ['doi']], ['Șaizeci și șase', []], ['Șeptic american', ['patru']], ['Șeptic american', ['trei']], ['Douăzeci și unu', ['patru']], ['Minți!', ['patru']], ['Popa', []]]) {
       const label = `${name}${options[0] ?? ''}`.slice(0, 10);
       await begin(page, name, look, options);
       await playOn(page, 'round', (what) => look(`${label}-${what}`));
@@ -143,8 +153,13 @@ for (const [width, height, touch] of SIZES) {
       await press(page, 'La ladă');
     }
     await look('chest-going');
+    await press(page, 'Recorduri'); await look('records'); await press(page, 'Închide');
+    await press(page, 'Harta');
+    await look('map');
+    await page.locator('.place').nth(2).click();
+    await look('visit');
     await context.close();
-  } catch (err) { problems.push(`${width}x${height}: ${err.message.split('\n')[0]}`); }
+  } catch (err) { problems.push(`${width}x${height}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 }
 
 // Whole games on a phone, turned, reloaded and left halfway.
@@ -174,8 +189,48 @@ for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
     await press(page, 'Încă una');
     await wait(page);
     await context.close();
-  } catch (err) { problems.push(`a whole game of ${name}: ${err.message.split('\n')[0]}`); }
+  } catch (err) { problems.push(`a whole game of ${name}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 }
+
+// The new games to their end, on a phone.
+for (const [name, options] of [['Șeptic american', ['doi']], ['Douăzeci și unu', ['patru', 'una']], ['Minți!', ['trei']], ['Popa', ['P O']], ['Popa', ['tihnit, fără ceas', 'P O']]]) {
+  try {
+    const { page, context, look } = await open(360, 740, 1, { speed: 'iute', hints: false, from: 'hans', chatter: 'slobod' });
+    await press(page, 'No, dă!');
+    await begin(page, name, null, options);
+    await playOn(page, 'end');
+    await look(`${name}-${options.at(-1)}-end`.replaceAll(' ', '_'));
+    await context.close();
+  } catch (err) { problems.push(`a whole game of ${name}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+}
+
+// With everything won: another back, a table outdoors, and the whole wedding.
+try {
+  const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'patru', place: 'ileana', back: 'aron', level: 'usor' });
+  await page.evaluate(() => localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3, vasile: 3, patru: 3, ileana: 4, hans: 3, aron: 3 })));
+  await page.reload();
+  await press(page, 'No, dă!');
+  await press(page, 'Harta');
+  await look('map-won');
+  await press(page, 'Nunta');
+  await look('wedding');
+  await press(page, 'Hai la nuntă!');
+  for (let i = 0; i < 7; i++) {
+    await wait(page);
+    if (i === 0) { await look('placed'); await page.setViewportSize({ width: 1366, height: 700 }); await look('placed-wide'); await page.setViewportSize({ width: 390, height: 844 }); }
+    if (i === 2) {
+      await page.goBack();
+      await press(page, 'La ladă');
+      await press(page, 'Nunta: jocul 3 din 7');
+      await press(page, 'Mai departe');
+    }
+    await playOn(page, 'end');
+    if (i === 0 || i === 6) await look(`wedding-${i + 1}`);
+    if (i < 6) await press(page, 'Mai departe');
+  }
+  await press(page, 'La hartă');
+  await context.close();
+} catch (err) { problems.push(`the wedding: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 
 await browser.close();
 server.close();

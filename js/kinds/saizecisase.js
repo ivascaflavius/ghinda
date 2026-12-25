@@ -16,6 +16,7 @@ export default {
   deck: DECK_24,
   main: ['target'],
   house: [],
+  short: { target: 3 }, // at the wedding
   seats: () => 2,
   sort: sortCards,
   fat: (card) => pointsOf(card) >= 10,
@@ -23,7 +24,11 @@ export default {
   best: (plays, trump) => Rules.winning(plays, trump).card,
   cards: (v) => (v.phase === 'play' ? Rules.playable(v.hand, v.trick, v.trump, Rules.strict(v)) : []),
   pair: (v, card) => !!Rules.callFor(v.hand, card, v),
-  slam: (before, { card }) => before.trick.length > 0 && suitOf(card) === before.trump && suitOf(before.trick[0].card) !== before.trump,
+  // How hard a card comes down: 0 laid, 1 slammed, 2 with the fist.
+  slam(before, { card }) {
+    if (!before.trick.length || suitOf(card) !== before.trump || suitOf(before.trick[0].card) === before.trump) return 0;
+    return before.trick.some((p) => pointsOf(p.card) >= 10) ? 2 : 1;
+  },
 
   boxes: (v) => [{ label: T.table.trump, suit: v.trump }],
   line: (v) => T.table.round(...v.points),
@@ -51,7 +56,7 @@ export default {
     return v.taken[0] && Rules.canClose(v, v.left) ? 'close66' : null;
   },
   react: (before, after, seat, move, names) => (move.type === 'close'
-    ? { announce: W.closed(names[seat], seat === 0), sound: 'slam', moment: 'inchide' }
+    ? { announce: W.closed(names[seat], seat === 0), sound: 'pound', moment: 'inchide' }
     : { announce: W.swapped(names[seat], seat === 0), sound: 'card' }),
 
   summary(state, names) {

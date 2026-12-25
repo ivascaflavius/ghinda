@@ -15,15 +15,20 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 - **Cruce**, în patru: tu și un partener contra altor doi, cu licitație, tromf și anunțuri
 - **Șeptic**, în doi sau în patru: șeptarii taie tot, iar tu aduni așii și zecile
 - **Șaizeci și șase**, în doi: cap la cap, cu tromf întors, anunțuri și pachet închis
+- **Șeptic american**: dai la culoare sau la valoare, iar șeptarul schimbă culoarea
+- **Douăzeci și unu**, pe boabe de porumb, cu banca ținută pe rând
+- **Minți!**: iei o carte, spui ce ai luat și poți să minți
+- **Popa prostu'**, cartea uitată pe ladă: strângi patru la fel și bați în masă
 - **Șase adversari**: Florea din Crișana, badea Vasile din Ardealul de mijloc, uica Pătru din Banat, Ileana din Maramureș, Hans din Sibiu și Áron din Harghita
+- **Harta**, cu versouri și locuri de câștigat, iar la capăt **nunta**: șapte jocuri scurte, cu toată lumea
 - Trei niveluri și „regulile casei”, pentru că nu se joacă peste tot la fel
 - Calculatorul nu trișează: fiecare adversar știe doar ce ar vedea un om de pe locul lui
 
-Urmează Șeptic american, Douăzeci și unu, Minți! și Popa prostu'. Planul întreg e în [SPEC.md](SPEC.md).
+Regulile și tot ce e hotărât sunt în [SPEC.md](SPEC.md).
 
 ## Bine de știut
 
-Partida și setările rămân doar pe dispozitivul tău. Nu există conturi, reclame, bani sau urmărire.
+Partida și setările rămân doar pe dispozitivul tău, iar din Recorduri le poți salva într-un fișier. Nu există conturi, reclame, bani sau urmărire.
 
 ## Pentru cine vrea să umble la cod
 

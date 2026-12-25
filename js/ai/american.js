@@ -1,0 +1,38 @@
+// ai/american.js
+// How the others play Șeptic american. They only receive view().
+
+import { DECK_32, rankOf, suitOf } from '../deck.js';
+import * as Rules from '../games/american.js';
+import { explore, unseen } from './explore.js';
+
+const count = (hand, suit) => hand.filter((card) => suitOf(card) === suit && rankOf(card) !== '7').length;
+
+function habit(state, random) {
+  const hand = state.hands[state.turn];
+  const moves = Rules.movesFor(state, hand);
+  if (moves.length === 1) return moves[0];
+  if (moves[0].type === 'suit') return moves.reduce((a, b) => (count(hand, b.suit) > count(hand, a.suit) ? b : a));
+  const cards = moves.filter((m) => m.type === 'card');
+  if (!cards.length || random() < 0.05) return moves[Math.floor(random() * moves.length)];
+  const plain = cards.filter((m) => rankOf(m.card) !== '7');
+  if (!plain.length) return cards[0];
+  // Stay with the suit there's most of.
+  return plain.reduce((a, b) => (count(hand, suitOf(b.card)) > count(hand, suitOf(a.card)) ? b : a));
+}
+
+export function chooseMove(view, profile, random) {
+  const { seat } = view;
+  let moves = Rules.movesFor(view, view.hand);
+  if (moves.some((m) => m.type === 'card')) moves = moves.filter((m) => m.type !== 'draw');
+  if (random() < profile.slips) return moves[Math.floor(random() * moves.length)];
+  const guess = () => {
+    const free = unseen(DECK_32, { ...view, tricks: [], trick: [] }, view.pile.map((p) => p.card), profile, random, () => true);
+    const hands = view.counts.map((n, i) => (i === seat ? view.hand : free.splice(0, n)));
+    // The seed only matters if the pack is shuffled again.
+    return { ...view, hands, stock: free, seed: Math.floor(random() * 2 ** 31) };
+  };
+  return explore({
+    moves, tries: Math.ceil(profile.tries * 0.3), guess, rules: Rules, habit, random,
+    value: ({ summary: { change } }) => change[seat] * 1.3 - change.reduce((a, b) => a + b),
+  });
+}

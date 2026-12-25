@@ -15,6 +15,7 @@ export default {
   deck: DECK_24,
   main: ['target'],
   house: ['bidAfter', 'maxBid', 'mustBeat', 'callOn', 'leadByTwo'],
+  short: { target: 5 }, // at the wedding
   seats: () => 4,
   sort: sortCards,
   fat: (card) => pointsOf(card) >= 10,
@@ -22,7 +23,11 @@ export default {
   best: (plays, trump) => Rules.winning(plays, trump).card,
   cards: (v) => (v.phase === 'play' ? Rules.playable(v.hand, v.trick, v.trump, v.options.mustBeat) : []),
   pair: (v, card) => !!Rules.callFor(v.hand, card, v),
-  slam: (before, { card }) => before.trick.length > 0 && suitOf(card) === before.trump && suitOf(before.trick[0].card) !== before.trump,
+  // How hard a card comes down: 0 laid, 1 slammed, 2 with the fist.
+  slam(before, { card }) {
+    if (!before.trick.length || suitOf(card) !== before.trump || suitOf(before.trick[0].card) === before.trump) return 0;
+    return before.trick.some((p) => pointsOf(p.card) >= 10) ? 2 : 1;
+  },
 
   boxes: (v, names) => [
     v.bidder !== null && { label: names[v.bidder], value: W.said(v.bid, v.bidder === 0) },

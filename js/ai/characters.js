@@ -1,14 +1,16 @@
 // characters.js
 // Who sits at the table, and how each of them plays. From 0 to 1.
-//   curaj: how high they bid; memorie: how well they remember what was played
+//   curaj: how high they bid; memorie: how well they remember what was played;
+//   bluf: how easily they lie; react: milliseconds before they notice a knock;
+//   pumn: how easily they bang a card on the table; gol: the face that gives them away when they lie
 
 export const PEOPLE = {
-  florea: { curaj: 0.85, memorie: 0.65 },
-  vasile: { curaj: 0.2, memorie: 0.75 },
-  patru: { curaj: 0.7, memorie: 0.6 },
-  ileana: { curaj: 0.5, memorie: 1 },
-  hans: { curaj: 0.4, memorie: 0.95 },
-  aron: { curaj: 0.3, memorie: 0.85 },
+  florea: { curaj: 0.85, memorie: 0.65, bluf: 0.85, react: 420, pumn: 0.6, gol: 'vesel' },
+  vasile: { curaj: 0.2, memorie: 0.75, bluf: 0.25, react: 760, pumn: 0.1, gol: 'ingrijorat' },
+  patru: { curaj: 0.7, memorie: 0.6, bluf: 0.6, react: 560, pumn: 0.5, gol: 'siret' },
+  ileana: { curaj: 0.5, memorie: 1, bluf: 0.5, react: 380, pumn: 0.25, gol: 'siret' },
+  hans: { curaj: 0.4, memorie: 0.95, bluf: 0.35, react: 620, pumn: 0, gol: 'ingrijorat' },
+  aron: { curaj: 0.3, memorie: 0.85, bluf: 0.45, react: 500, pumn: 0.15, gol: 'banuitor' },
 };
 export const IDS = Object.keys(PEOPLE);
 
@@ -23,5 +25,5 @@ export const LEVELS = {
 export function profile(id, level) {
   const person = PEOPLE[id];
   const { memorie, ...rest } = LEVELS[level];
-  return { curaj: person.curaj, memorie: 1 - (1 - person.memorie) * (1 - memorie) * 1.5 - (1 - memorie) * 0.6, ...rest };
+  return { ...person, id, level, memorie: 1 - (1 - person.memorie) * (1 - memorie) * 1.5 - (1 - memorie) * 0.6, ...rest };
 }

@@ -1,0 +1,108 @@
+// american.js
+// The rules of Șeptic american, the local Crazy Eights, for two to four.
+// Nothing here knows about the screen, the clock or Math.random().
+
+import { DECK_32, rankOf, suitOf, SUITS } from '../deck.js';
+import { createRandom, mixSeed, shuffle } from '../random.js';
+
+export const OPTIONS = { players: [4, 2, 3], target: [15, 10, 30], drawUntil: [false, true], aceSkips: [false, true] };
+export const DEFAULTS = { players: 4, target: 15, drawUntil: false, aceSkips: false };
+const HAND = 5;
+
+export const teamOf = (seat) => seat;
+
+function deal(state) {
+  const { players } = state.options;
+  const cards = shuffle(DECK_32, createRandom(mixSeed(state.seed, state.dealNo)));
+  const top = cards[players * HAND];
+  return {
+    ...state,
+    phase: 'play',
+    hands: Array.from({ length: players }, (_, i) => cards.slice(i * HAND, (i + 1) * HAND)),
+    stock: cards.slice(players * HAND + 1),
+    pile: [{ seat: state.dealer, card: top }],
+    suit: suitOf(top), // what's asked for, which a seven can change
+    turn: (state.dealer + 1) % players,
+    drawn: null, // the card just drawn, which may still be played
+    choosing: false, // a seven is down and its suit is still to come
+    passes: 0, // in a row
+    summary: null,
+  };
+}
+
+export function create(options = {}, seed = 1) {
+  const all = { ...DEFAULTS, ...options };
+  return deal({
+    game: 'american', options: all, seed: seed >>> 0, dealNo: 0, n: 0,
+    dealer: Math.floor(createRandom(seed)() * all.players), score: new Array(all.players).fill(0), winner: null,
+  });
+}
+
+export const topOf = ({ pile }) => pile.at(-1).card;
+export const fits = (card, { pile, suit }) => rankOf(card) === '7' || suitOf(card) === suit || rankOf(card) === rankOf(topOf({ pile }));
+const canDraw = ({ stock, pile, left }) => (left ?? stock.length) > 0 || pile.length > 1;
+
+export function movesFor(state, hand) {
+  if (state.choosing) return SUITS.map((suit) => ({ type: 'suit', suit }));
+  if (state.drawn) return [...(fits(state.drawn, state) ? [{ type: 'card', card: state.drawn }] : []), { type: 'pass' }];
+  const cards = hand.filter((card) => fits(card, state)).map((card) => ({ type: 'card', card }));
+  if (canDraw(state)) return [...cards, { type: 'draw' }];
+  return cards.length ? cards : [{ type: 'pass' }];
+}
+export function legalMoves(state, seat) {
+  if (state.phase === 'summary') return [{ type: 'next' }];
+  if (state.phase === 'over' || state.turn !== seat) return [];
+  return movesFor(state, state.hands[seat]);
+}
+
+function finish(state, winner) {
+  const change = state.hands.map(() => 0);
+  change[winner] = state.hands.reduce((sum, hand, i) => sum + (i === winner ? 0 : hand.length), 0);
+  const score = state.score.map((s, i) => s + change[i]);
+  return { ...state, phase: 'summary', drawn: null, choosing: false, summary: { change, winner }, score, winner: score[winner] >= state.options.target ? winner : null };
+}
+
+const goOn = (state, steps = 1) => ({ ...state, drawn: null, choosing: false, turn: (state.turn + steps) % state.options.players });
+
+export function apply(state, move) {
+  const legal = legalMoves(state, state.turn).some((m) => m.type === move.type && m.card === move.card && m.suit === move.suit);
+  if (!legal) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
+  const seat = state.turn;
+  const s = { ...state, n: state.n + 1 };
+  if (move.type === 'next') {
+    if (state.winner !== null) return { ...s, phase: 'over' };
+    return deal({ ...s, dealNo: state.dealNo + 1, dealer: (state.dealer + 1) % state.options.players });
+  }
+  if (move.type === 'suit') return goOn({ ...s, suit: move.suit });
+  if (move.type === 'pass') {
+    const after = goOn({ ...s, passes: state.passes + 1 });
+    if (after.passes < state.options.players || canDraw(after)) return after;
+    // Nobody can do anything: the fewest cards win.
+    const counts = state.hands.map((hand) => hand.length);
+    return finish(s, counts.indexOf(Math.min(...counts)));
+  }
+  if (move.type === 'draw') {
+    let { stock, pile } = state;
+    if (!stock.length) {
+      stock = shuffle(pile.slice(0, -1).map((p) => p.card), createRandom(mixSeed(state.seed ^ 0x2f6e2b1, state.n)));
+      pile = pile.slice(-1);
+    }
+    const [card, ...rest] = stock;
+    const after = { ...s, stock: rest, pile, hands: state.hands.map((hand, i) => (i === seat ? [...hand, card] : hand)) };
+    if (fits(card, after)) return { ...after, drawn: card };
+    return state.options.drawUntil && canDraw(after) ? after : goOn({ ...after, passes: 0 });
+  }
+  const { card } = move;
+  const after = {
+    ...s, passes: 0, drawn: null, suit: suitOf(card), pile: [...state.pile, { seat, card }],
+    hands: state.hands.map((hand, i) => (i === seat ? hand.filter((c) => c !== card) : hand)),
+  };
+  if (!after.hands[seat].length) return finish(after, seat);
+  if (rankOf(card) === '7') return { ...after, choosing: true };
+  return goOn(after, state.options.aceSkips && rankOf(card) === 'as' ? 2 : 1);
+}
+
+export function view(state, seat) {
+  const { hands, stock, seed, drawn, ...open } = state;
+  return { ...open, seat, drawn: state.turn === seat ? drawn : null, hand: hands[seat], counts: hands.map((hand) => hand.length), left: stock.length, ...(state.phase === 'summary' ? { shown: hands } : {}) };
+}

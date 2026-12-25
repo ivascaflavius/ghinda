@@ -28,10 +28,10 @@ test('the offline copy holds every file', () => {
 });
 
 test('every picture the game asks for exists and works offline', () => {
-  const people = IDS.flatMap((id) => [`images/people/${id}-normal.webp`, `images/places/${id}-mic.webp`]);
+  const people = IDS.flatMap((id) => [`images/people/${id}-normal.webp`, `images/places/${id}-mic.webp`, `images/places/${id}-mare.webp`, `images/cards/verso-${id}.webp`]);
   const faces = IDS.flatMap((id) => DRAWN.map((face) => `images/people/${id}-${face}.webp`));
   const css = [...read('style.css').matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
-  for (const f of [...people, ...faces, ...css, ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
+  for (const f of [...people, ...faces, ...css, 'images/cards/popa.webp', ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
     assert.ok(exists(f), f);
     assert.ok(listed.includes(f), `${f} is missing from sw.js`);
   }

@@ -47,6 +47,9 @@ def cover():
     return img
 
 
+KERNEL = (.22, .73, .43, 1)  # where one corn kernel lies by itself
+
+
 def things():
     img = Image.open(ART / 'things.webp').convert('RGBA')
     alpha = np.array(img)[:, :, 3] > 40
@@ -55,10 +58,20 @@ def things():
     assert len(found) == 6, len(found)
     found.sort(key=lambda s: (s[0].start > 460, s[1].start))
     for name, spot in zip(['boabe', 'cana', 'sticla', 'lampa', 'tablita', 'raboj'], found):
-        if name in ('lampa', 'boabe'):  # the others wait for their games
-            one = img.crop((spot[1].start, spot[0].start, spot[1].stop, spot[0].stop))
+        one = img.crop((spot[1].start, spot[0].start, spot[1].stop, spot[0].stop))
+        if name == 'lampa':
             one.thumbnail((260, 340), Image.LANCZOS)
             save(one, f'things/{name}')
+        if name == 'boabe':  # a single one, from the bottom of the heap
+            x0, y0, x1, y1 = KERNEL
+            kernel = one.crop((round(x0 * one.width), round(y0 * one.height), round(x1 * one.width), round(y1 * one.height)))
+            # Without the tips of its neighbours.
+            labels, _ = ndimage.label(np.array(kernel)[:, :, 3] > 40)
+            whole = labels == np.argmax(np.bincount(labels.ravel())[1:]) + 1
+            pixels = np.array(kernel)
+            pixels[~ndimage.binary_dilation(whole)] = 0
+            kernel = Image.fromarray(pixels, 'RGBA')
+            save(kernel.crop(kernel.getbbox()), 'things/bob', 86)
 
 
 def chest():
@@ -87,6 +100,14 @@ def places():
         x, y = (img.width - wide) // 2, img.height - tall
         img = img.crop((x, y, x + wide, y + tall))
         save(img.resize((420, 220), Image.LANCZOS), f'places/{who}-mic', 72)
+        # As wide as it goes: what stands around the table.
+        img = Image.open(ART / 'places' / f'{name}.jpg')
+        img = img.crop((round(.035 * w), round(.09 * h), round(.965 * w), round(.86 * h)))
+        save(img.resize((1200, round(1200 * img.height / img.width)), Image.LANCZOS), f'places/{who}-mare', 66)
+    img = Image.open(ART / 'wedding.jpg')
+    w, h = img.size
+    img = img.crop((round(.018 * w), round(.026 * h), round(.982 * w), round(.974 * h)))
+    save(img, 'wedding', 68)
 
 
 def font(name, size):

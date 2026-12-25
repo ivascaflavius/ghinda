@@ -44,6 +44,7 @@ test('every game has its rules named, its help and its tips', () => {
       for (const v of values) assert.ok(ro.games[id].rules[name].values[v], `${id}.${name}.${v}`);
     }
     assert.ok(ro.games[id].help.length > 2 && ro.games[id].about);
+    for (const [name, value] of Object.entries(kind.short)) assert.ok(name in kind.Rules.OPTIONS, `${id}: ${name} ${value}`);
   }
   assert.ok(DRAWERS.every((id) => ro.games[id].name));
 });

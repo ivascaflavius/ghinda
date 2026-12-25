@@ -116,7 +116,7 @@ Doi până la patru jucători, 32 de cărți, câte 5 în mână.
 - Dacă nu poți da, tragi o carte. O poți da imediat dacă se potrivește.
 - Când se termină pachetul, se amestecă toate cărțile jucate, în afară de cea de sus.
 - La ultima carte personajul strigă. Pentru jucător anunțul e automat.
-- Cine termină primul ia de la ceilalți câte un bob pentru fiecare carte rămasă.
+- Cine termină primul primește câte un punct pentru fiecare carte rămasă la ceilalți. Se joacă până la 15, sau 10 ori 30.
 
 **Regulile casei [de confirmat]:** tragi până poți da (implicit nu), asul sare peste următorul (implicit nu).
 
@@ -126,11 +126,11 @@ Unul ține banca, ceilalți joacă fiecare cu ea. 32 de cărți.
 
 - Valori: as 11, zece 10, nouar 9, optar 8, șeptar 7, pătrar 4, treiar 3, doiar 2. Asul e mereu 11.
 - Pui 1 până la 5 boabe, primești două cărți, apoi ceri sau stai.
-- Peste 21 pierzi. Doi ași din prima sunt „foc” și câștigă imediat. **[de confirmat]**
-- Banca trage până la 17. La egalitate câștigă banca.
-- Banca trece la următorul după 4 ture.
+- Peste 21 pierzi. Doi ași din prima sunt „foc” și se plătesc dublu. **[de confirmat]**
+- La bancă se vede numai prima carte. Când o ține calculatorul trage până la 17; când o ții tu, hotărăști singur. La egalitate câștigă banca.
+- Banca trece la următorul după 2 ture, sau 1 ori 3 la alegere.
 - Toți încep cu 20 de boabe. Cine rămâne fără primește 10 de la gazdă, o singură dată pe partidă.
-- Partida are două rânduri complete de bancă.
+- Partida se termină după ce a ținut fiecare banca o dată.
 
 ### 3.6 Minți!
 
@@ -142,7 +142,7 @@ Joc propriu, pornit de la „iei o carte, spui ce ai luat, poți să minți”. 
 4. **Te acuză și ai mințit:** îi plătești acuzatorului valoarea spusă.
 5. **Te acuză și ai zis adevărul:** acuzatorul îți plătește dublu.
 6. Cărțile arătate rămân la vedere, deci poți socoti ce mai e posibil.
-7. Se termină odată cu pachetul. Câștigă cine are mai multe boabe. Cine rămâne fără iese.
+7. Se termină odată cu pachetul sau când rămâi tu fără boabe. Câștigă cine are mai multe. Cine rămâne fără iese.
 
 | Ce spui | Boabe |
 |---|---|
@@ -155,7 +155,7 @@ Joc propriu, pornit de la „iei o carte, spui ce ai luat, poți să minți”. 
 
 **Vorba îi dă de gol.** Fiecare personaj are un semn când minte: Florea devine prea vesel, badea Vasile răspunde prea repede, Ileana îți zice pe nume, uica Pătru se laudă, Hans dă o explicație în plus, Áron vorbește. Semnul apare în circa 65% din minciuni și în 15% din adevăruri, deci ajută, dar nu e sigur.
 
-Echilibrul se reglează prin simulare: niciun mod simplu de joc (mereu adevărul, mereu asul, mereu „Minți!”) nu are voie să câștige peste 40% din mesele de patru împotriva unor adversari de nivel mediu.
+Echilibrul se reglează prin simulare: niciun mod simplu de joc (mereu adevărul, mereu asul, mereu „Minți!”, mereu „Te cred”) nu are voie să câștige peste 40% din mesele de patru împotriva unor adversari de nivel mediu.
 
 ### 3.7 Popa prostu'
 
@@ -189,9 +189,10 @@ Jocul ascuns de pe capacul lăzii. Tu și trei personaje, partide de un minut, p
 
 ### Cum gândesc
 
-- Fiecare are patru reglaje de la 0 la 1: `curaj`, `bluf`, `memorie`, `rabdare`.
+- Fiecare are reglajele lui în `js/ai/characters.js`: `curaj`, `memorie`, `bluf`, `react` (cât îi ia să observe o bătaie), `pumn` (cât de ușor trântește cartea) și `gol` (fața care îl dă de gol).
 - La Cruce și 66: din ce știe, împarte de mai multe ori la întâmplare cărțile nevăzute, joacă până la capăt cu reguli simple și alege media cea mai bună. Respectă ce s-a aflat, de exemplu cine nu mai are o culoare.
 - La Șeptic și Șeptic american: reguli scrise, plus aceeași încercare la întâmplare spre final.
+- La Popa prostu' dau cartea cea mai puțin folositoare, dar uneori se răzgândesc. Fără asta, patru jucători care strâng fiecare altceva nu termină niciodată.
 - **Nivel:** Ușor (uită multe, puține încercări), Mediu, Greu. Nivelul schimbă memoria și numărul de încercări, niciodată cărțile primite.
 - O decizie ia cel mult 150 ms pe un telefon obișnuit. Dacă e mai mult, calculul se mută într-un worker. Pauza de „gândire” vizibilă este de 500 până la 1200 ms.
 - Partenerul de la Cruce joacă pentru echipă: nu taie mâna pe care o iei deja și îți pune puncte.
@@ -244,9 +245,10 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni.
 
-- La fiecare gazdă câștigi trei partide, din orice joc, ca să primești **verso-ul locului** și **masa locului** (peisajul din jurul mesei).
-- După toate șase vine **nunta**: un turneu cu câte o partidă scurtă din fiecare dintre cele șapte jocuri, cu toată lumea.
-- Recorduri: partide câștigate pe joc și nivel, cea mai lungă serie, cea mai mare licitație reușită, cele mai multe minciuni crezute.
+- Câștigi trei partide cu fiecare, din orice joc, ca să primești **verso-ul locului** și **masa locului** (peisajul din spatele mesei). Victoria se socotește celui ales înainte de joc.
+- Fiecare pornește cu verso-ul locului de unde a spus că este.
+- După toate șase vine **nunta**: un turneu cu câte o partidă scurtă din fiecare dintre cele șapte jocuri, cu toată lumea. Cât de scurtă, spune `short` din `js/kinds/`. Nunta se poate întrerupe și relua.
+- Recorduri: partide câștigate pe joc și nivel, cea mai mare licitație reușită, cele mai multe minciuni crezute.
 - Se poate salva și încărca progresul dintr-un fișier.
 
 | Loc | Gazda | Imagine |
@@ -266,16 +268,17 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 |---|---|---|
 | `cards/<culoare>-as`, `-4`, `-3`, `-2` | planșele pe culori | decupat, jumătatea de sus oglindită prin rotire cu 180°, numele șterse |
 | `cards/<culoare>-7` până la `-10` | un simbol decupat din planșă | **compuse din cod**, cu numărul corect de simboluri |
-| `cards/popa` | `art/cards/popa.jpg` | un crai păcălit, călare pe măgar, nu un preot; până apare, un loc ținut de o carte simplă cu numele |
+| `cards/popa` | `art/cards/popa.jpg` | un crai păcălit, călare pe măgar, nu un preot |
 | `cards/semn-<culoare>` | același simbol | pentru tromf și semnele mari |
-| `cards/verso-rosu` | verso | decupat pe contur |
+| `cards/verso-<id>` | cele șase versouri | decupate pe contur, numite după personaj |
 | `people/<id>-<expresie>` | portrete | doar fața, 300 px, transparent |
 | `places/<loc>` | peisaje | chenarul tăiat, aceeași proporție |
 | `table-tall`, `table-wide` | cele două mese fără lampă | - |
 | `chest/sertar-1` până la `-6`, `capac`, `picioare`, `lemn` | lada cu plăcuțe late | tăiată bucăți, ca sertarele să stea pe două sau pe trei coloane |
-| `places/<id>-mic` | peisaje | pentru „De unde ești?” |
+| `places/<id>-mic`, `<id>-mare` | peisaje | mic pentru „De unde ești?” și hartă, mare în spatele mesei |
+| `wedding` | nunta | - |
 | `cover` | coperta cu asul de ghindă | chenarul tăiat |
-| `things/<obiect>` | planșa cu obiecte | șase fișiere: boabe, cană, sticlă, lampă, tăbliță, răboj |
+| `things/<obiect>` | planșa cu obiecte | câte un fișier de obiect; `bob` e un singur bob de porumb |
 
 **Atenție la planșele cu cărți:**
 
@@ -287,7 +290,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 
 **Expresii:** `normal`, `vesel`, `ingrijorat`, `banuitor`, `siret`, pentru toate cele șase personaje.
 
-**Versouri:** `art/cards/verso.jpg` (Crișana), `-ardeal`, `-banat`, `-maramures`, `-sibiu`, `-harghita`. Cele cinci noi se pregătesc în faza 7. La cel de Maramureș se folosește jumătatea de jos, fiindcă cea de sus are un cerc stricat. Nunta e în `art/wedding.jpg`.
+**Versouri:** `art/cards/verso.jpg` (Crișana), `-ardeal`, `-banat`, `-maramures`, `-sibiu`, `-harghita`.  La cel de Maramureș se folosește jumătatea de jos, fiindcă cea de sus are un cerc stricat. Nunta e în `art/wedding.jpg`.
 
 **Mărime:** prima deschidere sub 1,5 MB, un portret sub 90 KB, un peisaj sub 250 KB. Peisajele și expresiile se încarcă doar când e nevoie.
 
@@ -297,7 +300,11 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 - Titluri cu un font cu aer de tipar vechi, text cu unul foarte lizibil. Ambele cu ș și ț corecte, păstrate în repo.
 - Butoane ca plăcuțele ivorii ale lăzii. Dialogurile au chenar de cusătură.
 - O singură înfățișare, caldă, ca seara la lampă. Fără temă deschisă sau închisă. `color-scheme` se pune explicit.
-- Efecte: amestecat, carte dată, carte trântită la tromf, boabe, cretă, lemn. Muzică în surdină, originală, în spirit popular, oprită implicit. Totul tace când pagina e ascunsă.
+- Efecte făcute din cod: amestecat, carte dată, boabe, cretă, lemn, sertar. Același sunet nu iese niciodată identic.
+- **Trei feluri de a da cartea:** pusă, trântită (tai cu tromf sau cu șeptar) și **cu pumnul în masă**. Pumnul vine când tai o mână cu as sau zece, când dai ultima carte la Șeptic american, la „foc”, la închiderea pachetului, la „Minți!” și la prima bătaie de la Popa prostu'. Cărțile, portretele și lampa sar puțin, iar telefoanele care pot vibrează scurt.
+- **Firea se aude:** Florea și uica Pătru trântesc des, badea Vasile și Áron rar, iar Hans nu dă niciodată cu pumnul. După 60% din drum spre țintă trântesc toți mai des.
+- **Muzica** e originală, ciupită ca la țiteră, pe o scară populară cu treapta a patra urcată: una lentă la masă și un joc la nuntă. În momentele strânse melodia tace și rămâne doar basul, ca o bătaie de inimă. Pornită încet de la început (35 din 100), numai la masă, cu volum separat și „Fără sunet”.
+- Totul tace când pagina e ascunsă. Niciun lucru nu se află doar din sunet.
 - Mai târziu, eventual: replici înregistrate de oameni din fiecare zonă. Nu se folosesc voci sintetice.
 
 ## 9. Limbi
@@ -361,19 +368,9 @@ images/  icons/  fonts/  tests/  tools/  art/
 - Diacritice corecte, cu virgulă, și nicio replică goală.
 - În browser: o partidă întreagă doar prin atingere, în picioare și pe lat, la 320 px.
 
-## 11. Faze
+## 11. Mai târziu, dacă place
 
-Fiecare fază se termină testată și publicată. **Fazele 1, 2 și 3 sunt gata.** Sertarele jocurilor care lipsesc se văd în ladă, stinse, cu „urmează”.
-
-1. **Pachetul și masa.** Proiectul de bază, imaginile pregătite, cele 32 de cărți corecte, masa, coperta, iconița.
-2. **Cruce.** Regulile complete, licitația, Florea, Ileana și badea Vasile, replici, indicii la prima partidă. Prima versiune de arătat altora.
-3. **Lada, Șeptic și Șaizeci și șase.** Toate cele șase personaje.
-4. **Șeptic american și Douăzeci și unu.** Boabele.
-5. **Popa prostu'.** Cartea de pe capac, ritmul, varianta tihnită.
-6. **Minți!** Semnele, simularea pentru echilibru.
-7. **Harta, versourile și nunta.** Recorduri, sunete, README, imagine pentru distribuire, curățenie.
-
-Mai târziu, dacă place: engleza, Filcău, Cruce și Șeptic în trei, replici înregistrate. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
+Toate cele șapte jocuri, harta și nunta sunt gata. Idei rămase: engleza, Filcău, Cruce și Șeptic în trei, replici înregistrate. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
 
 ## 12. De încercat și de confirmat
 
@@ -383,8 +380,10 @@ Flavius a confirmat specificația pe 25 decembrie 2026. Rămân de văzut la joc
 2. Dacă la Cruce anunțul se face doar când începi mâna.
 3. Dacă la Șeptic american mai contau și alte cărți în afară de șeptar.
 4. Minți!: dacă seamănă destul cu jocul din amintire.
-5. Popa prostu': dacă așa se juca, sau se trăgea din mâna vecinului și se făceau perechi.
-6. Replicile, citite de oameni din fiecare zonă.
+5. Douăzeci și unu: după câte ture trece banca și cât plătește focul.
+6. Popa prostu': dacă așa se juca, sau se trăgea din mâna vecinului și se făceau perechi.
+7. Cum sună pe telefon pumnul în masă și muzica.
+8. Replicile, citite de oameni din fiecare zonă.
 
 ## Surse pentru reguli
 
