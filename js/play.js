@@ -48,7 +48,7 @@ export function startPlay(game, { onChange, onPause, onRound, onHint, say }) {
     const id = people[seat];
     if (!id) return false;
     const line = talk(id, moment, getSettings().chatter);
-    if (line) table.speak(seat, line, faceFor(id, moment), Math.max(2600, pace(3400)));
+    if (line) table.speak(seat, line, faceFor(moment), Math.max(2600, pace(3400)));
     return !!line;
   }
 
@@ -164,7 +164,7 @@ export function startPlay(game, { onChange, onPause, onRound, onHint, say }) {
       if (!now) return {};
       const id = people[now.seat];
       const moment = now.glad ? 'runda_buna' : 'runda_rea';
-      return { id, line: talk(id, moment, getSettings().chatter), face: faceFor(id, moment) };
+      return { id, line: talk(id, moment, getSettings().chatter), face: faceFor(moment) };
     },
     nextDeal() {
       state = Rules.apply(state, { type: 'next' });

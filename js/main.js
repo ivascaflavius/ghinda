@@ -87,7 +87,7 @@ function finish() {
   const two = game.people.length === 2;
   ending = { won, score, sides, two, level: game.level, other: two ? T.people[game.people[1]].name : null, lines: game.people.slice(1).map((id, i) => {
     const moment = play.kind.Rules.teamOf(i + 1) === winner ? 'castiga' : 'pierde';
-    return { id, face: faceFor(id, moment), line: talk(id, moment, getSettings().chatter) };
+    return { id, face: faceFor(moment), line: talk(id, moment, getSettings().chatter) };
   }) };
   play.nextDeal(); // marks it as over
   play.stop();

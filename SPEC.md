@@ -285,7 +285,9 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 - Lângă doiarul de ghindă a rămas un semn mic, ca un „®”. Se șterge.
 - Se folosesc planșele pe culori, nu cea cu toate cărțile, care are alte desene.
 
-**Expresii:** `normal`, `vesel`, `ingrijorat`, `banuitor`, `siret`. Florea și badea Vasile le au pe toate, iar Ileanei îi lipsește `vesel`. Unde lipsește una, jocul folosește `normal`. Ce există e trecut la `DRAWN` în `js/speech.js`.
+**Expresii:** `normal`, `vesel`, `ingrijorat`, `banuitor`, `siret`, pentru toate cele șase personaje.
+
+**Versouri:** `art/cards/verso.jpg` (Crișana), `-ardeal`, `-banat`, `-maramures`, `-sibiu`, `-harghita`. Cele cinci noi se pregătesc în faza 7. La cel de Maramureș se folosește jumătatea de jos, fiindcă cea de sus are un cerc stricat. Nunta e în `art/wedding.jpg`.
 
 **Mărime:** prima deschidere sub 1,5 MB, un portret sub 90 KB, un peisaj sub 250 KB. Peisajele și expresiile se încarcă doar când e nevoie.
 
