@@ -270,6 +270,7 @@ const FILES = [
   'sounds/soba.mp3',
   'sounds/tap-1.mp3',
   'sounds/tap-2.mp3',
+  'sounds/tap-3.mp3',
 ];
 
 self.addEventListener('install', (event) => {

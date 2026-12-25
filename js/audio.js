@@ -13,7 +13,7 @@ const REPEAT = 0.05; // the same effect again sooner than this only adds loudnes
 // twice in a row.
 export const EFFECTS = {
   card: 4, slam: 3, pound: 3, draw: 4, collect: 2, shuffle: 2, cut: 2, knuckles: 3, corn: 3,
-  chalk: 2, drawer: 2, tap: 2, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
+  chalk: 2, drawer: 2, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
 // Each brings the music of their own place; the wedding has its polka.
@@ -70,10 +70,13 @@ function fetched(name) {
 }
 const takes = (name) => Array.from({ length: EFFECTS[name] }, (_, i) => `${name}-${i + 1}`);
 
+let played = 0; // how many effects so far
+
 // wait: seconds until it's heard, such as while a card is still in the air.
 export async function playSound(name, wait = 0) {
   const { muted, sound } = getSettings();
   if (!touched || muted || !sound || document.hidden || !start()) return;
+  played++;
   const at = ctx.currentTime + wait;
   const before = last[name];
   if (before && at - before.at < REPEAT) return;
@@ -171,5 +174,11 @@ export function startAudio() {
     updateSound();
     if (!getSettings().muted && start()) { Object.keys(EFFECTS).flatMap(takes).forEach(fetched); sleepSoon(); }
   }, { capture: true }));
+  // Everything that can be pressed answers with a soft knock on wood, unless
+  // pressing it already made another sound.
+  let before = 0;
+  let pressed = null;
+  document.addEventListener('click', (e) => { before = played; pressed = e.target.closest?.('button, a, summary'); }, { capture: true });
+  window.addEventListener('click', () => { if (pressed && played === before) playSound('tap'); });
   document.addEventListener('visibilitychange', updateSound);
 }

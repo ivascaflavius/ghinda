@@ -288,7 +288,7 @@ const screens = {
         kind.main.includes('players') && row('players'),
         h('div', { class: 'choices', role: 'group', 'aria-label': who },
           h('p', { class: 'label' }, who),
-          part('people', IDS.map((id) => h('button', { type: 'button', class: 'person', 'aria-pressed': String(id === partner), onclick: () => { playSound('tap'); set({ partner: id }); } },
+          part('people', IDS.map((id) => h('button', { type: 'button', class: 'person', 'aria-pressed': String(id === partner), onclick: () => set({ partner: id }) },
             h('img', { src: portrait(id), alt: '', width: 300, height: 300 }),
             h('b', {}, T.people[id].name), h('small', {}, T.people[id].from)))),
           h('p', { class: 'soft' }, [T.people[partner].about, !two && T.setup.othersNote].filter(Boolean).join(' '))),
