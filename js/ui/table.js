@@ -4,13 +4,13 @@
 // decides nothing about the game.
 
 import { T } from '../text.js';
-import { backImage, button, cardBack, cardFace, cardName, corn, h, suitImage } from '../dom.js';
+import { backImage, button, cardBack, cardFace, cardName, corn, h, prop, suitImage } from '../dom.js';
 import { portrait, rareWords } from '../speech.js';
 import { currentBack } from '../progress.js';
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, onMove, onPause, onRefused }) {
+export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   const places = placesFor(people.length);
   const two = people.length === 2;
@@ -54,6 +54,11 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
     part('middle', trick, deckEl, !two && stock, banner), two && stock,
     part('mine-side', panel, strip, status, hand, mine, myPack),
     h('img', { class: 'lamp', src: 'images/things/lampa.webp', alt: '', width: 139, height: 340 }));
+
+  // What people have beside them. A bottle or a mug can be raised.
+  const drinks = [prop('sticla'), prop('cana')];
+  drinks.forEach((drink) => { drink.onclick = onToast; });
+  el.prepend(part(`props${kind.pile ? ' packed' : ''}`, ...drinks, prop('boabe')));
 
   let lifted = null;
 
@@ -238,7 +243,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused }
     clearTimeout(s.timer);
     s.face.src = portrait(people[seat], face);
     const words = rareWords(text);
-    s.bubble.replaceChildren(...text.split(/([a-záăâîșț]+)/i).map((bit) => (words.some(([w]) => w === bit.toLowerCase()) ? h('u', {}, bit) : bit)));
+    s.bubble.replaceChildren(...text.split(/([a-záéüăâîșț]+)/i).map((bit) => (words.some(([w]) => w === bit.toLowerCase()) ? h('u', {}, bit) : bit)));
     s.bubble.hidden = false;
     s.bubble.classList.remove('meaning');
     s.bubble.onclick = () => {

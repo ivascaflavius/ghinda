@@ -222,6 +222,16 @@ def tap():
     return wood(0.3, 3.5, 0.15) + np.pad(tick(0.004, 600, 2600), (0, int(0.15 * SR)))[:int(0.15 * SR)] * 0.06
 
 
+def clink():
+    """Two small glasses, and one set back down."""
+    x = silence(1.1)
+    for d, pitch, g in ((0, 1, 1.0), (0.028, 1.17, 0.7)):
+        put(x, modes([(f * pitch, a, t * 3.2) for f, a, t in GLASS], 1.0, 0.01), d, g)
+        put(x, tick(0.001, 2500, 9000), d, 0.3)
+    put(x, wood(0.8, 2, 0.35), 0.42)
+    return x
+
+
 def no():
     x = silence(0.35)
     put(x, lowpass(wood(0.7, 7, 0.2), 420), 0)
@@ -426,7 +436,7 @@ def trimmed(x):
 # How loud each is, and how many different ones there are.
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
-    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.16, 2), no: (0.3, 1),
+    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.16, 2), no: (0.3, 1), clink: (0.3, 2),
 }
 STRUMS = {
     'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),

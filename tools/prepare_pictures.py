@@ -59,9 +59,11 @@ def things():
     found.sort(key=lambda s: (s[0].start > 460, s[1].start))
     for name, spot in zip(['boabe', 'cana', 'sticla', 'lampa', 'tablita', 'raboj'], found):
         one = img.crop((spot[1].start, spot[0].start, spot[1].stop, spot[0].stop))
-        if name == 'lampa':
-            one.thumbnail((260, 340), Image.LANCZOS)
-            save(one, f'things/{name}')
+        heap = one
+        one = one.copy()
+        one.thumbnail((300, 340), Image.LANCZOS)
+        save(one, f'things/{name}')
+        one = heap
         if name == 'boabe':  # a single one, from the bottom of the heap
             x0, y0, x1, y1 = KERNEL
             kernel = one.crop((round(x0 * one.width), round(y0 * one.height), round(x1 * one.width), round(y1 * one.height)))
@@ -72,6 +74,33 @@ def things():
             pixels[~ndimage.binary_dilation(whole)] = 0
             kernel = Image.fromarray(pixels, 'RGBA')
             save(kernel.crop(kernel.getbbox()), 'things/bob', 86)
+
+
+# The hole for the head, on the picture cut at 480, 60 and drawn 810 wide.
+HATS = {
+    'palarie-paie': ('vasile', [(205, 345), (222, 300), (240, 270), (270, 250), (310, 237), (375, 230), (440, 233), (490, 243), (530, 258), (560, 285), (580, 305), (605, 345), (622, 375), (622, 420), (600, 482), (590, 525), (225, 525), (222, 480), (200, 430), (193, 380)]),
+    'palarie-neagra': ('aron', [(196, 352), (213, 328), (225, 305), (242, 290), (300, 280), (375, 275), (450, 270), (510, 268), (545, 272), (572, 290), (602, 325), (624, 345), (636, 375), (645, 410), (640, 470), (590, 525), (240, 525), (218, 480), (198, 430), (192, 385)]),
+}
+
+
+def hats():
+    """Taken off the men who wear them. What was the head is the dark inside."""
+    for name, (person, hole) in HATS.items():
+        img = Image.open(ART / 'people' / f'{person}-normal.webp').convert('RGBA').crop((480, 60, 1560, 760))
+        spots = [(x * 4 / 3, y * 4 / 3) for x, y in hole]
+        inside = Image.new('L', img.size)
+        ImageDraw.Draw(inside).polygon(spots, fill=255)
+        inside = inside.filter(ImageFilter.GaussianBlur(2))
+        dark = Image.new('RGBA', img.size, (38, 23, 12, 255))
+        img = Image.composite(dark, img, inside)
+        # Nothing of the shoulders below the brim.
+        low = 655 if person == 'vasile' else 560
+        alpha = np.array(img)
+        alpha[low:, :, 3] = 0
+        img = Image.fromarray(alpha, 'RGBA')
+        img = img.crop(img.getbbox())
+        img.thumbnail((420, 420), Image.LANCZOS)
+        save(img, f'things/{name}')
 
 
 def chest():
@@ -154,6 +183,7 @@ if __name__ == '__main__':
     tables()
     share(cover())
     things()
+    hats()
     chest()
     places()
     icons()

@@ -45,7 +45,15 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
   const table = createTable({
     kind, people, target: state.options.target, onPause, onMove: (step) => (step.type === 'next' ? proceed() : move(step)),
     onRefused: (why) => { table.tell(why); say(why); playSound('no'); },
+    onToast: () => toast(),
   });
+
+  // The bottle or the mug was tapped.
+  function toast() {
+    if (paused) return;
+    playSound('clink');
+    speak(1 + Math.floor(Math.random() * (people.length - 1)), 'noroc');
+  }
 
   const pace = (ms) => ms * SPEED[getSettings().speed];
   const taps = () => (kind.quick ? 'one' : tapsNow());

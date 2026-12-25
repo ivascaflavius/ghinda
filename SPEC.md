@@ -231,6 +231,13 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
 9. Setări, Recorduri, Despre, Pauză, Eroare.
 
+### Lucruri uitate prin jur
+
+- Pe masă stau o sticlă de pălincă și o cană, iar pe ecranele late și un pumn de boabe. Dacă le atingi, se ciocnește și cineva zice „noroc” pe limba lui. La un pumn în masă, tremură și ele.
+- La Pauză și la sfârșitul rundei, pe colțul ferestrei e pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui uica Pătru sau a lui Áron.
+- Tăblița stă pe indicii, răbojul pe Recorduri, sticla și cana pe rezultat și pe capacul lăzii.
+- Sunt numai de decor: nu acoperă nimic, nu dau nicio informație și dispar când nu e loc de ele.
+
 ### Împărțitul
 
 - Un pachet mic lângă portret arată cine împarte.
@@ -286,7 +293,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 | `places/<id>-mic`, `<id>-mare` | peisaje | mic pentru „De unde ești?” și hartă, mare în spatele mesei |
 | `wedding` | nunta | - |
 | `cover` | coperta cu asul de ghindă | chenarul tăiat |
-| `things/<obiect>` | planșa cu obiecte | câte un fișier de obiect; `bob` e un singur bob de porumb |
+| `things/<obiect>` | planșa cu obiecte | câte un fișier de obiect; pălăriile sunt decupate din portretele lui badea Vasile și Áron; `bob` e un singur bob de porumb |
 
 **Atenție la planșele cu cărți:**
 

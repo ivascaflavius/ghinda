@@ -151,9 +151,46 @@ details .choices { margin-bottom: 12px; }
 .problem { color: var(--red); font-weight: 700; }
 
 .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: rgb(20 10 4 / .55); }
-.sheet { max-width: 500px; animation: rise .2s ease-out; }
-.sheet.hint, .sheet.round { max-width: 430px; }
-.sheet.steady { animation: none; }
+.frame { position: relative; width: 100%; max-width: 500px; max-height: 100%; min-height: 0; display: flex; flex-direction: column; animation: rise .2s ease-out; }
+.frame.for-hint, .frame.for-round { max-width: 430px; }
+.frame.for-end { max-width: 560px; }
+.frame.steady, .frame.for-end { animation: none; }
+.frame > .sheet, .frame > .paper { flex: 0 1 auto; min-height: 0; max-width: none; position: relative; }
+
+/* Things left lying about. They stand behind the edge, so it hides their feet. */
+.prop { position: absolute; width: auto; height: auto; pointer-events: none; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .5)); }
+.frame .palarie-paie, .frame .palarie-neagra { width: 138px; left: 4px; top: -58px; transform: rotate(-13deg); }
+.frame .raboj { height: 104px; right: 26px; top: -70px; transform: rotate(6deg); }
+.frame .tablita { height: 98px; right: 18px; top: -66px; }
+.frame .sticla { height: 94px; right: 84px; top: -82px; }
+.frame .cana { height: 60px; right: 16px; top: -48px; }
+.frame.bare .prop { display: none; }
+/* With room beside it, the hat hangs right on the corner. */
+@media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 158px; left: -64px; top: -58px; transform: rotate(-24deg); } }
+.furniture > .prop { bottom: calc(100% - 9px); }
+.furniture > .sticla { left: 3%; height: min(calc(var(--dw) * .44), 76px); }
+.furniture > .cana { left: calc(3% + min(var(--dw) * .24, 42px)); height: min(calc(var(--dw) * .27), 48px); bottom: calc(100% - 12px); }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .furniture > .prop { display: none; } }
+
+.props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 46px); }
+.props .prop { pointer-events: auto; cursor: pointer; }
+.props .sticla { height: 13dvh; right: 10px; bottom: var(--up); }
+.props .cana { height: 8dvh; left: 10px; bottom: calc(var(--up) + 26px); }
+.props .boabe, .props.packed .cana { display: none; }
+.middle, .mine-side { pointer-events: none; }
+.panel, .held { pointer-events: auto; }
+.middle > .stock { pointer-events: auto; }
+@media (min-aspect-ratio: 1/1) {
+  .props .sticla { height: 30dvh; right: 3.2vw; bottom: 3dvh; }
+  .props .cana, .props.packed .cana { display: block; height: 18dvh; left: auto; right: calc(3.2vw + 15dvh); bottom: 2dvh; }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 999px) { .props .cana, .props.packed .cana { display: none; } }
+@media (min-aspect-ratio: 1/1) and (max-width: 700px) { .props .sticla { display: none; } }
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
+  .props .sticla { height: 23dvh; right: auto; left: 5vw; bottom: 6dvh; }
+  .props .cana, .props.packed .cana { height: 14dvh; right: auto; left: calc(5vw + 12dvh); bottom: 5dvh; }
+  .props .boabe { display: block; height: 6dvh; left: calc(5vw + 5dvh); bottom: 2.5dvh; }
+}
 @keyframes rise { from { transform: translateY(26px); opacity: 0; } }
 .volume { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 12px; text-align: left; }
 .volume input { width: 100%; height: 44px; margin: 0; accent-color: var(--red); touch-action: pan-y; }
@@ -181,7 +218,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* The table */
 .play { background: url('images/table-tall.webp') center / 100% 100%; }
 @media (min-aspect-ratio: 1/1) { .map, .play, .setup, .end, .origin, .map, .nunta { background-image: url('images/table-wide.webp'); } }
-.table { position: relative; height: 100%; max-width: 1500px; margin: 0 auto; overflow: hidden; display: grid; grid-template: 'bar bar bar' auto 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+.table { position: relative; height: 100%; max-width: 1500px; margin: 0 auto; overflow: clip; display: grid; grid-template: 'bar bar bar' auto 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
 .bar { grid-area: bar; display: flex; align-items: stretch; gap: 6px; z-index: 4; }
 .icon { width: 48px; min-height: 48px; border: 0; border-radius: 12px; background: var(--slate); color: var(--chalk); display: grid; place-items: center; cursor: pointer; flex: none; box-shadow: 0 0 0 3px #7a5530, 0 2px 4px rgb(0 0 0 / .5); }
 .icon span { width: 14px; height: 16px; border: solid currentcolor; border-width: 0 5px; }
@@ -254,6 +291,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .thump .portrait { animation: hop .32s ease-out; }
 .thump .right .portrait { animation-delay: .04s; }
 .thump .backs, .thump .pile { animation: hop .28s .03s ease-out; }
+.thump .prop { animation: rattle .42s linear; transform-origin: 50% 100%; }
 .thump .lamp { animation: rattle .42s linear; transform-origin: 50% 100%; }
 @keyframes jolt { 20% { translate: 0 5px; } 45% { translate: 0 -4px; } 70% { translate: 0 2px; } }
 @keyframes hop { 30% { translate: 0 -6px; } 65% { translate: 0 1px; } }
@@ -388,7 +426,8 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
   .person small { width: 100%; }
   .cover { gap: 6px; }
   .left .bubble, .right .bubble { top: -20px; padding: 4px 10px; font-size: 1rem; }
-  .paper, .sheet { max-width: 660px; gap: 6px; border-width: 18px; }
+  .paper, .frame, .frame.for-end { max-width: 660px; }
+  .paper, .sheet { gap: 6px; border-width: 18px; }
   .paper h2, .sheet h2 { font-size: 1.35rem; }
 }
 @media (min-width: 1000px) and (min-height: 620px) {
