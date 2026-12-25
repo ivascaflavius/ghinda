@@ -237,6 +237,8 @@ const FILES = [
   'sounds/crisana.mp3',
   'sounds/cut-1.mp3',
   'sounds/cut-2.mp3',
+  'sounds/door-1.mp3',
+  'sounds/door-2.mp3',
   'sounds/draw-1.mp3',
   'sounds/draw-2.mp3',
   'sounds/draw-3.mp3',

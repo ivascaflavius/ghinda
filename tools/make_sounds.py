@@ -266,6 +266,26 @@ def leaf():
     return lowpass(x, 3600)
 
 
+def door():
+    """An old plank door on iron hinges, not quite in a hurry, and its latch.
+    A creak is wood catching and letting go, over and over."""
+    x = silence(1.15)
+    at, swing = 0.07, 0.62
+    lean = rng.uniform(0, 3)
+    while at < 0.07 + swing:
+        t = (at - 0.07) / swing
+        # Slower where it starts and where it stops.
+        rate = 38 + 62 * np.sin(np.pi * t) + 11 * np.sin(9 * t + lean)
+        loud = np.sin(np.pi * t) ** 0.7 * near(1, 0.25)
+        up = 1 + 0.16 * t
+        put(x, modes([(310 * up, 0.7, 0.03), (545 * up, 1.0, 0.026), (905 * up, 0.55, 0.018), (1480 * up, 0.25, 0.011)], 0.06, 0.02), at, 0.16 * loud)
+        at += near(1 / rate, 0.12)
+    put(x, lowpass(noise(0.7), 420) * np.sin(np.pi * np.linspace(0, 1, int(0.7 * SR))) ** 2, 0.05, 0.12)
+    put(x, tick(0.004, 900, 3200), 0, 0.12)
+    put(x, wood(0.35, 5, 0.3), 0.78)
+    return lowpass(x, 3400)
+
+
 def no():
     x = silence(0.35)
     put(x, lowpass(wood(0.7, 7, 0.2), 420), 0)
@@ -624,7 +644,7 @@ def trimmed(x):
 # How loud each is, and how many different ones there are.
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
-    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), tap: (0.2, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
+    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), door: (0.17, 2), tap: (0.2, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
 }
 STRUMS = {
     'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),

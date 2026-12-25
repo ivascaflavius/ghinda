@@ -78,6 +78,23 @@ button { font: inherit; color: inherit; }
 .btn.quiet:active:not(:disabled) { background-color: color-mix(in srgb, currentcolor 16%, transparent); transform: scale(.97); }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 
+/* Coming in: the room first, then what stands in it. */
+.screen.coming { pointer-events: none; }
+.screen.coming, .screen.coming > * { opacity: 0; }
+#app { background: #1d140c; }
+#app:has(> .coming)::after { content: ''; position: fixed; left: 50%; top: 50%; width: 46px; height: 74px; margin: -37px 0 0 -23px; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; opacity: 0; animation: waiting 1.5s .5s ease-in-out infinite; }
+@keyframes waiting { 50% { opacity: .85; transform: rotate(7deg); } }
+.screen.came { animation: come .45s ease-out; }
+@keyframes come { from { opacity: 0; } }
+.came > .furniture { animation: stand .5s .12s ease-out backwards; }
+.came > .places-to-go { animation: come .4s .4s ease-out backwards; }
+@keyframes stand { from { opacity: 0; transform: translateY(12px); } }
+.came .drawer { animation: shut .32s ease-out backwards; }
+.came .drawer:nth-child(1) { animation-delay: .3s; } .came .drawer:nth-child(2) { animation-delay: .36s; } .came .drawer:nth-child(3) { animation-delay: .42s; }
+.came .drawer:nth-child(4) { animation-delay: .48s; } .came .drawer:nth-child(5) { animation-delay: .54s; } .came .drawer:nth-child(6) { animation-delay: .6s; }
+@keyframes shut { from { transform: translateY(7px) scale(1.035); filter: brightness(.7); } }
+.came > .paper, .came > .frame { animation: rise .3s ease-out; }
+
 /* The cover */
 .cover { background: url('images/cover.webp') 62% 50% / cover; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: max(22px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); position: relative; overflow-y: auto; }
 .cover::before { content: ''; position: fixed; inset: 0; background: radial-gradient(120% 60% at 0 0, rgb(24 14 6 / .82), transparent), linear-gradient(transparent 50%, rgb(24 14 6 / .85)); pointer-events: none; }

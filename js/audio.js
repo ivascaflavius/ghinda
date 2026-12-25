@@ -13,7 +13,7 @@ const REPEAT = 0.05; // the same effect again sooner than this only adds loudnes
 // twice in a row.
 export const EFFECTS = {
   card: 4, slam: 3, pound: 3, draw: 4, collect: 2, shuffle: 2, cut: 2, knuckles: 3, corn: 3,
-  chalk: 2, drawer: 2, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
+  chalk: 2, drawer: 2, door: 2, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
 // Each brings the music of their own place; the wedding has its polka.
@@ -58,12 +58,24 @@ function start() {
   return true;
 }
 
+const early = {};
+function bytes(name) {
+  const known = early[name];
+  delete early[name];
+  return known ?? fetch(`sounds/${name}.mp3`, { priority: 'low' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+}
+// The first tap comes before anything can be played, but what it sounds like
+// can be on its way already.
+export function fetchFirstSounds() {
+  if (getSettings().muted) return;
+  [...takes('door'), ...takes('tap'), ...takes('page')].forEach((name) => { early[name] = bytes(name); early[name].catch(() => {}); });
+}
+
 // Kept as the promise of a sound. One that doesn't arrive is only missed, and
 // asked for again the next time.
 function fetched(name) {
   // Sounds can wait: cards and faces come first.
-  files[name] ??= fetch(`sounds/${name}.mp3`, { priority: 'low' })
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  files[name] ??= bytes(name)
     .then((data) => new Promise((done, failed) => { ctx.decodeAudioData(data, done, failed); }))
     .catch(() => { delete files[name]; return null; });
   return files[name];

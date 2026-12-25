@@ -14,7 +14,7 @@ import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
 import { regionMap } from './ui/region.js';
-import { playSound, setMusic, startAudio, updateSound } from './audio.js';
+import { fetchFirstSounds, playSound, setMusic, startAudio, updateSound } from './audio.js';
 import * as Updates from './updates.js';
 
 const PROFILE = 'https://github.com/ivascaflavius';
@@ -118,7 +118,9 @@ function startTable() {
   });
   band = { from: 0, since: performance.now() };
   go('play');
-  play.begin();
+  // Nobody deals before the cards are here.
+  const table = play;
+  arrived.then(() => { if (play === table) table.begin(); });
 }
 
 // Whoever was chosen plays first, then the others by turns: with a new deal,
@@ -526,6 +528,7 @@ function render(fresh = false) {
   makeRoom();
   const closed = shown && !dialog;
   const same = screen === seen;
+  if (!same) arrived = arrive(app.firstElementChild);
   rustle(fresh);
   shown = dialog;
   seen = screen;
@@ -567,15 +570,34 @@ function rustle(fresh) {
   } else if (fresh) playSound('page');
   else if (screen !== seen) {
     if (PAGES.includes(screen)) playSound('page');
+    else if (screen === 'chest' && seen === 'cover' || screen === 'cover' && seen === 'chest') playSound('door');
     else if (screen === 'chest' && [...PAGES, 'setup'].includes(seen)) playSound('leaf');
   }
+}
+
+// A screen is shown whole, once its pictures are here, and not piece by piece.
+// Whoever waits longer sees the acorn; after that it's shown as it is.
+const PATIENCE = 6000;
+let arrived = Promise.resolve();
+async function arrive(el) {
+  if (!el) return;
+  el.classList.add('coming');
+  const paint = [el, ...el.querySelectorAll('h2, .paper, .drawers, .btn')].flatMap((one) => {
+    const { backgroundImage, borderImageSource } = getComputedStyle(one);
+    return `${backgroundImage} ${borderImageSource}`.match(/url\("[^"]+"\)/g) ?? [];
+  });
+  const files = new Set([...paint.map((url) => url.slice(5, -2)), ...[...el.querySelectorAll('img')].map((img) => img.src)]);
+  if (screen === 'play') KINDS[chosen].deck.forEach((card) => files.add(`images/cards/${card}.webp`));
+  const loaded = [...files].map((src) => { const img = new Image(); img.src = src; return img.decode().catch(() => {}); });
+  await Promise.race([Promise.all(loaded), new Promise((done) => { setTimeout(done, PATIENCE); })]);
+  el.classList.replace('coming', 'came');
 }
 
 const warmUp = () => warm([
   ...(screen === 'cover' ? [`images/room-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp`, 'images/grinda.webp', 'images/hartie.webp', 'images/chest/capac.webp', 'images/chest/picioare.webp', ...DRAWERS.map((id, i) => `images/chest/sertar-${i + 1}.webp`)] : []),
   ...(['chest', 'setup'].includes(screen) ? [backImage(Progress.currentBack()), ...KINDS[chosen].deck.map((card) => `images/cards/${card}.webp`)] : []),
 ]);
-addEventListener('load', warmUp);
+addEventListener('load', () => { warmUp(); fetchFirstSounds(); });
 
 function go(next) { screen = next; dialog = null; under = []; render(); }
 // Closing goes back to the dialog beneath, if there was one.
