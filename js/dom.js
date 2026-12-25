@@ -32,7 +32,7 @@ export const backImage = (id) => `images/cards/verso-${id}.webp`;
 export const cardBack = () => h('img', { class: 'back', src: backImage(currentBack()), alt: '', draggable: 'false', width: 320, height: 520 });
 
 // Something left lying about. Only to look at.
-export const prop = (name, cls = '') => h('img', { class: `prop ${name} ${cls}`, src: `images/things/${name}.webp`, alt: '', draggable: 'false' });
+export const prop = (name, cls = '', folder = 'things') => h('img', { class: `prop ${name} ${cls}`, src: `images/${folder}/${name}.webp`, alt: '', draggable: 'false' });
 
 // Standing on something, with its shadow.
 export const stands = (name, onclick) => { const img = prop(name); img.onclick = onclick ?? null; return h('span', { class: `stands ${name}` }, img); };

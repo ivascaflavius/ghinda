@@ -50,9 +50,10 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
 
   // The glasses were tapped.
   function toast() {
-    if (paused) return;
+    if (paused) return false;
     playSound('clink');
     speak(1 + Math.floor(Math.random() * (people.length - 1)), 'noroc');
+    return true;
   }
 
   const pace = (ms) => ms * SPEED[getSettings().speed];

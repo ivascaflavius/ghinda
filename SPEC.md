@@ -233,7 +233,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 ### Lucruri uitate prin jur
 
-- **Pe masă**, privită de sus, stau numai lucruri care arată bine așa: pahare, o pipă, iar pe ecranele late o tablă cu slănină și o pâine. Dacă atingi paharele, se ciocnește și cineva zice „noroc” pe limba lui. La un pumn în masă, tremură și ele.
+- **Pe masă**, privită de sus, sunt numai lucruri desenate de sus: o tavă cu pălincă și gustarea adusă de unul dintre cei de la masă, alta la fiecare partidă: slănină Florea, brânză badea Vasile, roșii uica Pătru, murături Ileana, nuci și prune Hans, sare cu ardei iute Áron. Pe ecranele late mai sunt pâinea, o cană cu vin și lampa. Dacă atingi tava, se ciocnește, cineva zice „noroc” pe limba lui și rămâne un pahar gol, cel mult trei. La un pumn în masă tremură toate.
 - **Pe margini**, văzute din față: la Pauză și la sfârșitul rundei, colțul ferestrei poartă pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui uica Pătru sau a lui Áron. Pisica stă pe Recorduri, cu coada peste margine, tăblița pe indicii, sticla cu pahare pe o partidă câștigată, cu cana pe una pierdută, iar la sfârșitul nunții atârnă un ștergar.
 - **Pe ladă** doarme pisica. Dacă o atingi, toarce. Pe ecranele late mai sunt sticla și cana.
 - Sunt numai de decor: nu acoperă nimic, nu dau nicio informație și dispar când nu e loc de ele.
@@ -253,7 +253,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 - Atingi o carte ca să o dai. Pe ecrane mici, prima atingere o ridică, a doua o joacă. Se poate schimba în Setări.
 - Tromful, licitația și scorul se văd tot timpul. Scorul, tromful și butonul de pauză (o clepsidră) sunt scânduri de nuc.
 - Masa verticală pe ecrane înalte, cea orizontală pe ecrane late. Ștergarul rămâne vizibil la orice proporție.
-- Lampa stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.
+- Lampa, văzută de sus, stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.
 - Viteza: Tihnit, Normal, Iute.
 
 ## 6. Harta și nunta

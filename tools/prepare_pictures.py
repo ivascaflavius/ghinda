@@ -59,6 +59,8 @@ def things():
     found.sort(key=lambda s: (s[0].start > 460, s[1].start))
     for name, spot in zip(['boabe', 'cana', 'sticla', 'lampa', 'tablita', 'raboj'], found):
         one = img.crop((spot[1].start, spot[0].start, spot[1].stop, spot[0].stop))
+        if name == 'lampa':  # from the side: the table has one seen from above
+            continue
         if name != 'boabe':
             one.thumbnail((300, 340), Image.LANCZOS)
             save(one, f'things/{name}')
@@ -84,18 +86,18 @@ def more_things():
         pixels = np.array(img)[spot]
         pixels[labels[spot] != label] = 0  # nothing of its neighbours
         one = Image.fromarray(pixels, 'RGBA')
-        if name == 'ardei':  # no place for them so far
+        if name in ('ardei', 'slanina', 'paine', 'pipa'):  # the table is seen from above
             continue
         one.thumbnail((340, 380), Image.LANCZOS)
         save(one, f'things/{name}')
 
 
-def cut_out(name, least):
+def cut_out(name, least, join=3):
     """Each separate thing on a sheet, without specks or parts of the others."""
     img = Image.open(ART / f'{name}.webp').convert('RGBA')
     pixels = np.array(img)
     pixels[pixels[:, :, 3] < 12] = 0
-    labels, _ = ndimage.label(ndimage.binary_dilation(pixels[:, :, 3] > 60, iterations=3))
+    labels, _ = ndimage.label(ndimage.binary_dilation(pixels[:, :, 3] > 60, iterations=join))
     out = []
     for i, spot in enumerate(ndimage.find_objects(labels)):
         if (spot[0].stop - spot[0].start) * (spot[1].stop - spot[1].start) < least:
@@ -104,6 +106,17 @@ def cut_out(name, least):
         one[labels[spot] != i + 1] = 0
         out.append((spot[0].start, spot[1].start, Image.fromarray(one, 'RGBA')))
     return out
+
+
+def food():
+    """All seen from above, for the table."""
+    found = cut_out('food', 20000, 9)
+    assert len(found) == 12, len(found)
+    found.sort(key=lambda f: (round(f[0] / 420), f[1]))
+    names = ['slanina', 'paine', 'ceapa', 'rosii', 'branza', 'muraturi', 'nuci', 'sare', 'tava', 'pahar-gol', 'ulcior', 'lampa-sus']
+    for name, (_, _, one) in zip(names, found):
+        one.thumbnail((120, 120) if name == 'pahar-gol' else (300, 300), Image.LANCZOS)
+        save(one, f'table/{name}', 80)
 
 
 def icons_drawn():
@@ -318,6 +331,7 @@ if __name__ == '__main__':
     things()
     more_things()
     hats()
+    food()
     icons_drawn()
     wood_and_paper()
     room()

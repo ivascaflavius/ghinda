@@ -8,6 +8,10 @@ import { backImage, button, cardBack, cardFace, cardName, corn, h, prop, suitIma
 import { portrait, rareWords } from '../speech.js';
 import { currentBack } from '../progress.js';
 
+// What each of them has brought to eat.
+const SNACKS = { florea: 'slanina', vasile: 'branza', patru: 'rosii', ileana: 'muraturi', hans: 'nuci', aron: 'sare' };
+const EMPTY = 3; // glasses that can be left standing about
+
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
 export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast }) {
@@ -52,13 +56,20 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       part('slate', score, line), boxes),
     seats.map((s) => s?.el),
     part('middle', trick, deckEl, !two && stock, banner), two && stock,
-    part('mine-side', panel, strip, status, hand, mine, myPack),
-    h('img', { class: 'lamp', src: 'images/things/lampa.webp', alt: '', width: 139, height: 340 }));
+    part('mine-side', panel, strip, status, hand, mine, myPack));
 
-  // What people have beside them. The glasses can be raised.
-  const glasses = prop('pahare');
-  glasses.onclick = onToast;
-  el.prepend(part(`props${kind.pile ? ' packed' : ''}`, glasses, prop('pipa'), prop('slanina'), prop('paine')));
+  // What people have beside them. The glasses can be raised,
+  // and each time an empty one is left beside the tray.
+  const onTable = (name, cls) => prop(name, cls, 'table');
+  const tray = onTable('tava');
+  const others = people.filter(Boolean);
+  const props = part(`props${kind.pile ? ' packed' : ''}`, tray, onTable(SNACKS[others[Math.floor(Math.random() * others.length)]], 'snack'), onTable('paine'), onTable('ulcior'), onTable('lampa-sus'));
+  let empty = 0;
+  tray.onclick = () => {
+    if (!onToast()) return;
+    if (empty < EMPTY) { empty++; props.append(onTable('pahar-gol', `gol-${empty}`)); }
+  };
+  el.prepend(props);
 
   let lifted = null;
 
