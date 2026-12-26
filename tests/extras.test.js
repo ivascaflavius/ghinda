@@ -8,6 +8,10 @@ import { T } from '../js/text.js';
 import { earnedBy, earnedNow, falseAces } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 import { KINDS } from '../js/kinds.js';
+import { retell } from '../js/review.js';
+import { createRandom } from '../js/random.js';
+import { pointsOf } from '../js/deck.js';
+import { saveSettings, showsPoints } from '../js/settings.js';
 import { SNAIL } from '../js/ui/room.js';
 
 test('a day always has the same game and people, and all the games come round', () => {
@@ -74,4 +78,27 @@ test('what goes by the window suits the season', () => {
     else assert.ok(!who.includes('sanie'));
   }
   assert.deepEqual(whoGoesBy('vasile', new Date(2027, 5, 20)), ['bou']);
+});
+
+test('a round told again adds up to what was on the board', () => {
+  for (const id of ['cruce', 'septic', 'saizecisase']) {
+    const { Rules } = KINDS[id];
+    for (let seed = 0; seed < 60; seed++) {
+      const random = createRandom(seed);
+      const players = (Rules.OPTIONS.players ?? [2])[seed % (Rules.OPTIONS.players?.length ?? 1)];
+      let state = Rules.create({ players, callOn: seed % 2 ? 'any' : 'lead' }, seed);
+      while (state.phase !== 'summary') { const moves = Rules.legalMoves(state, state.turn); state = Rules.apply(state, moves[Math.floor(random() * moves.length)]); }
+      const told = retell(state, { teamOf: Rules.teamOf, worth: Rules.worth ?? pointsOf }, players);
+      assert.ok(told.length - state.tricks.length <= (id === 'saizecisase' ? 1 : 0));
+      assert.deepEqual(told.at(-1).points, state.points, `${id} ${seed}`);
+    }
+  }
+});
+
+test('the points of the round are hidden on the hardest level, unless asked for', () => {
+  assert.equal(showsPoints('mediu'), true);
+  assert.equal(showsPoints('greu'), false);
+  saveSettings({ points: true });
+  assert.equal(showsPoints('greu'), true);
+  saveSettings({ points: null });
 });

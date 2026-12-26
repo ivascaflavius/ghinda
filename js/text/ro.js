@@ -560,6 +560,14 @@ export const ro = {
     again: 'Atinge încă o dată ca să o dai',
   },
 
+  review: {
+    title: 'Cum a fost runda',
+    note: 'Mână cu mână: cine a luat, câte puncte erau în ea și cum stăteați după.',
+    septic: 'Mână cu mână: cine a luat, câți ași și zeci erau în ea și cum stăteați după.',
+    ended: 'S-a terminat cu un anunț',
+    last: (n) => `Ultima mână: încă ${n}`,
+    took: (name, mine) => (mine ? 'Ai luat tu' : `A luat ${name}`),
+  },
   round: {
     cards: 'Puncte din cărți',
     calls: 'Anunțuri',
@@ -637,6 +645,7 @@ export const ro = {
     tap: 'Dai o carte din',
     taps: { one: 'o atingere', two: 'două atingeri' },
     points: 'Arată punctele rundei',
+    pointsNote: 'Pe Greu sunt ascunse până le pornești tu.',
     hints: 'Indicii la început',
     from: 'De unde ești',
     backs: 'Verso-ul cărților',

@@ -337,6 +337,7 @@ const FILES = [
   'js/progress.js',
   'js/raboj.js',
   'js/random.js',
+  'js/review.js',
   'js/settings.js',
   'js/share.js',
   'js/speech.js',

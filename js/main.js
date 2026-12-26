@@ -3,16 +3,17 @@
 
 import { APP_VERSION } from './version.js';
 import { T, language } from './text.js';
-import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings } from './settings.js';
+import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { backImage, button, cardBack, cardFace, corn, h, link, prop, signed, stands } from './dom.js';
+import { backImage, button, cardBack, cardFace, corn, h, link, prop, signed, stands, suitImage } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
 import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
+import { retell } from './review.js';
 import * as Lexicon from './lexicon.js';
 import { regionMap } from './ui/region.js';
 import { fetchFirstSounds, playSound, setMusic, startAudio, updateSound } from './audio.js';
@@ -31,7 +32,7 @@ const REPOSITORY = `${PROFILE}/ghinda`;
 let screen = 'cover'; // cover | origin | chest | setup | play | end | map | nunta
 let toured = 'toate'; // what's shown in Locuri și oameni: a place, all of them, or the year
 let group = 'oameni'; // of the words in the lexicon
-let dialog = null; // pause | settings | help | about | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon
+let dialog = null; // pause | settings | help | about | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon | review
 let under = []; // dialogs waiting beneath the one that's open
 let shown = null; // the dialog on screen, which only slides in once
 let seen = null; // the screen that was drawn last
@@ -509,7 +510,7 @@ const year = () => {
 };
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
-const TALL = ['settings', 'help', 'about', 'records', 'tally', 'region', 'lexicon', 'visit'];
+const TALL = ['settings', 'help', 'about', 'records', 'tally', 'region', 'lexicon', 'visit', 'review'];
 
 const dialogs = {
   pause: () => ({
@@ -539,7 +540,7 @@ const dialogs = {
           some('viteza', T.setting.speed, T.setting.speeds, s.speed, (id) => set({ speed: id })),
           some('atingere', T.setting.tap, T.setting.taps, tapsNow(), (id) => set({ taps: id })),
           acorn('taiat', T.setting.ritual, s.ritual, (on) => set({ ritual: on })),
-          acorn('puncte', T.setting.points, s.points, (on) => set({ points: on })),
+          acorn('puncte', T.setting.points, showsPoints(screen === 'play' ? game.level : s.level), (on) => set({ points: on }), T.setting.pointsNote),
           // Asking for the tips again starts them from the beginning.
           acorn('indicii', T.setting.hints, s.hints, (on) => set({ hints: on, seen: [] })),
         ],
@@ -595,8 +596,31 @@ const dialogs = {
             line(T.round.after, state.score, 'chalk'))),
         costly(state),
         h('p', { class: 'soft' }, note),
+        button(signed('carti', T.review.title), () => over('review'), 'plaque'),
       ],
       end: [button(last ? T.round.end : T.round.next, () => { if (last) finish(); else { closeAll(); play.nextDeal(); } }, 'red')],
+    };
+  },
+  // Only from the result, so it tells nothing to whoever is still playing.
+  review: () => {
+    const { state, people } = game;
+    const { Rules, best } = play.kind;
+    const septic = state.game === 'septic';
+    const short = (name) => name.split(' ').at(-1); // Vasile, not badea Vasile
+    return {
+      title: T.review.title,
+      body: [
+        h('p', { class: 'soft' }, septic ? T.review.septic : T.review.note),
+        h('p', { class: 'about-round' }, h('span', {}, state.trump && [`${T.table.trump}:`, suitImage(state.trump), T.suits[state.trump]]), h('span', {}, play.sides.map(short).join(' – '))),
+        h('ol', { class: 'retold' }, retell(state, { teamOf: Rules.teamOf, worth: Rules.worth ?? pointsOf }, people.length).map(({ cards, winner, worth, bonus, calls, points }, i) => {
+          const top = winner === null ? null : best(cards, state.trump, people.length);
+          return h('li', {},
+            h('p', {}, h('b', {}, `${i + 1}. ${winner === null ? T.review.ended : T.review.took(play.names[winner], winner === 0)}`), h('span', {}, winner !== null && `+${worth}`), h('small', {}, points.join(' – '))),
+            part('lately signs', cards.map(({ seat: at, card }) => h('figure', { class: card === top ? 'best' : '' }, part('card', cardFace(card)), h('figcaption', {}, short(play.names[at]))))),
+            calls.map((call) => h('p', { class: 'called' }, `${play.names[call.seat]}: ${T.table.call(call.points, call.suit)}`)),
+            bonus > 0 && h('p', { class: 'called' }, T.review.last(bonus)));
+        })),
+      ],
     };
   },
   last: () => {

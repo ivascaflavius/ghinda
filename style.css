@@ -515,6 +515,18 @@ blockquote.cry cite { display: block; font-size: 1rem; font-style: normal; color
 
 /* The last trick, once more */
 .lately { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; }
+.retold { list-style: none; text-align: left; margin: 0; padding: 0; }
+.retold li { padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
+.retold li > p:first-child { display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+.retold p > b { flex: 1; }
+.retold p > span { font: 400 1.25rem/1 var(--title); color: var(--red); }
+.retold p > small { min-width: 64px; text-align: right; color: var(--soft); font-size: 1rem; }
+.retold .lately { justify-content: flex-start; gap: 8px; }
+.retold figcaption { font-size: .8125rem; text-align: center; }
+.called { margin-top: 6px; color: var(--red); font-weight: 700; }
+.about-round { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; }
+.about-round span { display: flex; align-items: center; gap: 7px; }
+.about-round .suit { height: 1.4em; }
 .lately figure { margin: 0; width: min(92px, calc((100% - 24px) / 4)); }
 .lately figcaption { margin-top: 5px; font-size: .9375rem; font-weight: 700; line-height: 1.1; }
 .lately .best .card { box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgb(0 0 0 / .5); }

@@ -276,6 +276,8 @@ Douăzeci de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate 
 - În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
 - O atingere dă cartea. Din Setări se poate cere ca prima atingere doar să o ridice, iar a doua să o joace.
 - Cine a dat primul are lângă portret semnul culorii cerute (la Șeptic, valoarea), până se ia mâna. Când ești la rând scrie și în cuvinte: „badea Vasile cere verde” sau „N-ai verde, tai cu tromf”.
+- **Punctele rundei** se văd sub scor pe Ușor și Mediu. Pe Greu sunt ascunse, ca la o masă adevărată, dacă nu le pornește jucătorul din Setări.
+- **Cum a fost runda:** la rezultat, un buton arată toate mâinile pe rând, cu cine a luat, câte puncte și scorul de după. În timpul rundei se poate vedea numai ultima mână, ca să nu se trișeze.
 - Tromful, licitația și scorul se văd tot timpul. Scorul, tromful și butonul de pauză (o clepsidră) sunt scânduri de nuc.
 - Masa verticală pe ecrane înalte, cea orizontală pe ecrane late. Ștergarul rămâne vizibil la orice proporție.
 - Lampa, văzută de sus, stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.

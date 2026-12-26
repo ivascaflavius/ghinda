@@ -3,7 +3,7 @@
 // what. The rules are in games/, and what each game shows is in kinds/.
 
 import { T } from './text.js';
-import { getSettings, saveSettings } from './settings.js';
+import { getSettings, saveSettings, showsPoints } from './settings.js';
 import { createRandom, mixSeed } from './random.js';
 import { KINDS } from './kinds.js';
 import { profile } from './ai/characters.js';
@@ -80,7 +80,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
 
   function draw() {
     table.el.classList.toggle('signs', signsOn());
-    if (!looking && !waiting()) table.render(seen(), { taps: taps(), showPoints: getSettings().points, busy: paused });
+    if (!looking && !waiting()) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: paused });
   }
 
   // The last rounds, when somebody may soon have won.
@@ -351,8 +351,8 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
         ...still, turn: -1, trump: state.trump,
         hand: still.hand.filter((card) => card !== step.card),
         counts: still.counts.map((n, i) => (i === seat && step.card ? n - 1 : n)),
-      }, { plays: last.cards, busy: true, showPoints: getSettings().points, slam });
-    } else if (slam) table.render(seen(), { taps: taps(), showPoints: getSettings().points, busy: true, slam });
+      }, { plays: last.cards, busy: true, showPoints: showsPoints(level), slam });
+    } else if (slam) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: true, slam });
     if (state.phase === 'summary' && kind.solo && !looking) {
       hush();
       table.countdown(0);

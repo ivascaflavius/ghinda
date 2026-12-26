@@ -8,7 +8,8 @@ const DEFAULTS = {
   speed: 'normal', ritual: true, old: true, chatter: 'molcom',
   signs: null, // null: decided by the size of the screen
   taps: null,
-  points: true, hints: true, seen: [],
+  points: null, // of the round: null is decided by the level
+  hints: true, seen: [],
   from: null, // whose place the player is from, or 'other'
   back: null, place: null, // what the cards and the table look like, once won
   partner: 'florea', level: 'mediu', last: 'cruce',
@@ -33,12 +34,17 @@ let settings = { ...DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {
 if (saved && !saved.v) settings.music = saved.music || DEFAULTS.music;
 // Until 1.8 the old letters started switched off, and that was saved as well.
 if (saved && !(saved.v >= 2)) settings.old = true;
-settings.v = 2;
+// Until 1.17 the points of the round were shown on every level, and that was saved as well.
+if (saved && !(saved.v >= 3) && saved.points) settings.points = null;
+settings.v = 3;
 export const getSettings = () => settings;
 export function saveSettings(change) {
   settings = { ...settings, ...change };
   save('settings.v1', settings);
 }
+
+// At a real table nobody counts aloud, so on the hardest level neither do we.
+export const showsPoints = (level) => settings.points ?? level !== 'greu';
 
 // Games won and played, by level.
 export function getRecord(game, level) {
