@@ -29,7 +29,7 @@ h1, h2, h3, p, ul { margin: 0; padding: 0; }
 .old { --heads: 'Arhaic Romanesc', 'Abril Fatface', Georgia, serif; }
 .old :is(h1, h2, h3, .plate, .big) { letter-spacing: 0; word-spacing: -.12em; -webkit-text-stroke: .022em currentcolor; }
 .old .title h1 { display: flex; align-items: center; gap: .14em; }
-.title h1 img { height: .92em; width: auto; filter: drop-shadow(0 2px 5px rgb(0 0 0 / .6)); }
+.title h1 img { height: 1.28em; width: auto; margin: -.14em 0; filter: drop-shadow(0 0 7px rgb(255 205 120 / .35)) drop-shadow(0 2px 5px rgb(0 0 0 / .65)); }
 .title h1 { line-height: 1.15; }
 h1, h2, h3 { font-family: var(--heads); font-weight: 400; line-height: 1.1; }
 img { display: block; }
@@ -96,8 +96,8 @@ button { font: inherit; color: inherit; }
 .came > .paper, .came > .frame { animation: rise .3s ease-out; }
 
 /* The cover */
-.cover { background: url('images/cover.webp') 62% 50% / cover; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: max(22px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); position: relative; overflow-y: auto; }
-.cover::before { content: ''; position: fixed; inset: 0; background: radial-gradient(120% 60% at 0 0, rgb(24 14 6 / .82), transparent), linear-gradient(transparent 50%, rgb(24 14 6 / .85)); pointer-events: none; }
+.cover { background: url('images/cover-tall.webp') 50% 45% / cover #1d140c; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: max(22px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); position: relative; overflow-y: auto; }
+.cover::before { content: ''; position: fixed; inset: 0; background: linear-gradient(rgb(24 14 6 / .72), rgb(24 14 6 / .3) 22%, transparent 34%, transparent 62%, rgb(24 14 6 / .8) 88%); pointer-events: none; }
 .cover > * { position: relative; }
 .title { color: var(--cream); text-shadow: 0 2px 8px rgb(0 0 0 / .6); }
 .title h1 { font-size: clamp(3.6rem, 17vw, 7.5rem); }
@@ -105,9 +105,10 @@ button { font: inherit; color: inherit; }
 .menu .quiet { padding: 8px 10px; }
 .menu .row { gap: 0; }
 .menu { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+@media (max-width: 359px) { .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
 @media (min-aspect-ratio: 1/1) {
-  .cover { background-position: 50% 40%; }
-  .cover::before { background: radial-gradient(80% 110% at 0 0, rgb(24 14 6 / .85), transparent), linear-gradient(transparent 60%, rgb(24 14 6 / .6)); }
+  .cover { background-image: url('images/cover-wide.webp'); background-position: 100% 55%; }
+  .cover::before { background: linear-gradient(90deg, rgb(24 14 6 / .82), rgb(24 14 6 / .5) 26%, transparent 48%), linear-gradient(rgb(24 14 6 / .55), transparent 34%); }
   .title h1 { font-size: clamp(3.2rem, 17dvh, 9rem); }
   .title p { font-size: clamp(1.1rem, 4dvh, 2rem); }
   .menu { align-items: flex-start; }
@@ -286,7 +287,56 @@ details .choices { margin-bottom: 12px; }
 /* With room beside it, the corner goes into the hat like a head. */
 @media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 160px; left: -70px; top: -30px; transform: rotate(-24deg); transform-origin: 44% 31%; } }
 @keyframes rise { from { transform: translateY(26px); opacity: 0; } }
-.volume { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 12px; text-align: left; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tab { min-width: 0; min-height: 74px; padding: 5px 2px; border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; border-radius: 5px; color: var(--ink); font-weight: 700; line-height: 1.1; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; filter: drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
+.tab img { height: 34px; width: auto; max-width: 60px; object-fit: contain; filter: drop-shadow(0 1px 1px rgb(20 10 4 / .5)); }
+.tab[aria-pressed='true'] { border-image-source: url('images/wood/rosu-simplu.webp'); background-color: #93352a; color: #fff6e0; text-shadow: 0 1px 2px rgb(40 8 4 / .7); }
+.tab:active, .picture:active { transform: translateY(2px); }
+.setting { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 4px 12px; width: 100%; padding: 0 0 12px; text-align: left; border-bottom: 1px solid var(--line); }
+.setting:last-child { border: 0; padding-bottom: 0; }
+.setting > .row, .setting > .pictures { grid-column: 1 / -1; margin-top: 4px; }
+.setting > .row { flex-wrap: nowrap; gap: 8px; }
+.setting > .row > .btn { flex: 1 1 auto; min-width: 0; padding: 4px 6px; }
+.sign-for { width: 42px; height: 42px; object-fit: contain; }
+/* An acorn in a groove: to the right it's on. */
+.acorn { border-width: 0 0 1px; border-style: solid; background: none; min-height: 56px; cursor: pointer; }
+.acorn i { position: relative; display: block; width: 86px; height: 44px; background: url('images/wood/nuc-simplu.webp') center / 100% 24px no-repeat; font-style: normal; font-weight: 700; font-size: .9375rem; }
+.acorn i::before { content: ''; position: absolute; left: 0; top: 0; width: 32px; height: 44px; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; filter: grayscale(.75) brightness(.8) drop-shadow(0 2px 2px rgb(20 10 4 / .6)); transition: translate .18s ease-out, filter .18s; }
+.acorn i::after { content: attr(data-word); position: absolute; top: 12px; line-height: 20px; right: 16px; color: var(--cream); opacity: .8; text-shadow: 0 1px 2px #1a0d04; }
+.acorn[aria-checked='true'] i::before { translate: 54px 0; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
+.acorn[aria-checked='true'] i::after { right: auto; left: 16px; opacity: 1; color: var(--gold); }
+.pictures.games { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.games .game img { height: auto; aspect-ratio: 5 / 2.7; object-position: 50% 4%; background: #2f5566; }
+.games .game.of-card img { object-fit: contain; object-position: 50%; padding: 4px; }
+@media (max-width: 479px) { .pictures.games { grid-template-columns: repeat(3, 1fr); } .game:last-child { grid-column: 2; } }
+/* About: short, with a picture where it helps. */
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.links .btn.small { min-width: 0; font-size: min(1rem, 4.1vw); justify-content: flex-start; padding: 2px 6px; white-space: normal; text-align: left; line-height: 1.1; }
+.links .sign-of { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.divider { display: block; width: min(78%, 330px); height: auto; margin: 0 auto; }
+.fact { display: flex; align-items: center; gap: 12px; text-align: left; }
+.fact .sign-of { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.about h3 { font-size: 1.25rem; color: var(--red); }
+.credits { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; text-align: left; line-height: 1.25; }
+.credits dt { font-weight: 700; }
+.credits dd { margin: 0; color: var(--soft); }
+/* The map: a compass where there's nothing else, and flowers in the corners. */
+.compass { position: absolute; left: 5%; top: 1.5%; width: 16.5%; pointer-events: none; }
+.compass img { width: 100%; height: auto; display: block; }
+.compass span { position: absolute; font: 400 clamp(.75rem, 2.6vmin, 1.15rem)/1 var(--title); color: var(--ink); transform: translate(-50%, -50%); }
+.compass span:nth-of-type(1) { left: 50%; top: -9%; } .compass span:nth-of-type(2) { left: 109%; top: 50%; } .compass span:nth-of-type(3) { left: 50%; top: 110%; } .compass span:nth-of-type(4) { left: -8%; top: 50%; }
+.small-one { position: absolute; height: auto; transform: translate(-50%, -50%); pointer-events: none; }
+.old-map { position: relative; }
+.old-map::before, .old-map::after { content: ''; position: absolute; top: 4px; left: 2px; width: min(15%, 118px); aspect-ratio: 1; background: url('images/harta/colt.webp') 0 0 / contain no-repeat; pointer-events: none; }
+.old-map::after { left: auto; right: 2px; transform: scaleX(-1); }
+.pictures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.picture { position: relative; min-width: 0; min-height: 44px; padding: 0 0 5px; border: 2px solid #a98a5a; border-radius: 6px; background: linear-gradient(#fbf3da, #ecdcb2); color: var(--ink); cursor: pointer; line-height: 1.15; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+.picture img { width: 100%; height: 54px; object-fit: cover; margin-bottom: 4px; }
+.picture.back-of img { height: 84px; object-fit: contain; padding-top: 5px; }
+@media (max-width: 359px) { .picture { font-size: .875rem; } .pictures { gap: 7px; } }
+.picture.plain { grid-column: 1 / -1; padding: 5px; justify-content: center; }
+.picture[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red), 0 0 0 1px var(--red); font-weight: 700; color: var(--red); }
+.volume { display: grid; grid-template-columns: 42px 4.2em 1fr; align-items: center; gap: 12px; text-align: left; }
 .volume span { font-weight: 700; }
 .volume input { width: 100%; height: 44px; margin: 0; touch-action: pan-y; appearance: none; -webkit-appearance: none; background: url('images/wood/nuc-simplu.webp') center / 100% 12px no-repeat; cursor: pointer; }
 /* The knob is an acorn. */
@@ -724,6 +774,11 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .person img { width: 58px; }
   .person small { width: 100%; }
   .cover { gap: 6px; }
+  .tab { flex-direction: row; min-height: 46px; gap: 8px; }
+  .tab img { height: 28px; }
+  /* The planks side by side, so the links under them still fit. */
+  .menu { flex-flow: row wrap; gap: 6px 8px; max-width: 350px; }
+  .menu > .row { width: 100%; justify-content: flex-start; }
   .left .bubble, .right .bubble { top: -20px; padding: 4px 10px; font-size: 1rem; }
   .paper, .frame, .frame.for-end { max-width: 660px; }
   .paper, .sheet { gap: 6px; border-width: 18px; }

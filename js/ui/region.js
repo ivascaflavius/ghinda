@@ -22,6 +22,10 @@ function fade(name, along) {
   ];
 }
 
+// Small drawings, as on old maps, where there's room between the faces.
+const SMALL = { biserica: [36, 15, 6.5], oi: [66.5, 27, 8.5], cetate: [47, 61, 9], car: [9, 84, 12] }; // from the left, from the top, how wide, in percent
+const compass = () => h('div', { class: 'compass', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/busola.webp', alt: '', draggable: 'false' }), T.map.winds.map((letter) => h('span', {}, letter)));
+
 // place(id) -> { picture, name, wins, of, spoken, won, onclick }
 export function regionMap(ids, place) {
   const places = ids.map((id) => [id, place(id)]);
@@ -46,7 +50,8 @@ export function regionMap(ids, place) {
     draw('path', { class: 'tree', d: TREES }),
     ...PEAKS.map((d) => draw('path', { class: 'peak', d })),
     draw('path', { class: 'shade', d: SHADES }));
-  return h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg,
+  return h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, compass(),
+    Object.entries(SMALL).map(([name, [x, y, wide]]) => h('img', { class: 'small-one', src: `images/harta/${name}.webp`, alt: '', draggable: 'false', style: `left: ${x}%; top: ${y}%; width: ${wide}%` })),
     places.map(([id, { picture, name, wins, of, spoken, won, onclick }]) => h('button', {
       type: 'button', class: `spot${won ? ' won' : ''}`, style: `left: ${SPOTS[id][0]}%; top: ${SPOTS[id][1]}%`, 'aria-label': spoken, onclick,
     }, h('img', { class: 'face-of', src: picture, alt: '', draggable: 'false' }),

@@ -47,7 +47,7 @@ const DAILY = 'game.zi.v1';
 let room = null; // the things around the chest
 let dailyDay = null; // whose game of the day is being looked at
 let shared = null; // what came of sending a result
-let tab = 'joc'; // of the settings
+let tab = 'masa'; // of the settings
 const ORDER = Object.keys(KINDS); // of the games at the wedding
 
 function placeOf(id) { return id === 'cruce' ? 'game.v1' : `game.${id}.v1`; }
@@ -284,7 +284,7 @@ const choices = (label, options, chosen, pick) => h('div', { class: 'choices', r
 
 const screens = {
   cover: () => [
-    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/cards/semn-ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline)),
+    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline)),
     part('menu',
       game
         ? [button(`${T.resumeGame}: ${T.games[chosen].name}`, startTable, 'red'), button(T.chest.title, enter, 'plaque')]
@@ -292,7 +292,6 @@ const screens = {
       button(((label) => [h('img', { class: 'sign-of', src: 'images/things/calendar.webp', alt: '', draggable: 'false' }), label])(Progress.getDays()?.result?.day === today() ? T.daily.done : T.daily.title), () => { dailyDay = today(); shared = null; open('daily'); }, 'plaque'),
       // Only here, so an update never interrupts anything.
       Updates.updateReady() && button(T.update, async () => { if (!await Updates.switchToUpdate()) open('tabs'); }, 'plaque'),
-      Updates.canInstall() && button(T.install, () => (Updates.isApple() ? open('install') : Updates.install()), 'plaque'),
       links()),
   ],
 
@@ -333,7 +332,7 @@ const screens = {
     ].map(([sign, label, act]) => button(signed(sign, label), act, 'walnut plain'))),
   ],
 
-  map: () => part('paper wide',
+  map: () => part('paper wide old-map',
     h('h2', {}, T.map.title),
     part('scroll', h('p', { class: 'soft' }, T.map.note),
       regionMap(IDS, (id) => {
@@ -431,19 +430,27 @@ let helped = 'cruce'; // the game that the help is about
 const links = () => part('row',
   button(T.help, () => openHelp(chosen), 'quiet light'),
   button(T.settings, () => open('settings'), 'quiet light'),
-  button(T.about, () => open('about'), 'quiet light'));
+  button(T.about, () => open('about'), 'quiet light'),
+  Updates.canInstall() && button(T.install, () => (Updates.isApple() ? open('install') : Updates.install()), 'quiet light'));
 function openHelp(id) { helped = id; if (dialog) over('help'); else open('help'); }
 function enter() { go(getSettings().from ? 'chest' : 'origin'); }
 // Somebody from the same place is the first to play with.
 function settle(id) { saveSettings({ from: id, ...(IDS.includes(id) ? { partner: id } : {}) }); }
 
 const mute = () => part('row', toggle(T.mute, getSettings().muted, () => { saveSettings({ muted: !getSettings().muted }); updateSound(); render(); }));
-const volumes = () => Object.entries(T.volumes).map(([id, label]) => h('label', { class: 'volume' }, h('span', {}, label), h('input', {
+const signOf = (name) => h('img', { class: 'sign-for', src: `images/${name.includes('/') ? name : `setari/${name}`}.webp`, alt: '', draggable: 'false' });
+// One line of the settings: what it's about, and under it what there is to choose.
+const setting = (sign, label, ...what) => h('div', { class: 'setting', role: 'group', 'aria-label': label }, signOf(sign), h('p', { class: 'label' }, label), ...what);
+// Yes or no: an acorn in a groove. The word is drawn by the styles, so what the
+// button is called never changes and it keeps the focus.
+const acorn = (sign, label, on, change) => h('button', { type: 'button', class: 'setting acorn', role: 'switch', 'aria-checked': String(!!on), onclick: () => change(!on) }, signOf(sign), h('span', { class: 'label' }, label), h('i', { 'data-word': on ? T.setting.yes : T.setting.no }));
+const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('label', { class: 'volume' }, signOf(signs[i]), h('span', {}, label), h('input', {
   type: 'range', min: 0, max: 100, step: 5, value: getSettings()[id],
   oninput: (e) => { saveSettings({ [id]: Number(e.target.value) }); updateSound(); },
   onchange: () => { if (id === 'sound') playSound('card'); },
 })));
-const yesNo = { true: T.setting.yes, false: T.setting.no };
+
+const aboutSign = (name, folder = 'despre') => h('img', { class: 'sign-of', src: `images/${folder}/${name}.webp`, alt: '', draggable: 'false' });
 
 const dialogs = {
   pause: () => ({
@@ -457,37 +464,47 @@ const dialogs = {
   settings: () => {
     const s = getSettings();
     const set = (change) => { saveSettings(change); play?.redraw(); render(); };
-    const bool = (label, name, now = s[name], more = {}) => choices(label, yesNo, now, (id) => set({ [name]: id === 'true', ...more }));
+    const some = (sign, label, options, now, pick) => setting(sign, label, part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(now), () => pick(id)))));
+    const pictures = (sign, label, options, now, pick) => setting(sign, label, part('pictures', options.map(({ id, text, src, cls = '' }) => {
+      const el = h('button', { type: 'button', class: `picture ${cls}`, 'aria-pressed': String(id === now), onclick: () => pick(id) }, src && h('img', { src, alt: '', draggable: 'false' }), h('span', {}, text));
+      return el;
+    })));
+    const nameOf = (id) => T.people[id].short ?? T.people[id].place;
+    const backs = IDS.filter(Progress.hasBack);
+    const places = IDS.filter(Progress.hasPlace);
     return {
       title: T.settings,
-      body: [choices(T.setting.parts, T.setting.tabs, tab, (id) => { tab = id; render(); }), h('hr'), ...{ joc: [
-        choices(T.setting.speed, T.setting.speeds, s.speed, (id) => set({ speed: id })),
-        bool(T.setting.ritual, 'ritual'),
-        choices(T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
-        choices(T.setting.tap, T.setting.taps, tapsNow(), (id) => set({ taps: id })),
-        bool(T.setting.points, 'points'),
-        // Asking for the tips again starts them from the beginning.
-        choices(T.setting.hints, yesNo, s.hints, (id) => set({ hints: id === 'true', seen: [] })),
-        choices(T.setting.from, { ...Object.fromEntries(IDS.map((id) => [id, T.people[id].place])), other: T.origin.other }, s.from, (id) => { settle(id); render(); }),
-      ], vedere: [
-        bool(T.setting.signs, 'signs', signsOn()),
-        bool(T.setting.old, 'old'),
-        (() => {
-          const mine = IDS.filter(Progress.hasBack);
-          return mine.length > 1 && choices(T.setting.backs, Object.fromEntries(mine.map((id) => [id, T.people[id].place])), Progress.currentBack(), (id) => set({ back: id }));
-        })(),
-        (() => {
-          const mine = IDS.filter(Progress.hasPlace);
-          return mine.length > 0 && choices(T.setting.place, { none: T.setting.inside, ...Object.fromEntries(mine.map((id) => [id, T.people[id].place])) }, Progress.currentPlace() ?? 'none', (id) => { set({ place: id }); dress(); });
-        })(),
-      ], sunet: [...volumes(), mute()] }[tab]],
+      body: [
+        h('div', { class: 'tabs', role: 'group', 'aria-label': T.setting.parts }, Object.entries({ masa: 'icons/carti', vedere: 'raboj/blide', sunet: 'setari/muzica' }).map(([id, src]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(tab === id), onclick: () => { tab = id; render(true); } }, h('img', { src: `images/${src}.webp`, alt: '', draggable: 'false' }), h('span', {}, T.setting.tabs[id])))),
+        ...{ masa: () => [
+          some('viteza', T.setting.speed, T.setting.speeds, s.speed, (id) => set({ speed: id })),
+          some('atingere', T.setting.tap, T.setting.taps, tapsNow(), (id) => set({ taps: id })),
+          acorn('taiat', T.setting.ritual, s.ritual, (on) => set({ ritual: on })),
+          acorn('puncte', T.setting.points, s.points, (on) => set({ points: on })),
+          // Asking for the tips again starts them from the beginning.
+          acorn('indicii', T.setting.hints, s.hints, (on) => set({ hints: on, seen: [] })),
+        ],
+        vedere: () => [
+          acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
+          acorn('litere', T.setting.old, s.old, (on) => set({ old: on })),
+          pictures('casa', T.setting.from, [...IDS.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` })), { id: 'other', text: T.origin.other, cls: 'plain' }], s.from, (id) => { settle(id); render(); }),
+          backs.length > 1 && pictures('icons/carti', T.setting.backs, backs.map((id) => ({ id, text: nameOf(id), src: backImage(id), cls: 'back-of' })), Progress.currentBack(), (id) => set({ back: id })),
+          places.length > 0 && pictures('casa', T.setting.place, [{ id: 'none', text: T.setting.inside, src: `images/table-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp` }, ...places.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` }))], Progress.currentPlace() ?? 'none', (id) => { set({ place: id }); dress(); }),
+        ],
+        sunet: () => [
+          ...volumes(['efecte', 'muzica']),
+          acorn('fara', T.mute, s.muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); }),
+          some('vorba', T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
+        ] }[tab]().filter(Boolean),
+      ],
     };
   },
   help: () => ({
     title: T.help,
     body: [
       // During a game only its own rules are of use.
-      screen !== 'play' && choices(T.chest.title, Object.fromEntries(Object.keys(KINDS).map((id) => [id, T.games[id].name])), helped, (id) => { helped = id; render(true); }),
+      screen !== 'play' && h('div', { class: 'pictures games', role: 'group', 'aria-label': T.chest.title }, Object.keys(KINDS).map((id) => h('button', { type: 'button', class: `picture game${id === 'popa' ? ' of-card' : ''}`, 'aria-pressed': String(id === helped), onclick: () => { helped = id; render(true); } },
+        h('img', { src: id === 'popa' ? 'images/cards/popa.webp' : `images/chest/sertar-${DRAWERS.indexOf(id) + 1}.webp`, alt: '', draggable: 'false' }), h('span', {}, T.games[id].name)))),
       part('prose', T.games[helped].help.map(({ title, cards, text }) => [
         title && h('h3', {}, title),
         cards && part('samples signs', cards.map((card) => part('card', cardFace(card)))),
@@ -565,6 +582,7 @@ const dialogs = {
     title: T.region.title,
     body: [
       T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
+      h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       IDS.map((id) => h('section', { class: 'telling' }, h('img', { src: `images/obiceiuri/${id}.webp`, alt: T.region.scenes[id], width: 460, height: 440, loading: 'lazy' }), h('h3', {}, T.people[id].place), h('p', {}, T.region.places[id]))),
       h('section', { class: 'telling' }, part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('h3', {}, T.region.cards), h('p', {}, T.region.aboutCards)),
     ],
@@ -627,7 +645,17 @@ const dialogs = {
   }),
   about: () => ({
     title: T.about,
-    body: [button(signed('carte', T.region.title), () => over('region'), 'plaque'), h('p', {}, T.author), link(T.profile, PROFILE), link(T.source, REPOSITORY), h('p', {}, T.privacy), h('p', {}, T.credits), h('p', {}, T.oldFont), link(T.oldFontLink, 'https://www.dafont.com/arhaic-romanesc.font'), h('p', {}, T.license), h('p', { class: 'soft' }, T.version(APP_VERSION))],
+    body: [
+      h('p', {}, T.author),
+      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => over('region'), 'plaque small'),
+        [['indicator', T.profile, PROFILE], ['scule', T.source, REPOSITORY], ['litere-plumb', T.oldFontLink, 'https://www.dafont.com/arhaic-romanesc.font']].map(([sign, label, href]) => h('a', { class: 'btn plaque small', href, target: '_blank', rel: 'noopener' }, aboutSign(sign), label))),
+      h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
+      part('fact', aboutSign('lacat'), h('p', {}, T.privacy)),
+      part('fact', aboutSign('pergament'), h('p', {}, T.license)),
+      h('h3', {}, T.thanks),
+      h('dl', { class: 'credits' }, T.credits.map(([what, whence]) => [h('dt', {}, what), h('dd', {}, whence)])),
+      h('p', { class: 'soft' }, T.version(APP_VERSION)),
+    ],
   }),
   install: () => ({ title: T.install, body: [h('p', {}, T.installApple)] }),
   tabs: () => ({ title: T.update, body: [h('p', {}, T.otherTab)] }),

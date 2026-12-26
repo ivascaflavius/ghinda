@@ -147,6 +147,7 @@ export const ro = {
   map: {
     title: 'Harta',
     country: 'România',
+    winds: ['N', 'E', 'S', 'V'],
     note: 'Câștigă de trei ori cu cineva la masă și primești verso-ul și locul lui.',
     winsSpoken: (n) => (n >= 3 ? 'câștigate' : `${n} din 3 câștigate`),
     wedding: 'Nunta',
@@ -539,14 +540,14 @@ export const ro = {
 
   setting: {
     parts: 'Ce setăm?',
-    tabs: { joc: 'Jocul', vedere: 'Înfățișarea', sunet: 'Sunetul' },
+    tabs: { masa: 'La masă', vedere: 'Înfățișare', sunet: 'Sunet și vorbă' },
     speed: 'Viteza',
     speeds: { tihnit: 'Tihnit', normal: 'Normal', iute: 'Iute' },
     old: 'Titluri cu litere vechi',
-    ritual: 'Pachetul se taie și se împarte',
-    chatter: 'Vorbă',
+    ritual: 'Se taie și se împarte',
+    chatter: 'Cât vorbesc la masă',
     chatters: { tace: 'Tace', molcom: 'Molcom', slobod: 'Slobod la gură' },
-    signs: 'Cărți cu semne mari',
+    signs: 'Semne mari pe cărți',
     tap: 'Dai o carte din',
     taps: { one: 'o atingere', two: 'două atingeri' },
     points: 'Arată punctele rundei',
@@ -563,11 +564,18 @@ export const ro = {
 
   author: 'O idee de Flavius Ivașca, dezvoltată și construită cu ajutorul AI.',
   profile: 'Flavius pe GitHub',
+  thanks: 'Mulțumiri',
   source: 'Codul sursă',
   privacy: 'Partida și setările rămân doar pe dispozitivul tău. Nu există conturi, reclame sau urmărire.',
-  credits: 'Cărțile urmează modelul tradițional cu Wilhelm Tell, din secolul XIX. Imaginile sunt generate cu AI, alese de Flavius. Granițele hărții: Natural Earth. Fonturi: Abril Fatface și Alegreya Sans, sub licența OFL.',
-  oldFont: 'Literele vechi: Arhaic Romanesc, un font gratuit făcut de Liviu (Zamolxis) în 2004, după scrierea veche românească. Se pot opri din Setări.',
-  oldFontLink: 'Arhaic Romanesc pe dafont.com',
+  // Fiecare rând: ce este, de unde vine.
+  credits: [
+    ['Cărțile', 'după modelul tradițional cu Wilhelm Tell, din secolul XIX'],
+    ['Imaginile', 'generate cu AI, alese de Flavius'],
+    ['Harta', 'granițe din Natural Earth'],
+    ['Fonturile', 'Abril Fatface și Alegreya Sans, licența OFL'],
+    ['Literele vechi', 'Arhaic Romanesc, font gratuit de Liviu (Zamolxis), 2004'],
+  ],
+  oldFontLink: 'Literele vechi',
   license: 'Gratuit și open source, sub licența MIT.',
   version: (v) => `Versiunea ${v}`,
 

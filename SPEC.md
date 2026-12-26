@@ -225,7 +225,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 ## 5. Ecranele
 
-1. **Coperta:** imaginea mare, titlul în stânga sus, „No, dă!”.
+1. **Coperta:** patru personaje la masă, titlul în stânga sus, „No, dă!” și cel mult încă trei butoane mari. „Instalează” stă jos, lângă „Despre”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
 3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac un pachet nedesfăcut, legat cu sfoară, cu Popa deasupra (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', pe ladă rămân cărțile împrăștiate, cu Popa deasupra.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Ultima alegere rămâne, deci se pornește dintr-o atingere.
@@ -233,7 +233,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
 7. **Harta:** o hartă veche a celor șase regiuni, cu tuș și acuarelă, după granițele reale ale județelor (`tools/make_map.py`). **Se vede că sunt parte din România:** linia groasă e granița țării, iar restul județelor și numele țării continuă spre sud și est, din ce în ce mai șterse. Pe fiecare regiune stă portretul gazdei, cu trei boabe care se umplu pe măsură ce câștigi. Regiunile câștigate au culoarea mai puternică. Aceeași hartă, cu peisajele, întreabă la început „De unde ești?”. Cum se împart județele e doar o alegere pentru joc.
 8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
-9. Setări (pe trei file: Jocul, Înfățișarea, Sunetul), Recorduri, Răbojul, Despre, Pauză, Eroare.
+9. Setări (pe trei file: La masă, Înfățișare, Sunet și vorbă; da sau nu se alege cu o ghindă care alunecă într-un canal, iar locurile și versourile după imagine), Recorduri, Răbojul, Despre, Pauză, Eroare.
 10. **Partida zilei**, de pe copertă: același joc, aceiași oameni și aceleași cărți pentru toți, după dată. Pachetul nu se taie, altfel cărțile ar diferi. Fără Popa prostu', care ține de reflexe. Se socotește prima partidă terminată, iar rezultatul se poate trimite cu un link (`?zi=2026-12-26`) care deschide aceeași partidă. O zi mai veche se joacă doar de plăcere.
 11. **Locuri și oameni**, din Hartă și din Despre: câteva rânduri despre regiune, câte un obicei pentru fiecare loc și povestea cărților. Scurt, că jocul e lucrul principal.
 
@@ -313,7 +313,10 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 | `chest/capac`, `picioare`, `lemn` | lada veche | decupate, vopseaua dusă spre albastru |
 | `places/<id>-mic`, `<id>-mare` | peisaje | mic pentru „De unde ești?” și hartă, mare în spatele mesei |
 | `wedding` | nunta | - |
-| `cover` | coperta cu asul de ghindă | chenarul tăiat |
+| `ghinda` | ghinda împodobită de lângă titlu | conturul crem scos |
+| `setari/`, `harta/`, `despre/` | icoanele setărilor, desenele de pe hartă și de la Despre | tăiate din planșe |
+| `cover-tall`, `cover-wide` | patru personaje la masă, câte o imagine pentru ecrane înalte și late | - |
+| `art/share.jpg` | mâna care trântește asul de ghindă (`art/cover.jpg`) | pentru linkuri trimise |
 | `things/<obiect>` | planșa cu obiecte | câte un fișier de obiect; pălăriile sunt decupate din portretele lui badea Vasile și Áron; `bob` e un singur bob de porumb |
 
 **Atenție la planșele cu cărți:**

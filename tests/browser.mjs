@@ -144,7 +144,7 @@ for (const [width, height, touch] of SIZES) {
   try {
     const { page, context, look } = await open(width, height, touch, { chatter: 'slobod' });
     await look('cover');
-    for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); if (name === 'Setări') for (const part of ['Înfățișarea', 'Sunetul', 'Jocul']) { await press(page, part); await look(part); } await press(page, 'Închide'); }
+    for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); if (name === 'Setări') for (const part of ['Înfățișare', 'Sunet și vorbă', 'La masă']) { await press(page, part); await look(part); } await press(page, 'Închide'); }
     await press(page, 'Partida zilei'); await look('daily'); await press(page, 'Închide');
     await press(page, 'Despre'); await press(page, 'Locuri și oameni'); await look('region'); await press(page, 'Închide'); await press(page, 'Închide');
     await press(page, 'No, dă!');

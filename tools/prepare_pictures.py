@@ -40,10 +40,12 @@ def tables():
 
 
 def cover():
+    save(Image.open(ART / 'cover-tall.jpg').resize((1180, 2098), Image.LANCZOS), 'cover-tall', 72)
+    save(Image.open(ART / 'cover-wide.jpg').resize((2100, 1181), Image.LANCZOS), 'cover-wide', 72)
+    # The ace being slammed is for shared links.
     img = Image.open(ART / 'cover.jpg')
     w, h = img.size
     img = img.crop((round(.018 * w), round(.026 * h), round(.982 * w), round(.974 * h)))
-    save(img.resize((1600, round(1600 * img.height / img.width)), Image.LANCZOS), 'cover', 70)
     return img
 
 

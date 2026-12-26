@@ -275,7 +275,7 @@ def wall():
             save(one, f'things/{name}')
 
 
-def on_white(name, count):
+def on_white(name, count, gaps=True):
     """The things on a sheet with a white background, from top left. White that
     reaches the edge is taken away; white inside something stays."""
     img = Image.open(ART / f'{name}.jpg').convert('RGB')
@@ -286,7 +286,7 @@ def on_white(name, count):
     edge = set(np.unique(np.concatenate([names[0], names[-1], names[:, 0], names[:, -1]]))) - {0}
     sizes = np.bincount(names.ravel())
     # Gaps such as those between ribbons or legs are background as well.
-    holes = {i for i in range(1, len(sizes)) if sizes[i] > 120}
+    holes = {i for i in range(1, len(sizes)) if gaps and sizes[i] > 120}
     back = np.isin(names, list(edge | holes))
     solid = ndimage.binary_opening(~back, iterations=1)
     alpha = np.clip(ndimage.gaussian_filter(solid.astype(float), .8) * 2 - .75, 0, 1)
@@ -310,14 +310,30 @@ def on_white(name, count):
     return [one for *_, one in sorted(found, key=lambda f: f[:2])]
 
 
-def from_grid(name, columns, rows):
+def from_grid(name, columns, rows, gaps=True):
     """One picture from each cell, whatever number of parts it has."""
-    whole = on_white(name, None)
+    whole = on_white(name, None, gaps)
     w, h = whole.width / columns, whole.height / rows
     for i in range(columns * rows):
         x, y = i % columns * w, i // columns * h
         one = whole.crop((round(x), round(y), round(x + w), round(y + h)))
         yield one.crop(one.getbbox())
+
+
+def title_acorn():
+    """The decorated acorn beside the title."""
+    one, = on_white('title-acorn', 1)
+    # Without the pale line around it, which makes it look like a sticker.
+    pixels = np.array(one).astype(float)
+    solid = pixels[:, :, 3] > 128
+    pale = (pixels[:, :, :3].min(-1) > 200) | ~ndimage.binary_erosion(solid, iterations=6)
+    names, _ = ndimage.label(pale)
+    alpha = np.clip(ndimage.gaussian_filter((names != names[0, 0]).astype(float), .9) * 2 - .6, 0, 1) * 255
+    pixels[:, :, 3] = np.minimum(pixels[:, :, 3], alpha)
+    one = Image.fromarray(pixels.astype(np.uint8), 'RGBA')
+    one = one.crop(one.getbbox())
+    one.thumbnail((420, 420), Image.LANCZOS)
+    save(one, 'ghinda', 86)
 
 
 def surprises():
@@ -343,6 +359,20 @@ def surprises():
         one.thumbnail((120, 120), Image.LANCZOS)
         save(one, f'raboj/{name}', 82)
 
+
+
+def settings():
+    names = ['viteza', 'atingere', 'taiat', 'puncte', 'indicii', 'semne', 'litere', 'casa', 'efecte', 'muzica', 'fara', 'vorba']
+    for name, one in zip(names, from_grid('settings', 4, 3, gaps=False)):
+        one.thumbnail((130, 130), Image.LANCZOS)
+        save(one, f'setari/{name}', 84)
+
+
+def map_and_about():
+    places = {'busola': 260, 'colt': 260, 'ornament': 520, 'biserica': 150, 'cetate': 170, 'car': 170, 'oi': 170, 'indicator': 130, 'scule': 130, 'litere-plumb': 130, 'lacat': 130, 'pergament': 130}
+    for i, ((name, size), one) in enumerate(zip(places.items(), from_grid('map-and-about', 4, 3))):
+        one.thumbnail((size, size), Image.LANCZOS)
+        save(one, f'harta/{name}' if i < 7 else f'despre/{name}', 84)
 
 
 def customs():
@@ -374,5 +404,8 @@ if __name__ == '__main__':
     drinks()
     cat()
     wall()
+    title_acorn()
     surprises()
+    settings()
+    map_and_about()
     customs()
