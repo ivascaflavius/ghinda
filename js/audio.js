@@ -30,6 +30,7 @@ let touched = false;
 let playing = null; // the place whose music should be heard, or null
 let tension = false;
 let sleep = null;
+const sounding = new Set(); // the effects that can be heard now
 let until = 0; // when the last effect that's playing is over, on the clock of ctx
 const layers = {}; // what goes round and round: { source, gain }
 const last = {}; // when each effect was last heard, and which one it was
@@ -110,6 +111,8 @@ export async function playSound(name, wait = 0, rate = 0) {
   source.connect(effects);
   const from = Math.max(at, ctx.currentTime);
   source.start(from);
+  sounding.add(source);
+  source.onended = () => sounding.delete(source);
   until = Math.max(until, from + buffer.duration / source.playbackRate.value);
   sleepSoon();
 }
@@ -165,6 +168,8 @@ function sleepSoon() {
 // Call after anything that decides whether there's sound: a setting, or the
 // page being hidden or shown.
 export function updateSound() {
+  // Nothing is left half played, or the rest of it would be heard at the next tap.
+  if (document.hidden || getSettings().muted) { sounding.forEach((source) => source.stop()); sounding.clear(); until = 0; }
   if (heard()) {
     if (!start()) return;
     addLayer('tune', TUNES[playing]);
