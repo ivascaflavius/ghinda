@@ -6,8 +6,8 @@ import { DECK_32, rankOf, suitOf, SUITS } from '../deck.js';
 import { createRandom, mixSeed, shuffle } from '../random.js';
 import { pack } from './pack.js';
 
-export const OPTIONS = { players: [4, 2, 3], target: [15, 10, 30], drawUntil: [false, true], aceSkips: [false, true], twosDraw: [false, true] };
-export const DEFAULTS = { players: 4, target: 15, drawUntil: false, aceSkips: false, twosDraw: false };
+export const OPTIONS = { players: [4, 2, 3], target: [15, 10, 30], drawUntil: [false, true], aceSkips: [false, true], twosDraw: [false, true], sayLast: [false, true] };
+export const DEFAULTS = { players: 4, target: 15, drawUntil: false, aceSkips: false, twosDraw: false, sayLast: false };
 const HAND = 5;
 
 export const teamOf = (seat) => seat;
@@ -28,6 +28,8 @@ function deal(state) {
     choosing: false, // a seven is down and its suit is still to come
     passes: 0, // in a row
     owed: 0, // cards that the twos make the next one take
+    said: false, // with sayLast: whoever's on turn has said that it's their last
+    forgot: null, // who has just been made to take a card for not saying it
     summary: null,
   };
 }
@@ -48,6 +50,11 @@ export const fits = (card, { pile, suit }) => rankOf(card) === '7' || suitOf(car
 const canDraw = ({ stock, pile, left }) => (left ?? stock.length) > 0 || pile.length > 1;
 
 export function movesFor(state, hand) {
+  const moves = playsFor(state, hand);
+  // Said before the last but one is played, or it's too late.
+  return state.options.sayLast && !state.said && hand.length === 2 && moves.some((m) => m.type === 'card') ? [...moves, { type: 'last' }] : moves;
+}
+function playsFor(state, hand) {
   if (state.choosing) return SUITS.map((suit) => ({ type: 'suit', suit }));
   // Another two passes it on, two cards heavier. Nothing else will do.
   if (state.owed) return [...hand.filter((card) => rankOf(card) === '2').map((card) => ({ type: 'card', card })), { type: 'draw' }];
@@ -81,17 +88,18 @@ function takeOne(state, seat) {
   return { ...state, stock: rest, pile, hands: state.hands.map((hand, i) => (i === seat ? [...hand, card] : hand)) };
 }
 
-const goOn = (state, steps = 1) => ({ ...state, drawn: null, choosing: false, turn: (state.turn + steps) % state.options.players });
+const goOn = (state, steps = 1) => ({ ...state, drawn: null, choosing: false, said: false, turn: (state.turn + steps) % state.options.players });
 
 export function apply(state, move) {
   const legal = legalMoves(state, state.turn).some((m) => m.type === move.type && m.card === move.card && m.suit === move.suit);
   if (!legal) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
   const seat = state.turn;
-  const s = { ...state, n: state.n + 1 };
+  const s = { ...state, n: state.n + 1, forgot: null };
   if (move.type === 'next') {
     if (state.winner !== null) return { ...s, phase: 'over' };
     return deal({ ...s, dealNo: state.dealNo + 1, cut: null, dealer: (state.dealer + 1) % state.options.players });
   }
+  if (move.type === 'last') return { ...s, said: true };
   if (move.type === 'suit') return goOn({ ...s, suit: move.suit });
   if (move.type === 'pass') {
     const after = goOn({ ...s, passes: state.passes + 1 });
@@ -113,11 +121,12 @@ export function apply(state, move) {
     return state.options.drawUntil && canDraw(after) ? after : goOn({ ...after, passes: 0 });
   }
   const { card } = move;
-  const after = {
+  let after = {
     ...s, passes: 0, drawn: null, suit: suitOf(card), pile: [...state.pile, { seat, card }],
     hands: state.hands.map((hand, i) => (i === seat ? hand.filter((c) => c !== card) : hand)),
   };
   if (!after.hands[seat].length) return finish(after, seat);
+  if (state.options.sayLast && !state.said && after.hands[seat].length === 1) after = { ...takeOne(after, seat), forgot: seat };
   if (rankOf(card) === '7') return { ...after, choosing: true };
   if (state.options.twosDraw && rankOf(card) === '2') return goOn({ ...after, owed: (state.owed ?? 0) + 2 });
   return goOn(after, state.options.aceSkips && rankOf(card) === 'as' ? 2 : 1);

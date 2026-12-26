@@ -179,3 +179,18 @@ test('Șeptic american: with the house rule an ace skips somebody, and with two 
   assert.equal(play(3).turn, 2);
   assert.equal(play(2).turn, 0);
 });
+
+test('Șeptic american: with the house rule, whoever does not say "ultima" takes a card', () => {
+  const start = { ...American.create({ players: 2, sayLast: true }, 3), turn: 0, suit: 'verde', pile: [{ seat: 1, card: 'verde-9' }], hands: [['verde-8', 'rosu-3'], ['duba-as', 'duba-10', 'duba-8']] };
+  const forgot = American.apply(start, { type: 'card', card: 'verde-8' });
+  assert.equal(forgot.hands[0].length, 2);
+  assert.equal(forgot.forgot, 0);
+  const said = American.apply(start, { type: 'last' });
+  assert.equal(said.turn, 0);
+  assert.ok(!American.legalMoves(said, 0).some((m) => m.type === 'last'));
+  const after = American.apply(said, { type: 'card', card: 'verde-8' });
+  assert.equal(after.hands[0].length, 1);
+  assert.equal(after.forgot, null);
+  assert.equal(after.said, false);
+  assert.ok(!American.legalMoves({ ...start, options: { ...start.options, sayLast: false } }, 0).some((m) => m.type === 'last'));
+});

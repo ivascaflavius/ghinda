@@ -307,7 +307,7 @@ const setting = (sign, label, what, note) => h('div', { class: 'setting', role: 
 const acorn = (sign, label, on, change, note) => h('button', { type: 'button', class: 'setting acorn', role: 'switch', 'aria-checked': String(!!on), onclick: () => change(!on) }, signOf(sign), named(label, note), h('i', { 'data-word': on ? T.setting.yes : T.setting.no }));
 const planks = (options, now, pick) => part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(now), () => pick(id))));
 // What stands beside each rule. An ace and a two say it best themselves.
-const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2' };
+const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', sayLast: 'vorba', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2' };
 
 const screens = {
   cover: () => [

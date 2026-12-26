@@ -10,6 +10,7 @@ const count = (hand, suit) => hand.filter((card) => suitOf(card) === suit && ran
 function habit(state, random) {
   const hand = state.hands[state.turn];
   const moves = Rules.movesFor(state, hand);
+  if (moves.at(-1).type === 'last') return moves.at(-1);
   if (moves.length === 1) return moves[0];
   if (state.owed) return moves[0]; // pass it on
   if (moves[0].type === 'suit') return moves.reduce((a, b) => (count(hand, b.suit) > count(hand, a.suit) ? b : a));
@@ -24,6 +25,11 @@ function habit(state, random) {
 export function chooseMove(view, profile, random) {
   const { seat } = view;
   let moves = Rules.movesFor(view, view.hand);
+  // They say it's their last, unless it slips their mind.
+  if (moves.at(-1).type === 'last') {
+    if (random() > 0.05 + profile.slips) return moves.at(-1);
+    moves = moves.slice(0, -1);
+  }
   if (moves.some((m) => m.type === 'card')) moves = moves.filter((m) => m.type !== 'draw');
   if (random() < profile.slips) return moves[Math.floor(random() * moves.length)];
   const guess = () => {

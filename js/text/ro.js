@@ -379,6 +379,7 @@ export const ro = {
       rules: {
         players: { label: 'Câți sunteți', values: { 2: 'doi', 3: 'trei', 4: 'patru' } },
         target: { label: 'Până la', values: { 10: '10 boabe', 15: '15 boabe', 30: '30 de boabe' } },
+        sayLast: { label: 'Zici singur „ultima”', note: 'Când mai ai două cărți, zi înainte s-o dai pe prima. Dacă uiți, tragi una. Altfel se zice de la sine.', values: { false: 'nu', true: 'da' } },
         drawUntil: { label: 'Tragi până ai ce da', note: 'Altfel tragi una singură, iar dacă nu se potrivește trece rândul.', values: { false: 'nu', true: 'da' } },
         aceSkips: { label: 'La as, următorul stă o tură', note: 'În doi vine tot rândul tău și acoperi asul.', values: { false: 'nu', true: 'da' } },
         twosDraw: { label: 'Doiarul dă două cărți următorului', note: 'Dacă are și el un doiar, cel de după ia patru.', values: { false: 'nu', true: 'da' } },
@@ -386,6 +387,9 @@ export const ro = {
       table: {
         suit: 'Culoarea',
         last: 'ultima!',
+        sayLast: 'Ultima!',
+        said: (name, mine) => (mine ? 'Ai zis „ultima”' : `${name}: ultima!`),
+        forgot: (name, mine) => (mine ? 'N-ai zis „ultima”: tragi o carte' : `${name} n-a zis „ultima” și trage una`),
         draw: 'Trag una',
         pass: 'Pas',
         play: 'O dai pe cea trasă?',
@@ -411,6 +415,7 @@ export const ro = {
         { title: 'Ce poți da', cards: ['verde-9', 'verde-as', 'duba-9'], text: 'O carte de aceeași culoare cu cea de sus sau una la fel. Peste nouarul de verde merge orice verde sau orice nouar.' },
         { title: 'Șeptarul', cards: ['rosu-7'], text: 'Merge oricând, iar tu alegi ce culoare urmează.' },
         { title: 'Când n-ai ce da', text: 'Tragi o carte. Dacă se potrivește, o poți da pe loc. Când se termină pachetul, se amestecă din nou cărțile jucate.' },
+        { title: 'Ultima!', text: 'Se poate porni la Regulile casei. Când mai ai două cărți, zici „ultima” înainte s-o dai pe una din ele. Dacă uiți, tragi o carte. Uită și ceilalți, câteodată.' },
         { title: 'Asul', cards: ['verde-as'], text: 'Se poate porni la Regulile casei. După un as, următorul stă o tură. În doi vine tot rândul tău, deci acoperi asul cu încă o carte, iar dacă n-ai ce da, tragi.' },
         { title: 'Doiarul', cards: ['duba-2', 'verde-2'], text: 'Se poate porni la Regulile casei. După un doiar, următorul ia două cărți și nu mai dă nimic. Dacă are și el un doiar, îl poate da, iar cel de după ia patru, apoi șase și tot așa.' },
         { title: 'Scorul', text: 'Cine termină primul ia câte un bob pentru fiecare carte rămasă la ceilalți.' },
@@ -593,6 +598,7 @@ export const ro = {
       bidAlone: 'Spune câte puncte crezi că faci. Un punct înseamnă 33 de puncte din cărți. Dacă nu ai cărți mari, zi pas.',
       freeCruce: 'Cât mai sunt cărți în pachet poți da orice. După fiecare mână trageți câte una, iar când se termină trebuie să dai la culoare și să tai cu tromf.',
       owed: 'Ți s-a dat un doiar. Dacă ai și tu unul, îl dai mai departe și următorul ia cu două mai multe. Altfel iei cărțile.',
+      last: 'Mai ai două cărți. Zi „Ultima!” înainte s-o dai pe prima, altfel tragi una.',
       trump: 'Ai câștigat licitația, deci începi tu. Culoarea primei cărți devine tromf și taie orice altă culoare.',
       follow: 'Trebuie să dai aceeași culoare cu prima carte. Dacă nu ai, dai tromf. Dacă nu ai nici tromf, dai ce vrei. Cărțile stinse nu se pot da acum.',
       call: 'Ai pătrarul și treiarul de aceeași culoare. Dacă începi mâna cu unul dintre ele, primiți 20 de puncte, sau 40 la tromf.',

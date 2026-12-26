@@ -119,7 +119,7 @@ Doi până la patru jucători, 32 de cărți, câte 5 în mână.
 - Șeptarul merge oricând și alegi tu culoarea care urmează.
 - Dacă nu poți da, tragi o carte. O poți da imediat dacă se potrivește.
 - Când se termină pachetul, se amestecă toate cărțile jucate, în afară de cea de sus.
-- La ultima carte personajul strigă. Pentru jucător anunțul e automat.
+- La ultima carte personajul strigă. Pentru jucător anunțul e automat, dacă nu e pornită regula casei „Zici singur «ultima»”: atunci se zice înainte de a da penultima carte, iar cine uită trage una. Uită uneori și personajele.
 - Cine termină primul primește câte un punct pentru fiecare carte rămasă la ceilalți. Se joacă până la 15, sau 10 ori 30.
 
 **Regulile casei [de confirmat]:** tragi până poți da (implicit nu). La as, următorul stă o tură (implicit nu); în doi vine tot rândul tău, deci acoperi asul. Doiarul dă două cărți următorului (implicit nu); dacă răspunde cu alt doiar, cel de după ia patru, apoi șase.
