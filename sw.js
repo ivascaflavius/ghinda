@@ -113,6 +113,7 @@ const FILES = [
   'images/muzeu/bucate-patru.webp',
   'images/muzeu/bucate-vasile.webp',
   'images/muzeu/obiecte-aron.webp',
+  'images/muzeu/obiecte-florea.webp',
   'images/muzeu/obiecte-hans.webp',
   'images/muzeu/obiecte-ileana.webp',
   'images/muzeu/obiecte-patru.webp',

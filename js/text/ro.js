@@ -125,6 +125,7 @@ export const ro = {
       aron: 'Kürtőskalács, colacul secuiesc: aluat înfășurat pe un sul de lemn, dat prin zahăr și copt la jar. „Kürtő” înseamnă horn.',
     },
     obiecte: {
+      florea: 'Vioara cu goarnă n-are cutie de lemn. Sunetul trece printr-o membrană și iese prin goarnă, așa că se aude peste toată nunta.',
       vasile: 'Căucul e cana ciobanului, cioplită dintr-o singură bucată de lemn. Se purta agățat la brâu.',
       patru: 'Taragotul are sunet cald, între clarinet și saxofon. În Banat s-a răspândit după Primul Război Mondial, iar Luță Ioviță l-a făcut vestit.',
       ileana: 'Straița e o traistă de lână țesută în carouri. Se poartă pe umăr, la câmp și la târg.',

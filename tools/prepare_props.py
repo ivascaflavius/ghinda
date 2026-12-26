@@ -388,7 +388,9 @@ def museum():
     for sheet, size, back in (('port', (420, 440), False), ('bucate', (460, 330), 9000), ('obiecte', (420, 340), True)):
         for name, one in zip(['florea', 'vasile', 'patru', 'ileana', 'hans', 'aron'], from_grid(sheet, 3, 2, gaps=back)):
             if (sheet, name) == ('obiecte', 'florea'):
-                continue  # a real horn violin has no body; this one waits for a better drawing
+                # The one on the sheet has a body, and a real horn violin has none.
+                one = on_white('vioara-cu-goarna', None)
+                one = one.crop(one.getbbox())
             one.thumbnail(size, Image.LANCZOS)
             save(one, f'muzeu/{sheet}-{name}', 84)
 

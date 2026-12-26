@@ -88,7 +88,7 @@ test('every word of the lexicon is said by somebody, and no form belongs to two'
   for (const { word, means } of [...people, ...cards, ...village]) assert.ok(word && means, word);
   assert.ok(people.length >= MANY);
   for (const id of IDS) {
-    for (const what of ['places', 'scenes', 'speech', 'port', 'bucate']) assert.ok(ro.region[what][id]?.length > 20, `${what} ${id}`);
+    for (const what of ['places', 'scenes', 'speech', 'port', 'bucate', 'obiecte']) assert.ok(ro.region[what][id]?.length > 20, `${what} ${id}`);
   }
 });
 
