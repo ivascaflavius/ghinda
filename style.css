@@ -503,7 +503,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 @keyframes passes { from { left: -24%; } to { left: 104%; } }
 /* Snow, only out of doors. */
 .snowing::after { content: ''; position: absolute; z-index: 0; inset: 0; pointer-events: none; border-radius: inherit; background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(2.5px 2.5px at 80px 70px, #fff, transparent), radial-gradient(1.6px 1.6px at 130px 20px, #fff, transparent), radial-gradient(2px 2px at 50px 110px, #fff, transparent), radial-gradient(1.6px 1.6px at 105px 125px, #fff, transparent); background-size: 150px 150px; animation: snow 9s linear infinite; }
-.play.snowing::after { bottom: auto; height: var(--sky); }
+.play.snowing::after { bottom: auto; height: calc(var(--sky) - var(--sill)); }
 @keyframes snow { to { background-position: 40px 150px; } }
 
 .props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 46px); }
@@ -577,8 +577,9 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .score { display: flex; align-items: baseline; gap: 5px; }
 .score b { font: 400 1.4rem/1 var(--title); margin-right: 4px; }
 .line, .box span { font-size: .8125rem; opacity: .85; white-space: nowrap; }
-.boxes { display: flex; flex: 1; gap: 6px; min-width: 0; }
-.box { min-width: 0; align-items: center; }
+.boxes { display: flex; flex: 1 0 auto; gap: 6px; }
+.slate { min-width: 0; overflow: hidden; }
+.box { flex: none; align-items: center; }
 .box:last-child { margin-left: auto; min-width: 62px; }
 @media (max-width: 359px) { .icon { width: 46px; } .slate, .box { padding: 2px 4px; } .score { gap: 3px; } .score span { font-size: .875rem; } .score b { font-size: 1.2rem; margin-right: 1px; } .box:last-child { min-width: 50px; } }
 .box span, .box b { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -586,7 +587,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .box.known { border-image-source: url('images/wood/stejar-simplu.webp'); background-color: #c08f50; color: var(--ink); text-shadow: none; }
 
 .seat { position: relative; display: flex; flex-direction: column; align-items: center; z-index: 2; }
-.seat.top { grid-area: top; flex-direction: row; justify-self: center; gap: 6px; margin-top: 6px; }
+.seat.top { grid-area: top; flex-direction: row; justify-self: center; gap: 6px; margin-top: 12px; }
 .seat.left { grid-area: left; align-self: center; }
 .seat.right { grid-area: right; align-self: center; }
 .portrait { position: relative; width: var(--face); height: var(--face); border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 3px #5b3b1e, 0 3px 7px rgb(0 0 0 / .5); transition: box-shadow .2s; }
@@ -726,6 +727,9 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 
 .right .portrait .tag.word { right: -4px; transform: none; }
 .left .portrait .tag.word { right: auto; left: -4px; transform: none; }
+/* On the far side of the face, clear of the name and of the bar above. */
+.top .portrait .tag:not(.word) { right: auto; left: -10px; }
+.top .portrait .tag.word { top: -9px; }
 /* On its side a phone has no room above the panel, so what it would cover moves. */
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
   .top .portrait .tag.word { top: 0; right: calc(100% - 14px); transform: none; }
@@ -737,9 +741,10 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .sight { width: 56%; margin: 0 auto; }
 }
 
-/* A place won on the map stands behind the table. */
-.play.placed { --sky: 20dvh; position: relative; background-position: 0 100%; background-size: 100% calc(100% - var(--sky) + 6px); background-repeat: no-repeat; background-color: #3b2716; }
-.play.placed::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--sky); background: var(--place) 50% 70% / cover; box-shadow: 0 4px 0 #2a1a0d, 0 8px 14px rgb(0 0 0 / .55); }
+/* A place won on the map is seen through a window. The table is pushed up to its
+   sill, and who sits across has their back to it. */
+.play.placed { --sill: 26px; --sky: calc(max(6px, env(safe-area-inset-top)) + 68px + var(--face)); position: relative; background-position: 0 100%; background-size: 100% calc(100% - var(--sky) + 6px); background-repeat: no-repeat; background-color: #3b2716; }
+.play.placed::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--sky); background: url('images/grinda.webp') 50% 100% / max(100%, 700px) var(--sill) no-repeat, linear-gradient(rgb(30 16 6 / .45), transparent 22%, transparent 70%, rgb(30 16 6 / .5)) 0 0 / 100% calc(100% - var(--sill)) no-repeat, var(--place) 50% 70% / cover; box-shadow: 0 2px 0 #1d1008, 0 12px 18px rgb(20 10 2 / .6); }
 @media (min-aspect-ratio: 1/1) { .play.placed { --sky: 25dvh; } }
 .banner { position: absolute; z-index: 5; top: 50%; left: 50%; width: max-content; max-width: min(86vw, 520px); padding: 8px 20px; transform: translate(-50%, -50%); background: var(--red); color: var(--cream); font: 400 1.5rem/1.15 var(--heads); text-align: center; border-radius: 6px; box-shadow: 0 0 0 3px var(--cream), 0 6px 16px rgb(0 0 0 / .5); opacity: 0; pointer-events: none; }
 .banner.show { animation: banner 1.9s ease-out; }

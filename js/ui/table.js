@@ -13,11 +13,13 @@ export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'righ
 
 export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast, onEaten, onStolen, onLast }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
+  // On the planks at the top there's room for "Vasile", not for "badea Vasile".
+  const calls = names.map((name) => name.split(' ').at(-1));
   const places = placesFor(people.length);
   const two = people.length === 2;
   const own = kind.solo || people.length === 3; // everybody for themselves
   const packed = kind.pile && (kind.drawing?.(people.length) ?? true);
-  const sides = own ? names : (two ? [T.you, names[1]] : [T.we, T.they]);
+  const sides = own ? names : (two ? [T.you, calls[1]] : [T.we, T.they]);
   const part = (cls, ...children) => h('div', { class: cls }, ...children);
 
   const score = h('p', { class: 'score' });
@@ -77,7 +79,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       score.setAttribute('aria-label', T.table.scoreSpoken(sides[0], view.score[0], sides[1], view.score[1]));
     }
     line.textContent = (showPoints && kind.line(view)) || T.table.upTo(target);
-    boxes.replaceChildren(...kind.boxes(view, names).filter(Boolean).map(({ label, value, suit }) => h('div', { class: `box${suit ? ' known' : ''}` },
+    boxes.replaceChildren(...kind.boxes(view, calls).filter(Boolean).map(({ label, value, suit }) => h('div', { class: `box${suit ? ' known' : ''}` },
       h('span', {}, label), suit ? suitImage(suit, T.suits[suit]) : h('b', {}, value))));
   }
 

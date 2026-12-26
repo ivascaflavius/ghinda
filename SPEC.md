@@ -280,7 +280,7 @@ Douăzeci de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate 
 
 Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni.
 
-- Câștigi trei partide cu fiecare, din orice joc, ca să primești **verso-ul locului** și **masa locului** (peisajul din spatele mesei). Victoria se socotește celui ales înainte de joc.
+- Câștigi trei partide cu fiecare, din orice joc, ca să primești **verso-ul locului** și **masa locului** (peisajul se vede pe fereastra din spatele mesei, cu pervaz de lemn). Victoria se socotește celui ales înainte de joc.
 - Fiecare pornește cu verso-ul locului de unde a spus că este.
 - După toate șase vine **nunta**: un turneu cu câte o partidă scurtă din fiecare dintre cele șapte jocuri, cu toată lumea. Cât de scurtă, spune `short` din `js/kinds/`. Nunta se poate întrerupe și relua.
 - Recorduri: partide câștigate pe joc și nivel, cea mai mare licitație reușită, cele mai multe minciuni crezute.
