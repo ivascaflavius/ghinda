@@ -12,8 +12,8 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 
 ## Ce e în el
 
-- **Cruce**, în patru: tu și un partener contra altor doi, cu licitație, tromf și anunțuri
-- **Șeptic**, în doi sau în patru: șeptarii taie tot, iar tu aduni așii și zecile
+- **Cruce**, în patru: tu și un partener contra altor doi, cu licitație, tromf și anunțuri. Merge și în doi sau în trei
+- **Șeptic**, în doi, în trei sau în patru: șeptarii taie tot, iar tu aduni așii și zecile
 - **Șaizeci și șase**, în doi: cap la cap, cu tromf întors, anunțuri și pachet închis
 - **Șeptic american**: dai la culoare sau la valoare, iar șeptarul schimbă culoarea
 - **Douăzeci și unu**, pe boabe de porumb, cu banca ținută pe rând
@@ -21,6 +21,9 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 - **Popa prostu'**, cartea uitată pe ladă: strângi patru la fel și bați în masă
 - **Șase adversari**: Florea din Crișana, badea Vasile din Ardealul de mijloc, uica Pătru din Banat, Ileana din Maramureș, Hans din Sibiu și Áron din Harghita
 - **Harta**, cu versouri și locuri de câștigat, iar la capăt **nunta**: șapte jocuri scurte, cu toată lumea
+- **Partida zilei**, aceeași pentru toată lumea, cu rezultatul de trimis prietenilor
+- **Răbojul**, cu douăzeci de isprăvi de crestat, și o cameră în care merită să atingi lucrurile
+- **Locuri și oameni**, pe scurt despre Ardeal, Banat, Crișana și Maramureș
 - Trei niveluri și „regulile casei”, pentru că nu se joacă peste tot la fel
 - Calculatorul nu trișează: fiecare adversar știe doar ce ar vedea un om de pe locul lui
 
@@ -46,7 +49,7 @@ npm ci && npx playwright install chromium
 npm run test:browser    # pagina adevărată, la zece mărimi de ecran, și câte o partidă întreagă
 ```
 
-Cărțile din `images/cards` se fac din planșele din `art/` cu `python3 tools/prepare_cards.py`, iar celelalte imagini cu `python3 tools/prepare_pictures.py`.
+Cărțile din `images/cards` se fac din planșele din `art/` cu `python3 tools/prepare_cards.py`, iar celelalte imagini cu `python3 tools/prepare_pictures.py` și apoi `python3 tools/prepare_props.py`.
 
 Fiecare push pe `main` rulează testele și publică pe GitHub Pages. Trebuie ca **Settings > Pages > Source** să fie **GitHub Actions**.
 

@@ -4,21 +4,20 @@
 // decides nothing about the game.
 
 import { T } from '../text.js';
-import { backImage, button, cardBack, cardFace, cardName, corn, h, prop, suitImage } from '../dom.js';
+import { backImage, button, cardBack, cardFace, cardName, corn, h, suitImage } from '../dom.js';
 import { portrait, rareWords } from '../speech.js';
 import { currentBack } from '../progress.js';
-
-// What each of them has brought to eat.
-const SNACKS = { florea: 'slanina', vasile: 'branza', patru: 'rosii', ileana: 'muraturi', hans: 'nuci', aron: 'sare' };
-const EMPTY = 3; // glasses that can be left standing about
+import { createProps } from './props.js';
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast }) {
+export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast, onEaten, onStolen, onLast }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   const places = placesFor(people.length);
   const two = people.length === 2;
-  const sides = kind.solo ? names : (two ? [T.you, names[1]] : [T.we, T.they]);
+  const own = kind.solo || people.length === 3; // everybody for themselves
+  const packed = kind.pile && (kind.drawing?.(people.length) ?? true);
+  const sides = own ? names : (two ? [T.you, names[1]] : [T.we, T.they]);
   const part = (cls, ...children) => h('div', { class: cls }, ...children);
 
   const score = h('p', { class: 'score' });
@@ -33,13 +32,15 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   const pile = part('pile');
   const actions = part('actions');
   const stock = part('stock', pile, actions);
+  // The last trick, to be looked at once more, as anybody may ask to.
+  const last = h('button', { type: 'button', class: 'taken', 'aria-label': T.table.last, title: T.table.last, hidden: true, onclick: () => onLast() }, cardBack(), cardBack());
 
   const seats = people.map((id, seat) => {
     if (!id) return null;
     const face = h('img', { class: 'face', src: portrait(id), alt: '', width: 300, height: 300, draggable: 'false' });
     const backs = part('backs');
     const tag = h('span', { class: 'tag' });
-    const purse = kind.solo && part('purse');
+    const purse = own ? part('purse') : null;
     const bubble = h('button', { type: 'button', class: 'bubble', hidden: true });
     const el = h('section', { class: `seat ${places[seat]}`, 'aria-label': names[seat] },
       part('portrait', face, h('span', { class: 'dealer', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack()), tag),
@@ -60,26 +61,16 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       h('button', { type: 'button', class: 'icon', 'aria-label': T.table.pause, onclick: onPause }, h('img', { src: 'images/icons/clepsidra.webp', alt: '', width: 79, height: 132, draggable: 'false' })),
       part('slate', score, line), boxes),
     seats.map((s) => s?.el),
-    part('middle', trick, deckEl, !two && stock, banner), two && stock,
+    part('middle', trick, deckEl, !two && stock, last, banner), two && stock,
     part('mine-side', panel, strip, status, hand, mine, myPack, leds[0]));
 
-  // What people have beside them. The glasses can be raised,
-  // and each time an empty one is left beside the tray.
-  const onTable = (name, cls) => prop(name, cls, 'table');
-  const tray = onTable('tava');
-  const others = people.filter(Boolean);
-  const props = part(`props${kind.pile ? ' packed' : ''}`, tray, onTable(SNACKS[others[Math.floor(Math.random() * others.length)]], 'snack'), onTable('paine'), onTable('ulcior'), onTable('lampa-sus'));
-  let empty = 0;
-  tray.onclick = () => {
-    if (!onToast()) return;
-    if (empty < EMPTY) { empty++; props.append(onTable('pahar-gol', `gol-${empty}`)); }
-  };
-  el.prepend(props);
+  const props = createProps({ people, packed, onToast, onEaten, onStolen });
+  el.prepend(props.el);
 
   let lifted = null;
 
   function showScore(view, showPoints) {
-    if (kind.solo) {
+    if (own) {
       score.replaceChildren(h('span', {}, T.you), kind.corn ? corn() : '', h('b', {}, kind.purse(view, 0)));
     } else {
       score.replaceChildren(...sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(view.score[i]))]));
@@ -176,7 +167,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       item.style.setProperty('--lap', Math.floor(i / people.length)); // a later round lies a little further
       trick.append(item);
     });
-    const best = plays.length > 1 && kind.best(plays, trump);
+    const best = plays.length > 1 && kind.best(plays, trump, people.length);
     [...trick.children].forEach((c) => c.classList.toggle('best', c.dataset.card === best));
   }
 
@@ -246,6 +237,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, dealing = false } = {}) {
     showScore(view, showPoints);
     if (dealing) boxes.replaceChildren();
+    last.hidden = dealing || !kind.led || !view.tricks?.length || !['play', 'summary'].includes(view.phase);
     showSeats(view);
     showStock(view, busy, dealing);
     showTrick(plays, view.trump, slam);
@@ -362,9 +354,10 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   function destroy() {
     clearTimeout(bannerTimer);
     clearTimeout(thumpTimer);
+    props.destroy();
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, render, collect, cleared, speak, look, pass, deck, ask, thump, countdown, announce, tell, destroy };
+  return { el, names, sides, steal: props.steal, render, collect, cleared, speak, look, pass, deck, ask, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.

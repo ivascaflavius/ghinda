@@ -5,12 +5,12 @@ import { T } from './text.js';
 
 // How often they speak at ordinary moments. Big ones are always said.
 const OFTEN = { tace: 0, molcom: 0.34, slobod: 0.75 };
-const ALWAYS = ['start', 'anunt', 'inchide', 'ultima', 'acuza', 'prins', 'bate', 'noroc', 'runda_buna', 'runda_rea', 'castiga', 'pierde'];
+const ALWAYS = ['start', 'anunt', 'inchide', 'ultima', 'acuza', 'prins', 'bate', 'noroc', 'runda_buna', 'runda_rea', 'castiga', 'pierde', 'gustare', 'pisica'];
 
 // The face that goes with a moment.
 const FACES = {
   licitez: 'siret', anunt: 'siret', taie: 'siret', inchide: 'siret', ia: 'vesel', bravo: 'vesel', runda_buna: 'vesel', castiga: 'vesel',
-  ultima: 'siret', bate: 'vesel', noroc: 'vesel', acuza: 'banuitor', prins: 'ingrijorat',
+  ultima: 'siret', bate: 'vesel', noroc: 'vesel', gustare: 'vesel', pisica: 'ingrijorat', acuza: 'banuitor', prins: 'ingrijorat',
   pierde_mana: 'ingrijorat', runda_rea: 'ingrijorat', pierde: 'ingrijorat', grabeste: 'banuitor',
 };
 export const DRAWN = ['vesel', 'ingrijorat', 'banuitor', 'siret'];

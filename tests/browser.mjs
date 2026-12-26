@@ -31,7 +31,7 @@ const check = (touch) => {
   if (wide > innerWidth) bad.push(`the page is ${wide} wide`);
   for (const el of top.querySelectorAll('button, a, summary, h1, h2, .box, .slate')) {
     const box = el.getBoundingClientRect();
-    if (!box.width || el.closest('.scroll')?.contains(el) || getComputedStyle(el).visibility === 'hidden') continue;
+    if (!box.width || el.closest('[aria-hidden="true"]') || el.closest('.scroll')?.contains(el) || getComputedStyle(el).visibility === 'hidden') continue;
     const name = `"${(el.getAttribute('aria-label') || el.textContent).slice(0, 30)}"`;
     const held = el.classList.contains('held'); // the hand may dip below the edge a little
     if (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || (!held && box.bottom > innerHeight + 1)) bad.push(`${name} is outside`);
@@ -132,7 +132,7 @@ async function playOn(page, until = 'end', look = null) {
 
 // From the chest to a table.
 async function begin(page, name, look = null, options = []) {
-  if (name === 'Popa') await page.locator('.forgotten').click();
+  if (name === 'Popa') await page.locator('.forgotten:not(.ghost)').click();
   else await page.locator('.drawer .plate').getByText(name, { exact: true }).click();
   // The one that's chosen already has a tick before its name.
   for (const option of options) { const el = page.locator('.setup .choice').filter({ hasText: new RegExp(`^${option}$`) }).first(); if (await el.getAttribute('aria-pressed') === 'false') await el.click(); }
@@ -144,12 +144,14 @@ for (const [width, height, touch] of SIZES) {
   try {
     const { page, context, look } = await open(width, height, touch, { chatter: 'slobod' });
     await look('cover');
-    for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); await press(page, 'Închide'); }
+    for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); if (name === 'Setări') for (const part of ['Înfățișarea', 'Sunetul', 'Jocul']) { await press(page, part); await look(part); } await press(page, 'Închide'); }
+    await press(page, 'Partida zilei'); await look('daily'); await press(page, 'Închide');
+    await press(page, 'Despre'); await press(page, 'Locuri și oameni'); await look('region'); await press(page, 'Închide'); await press(page, 'Închide');
     await press(page, 'No, dă!');
     await look('origin');
     await page.locator('.spot').nth(4).click();
     await look('chest');
-    for (const [name, options] of [['Cruce', []], ['Șeptic', ['patru, pe echipe']], ['Șeptic', ['doi']], ['Șaizeci și șase', []], ['Șeptic american', ['patru']], ['Șeptic american', ['trei']], ['Douăzeci și unu', ['patru']], ['Minți!', ['patru']], ['Popa', []]]) {
+    for (const [name, options] of [['Cruce', ['patru, pe echipe']], ['Cruce', ['doi']], ['Cruce', ['trei']], ['Șeptic', ['patru, pe echipe']], ['Șeptic', ['trei']], ['Șeptic', ['doi']], ['Șaizeci și șase', []], ['Șeptic american', ['patru']], ['Șeptic american', ['trei']], ['Douăzeci și unu', ['patru']], ['Minți!', ['patru']], ['Popa', []]]) {
       const label = `${name}${options[0] ?? ''}`.slice(0, 10);
       await begin(page, name, look, options);
       await playOn(page, 'round', (what) => look(`${label}-${what}`));
@@ -157,7 +159,7 @@ for (const [width, height, touch] of SIZES) {
       await press(page, 'La ladă');
     }
     await look('chest-going');
-    await press(page, 'Recorduri'); await look('records'); await press(page, 'Închide');
+    await press(page, 'Recorduri'); await look('records'); await page.locator('.sheet').getByText('Răbojul').click(); await look('tally'); await press(page, 'Închide'); await press(page, 'Închide');
     await press(page, 'Harta');
     await look('map');
     await page.locator('.spot').nth(2).click();
@@ -235,6 +237,48 @@ try {
   await press(page, 'La hartă');
   await context.close();
 } catch (err) { problems.push(`the wedding: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+
+// The game of the day, begun from a link, finished and sent. Then again from the drawer.
+try {
+  const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });
+  await page.goto(`${ADDRESS}?zi=2026-12-20`);
+  if (!await page.getByRole('dialog', { name: 'Partida din 20 decembrie' }).count()) problems.push('a link does not open its day');
+  if (page.url().includes('zi=')) problems.push('the day stays in the address');
+  await press(page, 'Închide');
+  await press(page, 'Partida zilei');
+  await page.locator('.sheet .foot .red').click();
+  await playOn(page, 'end');
+  await look('daily-end');
+  await press(page, 'La ladă');
+  await page.goBack();
+  await press(page, 'Partida zilei: jucată');
+  await look('daily-done');
+  if (!await page.getByRole('button', { name: 'Trimite' }).count()) problems.push('nothing to send');
+  await press(page, 'Închide');
+  // Whatever can be touched in the room, and the last trick at the table.
+  await press(page, 'No, dă!');
+  const poke = (what, times = 1) => page.evaluate(([sel, n]) => { for (let i = 0; i < n; i++) document.querySelector(sel).click(); }, [what, times]);
+  for (let i = 0; i < 6; i++) { await poke('.stands.sticla'); await poke('.stands.pahar'); }
+  await poke('.stands.pisica', 5);
+  for (const i of [1, 0, 1, 1, 0]) await page.evaluate((n) => document.querySelectorAll('.dish')[n].click(), i);
+  await poke('.lamp');
+  await look('room-dark');
+  await poke('.lamp');
+  const cut = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ghinda.raboj.v1')).done));
+  for (const id of ['sticla', 'pisica', 'blide', 'lampa', 'zi']) if (!cut.includes(id)) problems.push(`no notch for ${id}`);
+  await begin(page, 'Cruce', null, ['patru, pe echipe']);
+  await playOn(page, 'card');
+  while (!await page.locator('.taken:visible').count()) {
+    await page.locator('.held.can').first().click({ position: { x: 14, y: 40 }, force: true });
+    await page.clock.runFor(60);
+    if (await wait(page) !== 'card') break;
+  }
+  for (let i = 0; i < 6; i++) await poke('.props .snack');
+  await page.locator('.taken').click();
+  await look('last-trick');
+  await press(page, 'Închide');
+  await context.close();
+} catch (err) { problems.push(`the game of the day: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 
 await browser.close();
 server.close();

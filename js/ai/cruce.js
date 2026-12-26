@@ -1,5 +1,5 @@
 // ai/cruce.js
-// How the others play Cruce. From what one player can see, deal the hidden
+// How the others play Cruce in four; cruce-singur.js is for two or three. From what one player can see, deal the hidden
 // cards many times over at random, play each deal to its end with simple
 // habits, and take the choice that does best on average.
 //
@@ -7,6 +7,7 @@
 
 import { DECK_24, SUITS, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
 import { LEVEL, playable } from '../games/cruce.js';
+import { chooseAlone } from './cruce-singur.js';
 
 // Inside, cards are numbers: suit * 6 + strength, 5 being the ace.
 const CODE = Object.fromEntries(DECK_24.map((card) => [card, SUITS.indexOf(suitOf(card)) * 6 + strengthOf(card) - 3]));
@@ -227,6 +228,7 @@ export function chooseBid(view, profile, random) {
 }
 
 export function chooseMove(view, profile, random) {
+  if (view.counts.length !== 4) return chooseAlone(view, profile, random);
   if (view.phase === 'bid') return { type: 'bid', value: chooseBid(view, profile, random) };
   return { type: 'card', card: chooseCard(view, profile, random) };
 }

@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { APP_VERSION } from '../js/version.js';
 import { DECK_32 } from '../js/deck.js';
 import { DRAWN } from '../js/speech.js';
+import { NOTCHES } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -28,10 +29,10 @@ test('the offline copy holds every file', () => {
 });
 
 test('every picture the game asks for exists and works offline', () => {
-  const people = IDS.flatMap((id) => [`images/people/${id}-normal.webp`, `images/places/${id}-mic.webp`, `images/places/${id}-mare.webp`, `images/cards/verso-${id}.webp`]);
+  const people = IDS.flatMap((id) => [`images/people/${id}-normal.webp`, `images/places/${id}-mic.webp`, `images/places/${id}-mare.webp`, `images/cards/verso-${id}.webp`, `images/obiceiuri/${id}.webp`]);
   const faces = IDS.flatMap((id) => DRAWN.map((face) => `images/people/${id}-${face}.webp`));
   const css = [...read('style.css').matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
-  for (const f of [...people, ...faces, ...css, 'images/cards/popa.webp', ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
+  for (const f of [...people, ...faces, ...css, 'images/cards/popa.webp', ...NOTCHES.map((id) => `images/raboj/${id}.webp`), ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
     assert.ok(exists(f), f);
     assert.ok(listed.includes(f), `${f} is missing from sw.js`);
   }
@@ -58,7 +59,7 @@ test('browsers are told not to darken the light look themselves', () => {
 
 test('every class the pages use has its styles', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-  const code = ['main.js', 'dom.js', 'ui/table.js', 'ui/region.js'].map((f) => readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8')).join('\n');
+  const code = ['main.js', 'dom.js', 'ui/table.js', 'ui/region.js', 'ui/room.js', 'ui/props.js'].map((f) => readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8')).join('\n');
   const used = [...code.matchAll(/(?:part\(|class: )['`]([a-z -]+)/g)].flatMap((m) => m[1].trim().split(' '));
   const plain = ['foot']; // only to be found by
   assert.ok(used.length > 50);

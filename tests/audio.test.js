@@ -12,7 +12,7 @@ test('every sound has its file, and no file is left over', () => {
   assert.ok(files.reduce((sum, f) => sum + statSync(`sounds/${f}.mp3`).size, 0) < 3e6);
 });
 test('whatever the game asks for exists', () => {
-  const code = ['js/play.js', 'js/main.js', ...readdirSync('js/kinds').map((f) => `js/kinds/${f}`)].map((f) => readFileSync(f, 'utf8')).join('\n');
+  const code = ['js/play.js', 'js/main.js', 'js/ui/room.js', 'js/ui/props.js', ...readdirSync('js/kinds').map((f) => `js/kinds/${f}`)].map((f) => readFileSync(f, 'utf8')).join('\n');
 
   for (const line of code.split('\n').filter((l) => /playSound\(|sound: /.test(l))) {
     for (const [, name] of line.matchAll(/(?:playSound\(|sound: )'([a-z]+)'/g)) assert.ok(EFFECTS[name], name);

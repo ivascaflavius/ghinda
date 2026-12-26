@@ -40,11 +40,23 @@ export function noteResult(won) {
   noteBest('streak', now);
 }
 
+// How it went the last time with somebody who played against you: { day, won,
+// row }, row counting the same result in a row.
+export const lastWith = (id) => load('meet.v1')?.[id] ?? null;
+export function noteMeeting(id, won, day) {
+  const before = lastWith(id);
+  save('meet.v1', { ...load('meet.v1'), [id]: { day, won, row: before?.won === won ? before.row + 1 : 1 } });
+}
+
+// The game of the day: { last, streak, result: { day, won, text } }
+export const getDays = () => load('daily.v1');
+export const setDays = (value) => save('daily.v1', value);
+
 // The wedding: which game is on, and how many were won.
 export const getWedding = () => load('wedding.v1');
 export const setWedding = (value) => save('wedding.v1', value);
 
-const NAMES = ['settings.v1', 'records.v1', 'wins.v1', 'best.v1', 'wedding.v1'];
+const NAMES = ['settings.v1', 'records.v1', 'wins.v1', 'best.v1', 'wedding.v1', 'meet.v1', 'daily.v1', 'raboj.v1', 'palinca.v1'];
 export const packUp = () => JSON.stringify({ app: 'ghinda', version: 1, data: Object.fromEntries(NAMES.map((name) => [name, load(name)])) });
 // Null if it isn't a file of ours.
 export function unpack(text) {

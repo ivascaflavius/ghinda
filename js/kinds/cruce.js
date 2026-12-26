@@ -13,16 +13,16 @@ export default {
   Rules,
   chooseMove,
   deck: DECK_24,
-  packets: [3, 3], // how many cards at a time
-  main: ['target'],
+  packets: ({ options }) => (options.players === 3 ? [4, 4] : [3, 3]), // how many cards at a time
+  main: ['players', 'target'],
   house: ['bidAfter', 'maxBid', 'mustBeat', 'callOn', 'leadByTwo'],
-  short: { target: 5 }, // at the wedding
-  seats: () => 4,
+  short: { players: 4, target: 5 }, // at the wedding
+  seats: ({ players = 4 }) => players,
   sort: sortCards,
   fat: (card) => pointsOf(card) >= 10,
   big: (cards) => cards.reduce((sum, card) => sum + pointsOf(card), 0) >= 10,
   best: (plays, trump) => Rules.winning(plays, trump).card,
-  cards: (v) => (v.phase === 'play' ? Rules.playable(v.hand, v.trick, v.trump, v.options.mustBeat) : []),
+  cards: (v) => (v.phase === 'play' ? Rules.playable(v.hand, v.trick, v.trump, v.options.mustBeat, Rules.strict(v)) : []),
   pair: (v, card) => !!Rules.callFor(v.hand, card, v),
   // How hard a card comes down: 0 laid, 1 slammed, 2 with the fist.
   slam(before, { card }) {
@@ -30,6 +30,10 @@ export default {
     return before.trick.some((p) => pointsOf(p.card) >= 10) ? 2 : 1;
   },
 
+  purse: (v, seat) => String(v.score[seat]),
+  // Only two have a pack to draw from.
+  drawing: (players) => players === 2,
+  pile: (v) => (v.options.players === 2 ? { count: v.left } : null),
   boxes: (v, names) => [
     v.bidder !== null && { label: names[v.bidder], value: W.said(v.bid, v.bidder === 0) },
     { label: T.table.trump, suit: v.trump, value: W.noTrump },
@@ -41,13 +45,14 @@ export default {
     if (v.phase !== 'bid') return null;
     const buttons = [{ label: W.pass, move: { type: 'bid', value: 0 }, kind: 'pass' }];
     for (let value = 1; value <= v.options.maxBid; value++) buttons.push({ label: String(value), move: { type: 'bid', value }, disabled: value <= v.bid });
-    return { title: W.yourBid, buttons };
+    return { title: v.counts.length === 4 ? W.yourBid : W.myBidding, buttons };
   },
   led: (card) => ({ suit: suitOf(card) }),
   status(v, names) {
     if (v.phase === 'bid') return '';
     if (!v.trump) return W.yourTrump;
     if (!v.trick.length) return T.table.yourLead;
+    if (!Rules.strict(v)) return T.table.anything;
     const asked = suitOf(v.trick[0].card);
     if (v.hand.some((card) => suitOf(card) === asked)) return T.table.asks(names[v.trick[0].seat], asked);
     return v.hand.some((card) => suitOf(card) === v.trump) ? T.table.voidCut(asked) : T.table.voidAny(asked);
@@ -59,11 +64,12 @@ export default {
     return suitOf(card) === v.trump ? T.table.beat : T.table.cut;
   },
   hint(v) {
-    if (v.phase === 'bid') return 'bid';
+    if (v.phase === 'bid') return v.counts.length === 4 ? 'bid' : 'bidAlone';
     if (!v.trump) return 'trump';
+    if (v.trick.length && !Rules.strict(v)) return 'freeCruce';
     if (v.trick.length && Rules.playable(v.hand, v.trick, v.trump).length < v.hand.length) return 'follow';
     if (!v.trick.length && v.hand.some((card) => Rules.callFor(v.hand, card, v))) return 'call';
-    return v.trick.length > 1 && Rules.winning(v.trick, v.trump).seat === 2 ? 'partner' : null;
+    return v.counts.length === 4 && v.trick.length > 1 && Rules.winning(v.trick, v.trump).seat === 2 ? 'partner' : null;
   },
   // What a move that isn't a card sets off.
   react(before, after, seat, move, names) {
@@ -73,9 +79,10 @@ export default {
 
   summary(state, names) {
     const { points, change, team, bid, kept } = state.summary;
-    const calls = [0, 1].map((t) => state.calls.filter((c) => c.seat % 2 === t).reduce((sum, c) => sum + c.points, 0));
+    const players = state.hands.length;
+    const calls = points.map((_, t) => state.calls.filter((c) => Rules.teamOf(c.seat, players) === t).reduce((sum, c) => sum + c.points, 0));
     return {
-      title: W.title(kept, team === 0),
+      title: (players === 4 ? W.title : W.titleAlone)(kept, team === 0),
       intro: state.bidder === 0 ? W.myBid(bid) : W.bid(names[state.bidder], bid),
       rows: [
         [T.round.cards, points.map((p, i) => p - calls[i])],
@@ -88,7 +95,8 @@ export default {
   },
   // Who has something to say about it, and whether they're glad.
   mood: (state) => {
-    const seat = state.bidder || 2;
-    return { seat, glad: (seat % 2 === state.summary.team) === state.summary.kept };
+    const players = state.hands.length;
+    const seat = state.bidder || (players === 4 ? 2 : 1);
+    return { seat, glad: (Rules.teamOf(seat, players) === state.summary.team) === state.summary.kept };
   },
 };

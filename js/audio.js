@@ -13,7 +13,7 @@ const REPEAT = 0.05; // the same effect again sooner than this only adds loudnes
 // twice in a row.
 export const EFFECTS = {
   card: 4, slam: 3, pound: 3, draw: 4, collect: 2, shuffle: 2, cut: 2, knuckles: 3, corn: 3,
-  chalk: 2, drawer: 2, door: 2, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
+  chalk: 2, drawer: 2, door: 2, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, musca: 2, toarna: 1, sorbi: 2, blid: 1, ou: 2, fitil: 1, colinda: 1, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
 // Each brings the music of their own place; the wedding has its polka.
@@ -85,13 +85,14 @@ const takes = (name) => Array.from({ length: EFFECTS[name] }, (_, i) => `${name}
 let played = 0; // how many effects so far
 
 // wait: seconds until it's heard, such as while a card is still in the air.
-export async function playSound(name, wait = 0) {
+// rate: how fast it's played, for one that makes several notes.
+export async function playSound(name, wait = 0, rate = 0) {
   const { muted, sound } = getSettings();
   if (!touched || muted || !sound || document.hidden || !start()) return;
   played++;
   const at = ctx.currentTime + wait;
   const before = last[name];
-  if (before && at - before.at < REPEAT) return;
+  if (before && at - before.at < REPEAT && !rate) return;
   const others = takes(name).filter((take, i, all) => all.length === 1 || take !== before?.take);
   const take = others[Math.floor(Math.random() * others.length)];
   last[name] = { at, take };
@@ -103,7 +104,8 @@ export async function playSound(name, wait = 0) {
   effects.gain.value = sound / 100;
   const source = ctx.createBufferSource();
   source.buffer = buffer;
-  if (!PITCHED.includes(name)) source.playbackRate.value = 0.95 + Math.random() * 0.1;
+  if (rate) source.playbackRate.value = rate;
+  else if (!PITCHED.includes(name)) source.playbackRate.value = 0.95 + Math.random() * 0.1;
   source.connect(effects);
   source.start(Math.max(at, ctx.currentTime));
 }

@@ -89,9 +89,9 @@ button { font: inherit; color: inherit; }
 .came > .furniture { animation: stand .5s .12s ease-out backwards; }
 .came > .places-to-go { animation: come .4s .4s ease-out backwards; }
 @keyframes stand { from { opacity: 0; transform: translateY(12px); } }
-.came .drawer { animation: shut .32s ease-out backwards; }
-.came .drawer:nth-child(1) { animation-delay: .3s; } .came .drawer:nth-child(2) { animation-delay: .36s; } .came .drawer:nth-child(3) { animation-delay: .42s; }
-.came .drawer:nth-child(4) { animation-delay: .48s; } .came .drawer:nth-child(5) { animation-delay: .54s; } .came .drawer:nth-child(6) { animation-delay: .6s; }
+.came .slot { animation: shut .32s ease-out backwards; }
+.came .slot:nth-child(1) { animation-delay: .3s; } .came .slot:nth-child(2) { animation-delay: .36s; } .came .slot:nth-child(3) { animation-delay: .42s; }
+.came .slot:nth-child(4) { animation-delay: .48s; } .came .slot:nth-child(5) { animation-delay: .54s; } .came .slot:nth-child(6) { animation-delay: .6s; }
 @keyframes shut { from { transform: translateY(7px) scale(1.035); filter: brightness(.7); } }
 .came > .paper, .came > .frame { animation: rise .3s ease-out; }
 
@@ -132,6 +132,12 @@ button { font: inherit; color: inherit; }
 .person { min-width: 0; padding: 6px 4px; border: 2px solid #a98a5a; border-radius: 4px; background: linear-gradient(#fbf3da, #ecdcb2); cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .person img { width: min(100%, 104px); height: auto; aspect-ratio: 1; }
 .person small { color: var(--soft); font-weight: 400; }
+.about-it, .how-hard { display: flex; flex-direction: column; gap: 14px; }
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) {
+  .setup > .paper { max-width: 1020px; }
+  .setup .scroll { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px 34px; align-items: start; }
+  .setup .how-hard { border-left: 1px solid var(--line); padding-left: 30px; }
+}
 details { border-top: 1px solid var(--line); }
 summary { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -171,7 +177,6 @@ details .choices { margin-bottom: 12px; }
 .plate.long { font-size: 9.4cqw; }
 /* Said, not shown: a drawer that's been left open tells it well enough. */
 .drawer small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.drawer.going { z-index: 1; }
 .inside { position: absolute; inset: 0 0 auto; height: 24cqw; overflow: hidden; background: linear-gradient(#0d0905, #2c1b0e 55%, #1a1008); box-shadow: inset 0 5cqw 5cqw -2cqw #000, inset 3cqw 0 3cqw -2cqw #000, inset -3cqw 0 3cqw -2cqw #000; }
 .inside .back { position: absolute; left: 25%; top: 3.4cqw; width: 19cqw; height: auto; margin: 0; border-radius: 1cqw; transform: rotate(-7deg); box-shadow: 0 0 0 .5px var(--ink), 0 1cqw 2cqw #000; }
 .inside .back:nth-child(2) { left: 41%; top: 2.2cqw; transform: rotate(3deg); }
@@ -301,23 +306,156 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .chalk th, .chalk td { background: var(--walnut); color: var(--chalk); font-size: 1.35rem; border: 0; }
 
 /* On the lid: well in from its back edge, each with its shadow under it. */
-.furniture > .stands { position: absolute; bottom: calc(100% - var(--dw) * .1); }
+.furniture > .stands { position: absolute; bottom: calc(100% - var(--dw) * .1); cursor: pointer; }
 .stands .prop { position: relative; display: block; height: 100%; filter: none; }
 .stands::before { content: ''; position: absolute; left: 0; right: -14%; bottom: -5px; height: 15px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .85), rgb(0 0 0 / .5) 55%, transparent); }
+/* Small things, with room around them for a finger. */
+.stands::after { content: ''; position: absolute; inset: -8px -7px; }
 .furniture > .pisica { left: 3%; height: min(calc(var(--dw) * .28), 84px); }
-.pisica .prop { pointer-events: auto; cursor: pointer; transform-origin: 40% 100%; }
+.pisica .prop { transform-origin: 40% 100%; }
+.furniture > .offended { left: 8%; height: min(calc(var(--dw) * .42), 118px); bottom: calc(100% - var(--dw) * .17); }
+.offended::before { display: none; }
 .stirs { animation: breathe .85s ease-in-out 3; }
 @keyframes breathe { 50% { transform: scale(1.02, 1.045); } }
-.furniture > .sticla, .furniture > .cana { display: none; }
+.furniture > .sticla { left: 29%; height: min(calc(var(--dw) * .38), 76px); }
+.furniture > .pahar { left: calc(29% + min(var(--dw) * .24, 46px)); height: min(calc(var(--dw) * .16), 32px); bottom: calc(100% - var(--dw) * .12); }
+.furniture > .cana { display: none; }
+/* What's in them: the full one lies over the empty one, cut off at the top. */
+.stands .level { position: absolute; left: 0; top: 0; }
+.sticla .level { clip-path: inset(var(--gone) 0 0 0); transition: clip-path .7s .15s ease-out; }
+.pahar .level { opacity: 0; transition: opacity .35s .35s; }
+.full .level { opacity: 1; }
+.nudged { animation: wobble .4s ease-out; transform-origin: 50% 100%; }
+@keyframes wobble { 25% { rotate: 6deg; } 55% { rotate: -4deg; } 80% { rotate: 2deg; } }
+.drunk { animation: raised .9s ease-in-out; transform-origin: 50% 100%; }
+@keyframes raised { 30%, 60% { translate: 0 -34px; rotate: -38deg; } }
+.ghost { pointer-events: none; opacity: .55; animation: sway 1.6s ease-in-out 2; }
+@keyframes sway { 0%, 100% { translate: 0; } 25% { translate: 17px -5px; rotate: 3deg; } 75% { translate: -15px 3px; rotate: -3deg; } }
 @media (min-width: 640px) {
-  .furniture > .sticla, .furniture > .cana { display: block; }
-  .furniture > .sticla { left: 21%; height: 76px; }
-  .furniture > .cana { left: calc(21% + 46px); height: 48px; bottom: calc(100% - var(--dw) * .125); }
+  .furniture > .sticla { left: 21%; }
+  .furniture > .pahar { left: calc(21% + 40px); }
+  .furniture > .cana { display: block; left: calc(21% + 80px); height: 48px; bottom: calc(100% - var(--dw) * .125); }
 }
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .furniture > .stands { display: none; } }
+.crawls { height: 24px; left: 0; bottom: calc(100% - var(--dw) * .19); animation: crawl 17s linear forwards; }
+@keyframes crawl { from { left: 0; } to { left: calc(100% - 42px); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .furniture > .stands, .furniture > .crawls { display: none; } }
+
+/* The room itself, laid exactly over its picture. */
+.room { position: fixed; inset: 0; overflow: hidden; }
+.screen.chest > :not(.room, .home, .whisper) { position: relative; z-index: 1; }
+.hung { position: absolute; left: 50%; bottom: 0; height: max(104dvh, 216vw); aspect-ratio: 1000 / 1965; transform: translateX(-50%); }
+.dish, .lamp { position: absolute; cursor: pointer; border-radius: 50%; }
+.dish { left: var(--tall); top: 15.9%; width: 13.4%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.dish.far { display: none; }
+.rung { animation: ring .7s ease-out; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgb(255 240 200 / .8), inset 0 0 14px 6px rgb(255 240 200 / .75); } 100% { box-shadow: 0 0 0 16px rgb(255 240 200 / 0), inset 0 0 14px 6px rgb(255 240 200 / 0); } }
+.lamp { left: 6%; top: 26.5%; width: 17%; height: 17%; border-radius: 12px; }
+.hangs { display: none; pointer-events: auto; cursor: pointer; left: 45%; top: 21%; height: 11%; transform-origin: 50% 0; }
+.swings { animation: swing 1.8s ease-out; }
+@keyframes swing { 15% { rotate: 9deg; } 35% { rotate: -7deg; } 55% { rotate: 5deg; } 75% { rotate: -2deg; } }
+.room > .carried { height: min(150px, 24dvh); top: 58px; animation: carried 9s linear both; }
+@keyframes carried { 0% { left: -20%; rotate: -4deg; } 20% { rotate: 4deg; } 40% { rotate: -4deg; } 60% { rotate: 4deg; } 80% { rotate: -4deg; } 100% { left: 112%; rotate: 4deg; } }
+@media (min-width: 640px) { .hangs { display: block; } }
+@media (min-aspect-ratio: 1/1) {
+  .hung { height: max(104dvh, 54vw); aspect-ratio: 1900 / 988; }
+  .dish, .dish.far { display: block; left: var(--wide); top: 21%; width: 6.9%; }
+  .lamp { left: 4%; top: 29%; width: 8.5%; height: 25%; }
+  .hangs { left: 91%; top: 30%; height: 22%; }
+  .room > .carried { height: 44dvh; top: 9dvh; }
+}
+/* With the lamp out, all that shows is the cat. */
+.room::after { content: ''; position: absolute; inset: 0; background: rgb(4 6 16 / .86); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.dark .room::after { opacity: 1; }
+.chest > h2, .drawers, .lid, .feet, .places-to-go, .home, .forgotten, .stands .prop { transition: filter .5s; }
+.dark > h2, .dark > .home, .dark > .places-to-go, .dark .drawers, .dark .lid, .dark .feet, .dark .forgotten, .dark .stands .prop { filter: brightness(.34) saturate(.6); }
+.dark .pisica .prop { filter: brightness(.16); }
+.eyes { display: none; }
+.dark .eyes { display: block; position: absolute; left: 65%; top: 57%; width: 19%; height: 13%; background: radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 0 0 / 38% 100% no-repeat, radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 100% 60% / 38% 100% no-repeat; filter: drop-shadow(0 0 5px #ffd84a); animation: blink 4s infinite; }
+.dark .offended .eyes { display: none; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+
+/* Somebody puts in a word, up on the beam, where there's nothing to touch. */
+.whisper { position: absolute; z-index: 4; left: 58px; right: 6px; margin: 0 auto; top: max(3px, env(safe-area-inset-top)); width: fit-content; max-width: 400px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 5px; border: 2px solid var(--ink); border-radius: 30px; background: var(--cream); color: var(--ink); text-align: left; line-height: 1.2; cursor: pointer; animation: pop .2s ease-out; box-shadow: 0 3px 10px rgb(0 0 0 / .5); }
+.whisper img { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); flex: none; }
+.whisper b { display: block; font-size: .875rem; color: var(--red); }
+#app:has(> .chest) ~ #notch { top: max(60px, calc(env(safe-area-inset-top) + 56px)); }
+
+/* A new notch on the tally stick. */
+#notch { position: fixed; z-index: 60; left: 50%; top: max(8px, env(safe-area-inset-top)); width: max-content; max-width: min(94vw, 420px); display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 10px; border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; color: var(--ink); line-height: 1.2; pointer-events: none; visibility: hidden; transform: translate(-50%, -140%); filter: drop-shadow(0 4px 6px rgb(20 10 4 / .6)); }
+#notch.show { animation: notch 4.6s ease-out; }
+#notch img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+#notch b { display: block; }
+@keyframes notch { 0% { visibility: visible; transform: translate(-50%, -140%); } 8%, 90% { visibility: visible; transform: translate(-50%, 0); } 100% { visibility: hidden; transform: translate(-50%, -140%); } }
+.notches { list-style: none; display: grid; gap: 4px 18px; text-align: left; }
+.notches li { display: flex; align-items: center; gap: 12px; min-height: 52px; color: var(--soft); border-bottom: 1px solid var(--line); }
+.notches img { width: 46px; height: 46px; object-fit: contain; flex: none; filter: brightness(0); opacity: .16; }
+.notches .cut { color: var(--ink); font-weight: 700; }
+.notches .cut img { filter: none; opacity: 1; }
+
+/* The game of the day */
+.today { display: flex; align-items: center; justify-content: center; gap: min(18px, 3vw); }
+@media (max-width: 359px) { .today .what { font-size: 1.2rem; } .today .calendar { width: 88px; } .today .calendar b { font-size: 2.4rem; } }
+.calendar { position: relative; width: 104px; flex: none; transform: rotate(-3deg); }
+.calendar img { width: 100%; height: auto; filter: drop-shadow(0 4px 5px rgb(20 10 4 / .4)); }
+.calendar b { position: absolute; left: 0; right: 4%; top: 46%; font: 400 2.9rem/1 var(--title); color: var(--red); }
+.calendar small { position: absolute; left: 0; right: 4%; top: 78%; font-size: .8125rem; font-weight: 700; }
+.what { font: 400 1.5rem/1.1 var(--heads); }
+.faces { display: flex; justify-content: center; margin-top: 8px; }
+.today > :last-child { min-width: 0; }
+.faces img { width: min(62px, 15vw); height: min(62px, 15vw); border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e; }
+.faces img + img { margin-left: -8px; }
+.sent { color: var(--green); font-weight: 700; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+
+/* Places and people */
+.telling { text-align: left; }
+.telling { display: flow-root; }
+.telling > img { width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+@media (min-width: 420px) { .telling > img { float: right; width: 46%; margin: 0 -4px 4px 14px; } .telling:nth-of-type(even) > img { float: left; margin: 0 14px 4px -4px; } }
+.telling h3 { font-size: 1.3rem; margin: 10px 0 4px; color: var(--red); }
+
+/* The last trick, once more */
+.lately { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; }
+.lately figure { margin: 0; width: min(92px, calc((100% - 24px) / 4)); }
+.lately figcaption { margin-top: 5px; font-size: .9375rem; font-weight: 700; line-height: 1.1; }
+.lately .best .card { box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgb(0 0 0 / .5); }
+.costly { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.costly .samples { width: 100%; justify-content: center; }
+.costly .samples .card { max-width: 54px; }
+.taken { position: absolute; z-index: 3; left: 50%; bottom: 0; width: 46px; height: 46px; margin-left: -23px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.taken .back { position: absolute; left: 12px; top: 6px; width: 21px; height: 34px; margin: 0; transform: rotate(74deg); box-shadow: 0 0 0 1px var(--cream), 0 0 0 1.8px var(--ink), 0 2px 4px rgb(0 0 0 / .6); }
+.taken .back + .back { margin: 0; transform: rotate(98deg) translate(1px, -2px); }
+/* A question for the player comes first. */
+.table:has(.panel:not([hidden])) .taken { visibility: hidden; }
+.taken:active { transform: scale(.93); }
+.of-septic.two .taken { left: auto; right: 4px; margin: 0; }
+@media (min-aspect-ratio: 1/1) { .taken { left: auto; right: 4%; bottom: 4px; margin: 0; } }
+
+/* Straight to the table, from the corner of a drawer. */
+.slot { position: relative; }
+.slot > .drawer { width: 100%; display: block; }
+.slot.going { z-index: 1; }
+.again { position: absolute; z-index: 2; right: 0; top: 0; width: 46px; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; }
+.again span { position: absolute; right: 5px; top: 5px; width: 31px; height: 31px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--cream), 0 2px 4px rgb(0 0 0 / .7); }
+.again span::after { content: ''; position: absolute; left: 12px; top: 8.5px; border: solid transparent; border-width: 7px 0 7px 11px; border-left-color: var(--cream); }
+.again:active span { transform: scale(.9); }
+hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
+
+/* The bear, crossing in front of the gate. */
+.wild { overflow: hidden; border-radius: 10px; }
+.sight .bear { position: absolute; bottom: 1%; left: 100%; width: 21%; height: auto; border-radius: 0; animation: passes 15s 1s linear both; }
+@keyframes passes { from { left: -24%; } to { left: 104%; } }
+/* Snow, only out of doors. */
+.snowing::after { content: ''; position: absolute; z-index: 0; inset: 0; pointer-events: none; border-radius: inherit; background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(2.5px 2.5px at 80px 70px, #fff, transparent), radial-gradient(1.6px 1.6px at 130px 20px, #fff, transparent), radial-gradient(2px 2px at 50px 110px, #fff, transparent), radial-gradient(1.6px 1.6px at 105px 125px, #fff, transparent); background-size: 150px 150px; animation: snow 9s linear infinite; }
+.play.snowing::after { bottom: auto; height: var(--sky); }
+@keyframes snow { to { background-position: 40px 150px; } }
 
 .props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 46px); }
-.props .prop { pointer-events: auto; cursor: pointer; }
+.props .prop { pointer-events: auto; cursor: pointer; transition: filter .5s; }
+.props::before { content: ''; position: fixed; inset: 0; opacity: 0; transition: opacity .5s; background: rgb(8 7 18 / .5); }
+.props.dim::before { opacity: 1; }
+.props.dim .lampa-sus { animation: none; filter: brightness(.45) saturate(.6); }
+.props .laba { height: 10dvh; top: 0; left: calc(var(--reach) - 27dvh); translate: 0 -50%; pointer-events: none; animation: snatch 2s ease-in-out both; }
+@keyframes snatch { 0% { transform: translateX(-34dvh); } 34%, 46% { transform: translateX(0); } 40% { transform: translateX(-1.5dvh); } 52% { transform: translateX(1dvh); } 100% { transform: translateX(-36dvh); } }
 .props .tava { height: 17.5dvh; right: -5vw; bottom: calc(var(--up) - 3.5dvh); }
 .props .snack { height: 16.5dvh; left: -4vw; bottom: calc(var(--up) - 2dvh); }
 .props .paine, .props .ulcior, .props .lampa-sus, .props.packed .snack { display: none; }
@@ -335,6 +473,10 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
   .props .gol-2 { right: calc(4vw + var(--g)); bottom: 32dvh; }
   .props .gol-3 { right: calc(1.5vw + 33dvh); bottom: 22dvh; }
 }
+
+.props .cozonac, .props.packed .cozonac { height: 13.5dvh; }
+@media (min-aspect-ratio: 1/1) { .props .cozonac, .props.packed .cozonac { height: 25dvh; bottom: 1dvh; } }
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) { .props .cozonac, .props.packed .cozonac { height: 19dvh; bottom: 2dvh; left: .5vw; } }
 @media (min-aspect-ratio: 1/1) and (max-width: 700px) { .props .prop { display: none !important; } }
 @media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
   .mine-side .dealer.mine { left: 14vw; }

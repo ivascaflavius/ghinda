@@ -1,6 +1,8 @@
 // cruce.js
-// The rules of Cruce for four. Nothing here knows about the screen, the clock
-// or Math.random(). Seats go round 0 (you), 1, 2 (your partner), 3.
+// The rules of Cruce. Four play in teams, and two or three each for
+// themselves. With two there's a pack to draw from, and until it's gone any
+// card may be played. Nothing here knows about the screen, the clock or
+// Math.random(). Seats go round 0 (you), 1, 2 (your partner in four), 3.
 
 import { DECK_24, POINTS, cardOf, pointsOf, rankOf, strengthOf, suitOf } from '../deck.js';
 import { createRandom } from '../random.js';
@@ -8,6 +10,7 @@ import { pack } from './pack.js';
 
 export const LEVEL = 33; // card points for one point of score
 export const OPTIONS = {
+  players: [4, 2, 3],
   target: [11, 15, 21],
   bidAfter: [6, 3], // how many cards are seen before the bidding
   maxBid: [4, 6],
@@ -17,28 +20,36 @@ export const OPTIONS = {
 };
 export const DEFAULTS = Object.fromEntries(Object.entries(OPTIONS).map(([name, values]) => [name, values[0]]));
 
-export const teamOf = (seat) => seat % 2;
-const next = (seat) => (seat + 1) % 4;
+export const teamOf = (seat, players = 4) => (players === 4 ? seat % 2 : seat);
+const sizeOf = ({ options }) => options.players ?? 4; // games saved before there was a choice
+const next = (seat, state) => (seat + 1) % sizeOf(state);
+export const handOf = (players) => (players === 3 ? 8 : 6);
+// Whether a suit has to be answered: always, except while two still draw.
+export const strict = ({ stock, left }) => !(left ?? stock?.length);
 
 function deal(state) {
   const cards = pack(DECK_24, state);
-  const hands = [[], [], [], []];
-  // Three at a time, twice round, starting after the dealer.
-  cards.forEach((card, i) => hands[(state.dealer + 1 + Math.floor(i / 3)) % 4].push(card));
+  const players = sizeOf(state);
+  const size = handOf(players);
+  const packet = size / 2;
+  const hands = Array.from({ length: players }, () => []);
+  // In two packets each, starting after the dealer.
+  cards.slice(0, players * size).forEach((card, i) => hands[(state.dealer + 1 + Math.floor(i / packet)) % players].push(card));
   return {
     ...state,
     phase: 'bid',
     hands,
-    seen: state.options.bidAfter,
-    turn: next(state.dealer),
-    bids: [null, null, null, null],
+    stock: cards.slice(players * size),
+    seen: state.options.bidAfter === 3 ? 3 : size,
+    turn: next(state.dealer, state),
+    bids: hands.map(() => null),
     bidder: null,
     bid: 0,
     trump: null,
     trick: [],
     tricks: [], // finished ones: { cards: [{ seat, card }], winner }
     calls: [], // { seat, suit, points }
-    points: [0, 0],
+    points: new Array(players === 4 ? 2 : players).fill(0),
     summary: null,
   };
 }
@@ -47,9 +58,10 @@ function deal(state) {
 export const cut = (state, at) => deal({ ...state, cut: at });
 
 export function create(options = {}, seed = 1) {
+  const all = { ...DEFAULTS, ...options };
   return deal({
-    game: 'cruce', options: { ...DEFAULTS, ...options }, seed: seed >>> 0, dealNo: 0, cut: null,
-    dealer: Math.floor(createRandom(seed)() * 4), score: [0, 0], winner: null,
+    game: 'cruce', options: all, seed: seed >>> 0, dealNo: 0, cut: null,
+    dealer: Math.floor(createRandom(seed)() * all.players), score: new Array(all.players === 4 ? 2 : all.players).fill(0), winner: null,
   });
 }
 
@@ -63,8 +75,8 @@ export function winning(trick, trump) {
   }, null);
 }
 
-export function playable(hand, trick, trump, mustBeat = false) {
-  if (!trick.length) return hand;
+export function playable(hand, trick, trump, mustBeat = false, must = true) {
+  if (!trick.length || !must) return hand;
   const asked = suitOf(trick[0].card);
   const best = winning(trick, trump).card;
   const higher = (cards) => {
@@ -87,7 +99,7 @@ export function legalMoves(state, seat) {
     for (let value = state.bid + 1; value <= state.options.maxBid; value++) moves.push({ type: 'bid', value });
     return moves;
   }
-  return playable(state.hands[seat], state.trick, state.trump, state.options.mustBeat).map((card) => ({ type: 'card', card }));
+  return playable(state.hands[seat], state.trick, state.trump, state.options.mustBeat, strict(state)).map((card) => ({ type: 'card', card }));
 }
 
 // The pair a card belongs to, if the hand still holds the other half.
@@ -103,44 +115,48 @@ function applyBid(state, value) {
   const seat = state.turn;
   const bids = state.bids.map((bid, i) => (i === seat ? value : bid));
   const after = { ...state, bids, ...(value > state.bid ? { bid: value, bidder: seat } : {}) };
-  if (seat !== state.dealer) return { ...after, turn: next(seat) };
+  if (seat !== state.dealer) return { ...after, turn: next(seat, state) };
   // The dealer speaks last.
-  if (after.bidder === null) return { ...deal({ ...after, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer) }), redealt: true };
-  return { ...after, phase: 'play', seen: 6, turn: after.bidder, redealt: false };
+  if (after.bidder === null) return { ...deal({ ...after, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer, state) }), redealt: true };
+  return { ...after, phase: 'play', seen: handOf(sizeOf(state)), turn: after.bidder, redealt: false };
 }
 
 export function scoreDeal({ points, bidder, bid }) {
   const made = points.map((p) => Math.floor(p / LEVEL));
-  const team = teamOf(bidder);
+  const team = teamOf(bidder, points.length === 2 ? 4 : points.length);
   const kept = made[team] >= bid;
   return { points, made, team, bid, kept, change: made.map((m, i) => (i === team && !kept ? -bid : m)) };
 }
 
 function winnerOf(score, { target, leadByTwo }) {
-  const [a, b] = score;
-  if (Math.max(a, b) < target || a === b) return null;
-  if (leadByTwo && Math.abs(a - b) < 2) return null;
-  return a > b ? 0 : 1;
+  const [a, b] = [...score].sort((x, y) => y - x);
+  if (a < target || a === b) return null;
+  if (leadByTwo && a - b < 2) return null;
+  return score.indexOf(a);
 }
 
 function applyCard(state, card) {
   const seat = state.turn;
+  const players = sizeOf(state);
   const call = callFor(state.hands[seat], card, state);
   const trump = state.trump ?? suitOf(card);
   const points = [...state.points];
-  if (call) points[teamOf(seat)] += call.points;
+  if (call) points[teamOf(seat, players)] += call.points;
   const after = {
     ...state, trump, points,
     hands: state.hands.map((hand, i) => (i === seat ? hand.filter((c) => c !== card) : hand)),
     calls: call ? [...state.calls, { seat, ...call }] : state.calls,
     trick: [...state.trick, { seat, card }],
-    turn: next(seat),
+    turn: next(seat, state),
   };
-  if (after.trick.length < 4) return after;
+  if (after.trick.length < players) return after;
   const { seat: winner } = winning(after.trick, trump);
-  points[teamOf(winner)] += after.trick.reduce((sum, play) => sum + pointsOf(play.card), 0);
-  const done = { ...after, trick: [], tricks: [...state.tricks, { cards: after.trick, winner }], turn: winner };
-  if (done.tricks.length < 6) return done;
+  points[teamOf(winner, players)] += after.trick.reduce((sum, play) => sum + pointsOf(play.card), 0);
+  // Whoever took it draws first.
+  const stock = [...(state.stock ?? [])];
+  const hands = stock.length ? after.hands.map((hand, i) => [...hand, stock[(i - winner + players) % players]]) : after.hands;
+  const done = { ...after, hands, stock: stock.slice(players), trick: [], tricks: [...state.tricks, { cards: after.trick, winner }], turn: winner };
+  if (hands.some((hand) => hand.length)) return done;
   const summary = scoreDeal(done);
   const score = state.score.map((s, i) => s + summary.change[i]);
   return { ...done, phase: 'summary', summary, score, winner: winnerOf(score, state.options) };
@@ -152,14 +168,14 @@ export function apply(state, move) {
   if (move.type === 'bid') return applyBid(state, move.value);
   if (move.type === 'card') return applyCard(state, move.card);
   if (state.winner !== null) return { ...state, phase: 'over' };
-  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer), redealt: false });
+  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer, state), redealt: false });
 }
 
 // Everything somebody sitting at this place can see. The computer players get
 // this and nothing else.
 export function view(state, seat) {
-  const { hands, seed, seen, ...open } = state;
-  return { ...open, seat, seen, hand: hands[seat].slice(0, seen), counts: hands.map((hand) => Math.min(hand.length, seen)) };
+  const { hands, seed, seen, stock, ...open } = state;
+  return { ...open, seat, seen, left: stock?.length ?? 0, hand: hands[seat].slice(0, seen), counts: hands.map((hand) => Math.min(hand.length, seen)) };
 }
 
 export const result = (state) => (state.phase === 'over' ? { winner: state.winner, score: state.score } : null);

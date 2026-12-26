@@ -1,0 +1,378 @@
+"""Makes the things that can be used up or that turn up by surprise, from the
+pictures that prepare_pictures.py has made: food that's eaten bit by bit, an
+empty bottle, a cat with one eye open. The rest is cut out of its sheets.
+
+    python3 tools/prepare_props.py      (needs pillow, numpy, scipy)
+"""
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageOps
+from scipy import ndimage
+
+from prepare_pictures import ART, OUT, save
+
+rng = np.random.default_rng(1886)
+INK = (42, 28, 16)
+
+
+def load(name):
+    return np.array(Image.open(OUT / f'{name}.webp').convert('RGBA')).astype(float)
+
+
+def keep(pixels, name, quality=82):
+    # Without the specks that are left where something was taken away.
+    names, count = ndimage.label(pixels[:, :, 3] > 40)
+    if count > 1:
+        sizes = np.bincount(names.ravel())
+        for i in range(1, count + 1):
+            if sizes[i] < 160:
+                pixels[ndimage.binary_dilation(names == i, iterations=2)] = 0
+    save(Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8), 'RGBA'), name, quality)
+
+
+def shape(size, polygons=(), circles=(), grow=3):
+    img = Image.new('L', (size[1], size[0]))
+    d = ImageDraw.Draw(img)
+    for p in polygons:
+        d.polygon(p, fill=255)
+    for x, y, r in circles:
+        d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    mask = np.array(img) > 0
+    return ndimage.binary_dilation(mask, iterations=grow) if grow else mask
+
+
+def refill_plate(img, gone, covered, centre, radius):
+    """What a round plate looks like under the food: the same distance from the
+    middle, somewhere it can be seen. Outside the plate there's nothing."""
+    h, w = gone.shape
+    y, x = np.mgrid[:h, :w]
+    r = np.hypot(x - centre[0], y - centre[1])
+    out = img.copy()
+    bare = ~covered & (img[:, :, 3] > 250)
+    for ring in range(int(radius) + 1):
+        here = (r >= ring - .5) & (r < ring + .5)
+        want = here & gone
+        if not want.any():
+            continue
+        wide = 1
+        while True:
+            have = (np.abs(r - ring) <= wide) & bare
+            if have.sum() > 12 or wide > radius:
+                break
+            wide += 2
+        colours = img[have][:, :3]
+        out[want, :3] = np.median(colours, 0)
+    out[gone & (r > radius)] = 0
+    inside = gone & (r <= radius)
+    out[inside, 3] = 255
+    smooth = np.stack([ndimage.gaussian_filter(out[:, :, c], 1.6) for c in range(3)], -1)
+    grain = ndimage.gaussian_filter(rng.standard_normal((h, w)), .8) * 11
+    core = ndimage.binary_erosion(inside, iterations=1)
+    out[core, :3] = smooth[core] + grain[core, None]
+    return out
+
+
+def refill_wood(img, gone, covered, angle):
+    """Along the grain of a board."""
+    turned = [np.array(Image.fromarray(a.astype(np.uint8)).rotate(angle, Image.BICUBIC if a.ndim == 3 else Image.NEAREST, expand=True)) for a in (img, gone * 255, covered * 255)]
+    pic, hole, cover = turned[0].astype(float), turned[1] > 0, turned[2] > 0
+    good = ~cover & (pic[:, :, 3] > 250) & (pic[:, :, 0] > 130) & (pic[:, :, 0] - pic[:, :, 2] > 45)
+    good = ndimage.binary_erosion(good, iterations=3)
+    last = np.array([196, 150, 98.])
+    for row in range(pic.shape[0]):
+        if not hole[row].any():
+            continue
+        if good[row].sum() > 8:
+            last = np.median(pic[row][good[row]][:, :3], 0)
+        pic[row][hole[row], :3] = last
+        pic[row][hole[row], 3] = 255
+    grain = ndimage.gaussian_filter(rng.standard_normal(hole.shape), (.6, 9)) * 40
+    pic[hole, :3] += grain[hole, None]
+    back = np.array(Image.fromarray(np.clip(pic, 0, 255).astype(np.uint8), 'RGBA').rotate(-angle, Image.BICUBIC, expand=True)).astype(float)
+    top, left = (back.shape[0] - img.shape[0]) // 2, (back.shape[1] - img.shape[1]) // 2
+    back = back[top:top + img.shape[0], left:left + img.shape[1]]
+    out = img.copy()
+    out[gone] = back[gone]
+    return out
+
+
+def bitten(img, bites):
+    """Rounds taken out of the edge, with the ink line every picture has."""
+    out = img.copy()
+    mask = shape(img.shape[:2], circles=bites, grow=0)
+    line = ndimage.binary_dilation(mask, iterations=2) & ~mask & (img[:, :, 3] > 120)
+    crumb = ndimage.binary_dilation(mask, iterations=7) & ~mask & (img[:, :, 3] > 120)
+    out[crumb, :3] = out[crumb, :3] * .72 + 255 * .24
+    out[line, :3] = np.array(INK) + 20
+    out[mask] = 0
+    return out
+
+
+def food():
+    img = load('table/branza')
+    size = img.shape[:2]
+    small = shape(size, [[(34, 148), (60, 126), (130, 155), (145, 146), (166, 132), (192, 136), (182, 190), (150, 206), (142, 246), (110, 250), (68, 230), (45, 212)]])
+    big = shape(size, [[(53, 72), (118, 31), (196, 72), (192, 121), (136, 168), (100, 152), (56, 130)]])
+    onion = shape(size, [[(212, 6), (298, 60), (222, 196), (212, 250), (140, 268), (132, 236), (180, 180)]])
+    food_on = small | big | onion
+    for i, gone in enumerate((small, small | big, food_on)):
+        keep(refill_plate(img, gone, food_on, (146, 145), 138), f'table/branza-{i + 1}')
+
+    img = load('table/nuci')
+    prunes = shape(size := img.shape[:2], [[(192, 116), (250, 112), (256, 200), (224, 214), (218, 250), (165, 248), (158, 214), (150, 186), (184, 160)]])
+    halves = shape(size, [[(44, 122), (108, 116), (118, 128), (146, 102), (188, 104), (192, 134), (176, 178), (164, 212), (160, 248), (95, 246), (92, 200), (46, 196)]])
+    whole = shape(size, circles=[(112, 92, 38), (186, 88, 38)])
+    halves &= ~whole
+    prunes &= ~whole & ~shape(size, [[(44, 122), (108, 116), (118, 128), (146, 102), (184, 108), (186, 134), (166, 166), (152, 178), (156, 214), (156, 244), (95, 246), (92, 200), (46, 196)]], grow=0)
+    food_on = prunes | halves | whole
+    for i, gone in enumerate((prunes, prunes | halves, food_on)):
+        keep(refill_plate(img, gone, food_on, (150, 150), 142), f'table/nuci-{i + 1}')
+
+    img = load('table/muraturi')
+    y, x = np.mgrid[:img.shape[0], :img.shape[1]]
+    bowl = np.hypot(x - 149, y - 150)
+    size = img.shape[:2]
+    slices = shape(size, circles=[(118, 84, 37), (136, 122, 34), (75, 147, 35), (103, 212, 38)], grow=2)
+    small = shape(size, [[(140, 56), (180, 50), (240, 88), (244, 118), (222, 126), (150, 92)], [(128, 190), (165, 122), (196, 120), (198, 144), (166, 206), (136, 214)]], grow=4)
+    everything = (bowl < 117)
+    # The brine is what's darkest between the cucumbers.
+    base = np.array([112, 104, 42.])
+    ring = np.clip((117 - bowl) / 26, 0, 1)[..., None]
+    brine = base * (.55 + .45 * ring) + (ndimage.gaussian_filter(rng.standard_normal(size), 7) * 150)[..., None]
+    shine = np.exp(-(((x - 112) / 34) ** 2 + ((y - 98) / 11) ** 2))[..., None]
+    brine = brine + shine * 46
+    for i, gone in enumerate((slices, slices | small, everything)):
+        gone = gone & everything
+        soft = ndimage.gaussian_filter(gone.astype(float), 1)[..., None]
+        out = img.copy()
+        out[:, :, :3] = img[:, :, :3] * (1 - soft) + brine * soft
+        keep(out, f'table/muraturi-{i + 1}')
+
+    img = load('table/slanina')
+    size = img.shape[:2]
+    first = shape(size, [[(100, 206), (170, 146), (214, 128), (222, 146), (216, 160), (132, 216), (112, 214)]], grow=2)
+    slices = shape(size, [[(78, 160), (165, 94), (202, 98), (224, 142), (130, 218), (78, 188)]], grow=4)
+    block = shape(size, [[(34, 104), (142, 46), (178, 68), (178, 106), (76, 168), (38, 140)]], grow=5)
+    knife = shape(size, [[(192, 18), (240, 90), (290, 215), (258, 236), (225, 130), (196, 66)]], grow=3)
+    covered = slices | block | knife
+    for i, gone in enumerate((first, slices, slices | block)):
+        keep(refill_wood(img, gone & ~knife, covered, -22), f'table/slanina-{i + 1}')
+
+    img = load('table/rosii')
+    y, x = np.mgrid[:img.shape[0], :img.shape[1]]
+    keep(bitten(img, [(272, 218, 44), (225, 262, 36)]), 'table/rosii-1')
+    half = shape(img.shape[:2], [[(190, 68), (298, 100), (298, 150), (220, 130)]], [(209, 163, 86)], grow=0)
+    alone = img.copy()
+    alone[half] = 0
+    alone = bitten(np.where(half[..., None], 0, img), [(212, 163, 88)])
+    keep(alone, 'table/rosii-2')
+    star = (img[:, :, 1] > img[:, :, 0] * .92) & (img[:, :, 3] > 100) & (np.hypot(x - 90, y - 60) < 78)
+    star = ndimage.binary_closing(star, iterations=2)
+    names, _ = ndimage.label(star)
+    star = names == np.argmax(np.bincount(names.ravel())[1:]) + 1
+    left = img.copy()
+    left[~ndimage.binary_dilation(star)] = 0
+    keep(left, 'table/rosii-3')
+
+    img = load('table/sare')
+    pepper = (img[:, :, 1] > img[:, :, 0] * 1.12) & (img[:, :, 3] > 60)
+    names, _ = ndimage.label(ndimage.binary_closing(pepper, iterations=4))
+    pepper = ndimage.binary_dilation(names == np.argmax(np.bincount(names.ravel())[1:]) + 1, iterations=4)
+    y, x = np.mgrid[:img.shape[0], :img.shape[1]]
+    paper = shape(img.shape[:2], [[(62, 10), (290, 58), (243, 272), (8, 216)]], grow=0)
+    under = img.copy()
+    near = ndimage.distance_transform_edt(ndimage.binary_dilation(pepper, iterations=11) | (img[:, :, 3] < 200) | (img[:, :, :3].mean(-1) < 196), return_distances=False, return_indices=True)
+    under[:, :, :3] = img[near[0], near[1], :3]
+    under[:, :, :3] = np.stack([ndimage.gaussian_filter(under[:, :, c], 5) for c in range(3)], -1) + (rng.standard_normal(img.shape[:2]) * 3)[..., None]
+    for i, upto in enumerate((205, 150, 112)):
+        gone = pepper & (y > upto + 10 * np.sin(x / 5.))
+        edge = ndimage.binary_dilation(gone, iterations=2) & pepper & ~gone
+        out = img.copy()
+        shade = ndimage.binary_dilation(gone, iterations=10) & paper & ~pepper
+        out[shade, :3] = under[shade, :3]
+        out[gone, :3] = under[gone, :3]
+        out[gone, 3] = 255 * paper[gone]
+        out[edge, :3] = (214, 226, 160)
+        keep(out, f'table/sare-{i + 1}')
+
+    img = load('table/paine')
+    keep(bitten(img, [(282, 118, 42), (243, 162, 34)]), 'table/paine-1')
+    keep(bitten(img, [(282, 118, 70), (228, 170, 58), (196, 76, 34), (160, 220, 30)]), 'table/paine-2')
+    keep(bitten(img, [(230, 130, 128), (120, 40, 66), (95, 190, 26)]), 'table/paine-3')
+
+    img = load('table/ulcior')
+    y, x = np.mgrid[:img.shape[0], :img.shape[1]]
+    r = np.hypot(x - 117, y - 118)
+    wine = np.clip((92 - r) / 3, 0, 1)[..., None]
+    depth = np.clip(r / 92, 0, 1)[..., None]
+    clay = np.array([96, 48, 26.]) * (.45 + .75 * depth ** 2)
+    clay = clay * (1 + .1 * np.sin(r * .9))[..., None] + (ndimage.gaussian_filter(rng.standard_normal(r.shape), 1) * 12)[..., None]
+    drop = np.exp(-(((x - 126) / 30) ** 2 + ((y - 130) / 24) ** 2) * 2)[..., None]
+    clay = clay * (1 - drop * .35)
+    out = img.copy()
+    out[:, :, :3] = img[:, :, :3] * (1 - wine) + clay * wine
+    keep(out, 'table/ulcior-gol')
+
+
+def without_drink(img, top):
+    """Glass with nothing in it: the amber turns to pale grey glass."""
+    out = img.copy()
+    r, g, b, a = [img[:, :, c] for c in range(4)]
+    y = np.mgrid[:img.shape[0], :img.shape[1]][0]
+    amber = np.clip((r - b - 26) / 40, 0, 1) * (a > 30) * (y > top)
+    amber = ndimage.gaussian_filter(amber, .7)
+    grey = r * .3 + g * .59 + b * .11
+    glass = np.stack([grey * .42 + 128, grey * .44 + 126, grey * .42 + 118], -1)
+    out[:, :, :3] = img[:, :, :3] * (1 - amber[..., None]) + glass * amber[..., None]
+    out[:, :, 3] = a * (1 - amber * .28)
+    return out
+
+
+def drinks():
+    img = load('things/sticla')
+    keep(without_drink(img, img.shape[0] * .26), 'things/sticla-goala')
+    img = load('things/pahare')
+    names, _ = ndimage.label(img[:, :, 3] > 60)
+    spots = sorted(ndimage.find_objects(names), key=lambda s: -(s[0].stop - s[0].start) * (s[1].stop - s[1].start))
+    if len(spots) > 1 and spots[1][0].stop - spots[1][0].start > 60:
+        one = img[min(spots[:2], key=lambda s: s[1].start)]
+    else:
+        one = img[:, :img.shape[1] // 2]
+    one = one[:round(one.shape[0])]
+    keep(one, 'things/pahar-plin')
+    keep(without_drink(one, 0), 'things/pahar-gol')
+
+
+def cat():
+    img = Image.open(OUT / 'things/pisica.webp').convert('RGBA')
+    big = img.resize((img.width * 4, img.height * 4), Image.LANCZOS)
+    d = ImageDraw.Draw(big)
+    # The eye on this side of its face.
+    x, y = EYE[0] * big.width, EYE[1] * big.height
+    d.ellipse((x - 36, y - 27, x + 36, y + 25), fill=INK)
+    d.ellipse((x - 30, y - 21, x + 30, y + 19), fill=(214, 186, 74))
+    d.ellipse((x - 9, y - 20, x + 9, y + 18), fill=(20, 14, 8))
+    d.ellipse((x - 14, y - 15, x - 4, y - 5), fill=(255, 250, 230))
+    save(big.resize(img.size, Image.LANCZOS), 'things/pisica-ochi')
+
+
+EYE = (.811, .672)
+
+
+def wall():
+    img = Image.open(ART / 'things-2.webp').convert('RGBA')
+    pixels = np.array(img)
+    names, _ = ndimage.label(ndimage.binary_dilation(pixels[:, :, 3] > 40, iterations=5))
+    found = [(s, i + 1) for i, s in enumerate(ndimage.find_objects(names)) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 8000]
+    found.sort(key=lambda f: (f[0][0].start > 750, f[0][1].start))
+    for name, (spot, label) in zip(['', '', '', '', '', 'pipa', '', 'ardei'], found):
+        if name:
+            one = pixels[spot].copy()
+            one[names[spot] != label] = 0
+            one = Image.fromarray(one, 'RGBA')
+            one.thumbnail((300, 340), Image.LANCZOS)
+            save(one, f'things/{name}')
+
+
+def on_white(name, count):
+    """The things on a sheet with a white background, from top left. White that
+    reaches the edge is taken away; white inside something stays."""
+    img = Image.open(ART / f'{name}.jpg').convert('RGB')
+    img.thumbnail((1600, 1600), Image.LANCZOS)
+    pixels = np.array(img).astype(float)
+    pale = pixels.min(-1) > 236
+    names, _ = ndimage.label(pale)
+    edge = set(np.unique(np.concatenate([names[0], names[-1], names[:, 0], names[:, -1]]))) - {0}
+    sizes = np.bincount(names.ravel())
+    # Gaps such as those between ribbons or legs are background as well.
+    holes = {i for i in range(1, len(sizes)) if sizes[i] > 120}
+    back = np.isin(names, list(edge | holes))
+    solid = ndimage.binary_opening(~back, iterations=1)
+    alpha = np.clip(ndimage.gaussian_filter(solid.astype(float), .8) * 2 - .75, 0, 1)
+    # The rim has some of the white in it, so it takes the colour next to it.
+    near = ndimage.distance_transform_edt(~ndimage.binary_erosion(solid, iterations=2), return_distances=False, return_indices=True)
+    rim = ~ndimage.binary_erosion(solid, iterations=2)
+    pixels[rim] = pixels[near[0], near[1]][rim]
+    out = np.dstack([pixels, alpha * 255]).astype(np.uint8)
+    if count is None:
+        return Image.fromarray(out, 'RGBA')
+    groups, _ = ndimage.label(ndimage.binary_dilation(solid, iterations=6))
+    found = []
+    for i, spot in enumerate(ndimage.find_objects(groups)):
+        if (spot[0].stop - spot[0].start) * (spot[1].stop - spot[1].start) < 20000:
+            continue
+        one = out[spot].copy()
+        one[groups[spot] != i + 1] = 0
+        one = Image.fromarray(one, 'RGBA')
+        found.append((spot[0].start // 500, spot[1].start, one.crop(one.getbbox())))
+    assert len(found) == count, len(found)
+    return [one for *_, one in sorted(found, key=lambda f: f[:2])]
+
+
+def from_grid(name, columns, rows):
+    """One picture from each cell, whatever number of parts it has."""
+    whole = on_white(name, None)
+    w, h = whole.width / columns, whole.height / rows
+    for i in range(columns * rows):
+        x, y = i % columns * w, i // columns * h
+        one = whole.crop((round(x), round(y), round(x + w), round(y + h)))
+        yield one.crop(one.getbbox())
+
+
+def surprises():
+    *plates, arm = on_white('eggs-and-paw', 4)
+    for name, one in zip(('oua', 'oua-1', 'oua-3'), plates):
+        one.thumbnail((300, 300), Image.LANCZOS)
+        save(one, f'table/{name}', 80)
+    arm.thumbnail((460, 460), Image.LANCZOS)
+    save(arm, 'table/laba', 80)
+    found = sorted(on_white('bear-snail-star', 3), key=lambda one: one.width / one.height)
+    for name, one, size in zip(('steaua', 'urs', 'melc'), found, (340, 280, 150)):
+        one.thumbnail((size, size), Image.LANCZOS)
+        save(one, f'things/{name}', 84)
+    boards = sorted(on_white('cozonac-calendar', 4), key=lambda one: one.width < one.height)
+    for name, one in zip(('cozonac', 'cozonac-1', 'cozonac-2'), boards):
+        one.thumbnail((360, 360), Image.LANCZOS)
+        save(one, f'table/{name}', 80)
+    boards[3].thumbnail((260, 260), Image.LANCZOS)
+    save(boards[3], 'things/calendar', 84)
+    # In the order of NOTCHES in js/raboj.js.
+    notches = ['prima', 'toate', 'greu', 'serie', 'licitatie', 'patruzeci', 'zero', 'foc', 'asul', 'popa', 'nunta', 'zi', 'zile', 'oaspeti', 'sticla', 'blide', 'pisica', 'lampa', 'furt', 'urs']
+    for name, one in zip(notches, from_grid('emblems', 5, 4)):
+        one.thumbnail((120, 120), Image.LANCZOS)
+        save(one, f'raboj/{name}', 82)
+
+
+
+def customs():
+    """Scenes with uneven edges. Only the white around them goes, not the snow."""
+    img = Image.open(ART / 'customs.jpg').convert('RGB')
+    w, h = img.width / 3, img.height / 2
+    for i, name in enumerate(['florea', 'vasile', 'patru', 'ileana', 'hans', 'aron']):
+        x, y = i % 3 * w, i // 3 * h
+        one = img.crop((round(x), round(y), round(x + w), round(y + h)))
+        dark = np.array(one).min(-1) < 232
+        rows, columns = np.nonzero(dark.mean(1) > .02)[0], np.nonzero(dark.mean(0) > .02)[0]
+        one = one.crop((columns[0], rows[0], columns[-1] + 1, rows[-1] + 1))
+        one = ImageOps.expand(one, 6, (255, 255, 255))
+        pixels = np.array(one).astype(float)
+        names, _ = ndimage.label(ndimage.binary_erosion(pixels.min(-1) > 238, iterations=3, border_value=1))
+        out = ndimage.binary_dilation(names == names[0, 0], iterations=4)
+        # The snow runs into the white, so gaps in it are closed again.
+        whole = np.pad(~out, 80)
+        near = ndimage.distance_transform_edt(~whole) <= 45
+        keep_ = ndimage.binary_fill_holes(ndimage.distance_transform_edt(near) > 45)[80:-80, 80:-80] | ~out
+        alpha = np.clip(ndimage.gaussian_filter(keep_.astype(float), 2.2) * 2 - 1, 0, 1)
+        one = Image.fromarray(np.dstack([pixels, alpha * 255]).astype(np.uint8), 'RGBA')
+        one.thumbnail((460, 460), Image.LANCZOS)
+        save(one, f'obiceiuri/{name}', 76)
+
+
+if __name__ == '__main__':
+    food()
+    drinks()
+    cat()
+    wall()
+    surprises()
+    customs()

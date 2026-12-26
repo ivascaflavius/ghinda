@@ -28,9 +28,9 @@ for (const [name, Rules, deck] of [['Șeptic', Septic, DECK_32], ['66', Sase, DE
       const random = createRandom(seed);
       const options = Object.fromEntries(Object.entries(Rules.OPTIONS).map(([key, values]) => [key, some(values, random)]));
       const end = run(Rules, options, seed, (s, seat) => some(Rules.legalMoves(s, seat), random), (s) => {
-        assert.deepEqual(everyCard(s).sort(), [...deck].sort());
+        assert.deepEqual(everyCard(s).sort(), [...(options.players === 3 ? Septic.DECK_30 : deck)].sort());
         assert.equal(new Set(s.hands.map((h) => h.length)).size <= 2, true);
-        if (s.phase === 'summary' && Rules === Septic) assert.equal(s.points[0] + s.points[1], 8);
+        if (s.phase === 'summary' && Rules === Septic) assert.equal(s.points.reduce((a, b) => a + b), 8);
       });
       assert.ok(end.score[end.winner] >= end.options.target);
     }
@@ -153,5 +153,14 @@ test('a cut only changes who gets what, and a knock changes nothing', () => {
       assert.deepEqual([cut.turn, cut.dealer, cut.phase, cut.cut], [fresh.turn, fresh.dealer, fresh.phase, 7]);
       assert.notDeepEqual([cut.hands, cut.stock], [fresh.hands, fresh.stock]);
     }
+  }
+});
+
+test('Șeptic in three: thirty cards, and the two eights left cut like sevens', () => {
+  assert.equal(Septic.DECK_30.length, 30);
+  assert.ok(Septic.cuts('rosu-8', [{ card: 'verde-as' }], 3) && !Septic.cuts('rosu-8', [{ card: 'verde-as' }], 4));
+  for (let seed = 0; seed < 12; seed++) {
+    const random = createRandom(seed);
+    run(Septic, { players: 3, target: 1 }, seed, (s, seat) => playSeptic(Septic.view(s, seat), profile('hans', 'mediu'), random));
   }
 });

@@ -37,17 +37,18 @@ test('1000 random games end, lose no card, and count 120 points besides the call
       // Wild bids would sink both teams for ever.
       return s.phase === 'bid' ? moves[random() < 0.6 ? 0 : 1] ?? moves[0] : some(moves, random);
     }, (s) => {
-      const cards = [...s.hands.flat(), ...s.trick.map((p) => p.card), ...s.tricks.flatMap((t) => t.cards.map((p) => p.card))];
+      const cards = [...s.hands.flat(), ...s.stock, ...s.trick.map((p) => p.card), ...s.tricks.flatMap((t) => t.cards.map((p) => p.card))];
       assert.equal(new Set(cards).size, 24);
       assert.equal(cards.length, 24);
       if (s.phase !== 'summary') return;
       const calls = s.calls.reduce((sum, c) => sum + c.points, 0);
-      assert.equal(s.points[0] + s.points[1], 120 + calls);
+      assert.equal(s.points.reduce((a, b) => a + b), 120 + calls);
       assert.ok(calls <= 100);
     });
-    assert.ok(end.score[end.winner] > end.score[1 - end.winner]);
+    const [first, second] = [...end.score].sort((a, b) => b - a);
+    assert.ok(end.score[end.winner] === first && first > second);
     assert.ok(end.score[end.winner] >= end.options.target);
-    if (end.options.leadByTwo) assert.ok(Math.abs(end.score[0] - end.score[1]) >= 2);
+    if (end.options.leadByTwo) assert.ok(first - second >= 2);
   }
 });
 
@@ -158,4 +159,37 @@ test('the hard level wins more often than the easy one', () => {
     if (end.winner === strong) won++;
   }
   assert.ok(won / games > 0.6, `${won} of ${games}`);
+});
+
+// ---- two or three, each for themselves
+test('in two: draw after each trick, the winner first, and any card goes while there is a pack', () => {
+  const s = { ...Cruce.create({ players: 2 }), phase: 'play', seen: 6, turn: 0, bidder: 0, bid: 1, trump: 'rosu', hands: [['verde-9'], ['verde-as', 'duba-9']], stock: ['ghinda-as', 'ghinda-9'] };
+  const led = Cruce.apply(s, { type: 'card', card: 'verde-9' });
+  assert.equal(Cruce.legalMoves(led, 1).length, 2, 'no need to answer the suit');
+  const taken = Cruce.apply(led, { type: 'card', card: 'verde-as' });
+  assert.deepEqual(taken.hands, [['ghinda-9'], ['duba-9', 'ghinda-as']]);
+  assert.equal(taken.turn, 1);
+  assert.equal(Cruce.legalMoves({ ...led, stock: [] }, 1).length, 1, 'with the pack gone, the suit has to be answered');
+});
+test('in three: eight cards each, and everybody scores alone', () => {
+  const s = Cruce.create({ players: 3 }, 4);
+  assert.deepEqual([s.hands.map((h) => h.length), s.points, s.stock], [[8, 8, 8], [0, 0, 0], []]);
+  assert.deepEqual(Cruce.scoreDeal({ points: [30, 70, 40], bidder: 2, bid: 2 }).change, [0, 2, -2]);
+});
+test('in two and three the computer sees only its own cards, plays by the rules, and the hard level is better', () => {
+  for (const players of [2, 3]) {
+    const start = Cruce.create({ players }, 9);
+    const text = JSON.stringify(Cruce.view(start, 0));
+    [...start.hands.slice(1).flat(), ...start.stock].forEach((card) => assert.ok(!text.includes(`"${card}"`)));
+    let won = 0;
+    const games = 24;
+    for (let seed = 0; seed < games; seed++) {
+      const random = createRandom(seed + 7);
+      const strong = seed % players;
+      const [hard, easy] = [player('greu', 'ileana', random), player('usor', 'vasile', random)];
+      const end = play({ players, bidAfter: seed % 4 ? 6 : 3 }, Math.floor(seed / players), (s, seat) => (seat === strong ? hard : easy)(s, seat));
+      if (end.winner === strong) won++;
+    }
+    assert.ok(won / games > 1.2 / players, `${players}: ${won} of ${games}`);
+  }
 });

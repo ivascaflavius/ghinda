@@ -1,0 +1,93 @@
+// ui/props.js
+// What's on the table besides the cards, all of it seen from above. The food
+// can be eaten, the drinks drunk, and the lamp turned down. The places are in
+// style.css. None of it covers a card or changes the game.
+
+import { h, prop } from '../dom.js';
+import { playSound } from '../audio.js';
+import { seasonOf } from '../holidays.js';
+
+// What each of them has brought to eat.
+const SNACKS = { florea: 'slanina', vasile: 'branza', patru: 'rosii', ileana: 'muraturi', hans: 'nuci', aron: 'sare' };
+const TEMPTING = ['slanina', 'branza', 'cozonac']; // to a cat
+const EMPTY = 3; // glasses that can be left standing about
+const SIPS = 3;
+
+// Most are eaten in three bites, what's only for the holidays in two.
+const FEAST = { oua: ['oua', 'oua-1', 'oua-3'], cozonac: ['cozonac', 'cozonac-1', 'cozonac-2'] };
+const stages = (name) => (FEAST[name] ?? [name, `${name}-1`, `${name}-2`, `${name}-3`]);
+const onTable = (name, cls) => prop(name, cls, 'table');
+const show = (img, name) => { img.src = `images/table/${name}.webp`; };
+
+// onToast() -> whether they drank; onEaten(id), onStolen(id): whose food it was.
+export function createProps({ people, packed, onToast, onEaten, onStolen }) {
+  const others = people.filter(Boolean);
+  const host = others[Math.floor(Math.random() * others.length)];
+  const season = seasonOf(new Date());
+  const snack = season.eggs ? 'oua' : season.carols ? 'cozonac' : SNACKS[host];
+  const again = (el) => { el.classList.remove('nudged'); void el.offsetWidth; el.classList.add('nudged'); };
+  let timer = null;
+
+  const tray = onTable('tava');
+  const el = h('div', { class: `props${packed ? ' packed' : ''}`, 'aria-hidden': 'true' }, tray);
+  let empty = 0;
+  tray.onclick = () => {
+    if (!onToast()) return;
+    if (empty < EMPTY) { empty++; el.append(onTable('pahar-gol', `gol-${empty}`)); }
+  };
+
+  // Eaten a bite at a time.
+  function edible(name, cls, sound, done) {
+    const looks = stages(name);
+    const img = onTable(name, cls);
+    let at = 0;
+    img.onclick = () => {
+      again(img);
+      if (at >= looks.length - 1) { playSound('tap'); return; }
+      at++;
+      show(img, looks[at]);
+      playSound(sound);
+      if (at === looks.length - 1) done?.();
+    };
+    img.untouched = () => at === 0;
+    img.finish = () => { at = looks.length - 1; show(img, looks[at]); };
+    looks.slice(1).forEach((look) => { new Image().src = `images/table/${look}.webp`; });
+    return img;
+  }
+  const food = edible(snack, 'snack', snack === 'oua' ? 'ou' : 'musca', () => onEaten(host));
+  const bread = edible('paine', 'paine', 'musca');
+
+  const wine = onTable('ulcior');
+  let sips = 0;
+  wine.onclick = () => {
+    again(wine);
+    if (sips >= SIPS) { playSound('tap'); return; }
+    sips++;
+    playSound('sorbi');
+    if (sips === SIPS) show(wine, 'ulcior-gol');
+  };
+  const lamp = onTable('lampa-sus');
+  lamp.onclick = () => { playSound('fitil'); el.classList.toggle('dim'); };
+  el.append(food, bread, wine, lamp);
+
+  // Now and then a paw comes over the edge.
+  let robbed = false;
+  function steal() {
+    if (robbed || !TEMPTING.includes(snack) || !food.untouched() || !food.offsetWidth) return false;
+    robbed = true;
+    const paw = onTable('laba');
+    const spot = food.getBoundingClientRect();
+    const table = el.getBoundingClientRect();
+    paw.style.top = `${spot.top - table.top + spot.height * 0.42}px`;
+    paw.style.setProperty('--reach', `${spot.left - table.left + spot.width * 0.62}px`);
+    paw.style.setProperty('--edge', `${-table.left}px`);
+    el.append(paw);
+    timer = setTimeout(() => {
+      food.finish();
+      playSound('collect');
+      timer = setTimeout(() => { paw.remove(); onStolen(host); }, 900);
+    }, 1000);
+    return true;
+  }
+  return { el, steal, destroy: () => clearTimeout(timer) };
+}

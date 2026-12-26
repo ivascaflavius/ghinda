@@ -6,8 +6,8 @@ import { DECK_32, rankOf, suitOf, SUITS } from '../deck.js';
 import { createRandom, mixSeed, shuffle } from '../random.js';
 import { pack } from './pack.js';
 
-export const OPTIONS = { players: [4, 2, 3], target: [15, 10, 30], drawUntil: [false, true], aceSkips: [false, true] };
-export const DEFAULTS = { players: 4, target: 15, drawUntil: false, aceSkips: false };
+export const OPTIONS = { players: [4, 2, 3], target: [15, 10, 30], drawUntil: [false, true], aceSkips: [false, true], twosDraw: [false, true] };
+export const DEFAULTS = { players: 4, target: 15, drawUntil: false, aceSkips: false, twosDraw: false };
 const HAND = 5;
 
 export const teamOf = (seat) => seat;
@@ -27,6 +27,7 @@ function deal(state) {
     drawn: null, // the card just drawn, which may still be played
     choosing: false, // a seven is down and its suit is still to come
     passes: 0, // in a row
+    owed: 0, // cards that the twos make the next one take
     summary: null,
   };
 }
@@ -48,6 +49,8 @@ const canDraw = ({ stock, pile, left }) => (left ?? stock.length) > 0 || pile.le
 
 export function movesFor(state, hand) {
   if (state.choosing) return SUITS.map((suit) => ({ type: 'suit', suit }));
+  // Another two passes it on, two cards heavier. Nothing else will do.
+  if (state.owed) return [...hand.filter((card) => rankOf(card) === '2').map((card) => ({ type: 'card', card })), { type: 'draw' }];
   if (state.drawn) return [...(fits(state.drawn, state) ? [{ type: 'card', card: state.drawn }] : []), { type: 'pass' }];
   const cards = hand.filter((card) => fits(card, state)).map((card) => ({ type: 'card', card }));
   if (canDraw(state)) return [...cards, { type: 'draw' }];
@@ -64,6 +67,18 @@ function finish(state, winner) {
   change[winner] = state.hands.reduce((sum, hand, i) => sum + (i === winner ? 0 : hand.length), 0);
   const score = state.score.map((s, i) => s + change[i]);
   return { ...state, phase: 'summary', drawn: null, choosing: false, summary: { change, winner }, score, winner: score[winner] >= state.options.target ? winner : null };
+}
+
+// One card from the pack, shuffled again from what was played if it's empty.
+function takeOne(state, seat) {
+  let { stock, pile } = state;
+  if (!stock.length) {
+    stock = shuffle(pile.slice(0, -1).map((p) => p.card), createRandom(mixSeed(state.seed ^ 0x2f6e2b1, state.n)));
+    pile = pile.slice(-1);
+  }
+  const [card, ...rest] = stock;
+  if (!card) return { ...state, stock, pile };
+  return { ...state, stock: rest, pile, hands: state.hands.map((hand, i) => (i === seat ? [...hand, card] : hand)) };
 }
 
 const goOn = (state, steps = 1) => ({ ...state, drawn: null, choosing: false, turn: (state.turn + steps) % state.options.players });
@@ -86,13 +101,14 @@ export function apply(state, move) {
     return finish(s, counts.indexOf(Math.min(...counts)));
   }
   if (move.type === 'draw') {
-    let { stock, pile } = state;
-    if (!stock.length) {
-      stock = shuffle(pile.slice(0, -1).map((p) => p.card), createRandom(mixSeed(state.seed ^ 0x2f6e2b1, state.n)));
-      pile = pile.slice(-1);
+    if (state.owed) {
+      let after = s;
+      for (let i = 0; i < state.owed; i++) after = takeOne(after, seat);
+      return goOn({ ...after, owed: 0, passes: 0 });
     }
-    const [card, ...rest] = stock;
-    const after = { ...s, stock: rest, pile, hands: state.hands.map((hand, i) => (i === seat ? [...hand, card] : hand)) };
+    const after = takeOne({ ...s, n: state.n }, seat);
+    after.n = s.n;
+    const card = after.hands[seat].at(-1);
     if (fits(card, after)) return { ...after, drawn: card };
     return state.options.drawUntil && canDraw(after) ? after : goOn({ ...after, passes: 0 });
   }
@@ -103,6 +119,7 @@ export function apply(state, move) {
   };
   if (!after.hands[seat].length) return finish(after, seat);
   if (rankOf(card) === '7') return { ...after, choosing: true };
+  if (state.options.twosDraw && rankOf(card) === '2') return goOn({ ...after, owed: (state.owed ?? 0) + 2 });
   return goOn(after, state.options.aceSkips && rankOf(card) === 'as' ? 2 : 1);
 }
 

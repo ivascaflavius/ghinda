@@ -9,6 +9,9 @@ import { chooseMove } from '../ai/american.js';
 const W = T.games.american.table;
 const canPlay = (v) => Rules.movesFor(v, v.hand).filter((m) => m.type === 'card').map((m) => m.card);
 
+// With two, whoever played an ace that skips has to play again.
+const covering = (v) => v.options.aceSkips && v.counts.length === 2 && v.pile.at(-1).seat === 0 && rankOf(v.pile.at(-1).card) === 'as';
+
 export default {
   id: 'american',
   Rules,
@@ -17,7 +20,7 @@ export default {
   deck: DECK_32,
   packets: [3, 2], // how many cards at a time
   main: ['players', 'target'],
-  house: ['drawUntil', 'aceSkips'],
+  house: ['drawUntil', 'aceSkips', 'twosDraw'],
   short: { target: 5 },
   seats: ({ players }) => players,
   sort: sortCards,
@@ -38,27 +41,37 @@ export default {
     return v.counts[seat] === 1 ? { text: W.last } : null;
   },
   pile: (v) => ({ count: v.left }),
-  actions: (v) => (!v.choosing && !v.drawn && canPlay(v).length ? [{ label: W.draw, move: { type: 'draw' } }] : []),
+  actions: (v) => (!v.choosing && !v.drawn && !v.owed && canPlay(v).length ? [{ label: W.draw, move: { type: 'draw' } }] : []),
   panel(v, names) {
     if (v.phase === 'summary') return { title: v.summary.winner === 0 ? W.youWon(v.summary.change[0]) : W.won(names[v.summary.winner], v.summary.change[v.summary.winner]), buttons: [next(v)] };
     if (v.choosing) return { title: W.choose, buttons: Rules.movesFor(v, v.hand).map((move) => ({ label: T.suits[move.suit], suit: move.suit, move })) };
+    if (v.owed) return { title: W.owed(v.owed), buttons: [{ label: W.take(v.owed), move: { type: 'draw' }, kind: 'pass' }] };
     if (v.drawn) return { title: W.play, buttons: [{ label: W.keep, move: { type: 'pass' }, kind: 'pass' }] };
     if (canPlay(v).length) return null;
     const [move] = Rules.movesFor(v, v.hand);
-    return { title: W.nothing, buttons: [{ label: move.type === 'draw' ? W.draw : W.pass, move, kind: 'pass' }] };
+    return { title: covering(v) ? `${W.cover}. ${W.nothing}` : W.nothing, buttons: [{ label: move.type === 'draw' ? W.draw : W.pass, move, kind: 'pass' }] };
   },
-  status: (v) => (v.choosing || v.drawn || !canPlay(v).length ? '' : T.table.yourTurn),
-  why: (v) => (v.drawn ? W.onlyDrawn : W.mustFit(T.suits[v.suit])),
+  status: (v) => (v.choosing || v.owed || v.drawn || !canPlay(v).length ? '' : covering(v) ? W.cover : T.table.yourTurn),
+  why: (v) => (v.owed ? W.onlyTwo : v.drawn ? W.onlyDrawn : W.mustFit(T.suits[v.suit])),
   hint(v) {
     if (v.phase !== 'play') return null;
     if (v.choosing) return 'suit';
+    if (v.owed) return 'owed';
     if (v.drawn || !canPlay(v).length) return 'draw';
     return 'fit';
   },
   react(before, after, seat, move, names) {
     if (move.type === 'suit') return { announce: W.asks(names[seat], T.suits[move.suit], seat === 0), sound: 'chalk' };
+    if (move.type === 'draw' && before.owed) return { announce: W.takes(names[seat], before.owed, seat === 0), sound: 'collect' };
     if (move.type === 'draw') return { sound: 'draw', say: W.draws(names[seat]) };
     return { say: W.passes(names[seat]) };
+  },
+  // Said about a card, besides who played it.
+  called(before, after, seat, card, names) {
+    const { players, aceSkips } = after.options;
+    if (!aceSkips || rankOf(card) !== 'as' || after.phase !== 'play') return null;
+    const who = (seat + 1) % players;
+    return W.waits(names[who], who === 0);
   },
   moment: (before, after, seat) => {
     if (after.phase === 'summary') return seat ? 'runda_buna' : null;

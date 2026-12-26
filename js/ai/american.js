@@ -11,6 +11,7 @@ function habit(state, random) {
   const hand = state.hands[state.turn];
   const moves = Rules.movesFor(state, hand);
   if (moves.length === 1) return moves[0];
+  if (state.owed) return moves[0]; // pass it on
   if (moves[0].type === 'suit') return moves.reduce((a, b) => (count(hand, b.suit) > count(hand, a.suit) ? b : a));
   const cards = moves.filter((m) => m.type === 'card');
   if (!cards.length || random() < 0.05) return moves[Math.floor(random() * moves.length)];
@@ -29,7 +30,8 @@ export function chooseMove(view, profile, random) {
     const free = unseen(DECK_32, { ...view, tricks: [], trick: [] }, view.pile.map((p) => p.card), profile, random, () => true);
     const hands = view.counts.map((n, i) => (i === seat ? view.hand : free.splice(0, n)));
     // The seed only matters if the pack is shuffled again.
-    return { ...view, hands, stock: free, seed: Math.floor(random() * 2 ** 31) };
+    // left is what the table shows. Here the pack itself is what counts.
+    return { ...view, left: undefined, hands, stock: free, seed: Math.floor(random() * 2 ** 31) };
   };
   return explore({
     moves, tries: Math.ceil(profile.tries * 0.3), guess, rules: Rules, habit, random,

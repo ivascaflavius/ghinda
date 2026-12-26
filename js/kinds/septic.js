@@ -19,12 +19,13 @@ export default {
   house: [],
   short: { target: 1, players: 4 }, // at the wedding
   seats: ({ players }) => players,
+  cutTo: ({ options }) => (options.players === 3 ? 30 : 32),
   // Suits mean nothing here, so the same ranks stay together.
   sort: (cards) => [...cards].sort((a, b) => ORDER.indexOf(rankOf(a)) - ORDER.indexOf(rankOf(b)) || SUITS.indexOf(suitOf(a)) - SUITS.indexOf(suitOf(b))),
   fat: (card) => Rules.worth(card) > 0,
   big: (cards) => cards.some((card) => Rules.worth(card)),
-  best: (plays) => Rules.winning(plays).card,
-  cards: (v) => (v.phase !== 'play' ? [] : v.hand.filter((card) => !Rules.mayGoOn(v) || Rules.cuts(card, v.trick))),
+  best: (plays, trump, players) => Rules.winning(plays, players).card,
+  cards: (v) => (v.phase !== 'play' ? [] : v.hand.filter((card) => !Rules.mayGoOn(v) || Rules.cuts(card, v.trick, v.options.players))),
   pair: () => false,
   // How hard a card comes down: 0 laid, 1 slammed, 2 with the fist.
   slam(before, { card }) {
@@ -32,6 +33,7 @@ export default {
     return before.trick.some((p) => Rules.worth(p.card)) ? 2 : 1;
   },
 
+  purse: (v, seat) => String(v.score[seat]),
   boxes: () => [],
   line: (v) => T.table.round(...v.points),
   tag: () => null,
@@ -46,16 +48,21 @@ export default {
   hint(v) {
     if (Rules.mayGoOn(v)) return 'more';
     if (!v.trick.length) return 'lead7';
-    return v.hand.some((card) => Rules.cuts(card, v.trick)) && Rules.winning(v.trick).seat % 2 ? 'cut7' : null;
+    return v.hand.some((card) => Rules.cuts(card, v.trick, v.options.players)) && Rules.teamOf(Rules.winning(v.trick, v.options.players).seat, v.options.players) ? 'cut7' : null;
   },
   react: (before, after, seat, move, names) => ({ say: W.stopped(names[seat]) }),
 
-  summary(state) {
+  summary(state, names) {
     const { points, change } = state.summary;
+    if (points.length === 3) return { title: W.titleOf(change.indexOf(1), names[change.indexOf(1)]), rows: [[W.points, points]], change, note: W.noteThree };
     const how = Math.sign(points[0] - points[1]);
     return { title: W.title(how), rows: [[W.points, points]], change, note: W.note };
   },
   mood: (state) => {
+    if (state.options.players === 3) {
+      const best = state.summary.change.indexOf(1);
+      return best < 0 ? null : { seat: best || 1, glad: best > 0 };
+    }
     const seat = state.options.players === 4 ? 2 : 1;
     const { points } = state.summary;
     return points[0] === points[1] ? null : { seat, glad: points[seat % 2] > 4 };

@@ -161,3 +161,21 @@ test('a file is only taken back if it is one of ours', () => {
   assert.ok(unpack(packUp()));
   for (const text of ['', '{}', '[]', '{"app":"ghinda"}', '{"app":"ghinda","data":{"wins.v1":5}}', 'null']) assert.equal(unpack(text), null, text);
 });
+
+test('Șeptic american: a two makes the next one take two, and another two makes it four', () => {
+  const start = { ...American.create({ players: 3, twosDraw: true }), pile: [{ seat: 2, card: 'verde-9' }], suit: 'verde', turn: 0, hands: [['verde-2', 'rosu-9'], ['duba-2', 'verde-as'], ['rosu-as', 'rosu-3']] };
+  const one = American.apply(start, { type: 'card', card: 'verde-2' });
+  assert.deepEqual([one.owed, one.turn], [2, 1]);
+  assert.deepEqual(American.legalMoves(one, 1), [{ type: 'card', card: 'duba-2' }, { type: 'draw' }]);
+  const two = American.apply(one, { type: 'card', card: 'duba-2' });
+  assert.equal(two.owed, 4);
+  const taken = American.apply(two, { type: 'draw' });
+  assert.deepEqual([taken.hands[2].length, taken.owed, taken.turn], [6, 0, 0]);
+  assert.equal(American.apply({ ...start, options: { ...start.options, twosDraw: false } }, { type: 'card', card: 'verde-2' }).owed, 0);
+});
+
+test('Șeptic american: with the house rule an ace skips somebody, and with two it comes back to be covered', () => {
+  const play = (players) => American.apply({ ...American.create({ players, aceSkips: true }), pile: [{ seat: 1, card: 'verde-9' }], suit: 'verde', turn: 0, hands: Array.from({ length: players }, (_, i) => (i ? ['duba-2', 'duba-3'] : ['verde-as', 'rosu-3'])) }, { type: 'card', card: 'verde-as' });
+  assert.equal(play(3).turn, 2);
+  assert.equal(play(2).turn, 0);
+});

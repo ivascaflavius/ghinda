@@ -3,9 +3,11 @@ of its own. Objects are described by how they ring: a table is a set of wooden
 tones that die away fast, a card is paper rubbing and slapping, a string is
 plucked and left to fade. Needs numpy, scipy and ffmpeg.
 
-    python3 tools/make_sounds.py
+    python3 tools/make_sounds.py              everything
+    python3 tools/make_sounds.py musca blid   only these effects
 """
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -641,10 +643,89 @@ def trimmed(x):
     return x
 
 
+def musca():
+    """A bite of something crisp, and two chews."""
+    x = silence(0.75)
+    for start, n, g in ((0, 14, 1.0), (0.24, 7, 0.4), (0.43, 6, 0.3)):
+        for d in np.sort(rng.uniform(0, 0.085, n)):
+            put(x, tick(rng.uniform(0.002, 0.007), 500, near(4200, 0.3)), start + d, g * rng.uniform(0.4, 1))
+        put(x, lowpass(noise(0.09), 500) * np.hanning(int(0.09 * SR)), start, 0.8 * g)
+    return x
+
+
+def toarna():
+    """Poured from a narrow neck: bubbles, each a little higher as the glass fills."""
+    x = silence(1.15)
+    at = 0.03
+    while at < 0.95:
+        f = 420 + 620 * at + rng.uniform(-70, 70)
+        n = int(near(0.045, 0.3) * SR)
+        t = np.arange(n) / SR
+        put(x, np.sin(2 * np.pi * (f * t + 1500 * t ** 2)) * np.exp(-t / 0.014), at, rng.uniform(0.25, 0.6))
+        at += near(0.042, 0.45)
+    wash = band(noise(1.0), 900, 4200) * np.hanning(SR)[:SR]
+    put(x, wash, 0.02, 0.05)
+    return x
+
+
+def sorbi():
+    """One gulp, and the glass set down again."""
+    x = silence(0.95)
+    for d, f in ((0.05, 210), (0.13, 160)):
+        t = np.arange(int(0.09 * SR)) / SR
+        put(x, np.sin(2 * np.pi * (f * t + 900 * t ** 2)) * np.hanning(len(t)), d, 0.8)
+    put(x, band(noise(0.12), 500, 2600) * np.hanning(int(0.12 * SR)), 0, 0.12)
+    put(x, modes(GLASS, 0.25), 0.62, 0.12)
+    put(x, wood(0.5, 1.6, 0.3), 0.62)
+    return x
+
+
+def blid():
+    """A glazed plate, rung with a finger. Played at other speeds for other notes."""
+    x = silence(1.3)
+    put(x, modes([(784, 1.0, 1.0), (1571, 0.28, 0.5), (2320, 0.3, 0.34), (3890, 0.14, 0.16), (5210, 0.07, 0.09)], 1.25, 0.001), 0)
+    put(x, tick(0.003, 700, 4000), 0, 0.25)
+    return x
+
+
+def ou():
+    """Two eggs knocked together."""
+    x = silence(0.4)
+    put(x, modes([(1050, 0.8, 0.04), (1890, 0.6, 0.03), (3300, 0.3, 0.018)], 0.1), 0)
+    for d in np.sort(rng.uniform(0.004, 0.07, 6)):
+        put(x, tick(0.002, 1500, 7000), d, rng.uniform(0.15, 0.4))
+    return x
+
+
+def fitil():
+    """The wick turned down, or up: a small brass wheel."""
+    x = silence(0.4)
+    for i in range(5):
+        put(x, modes([(2900, 0.4, 0.02), (4700, 0.3, 0.012)], 0.05, 0.1), i * near(0.032, 0.2), 0.5)
+    put(x, lowpass(noise(0.16), 700) * np.hanning(int(0.16 * SR)), 0.16, 0.5)
+    return x
+
+
+def colinda():
+    """A few bars for the carol singers: our own tune, plucked, with a small bell."""
+    x = silence(9.2)
+    beat = 0.4
+    tune_ = [('D4', 1), ('F4', 1), ('G4', 1), ('A4', 2), ('G4', 1), ('F4', 1), ('G4', 1), ('E4', 1), ('D4', 3), ('A4', 1), ('C5', 1), ('A4', 1), ('G4', 2), ('F4', 1), ('E4', 1), ('F4', 1), ('E4', 1), ('D4', 3)]
+    at = 0.05
+    for i, (note, long) in enumerate(tune_):
+        put(x, pluck(hz(note), 1.7, 'chitara', near(0.75, 0.08)), at, 0.8)
+        put(x, pluck(hz(note) / 2, 1.7, 'chitara', 0.5), at, 0.35)
+        at += long * beat
+    for k in range(0, 24, 3):
+        put(x, modes([(2093, 0.5, 0.7), (4300, 0.25, 0.4), (6900, 0.1, 0.2)], 0.8, 0.002), 0.05 + k * beat, 0.05)
+    return x
+
+
 # How loud each is, and how many different ones there are.
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
     knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), door: (0.17, 2), tap: (0.2, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
+    musca: (0.3, 2), toarna: (0.24, 1), sorbi: (0.3, 2), blid: (0.26, 1), ou: (0.3, 2), fitil: (0.2, 1), colinda: (0.42, 1),
 }
 STRUMS = {
     'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),
@@ -653,6 +734,11 @@ STRUMS = {
 
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
+    if sys.argv[1:]:
+        for make, (peak, count) in EFFECTS.items():
+            for i in range(count if make.__name__ in sys.argv else 0):
+                write(f'{make.__name__}-{i + 1}', trimmed(in_room(make())), peak)
+        sys.exit()
     for old in OUT.glob('*.mp3'):
         old.unlink()
     for make, (peak, count) in EFFECTS.items():

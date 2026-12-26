@@ -1,0 +1,152 @@
+// ui/room.js
+// What can be touched in the room with the chest, besides the chest: the
+// bottle and the glass, the cat, the plates, the lamp, the peppers. Only for
+// fun. None of it changes a game.
+
+import { T } from '../text.js';
+import { h, prop } from '../dom.js';
+import { portrait } from '../speech.js';
+import { playSound } from '../audio.js';
+import { load, save } from '../settings.js';
+import { dayOf } from '../daily.js';
+import { seasonOf } from '../holidays.js';
+import { carve } from '../raboj.js';
+
+const FULL = 6; // glasses in the bottle, every day anew
+const DOUBLE = 3; // the glass after which the cards look double
+
+// The plates, from left to right: where each hangs in the tall and in the wide
+// picture, in percent, and its note. "Melc, melc, codobelc" needs only two.
+const PLATES = [['mi', 0.7, 17.9], ['sol', 14.7, 26.4], ['mi', 28.8, 34.7], ['la', 43, 42.3], ['sol', 57.4, 50], ['do', 97.6, 57.6], ['mi', null, 66], ['sol', null, 73], ['la', null, 81.3], ['mi', null, 89.5], ['sol', null, 97.1]];
+const NOTES = { mi: 0.841, sol: 1, la: 1.1225, do: 1.3348 }; // against the one that was recorded
+export const SNAIL = ['sol', 'mi', 'sol', 'sol', 'mi'];
+
+const today = () => dayOf(new Date());
+const left = () => { const saved = load('palinca.v1'); return saved?.day === today() && saved.left >= 0 && saved.left <= FULL ? saved.left : FULL; };
+let sung = false; // the carol singers come once each time the game is opened
+
+// onNotch(ids): something was cut on the tally stick.
+export function createRoom({ onNotch }) {
+  const timers = [];
+  const later = (ms, then) => { timers.push(setTimeout(then, ms)); };
+  const notch = (id) => { const fresh = carve(id); if (fresh.length) onNotch(fresh); };
+  const again = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const screen = () => wall.closest('.screen');
+
+  // Somebody puts in a word.
+  let word = null;
+  function whisper([id, text], { onclick = null, ms = 4200 } = {}) {
+    word?.remove();
+    const el = h('button', { type: 'button', class: 'whisper', onclick: () => { el.remove(); onclick?.(); } }, h('img', { src: portrait(id, 'vesel'), alt: '', width: 300, height: 300 }), h('span', {}, h('b', {}, T.people[id].name), text));
+    word = el;
+    screen()?.append(el);
+    later(ms, () => el.remove());
+  }
+
+  // The bottle and the glass.
+  let rest = left();
+  let full = false;
+  let drunk = 0;
+  const bottle = h('span', { class: 'stands sticla' }, prop('sticla-goala'), prop('sticla', 'level'));
+  const glass = h('span', { class: 'stands pahar' }, prop('pahar-gol'), prop('pahar-plin', 'level'));
+  const show = () => {
+    bottle.style.setProperty('--gone', rest === FULL ? '0%' : `${54 + (1 - rest / FULL) * 42}%`);
+    glass.classList.toggle('full', full);
+  };
+  bottle.onclick = () => {
+    again(bottle, 'nudged');
+    if (full) { playSound('clink'); return; }
+    if (!rest) { playSound('clink'); whisper(T.room.empty); return; }
+    rest--;
+    full = true;
+    save('palinca.v1', { day: today(), left: rest });
+    playSound('toarna');
+    show();
+  };
+  glass.onclick = () => {
+    if (!full) { playSound('clink'); again(glass, 'nudged'); return; }
+    full = false;
+    drunk++;
+    again(glass, 'drunk');
+    playSound('sorbi');
+    show();
+    if (!rest) { whisper(T.room.finished); notch('sticla'); } else if (drunk === DOUBLE) seeDouble();
+  };
+  show();
+  function seeDouble() {
+    whisper(T.room.double);
+    const pack = screen()?.querySelector('.forgotten');
+    if (!pack) return;
+    const other = pack.cloneNode(true);
+    other.classList.add('ghost');
+    other.setAttribute('aria-hidden', 'true');
+    other.tabIndex = -1;
+    pack.after(other);
+    later(3200, () => other.remove());
+  }
+
+  // The cat: purrs, opens an eye, and at last sits with its back to everybody.
+  const sleeping = prop('pisica');
+  const cat = h('span', { class: 'stands pisica' }, sleeping, h('span', { class: 'eyes' }));
+  let bothered = 0;
+  cat.onclick = () => {
+    bothered++;
+    playSound('purr');
+    if (bothered === 3) {
+      sleeping.src = 'images/things/pisica-ochi.webp';
+      later(2400, () => { if (bothered < 5) sleeping.src = 'images/things/pisica.webp'; });
+    } else if (bothered === 5) {
+      sleeping.src = 'images/things/pisica-spate.webp';
+      cat.classList.add('offended');
+      whisper(T.room.cat);
+      notch('pisica');
+      return;
+    }
+    again(sleeping, 'stirs');
+  };
+
+  // The wall: plates that ring, the lamp, and peppers where there's room.
+  const heard = [];
+  const plates = PLATES.map(([note, tall, wide]) => {
+    const el = h('span', { class: `dish${tall === null ? ' far' : ''}`, style: `--tall: ${tall}%; --wide: ${wide}%` });
+    el.onclick = () => {
+      playSound('blid', 0, NOTES[note]);
+      again(el, 'rung');
+      heard.push(note);
+      if (heard.slice(-SNAIL.length).join() !== SNAIL.join()) return;
+      heard.length = 0;
+      notch('blide');
+      whisper(T.room.snail);
+      const snail = prop('melc', 'crawls');
+      screen()?.querySelector('.furniture').append(snail);
+      snail.addEventListener('animationend', () => snail.remove());
+    };
+    return el;
+  });
+  const lamp = h('span', { class: 'lamp' });
+  lamp.onclick = () => {
+    playSound('fitil');
+    if (screen().classList.toggle('dark')) { whisper(T.room.dark, { ms: 2600 }); notch('lampa'); }
+  };
+  const peppers = prop('ardei', 'hangs');
+  peppers.onclick = () => { again(peppers, 'swings'); playSound('leaf'); whisper(T.room.peppers); };
+  const hung = h('div', { class: 'hung' }, plates, lamp, peppers);
+  const wall = h('div', { class: 'room', 'aria-hidden': 'true' }, hung);
+
+  // Between Christmas and Epiphany somebody knocks.
+  if (seasonOf(new Date()).carols && !sung) {
+    later(2200, () => {
+      if (!wall.isConnected || document.querySelector('.sheet')) return;
+      sung = true;
+      playSound('knuckles');
+      whisper(T.room.carols, { ms: 14000, onclick: () => {
+        playSound('colinda');
+        const star = prop('steaua', 'carried');
+        wall.append(star);
+        star.addEventListener('animationend', () => { star.remove(); whisper(T.room.wishes); });
+      } });
+    });
+  }
+
+  return { wall, things: [cat, bottle, glass], leave: () => timers.forEach(clearTimeout) };
+}

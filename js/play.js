@@ -20,6 +20,7 @@ const COLLECT = 380;
 const HURRY = 22000;
 const PACKET = 130; // between one packet of cards and the next
 const LANDS = 260; // how long a slammed card is in the air
+const CAT = 0.14; // how likely the cat is to try, with each new deal
 const NEAR = 0.6; // of the way to the target, from where every blow counts
 
 const smallScreen = () => Math.min(innerWidth, innerHeight) < 600;
@@ -27,7 +28,7 @@ export const signsOn = () => getSettings().signs ?? smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onLast, onEaten, onStolen, remembers, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -46,6 +47,9 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
     kind, people, target: state.options.target, onPause, onMove: (step) => (step.type === 'next' ? proceed() : move(step)),
     onRefused: (why) => { table.tell(why); say(why); playSound('no'); },
     onToast: () => toast(),
+    onLast,
+    onEaten: (id) => { speak(people.indexOf(id), 'gustare'); onEaten(id); },
+    onStolen: (id) => { speak(people.indexOf(id), 'pisica'); onStolen(id); },
   });
 
   // The glasses were tapped.
@@ -141,7 +145,8 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
 
   // One shuffles, and whoever sits before them cuts the pack or knocks on it.
   function shuffleAndCut() {
-    if (!getSettings().ritual) {
+    // Everybody has the same cards in the game of the day, so nobody cuts them.
+    if (!getSettings().ritual || game.daily) {
       playSound('shuffle');
       state = Rules.cut(state, 0);
       onChange(state);
@@ -151,7 +156,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
     const { dealer } = state;
     const cutter = (dealer + people.length - 1) % people.length;
     const tellAll = (text) => { table.tell(text); say(text); };
-    const size = kind.deck.length;
+    const size = kind.cutTo?.(state) ?? kind.deck.length;
     const decide = (at) => {
       const cut = () => {
         state = Rules.cut(state, at);
@@ -199,7 +204,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
     const { dealer } = state;
     const left = [...seen().counts];
     const packets = [];
-    (kind.packets ?? []).forEach((size) => {
+    (typeof kind.packets === 'function' ? kind.packets(state) : kind.packets ?? []).forEach((size) => {
       for (let i = 1; i <= people.length; i++) {
         const seat = (dealer + i) % people.length;
         const n = Math.min(size, left[seat]);
@@ -278,10 +283,10 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
   function reactToTrick({ cards, winner }) {
     say(T.table.takes(table.names[winner]));
     if (!kind.big(cards.map((p) => p.card))) return;
-    const lost = cards.find(({ seat, card }) => seat !== 0 && Rules.teamOf(seat) !== Rules.teamOf(winner) && kind.fat(card));
+    const lost = cards.find(({ seat, card }) => seat !== 0 && Rules.teamOf(seat, people.length) !== Rules.teamOf(winner, people.length) && kind.fat(card));
     if (lost && Math.random() < 0.5) speak(lost.seat, 'pierde_mana');
     else if (winner !== 0) speak(winner, 'ia');
-    else if (people[2]) speak(2, 'bravo');
+    else if (people.length === 4) speak(2, 'bravo');
   }
 
   function proceed() {
@@ -318,6 +323,8 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
         playSound('call');
         speak(seat, 'anunt');
       } else if (slam) speak(seat, 'taie');
+      const called = kind.called?.(before, state, seat, step.card, table.names);
+      if (called) { table.announce(called); say(called); }
     } else {
       const { announce, sound, then, moment, say: text = announce } = kind.react(before, state, seat, step, table.names);
       if (announce) table.announce(announce);
@@ -363,6 +370,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
     onChange(state);
     if (state.phase === 'over') return;
     table.cleared();
+    if (Math.random() < CAT) table.steal();
     carryOn();
   }
 
@@ -372,7 +380,12 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, say
     names: table.names,
     sides: table.sides,
     begin() {
-      if (!state.dealNo && !(state.n ?? state.tricks.length + state.trick.length)) speak(people.length === 2 ? 1 : 2, 'start');
+      if (!state.dealNo && !(state.n ?? state.tricks.length + state.trick.length)) {
+        // Somebody remembers how it went the last time.
+        const old = getSettings().chatter !== 'tace' && remembers();
+        if (old) table.speak(old.seat, old.line, old.face, Math.max(3000, pace(3800)));
+        else speak(people.length === 2 ? 1 : 2, 'start');
+      }
       carryOn();
     },
     // Who's glad and who isn't, said while the result is being read.

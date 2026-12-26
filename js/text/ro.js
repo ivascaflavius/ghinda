@@ -3,6 +3,8 @@
 // "20 de puncte", dar "19 puncte" și "101 puncte".
 const count = (n, one, many) => (n === 1 ? one : `${n} ${n !== 0 && (Math.abs(n) % 100 === 0 || Math.abs(n) % 100 > 19) ? 'de ' : ''}${many}`);
 
+const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+const dayName = (day) => `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
 const suits = { ghinda: 'ghindă', verde: 'verde', rosu: 'roșu', duba: 'dubă' };
 const ranks = { as: 'As', 10: 'Zece', 4: 'Pătrar', 3: 'Treiar', 2: 'Doiar', 9: 'Nouar', 8: 'Optar', 7: 'Șeptar' };
 
@@ -36,6 +38,7 @@ export const ro = {
     partner: 'Cu cine joci?',
     guest: 'Pe cine vrei la masă?',
     against: 'Cu cine te joci?',
+    otherNote: 'Al treilea se schimbă de la o partidă la alta.',
     othersNote: 'Ceilalți doi se schimbă de la o partidă la alta.',
     level: 'Cât de greu',
     levels: { usor: 'Ușor', mediu: 'Mediu', greu: 'Greu' },
@@ -47,6 +50,99 @@ export const ro = {
     title: 'Ce jucăm?',
     popa: 'Popa prostu\', pachetul de pe capac',
     going: 'partidă începută',
+    again: (name) => `${name}: joacă iar, la fel ca ultima dată`,
+    resume: (name) => `${name}: continuă partida`,
+  },
+  // Ce se aude în camera cu lada: cine zice și ce.
+  room: {
+    double: ['florea', 'Gata, amu văd cărțile duble!'],
+    finished: ['vasile', 'Apăi, s-a gătat. Mâine aduc alta.'],
+    empty: ['hans', 'Sticla e goală. Dopul se pune la loc.'],
+    cat: ['ileana', 'Lăsați mâța, mă, că s-o supărat!'],
+    snail: ['ileana', 'Melc, melc, codobelc! Uite-l că vine.'],
+    dark: ['aron', 'Întuneric. Bun.'],
+    peppers: ['patru', 'Amu să nu pui mâna la ochi, măi!'],
+    carols: ['ileana', 'Bat la ușă colindătorii. Îi primim?'],
+    wishes: ['vasile', 'Mulțam frumos! Sărbători cu bine!'],
+  },
+  when: { yesterday: 'Ieri', before: 'Rândul trecut' },
+  daily: {
+    title: 'Partida zilei',
+    done: 'Partida zilei: jucată',
+    of: (day) => `Partida din ${dayName(day)}`,
+    month: (day) => MONTHS[Number(day.slice(5, 7)) - 1],
+    note: 'Aceleași cărți și aceiași adversari pentru toată lumea, la nivelul Mediu.',
+    once: 'Se socotește prima partidă terminată. Apoi o poți juca oricând, de plăcere.',
+    old: 'E din altă zi, deci se joacă doar de plăcere.',
+    with: (names) => `Cu ${names.slice(0, -1).join(', ')}${names.length > 1 ? ' și ' : ''}${names.at(-1)}`,
+    result: (text) => `Azi: ${text}.`,
+    streak: (n) => `${count(n, 'O zi', 'zile')} la rând`,
+    play: 'No, dă!',
+    again: 'Mai joacă o dată',
+    share: 'Trimite',
+    copied: 'S-a copiat!',
+    won: 'am câștigat',
+    lost: 'am pierdut',
+    score: (ours, theirs) => `${ours} la ${theirs}`,
+    corn: (n) => `și am rămas cu ${count(n, 'un bob', 'boabe')}`,
+    message: (day, name, text) => `Partida zilei la Ghindă, ${dayName(day)}. ${name}: ${text}. Tu cum o joci?`,
+  },
+  // Scurt, că jocul e lucrul principal. Fiecare loc, cu un obicei.
+  region: {
+    title: 'Locuri și oameni',
+    intro: [
+      'Ardealul e o regiune a României, prinsă în arcul Carpaților. Aici, ca și în Banat, Crișana și Maramureș, trăiesc de sute de ani unii lângă alții români, maghiari, secui, sași, șvabi, romi, evrei, sârbi, ucraineni și alții.',
+      'De aceea într-un singur sat poți auzi trei limbi, vedea trei turnuri de biserică și mânca din trei bucătării. Se vede și la cărți: jocurile sunt aceleași, dar regulile se schimbă de la o vale la alta.',
+    ],
+    places: {
+      florea: 'Câmpie spre apus, dealuri și peșteri spre Munții Apuseni. Toamna se fierbe pălinca, iar la cazan se stă la povești. În Bihor se cântă și la vioara cu goarnă, făcută de meșterii locului.',
+      vasile: 'Podiș cu sate pe văi și stâne pe înălțimi. Primăvara, la măsuriș, se mulg oile și se socotește câtă brânză primește fiecare gospodar peste vară. Se scria pe răboj.',
+      patru: 'Între munte și câmpie, cu români, sârbi, șvabi, maghiari, bulgari și slovaci. La rugă, sărbătoarea satului, se cântă la taragot și se joacă până dimineața.',
+      ileana: 'Porți înalte de lemn și biserici cu turnuri subțiri, dintre care opt sunt în patrimoniul UNESCO. Femeile țes la război covoare de lână vopsită cu plante.',
+      hans: 'Sașii au venit aici în secolul al XII-lea și și-au întărit bisericile cu ziduri și turnuri. Iarna, la Agnita, ies lolele: oameni cu măști, panglici și tălăngi, care alungă frigul.',
+      aron: 'Brazi, izvoare de apă minerală și ierni lungi. Aici trăiesc mai ales secui. Porțile lor de lemn sculptat sunt înalte cât să treacă un car cu fân și au sus loc pentru porumbei.',
+    },
+    // Ce se vede în desene, pentru cititoare de ecran.
+    scenes: {
+      florea: 'Doi oameni fierb pălincă la un cazan de aramă',
+      vasile: 'Un cioban presează brânza la stână',
+      patru: 'Trei muzicanți cântă la taragot, vioară și acordeon',
+      ileana: 'O femeie țese la război, pe prispă',
+      hans: 'Oameni cu măști și tălăngi joacă în zăpadă, în fața unei biserici fortificate',
+      aron: 'Un meșter sculptează un stâlp de poartă',
+    },
+    cards: 'Cărțile',
+    aboutCards: 'Ghinda, verdele, roșul și duba sunt semne vechi, din lumea germană. Desenul de azi a apărut la Pesta, în jurul anului 1835. Treiarii și doiarii sunt personaje din piesa „Wilhelm Tell” a lui Schiller, iar așii sunt cele patru anotimpuri.',
+  },
+  raboj: {
+    title: 'Răbojul',
+    count: (n, all) => `${n} din ${all} crestături`,
+    note: 'Pe răboj se crestau socotelile. Aici se crestează isprăvile.',
+    hidden: 'O surpriză. Vine singură.',
+    fresh: 'Crestătură nouă pe răboj',
+    done: 'crestată',
+    notches: {
+      prima: 'Prima partidă câștigată',
+      toate: 'Câte o partidă câștigată din fiecare dintre cele șapte jocuri',
+      greu: 'O partidă câștigată pe Greu',
+      serie: 'Cinci partide câștigate la rând',
+      licitatie: 'Ai zis 4 sau mai mult la Cruce și te-ai ținut de cuvânt',
+      patruzeci: 'Un anunț de patruzeci',
+      zero: 'Ai câștigat la Cruce, iar ei au rămas la zero sau sub',
+      foc: 'Doi ași din prima la Douăzeci și unu',
+      asul: 'Trei ași mincinoși crezuți într-o partidă de Minți!',
+      popa: 'Popa prostu\' câștigat fără nicio literă',
+      nunta: 'Patru jocuri câștigate la nuntă',
+      zi: 'O partidă a zilei dusă până la capăt',
+      zile: 'Partida zilei, trei zile la rând',
+      oaspeti: 'Ai mâncat tot ce a adus fiecare dintre cei șase',
+      sticla: 'Ai golit sticla de pe ladă',
+      blide: 'Ai cântat pe blide „Melc, melc, codobelc”',
+      pisica: 'Ai supărat pisica',
+      lampa: 'Ai stins lampa din cameră',
+      furt: 'Pisica ți-a furat gustarea',
+      urs: 'Ai văzut ursul lui Áron',
+    },
   },
   map: {
     title: 'Harta',
@@ -104,8 +200,9 @@ export const ro = {
   games: {
     cruce: {
       name: 'Cruce',
-      about: 'În patru, pe echipe. Promiți câte puncte faceți și te ții de cuvânt.',
+      about: 'Promiți câte puncte faci și te ții de cuvânt. Cea adevărată e în patru, pe echipe.',
       rules: {
+        players: { label: 'Câți sunteți', values: { 4: 'patru, pe echipe', 2: 'doi', 3: 'trei' } },
         target: { label: 'Până la', values: { 11: '11', 15: '15', 21: '21' } },
         bidAfter: { label: 'Licitezi după', values: { 6: 'toate cărțile', 3: 'primele 3' } },
         maxBid: { label: 'Licitația merge până la', values: { 4: '4', 6: '6' } },
@@ -118,9 +215,11 @@ export const ro = {
         said: (n, mine) => `${mine ? 'ai' : 'a'} zis ${n}`,
         pass: 'Pas',
         yourBid: 'Câte faceți?',
+        myBidding: 'Câte faci?',
         yourTrump: 'Prima ta carte face tromful',
         redealt: 'Toți au zis pas. Se împarte din nou.',
         title: (kept, ours) => (ours ? (kept ? 'V-ați ținut de cuvânt' : 'N-a ieșit') : (kept ? 'Le-a ieșit' : 'Nu le-a ieșit')),
+        titleAlone: (kept, mine) => (mine ? (kept ? 'Te-ai ținut de cuvânt' : 'N-a ieșit') : (kept ? 'I-a ieșit' : 'Nu i-a ieșit')),
         bid: (name, n) => `${name} a zis ${n}.`,
         myBid: (n) => `Tu ai zis ${n}.`,
         note: 'Fiecare 33 de puncte fac unul pe tablă.',
@@ -132,6 +231,8 @@ export const ro = {
         { title: 'Jocul', text: 'Dai la culoare. Dacă nu ai, dai tromf. Dacă nu ai nici tromf, dai orice. Ia mâna cel mai mare tromf sau, fără tromf, cea mai mare carte din culoarea cerută.' },
         { title: 'Anunțul', cards: ['rosu-4', 'rosu-3'], text: 'Pătrarul și treiarul de aceeași culoare aduc 20 de puncte, sau 40 la tromf, când începi mâna cu unul dintre ele.' },
         { title: 'Scorul', text: 'La sfârșit, punctele echipei se împart la 33. Dacă echipa care a licitat a făcut cât a promis, primește tot ce a făcut. Dacă nu, pierde cât a promis. Ceilalți primesc mereu ce au făcut.' },
+        { title: 'În doi', text: 'Primiți câte șase cărți, iar restul rămân pachet. După fiecare mână trageți câte una, întâi cine a luat-o. Cât mai sunt cărți în pachet dai ce vrei. Când se termină, trebuie să dai la culoare și să tai cu tromf.' },
+        { title: 'În trei', text: 'Primiți câte opt cărți și joacă fiecare pentru el. Se licitează și se dă la culoare ca în patru.' },
       ],
     },
 
@@ -139,7 +240,7 @@ export const ro = {
       name: 'Șeptic',
       about: 'Șeptarii taie tot. Aduni așii și zecile.',
       rules: {
-        players: { label: 'Câți sunteți', values: { 2: 'doi', 4: 'patru, pe echipe' } },
+        players: { label: 'Câți sunteți', values: { 2: 'doi', 3: 'trei', 4: 'patru, pe echipe' } },
         target: { label: 'Runde câștigate', values: { 1: '1', 3: '3', 5: '5' } },
       },
       table: {
@@ -148,7 +249,9 @@ export const ro = {
         stopped: (name) => `${name}: las mâna`,
         mustCut: 'Acum mai poți da doar aceeași carte sau un șeptar',
         title: (how) => ({ 1: 'Runda e a voastră', 0: 'Egal', '-1': 'Runda e a lor' })[how],
+        titleOf: (seat, name) => (seat < 0 ? 'Egal' : seat ? `Runda o ia ${name}` : 'Runda e a ta'),
         points: 'Ași și zeci',
+        noteThree: 'Runda o ia cine are singur cele mai multe din cele opt.',
         note: 'Sunt opt ași și zeci. Cine ia mai mult de patru câștigă runda.',
       },
       help: [
@@ -157,6 +260,7 @@ export const ro = {
         { title: 'Mai dai una?', text: 'Dacă ai început mâna și ți-au luat-o, poți continua cu aceeași carte sau cu un șeptar. Atunci mai dau toți câte una. Dacă nu vrei, lași mâna.' },
         { title: 'Pachetul', text: 'Ai mereu patru cărți, cât mai sunt în pachet. Trage întâi cine a luat mâna, și tot el începe.' },
         { title: 'În patru', text: 'Joci cu cel din față. Dacă mâna e a voastră, dă-i un as sau un zece.' },
+        { title: 'În trei', cards: ['ghinda-8', 'rosu-8'], text: 'Joacă fiecare pentru el, cu 30 de cărți: lipsesc doi optari, iar ceilalți doi taie ca șeptarii.' },
       ],
     },
 
@@ -195,7 +299,8 @@ export const ro = {
         players: { label: 'Câți sunteți', values: { 2: 'doi', 3: 'trei', 4: 'patru' } },
         target: { label: 'Până la', values: { 10: '10 boabe', 15: '15 boabe', 30: '30 de boabe' } },
         drawUntil: { label: 'Tragi până ai ce da', values: { false: 'nu', true: 'da' } },
-        aceSkips: { label: 'Asul sare peste următorul', values: { false: 'nu', true: 'da' } },
+        aceSkips: { label: 'La as, următorul stă o tură', values: { false: 'nu', true: 'da' } },
+        twosDraw: { label: 'Doiarul dă două cărți următorului', values: { false: 'nu', true: 'da' } },
       },
       table: {
         suit: 'Culoarea',
@@ -206,6 +311,12 @@ export const ro = {
         keep: 'O păstrez',
         nothing: 'N-ai ce da',
         choose: 'Ce culoare urmează?',
+        waits: (name, mine) => (mine ? 'Stai o tură' : `${name} stă o tură`),
+        cover: 'Acoperă asul',
+        owed: (n) => `Ai de luat ${count(n, 'o carte', 'cărți')}`,
+        take: (n) => `Iau ${n}`,
+        takes: (name, n, mine) => (mine ? `Ai luat ${count(n, 'o carte', 'cărți')}` : `${name} ia ${count(n, 'o carte', 'cărți')}`),
+        onlyTwo: 'Dai un doiar sau iei cărțile',
         onlyDrawn: 'Acum poți da doar cartea trasă',
         mustFit: (suit) => `Dai ${suit}, aceeași carte sau un șeptar`,
         asks: (name, suit, mine) => (mine ? `Ai cerut ${suit}` : `${name} cere ${suit}`),
@@ -219,6 +330,8 @@ export const ro = {
         { title: 'Ce poți da', cards: ['verde-9', 'verde-as', 'duba-9'], text: 'O carte de aceeași culoare cu cea de sus sau una la fel. Peste nouarul de verde merge orice verde sau orice nouar.' },
         { title: 'Șeptarul', cards: ['rosu-7'], text: 'Merge oricând, iar tu alegi ce culoare urmează.' },
         { title: 'Când n-ai ce da', text: 'Tragi o carte. Dacă se potrivește, o poți da pe loc. Când se termină pachetul, se amestecă din nou cărțile jucate.' },
+        { title: 'Asul', cards: ['verde-as'], text: 'Se poate porni la Regulile casei. După un as, următorul stă o tură. În doi vine tot rândul tău, deci acoperi asul cu încă o carte, iar dacă n-ai ce da, tragi.' },
+        { title: 'Doiarul', cards: ['duba-2', 'verde-2'], text: 'Se poate porni la Regulile casei. După un doiar, următorul ia două cărți și nu mai dă nimic. Dacă are și el un doiar, îl poate da, iar cel de după ia patru, apoi șase și tot așa.' },
         { title: 'Scorul', text: 'Cine termină primul ia câte un bob pentru fiecare carte rămasă la ceilalți.' },
       ],
     },
@@ -324,7 +437,7 @@ export const ro = {
     pause: 'Pauză',
     hand: 'Cărțile tale',
     upTo: (n) => `până la ${n}`,
-    round: (a, b) => `runda: ${a} – ${b}`,
+    round: (...points) => `runda: ${points.join(' – ')}`,
     scoreSpoken: (us, a, them, b) => `${us} ${a}, ${them} ${b}`,
     trump: 'Tromf',
     bidOf: (name, n) => `${name}: ${n}`,
@@ -346,7 +459,10 @@ export const ro = {
     voidCut: (suit) => `N-ai ${suits[suit]}, tai cu tromf`,
     voidAny: (suit) => `N-ai ${suits[suit]}, dai orice`,
     led: (what) => `a dat primul: ${what}`,
+    anything: 'Dai ce vrei, cât mai sunt cărți în pachet',
     yourLead: 'Începi tu mâna',
+    last: 'Ultima mână',
+    tookLast: (name, me) => (me ? 'Ai luat-o tu.' : `A luat-o ${name}.`),
     thinking: (name) => `Se gândește ${name}`,
     follow: (suit) => `Trebuie să dai ${suits[suit]}`,
     cut: 'N-ai culoarea, deci trebuie să tai cu tromf',
@@ -366,14 +482,17 @@ export const ro = {
     after: 'Scorul',
     next: 'Mai departe',
     end: 'Vezi cine a câștigat',
+    costly: (n) => `Mâna care a costat cel mai mult: ${n} de puncte`,
   },
   end: {
     won: (team) => (team ? 'Ați câștigat!' : 'Ai câștigat!'),
     lost: (name) => (name ? `De data asta a câștigat ${name}` : 'De data asta au câștigat ei'),
+    bear: 'Prin Harghita a trecut ursul.',
     record: (won, played, level) => `La nivelul ${level} ai câștigat până acum ${won} din ${played}.`,
     again: 'Încă una',
     home: 'La ladă',
     standing: 'Boabele la sfârșit',
+    scores: 'Scorul la sfârșit',
     letters: 'Literele la sfârșit',
   },
 
@@ -390,6 +509,9 @@ export const ro = {
     tips: {
       cut: 'Cel dinaintea celui care împarte taie pachetul, adică mută o parte de sus dedesubt, sau bate în el și îl lasă cum e. Acum e rândul tău.',
       bid: 'Spune câte puncte crezi că faceți, tu și partenerul. Un punct înseamnă 33 de puncte din cărți. Dacă nu ai cărți mari, zi pas.',
+      bidAlone: 'Spune câte puncte crezi că faci. Un punct înseamnă 33 de puncte din cărți. Dacă nu ai cărți mari, zi pas.',
+      freeCruce: 'Cât mai sunt cărți în pachet poți da orice. După fiecare mână trageți câte una, iar când se termină trebuie să dai la culoare și să tai cu tromf.',
+      owed: 'Ți s-a dat un doiar. Dacă ai și tu unul, îl dai mai departe și următorul ia cu două mai multe. Altfel iei cărțile.',
       trump: 'Ai câștigat licitația, deci începi tu. Culoarea primei cărți devine tromf și taie orice altă culoare.',
       follow: 'Trebuie să dai aceeași culoare cu prima carte. Dacă nu ai, dai tromf. Dacă nu ai nici tromf, dai ce vrei. Cărțile stinse nu se pot da acum.',
       call: 'Ai pătrarul și treiarul de aceeași culoare. Dacă începi mâna cu unul dintre ele, primiți 20 de puncte, sau 40 la tromf.',
@@ -416,6 +538,8 @@ export const ro = {
   helpWords: 'Atinge o replică în care apare un cuvânt subliniat și afli ce înseamnă.',
 
   setting: {
+    parts: 'Ce setăm?',
+    tabs: { joc: 'Jocul', vedere: 'Înfățișarea', sunet: 'Sunetul' },
     speed: 'Viteza',
     speeds: { tihnit: 'Tihnit', normal: 'Normal', iute: 'Iute' },
     old: 'Titluri cu litere vechi',
@@ -480,6 +604,14 @@ export const ro = {
         runda_rea: ['Tulai, că rău mi-o mărs.', 'No, lasă, că vine ea.', 'Cine-o amestecat cărțile aste?', 'Batăr de n-aș fi zâs nimic.'],
         castiga: ['No, bugăt pe amu! Mă duc să povestesc.', 'Tumna cum am zâs! Pe tăți v-am bătut.', 'Aieee, ce zi faină!', 'Mai vreți una, ori vă ajunge?'],
         pierde: ['Tulai, Doamne, ce-oi zice acasă?', 'No, o dată la o sută de ani.', 'Cărțile-s de vină, nu io.', 'Batăr pălinca o fost bună.'],
+        gustare: ['No, așe! Că doară nu o ducem acasă.', 'Asta-i de la porcu\' nost, frace!', 'Îi bună, așe-i? Io am afumat-o.', 'Batăr n-ați rămas flămânzi!'],
+        pisica: ['Tulai, că ne-o jefuit mâța!', 'Zât, mâță! No, s-o dus mâncarea!', 'Frace, amu ce mai pun lângă pălincă?', 'Și mâța o vrut, no. Tăt suflet îi.'],
+      },
+      // Data viitoare: l-ai bătut, te-a bătut, îl bați mereu.
+      tine: {
+        batut: (c) => `${c} m-ai bătut, frace. Amu-i rândul meu!`,
+        pierdut: (c) => `${c} te-am bătut de ți-o mărs fulgii!`,
+        serie: (n) => `De ${n} ori la rând, frace? Bugăt!`,
       },
     },
     vasile: {
@@ -506,6 +638,14 @@ export const ro = {
         runda_rea: ['Apăi, nu-i în fiecare zi duminică.', 'No, data viitoare.', 'Am greșit și eu, îs om.', 'Nu-i bai, mai dă o dată.'],
         castiga: ['No, că s-a nimerit.', 'Apăi, cu răbdare le faci pe toate.', 'Fain am mai jucat.', 'Mulțam de joc. Mai veniți.'],
         pierde: ['Apăi, așa-i la cărți.', 'No, sănătoși să fim.', 'Ați jucat fain, n-am ce zice.', 'Las\', că mai este o zi și mâine.'],
+        gustare: ['No, să vă fie de bine.', 'Apăi, mai aduc, că mai este.', 'De la oile noastre. Bună, zic?', 'Mâncați, că joaca-i lungă.'],
+        pisica: ['Apăi, și mâța trebuie să trăiască.', 'No, că repede mai umblă!', 'Las-o, că prinde și șoareci.', 'Zât! No, s-a dus.'],
+      },
+      // Data viitoare: l-ai bătut, te-a bătut, îl bați mereu.
+      tine: {
+        batut: (c) => `${c} ai jucat fain. No, să vedem amu.`,
+        pierdut: (c) => `${c} a fost cu mine norocul. Nu-i bai.`,
+        serie: (n) => `Apăi, ${n} la rând. Ai prins meșteșugul.`,
       },
     },
     patru: {
@@ -532,6 +672,14 @@ export const ro = {
         runda_rea: ['No, măi, asta n-o povestim acasă.', 'Le-o amestecat cineva strâmb, măi.', 'Lasă, că domnu\' mai și pierde.', 'Măi, măi, măi...'],
         castiga: ['Fruncea, măi! Ce v-am zâs io?', 'Să mai veniți, să vă mai învăț.', 'Io plătesc rândul, că-s bucuros!', 'Frumos ați pierdut, măi.'],
         pierde: ['Măi, asta n-o fost după socoteala mea.', 'No, v-am lăsat și pe voi.', 'Mâine jucăm la mine, măi!', 'Bravo, măi. Greu îmi vine, da\' bravo.'],
+        gustare: ['No, măi, ca la noi nu mănânci nicăiri!', 'Fruncea, măi, fruncea!', 'Din grădina mea, măi, să știi!', 'Mănâncă, măi, că-i de-a noastră!'],
+        pisica: ['Măi, asta-i hoață de Banat!', 'Zât, măi! Ho, că-i mâncarea mea!', 'Nici mâța nu știe rușinea, măi!', 'Mâță de domn, măi: numa\' ce-i bun!'],
+      },
+      // Data viitoare: l-ai bătut, te-a bătut, îl bați mereu.
+      tine: {
+        batut: (c) => `${c} te-am lăsat io, măi, să știi!`,
+        pierdut: (c) => `${c} ai văzut cum să joacă-n Banat!`,
+        serie: (n) => `${n} la rând, măi! Amu să gată!`,
       },
     },
     hans: {
@@ -558,6 +706,14 @@ export const ro = {
         runda_rea: ['Corectez și repet lecția.', 'O eroare de rotunjire.', 'Vina e a mea. Notez.', 'Data viitoare număr și pauzele.'],
         castiga: ['Mulțumesc. Lecția s-a încheiat.', 'Rezultatul e corect, am verificat.', 'Se putea și cu un punct mai mult.', 'Pentru data viitoare: tema de casă.'],
         pierde: ['Felicitări. Scorul e corect.', 'Mă duc să refac calculele.', 'Azi am fost eu elevul.', 'Bine jucat. Obiectiv vorbind.'],
+        gustare: ['Porția a fost calculată exact.', 'Poftă bună. Farfuria se lasă curată.', 'Rețeta e de la bunica. Verificată.', 'Trei înghițituri. Am numărat.'],
+        pisica: ['Un caz de indisciplină. Notez.', 'Pisica are absență motivată, se pare.', 'Furt calificat. Cu lăbuța.', 'Asta nu era în regulament.'],
+      },
+      // Data viitoare: l-ai bătut, te-a bătut, îl bați mereu.
+      tine: {
+        batut: (c) => `${c} ai câștigat. Am refăcut calculele.`,
+        pierdut: (c) => `${c} ai pierdut. Ai făcut tema?`,
+        serie: (n) => `${n} la rând. Abatere de la medie.`,
       },
     },
     aron: {
@@ -584,6 +740,14 @@ export const ro = {
         runda_rea: ['Hm.', 'Se întâmplă. Rar.', 'Ursul doarme. Încă.', 'Bun. Mai dă.'],
         castiga: ['Ai pierdut.', 'Hát... gata.', 'Bun joc. Pentru mine.', 'Mă duc la lemne.'],
         pierde: ['Bun joc.', 'Hm. Bine.', 'Hát, mai vin.', 'Să nu te obișnuiești.'],
+        gustare: ['Bun, nu?', 'Iute. Da.', 'Hát, mănâncă.', 'Mai am acasă.'],
+        pisica: ['Hm. Mâța.', 'Hát... iute a fost.', 'Respect.', 'Nici n-am auzit-o.'],
+      },
+      // Data viitoare: l-ai bătut, te-a bătut, îl bați mereu.
+      tine: {
+        batut: (c) => `${c} ai câștigat. Nu uit.`,
+        pierdut: (c) => `${c} ai pierdut. Știi.`,
+        serie: (n) => `${n} la rând. Hm.`,
       },
     },
     ileana: {
@@ -610,6 +774,14 @@ export const ro = {
         runda_rea: ['No, asta n-o mai fac.', 'Am ținut minte, da\' degeaba.', 'Bine. Amu mă supăr.', 'Râdeți voi, râdeți.'],
         castiga: ['V-am știut cărțile, mă.', 'No, gata! Mă duc la treabă.', 'Să nu vă pară rău, mai învățați.', 'Mai fain ca la horă!'],
         pierde: ['Bine, mă. Da\' mâine jucăm iară.', 'No, o dată merge.', 'Țin minte fiecare carte, să știți.', 'Ați avut noroc cu carul.'],
+        gustare: ['Le-am pus eu, astă-toamnă.', 'No, că bine v-a mai căzut!', 'Mai vreți? Că am un butoi.', 'Să nu rămână nimic, că mă supăr.'],
+        pisica: ['Zât, mâță! Te-am văzut eu!', 'No, iară n-o hrănit-o nime!', 'Lasă, că știu eu unde doarme.', 'Mă, da\' iute-i de lăbuță!'],
+      },
+      // Data viitoare: l-ai bătut, te-a bătut, îl bați mereu.
+      tine: {
+        batut: (c) => `${c} m-ai bătut, mă. Țin minte.`,
+        pierdut: (c) => `${c} te-am bătut. Mai știi, așa-i?`,
+        serie: (n) => `${n} la rând, mă. Le-am numărat.`,
       },
     },
   },

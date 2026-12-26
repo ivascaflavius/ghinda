@@ -5,6 +5,7 @@ import { TEXTS } from '../js/text.js';
 import { rareWords, createSpeech } from '../js/speech.js';
 import { DRAWERS, KINDS } from '../js/kinds.js';
 import { IDS } from '../js/ai/characters.js';
+import { NOTCHES } from '../js/raboj.js';
 
 const flat = (v, path = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => flat(x, path ? `${path}.${k}` : k)) : [[path, v]]);
 const { ro } = TEXTS;
@@ -76,4 +77,14 @@ test('a line only comes back after all the others', () => {
 
 test('rare words are explained', () => {
   assert.deepEqual(rareWords('No, bugăt pe amu!'), [['bugăt', 'destul'], ['amu', 'acum']]);
+});
+
+test('what people remember, the notches and the days come out whole', () => {
+  for (const id of IDS) {
+    const { batut, pierdut, serie } = ro.people[id].tine;
+    for (const text of [batut(ro.when.before), pierdut(ro.when.before), serie(12)]) assert.ok(text.length <= 62 && !/undefined|\$/.test(text), text);
+  }
+  assert.deepEqual(Object.keys(ro.raboj.notches), NOTCHES);
+  assert.equal(ro.daily.of('2026-12-05'), 'Partida din 5 decembrie');
+  assert.equal(ro.daily.with(['Hans', 'Áron', 'Ileana']), 'Cu Hans, Áron și Ileana');
 });

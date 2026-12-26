@@ -1,0 +1,58 @@
+// The game of the day, the holidays and the tally stick.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { GAMES, NO_DAYS, dayBefore, finishDay, gameOf, isDay, streakOn } from '../js/daily.js';
+import { easters, seasonOf } from '../js/holidays.js';
+import { earnedBy, earnedNow, falseAces } from '../js/raboj.js';
+import { IDS } from '../js/ai/characters.js';
+import { KINDS } from '../js/kinds.js';
+import { SNAIL } from '../js/ui/room.js';
+
+test('a day always has the same game and people, and all the games come round', () => {
+  assert.deepEqual(gameOf('2026-12-26'), gameOf('2026-12-26'));
+  const seen = new Set();
+  let day = '2027-03-01';
+  for (let i = 0; i < 40; i++, day = dayBefore(day)) {
+    const { game, guest, others } = gameOf(day);
+    seen.add(game);
+    assert.ok(KINDS[game] && !KINDS[game].live);
+    assert.deepEqual([guest, ...others].sort(), [...IDS].sort());
+  }
+  assert.deepEqual(seen, new Set(GAMES));
+});
+test('only real days are taken from a link', () => {
+  assert.ok(isDay('2026-12-26'));
+  ['2026-02-30', '2026-13-01', 'x', '', '<b>', '26-12-2026'].forEach((text) => assert.ok(!isDay(text), text));
+});
+test('days in a row: one after another, once each, never from an old link', () => {
+  let days = finishDay(NO_DAYS, '2026-12-25', '2026-12-25');
+  days = finishDay(days, '2026-12-26', '2026-12-26');
+  assert.equal(days.streak, 2);
+  assert.equal(finishDay(days, '2026-12-26', '2026-12-26').streak, 2);
+  assert.equal(finishDay(days, '2026-12-20', '2026-12-26').streak, 2);
+  assert.equal(streakOn(days, '2026-12-27'), 2);
+  assert.equal(streakOn(days, '2026-12-28'), 0);
+});
+test('Easter, as each church keeps it', () => {
+  const dates = (y) => easters(y).map((t) => new Date(t).toISOString().slice(5, 10));
+  assert.deepEqual(dates(2024), ['05-05', '03-31']);
+  assert.deepEqual(dates(2025), ['04-20', '04-20']);
+  assert.deepEqual(dates(2026), ['04-12', '04-05']);
+  assert.deepEqual(dates(2027), ['05-02', '03-28']);
+  const on = (...d) => seasonOf(new Date(...d));
+  assert.ok(on(2026, 11, 26).carols && on(2026, 11, 26).snow && !on(2026, 11, 26).eggs);
+  assert.ok(on(2027, 4, 2).eggs && !on(2027, 6, 1).snow);
+});
+test('what earns a notch, and what just misses', () => {
+  const best = { streak: 1 };
+  const base = { level: 'mediu', won: true, best, games: ['cruce'] };
+  assert.deepEqual(earnedBy({ ...base, state: { game: 'septic', score: [3, 1] } }), ['prima']);
+  assert.ok(earnedBy({ ...base, level: 'greu', state: { game: 'cruce', score: [11, -1] } }).includes('zero'));
+  assert.ok(!earnedBy({ ...base, won: false, level: 'greu', state: { game: 'cruce', score: [-1, 11] } }).length);
+  const kept = { game: 'cruce', bidder: 0, bid: 4, calls: [{ seat: 0, points: 40 }], summary: { kept: true } };
+  assert.deepEqual(earnedNow(kept), ['licitatie', 'patruzeci']);
+  assert.deepEqual(earnedNow({ ...kept, bidder: 2, calls: [{ seat: 2, points: 40 }] }), []);
+  const log = [{ seat: 0, rank: 'as', by: null }, { seat: 1, rank: 'as', by: null }, { seat: 0, rank: 'as', by: null }, { seat: 0, rank: 'as', by: 2 }];
+  assert.equal(falseAces({ log, drawn: [['rosu-9', 'duba-as', 'duba-2']] }), 1);
+});
+test('the plates know the snail song', () => assert.deepEqual(SNAIL, ['sol', 'mi', 'sol', 'sol', 'mi']));

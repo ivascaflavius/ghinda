@@ -51,7 +51,7 @@ Toate regulile stau în module fără ecran, ceas sau `Math.random()`. Hazardul 
 
 ### 3.1 Cruce
 
-Vedeta colecției. Patru jucători, două echipe față în față, 24 de cărți (fără șeptari și optari).
+Vedeta colecției. Patru jucători, două echipe față în față, 24 de cărți (fără șeptari și optari). Implicit în patru, dar se poate și în doi sau în trei.
 
 **Mersul jocului**
 
@@ -70,6 +70,10 @@ Vedeta colecției. Patru jucători, două echipe față în față, 24 de cărț
 - Cealaltă echipă primește mereu ce a făcut.
 - Se joacă până la 11, 15 sau 21. Dacă ambele echipe trec pragul în aceeași rundă, câștigă scorul mai mare. La egalitate se mai joacă o rundă.
 - Verificare pentru teste: cărțile dau exact 120 de puncte, iar cu toate anunțurile 220.
+
+**În doi:** câte 6 cărți, restul pachet. După fiecare mână trage fiecare câte una, întâi cine a luat-o. Cât mai sunt cărți în pachet se dă orice; după aceea se dă la culoare și se taie cu tromf. Licitația se face după primele 6 cărți.
+
+**În trei:** câte 8 cărți, fiecare pentru el, cu licitație și scor separat. **[de confirmat]**
 
 **Regulile casei**
 
@@ -93,7 +97,7 @@ Valorile implicite sunt **[de confirmat]** cu cineva care joacă des.
 - La sfârșitul mâinii se completează până la 4 cărți, începând cu câștigătorul, cât mai sunt în pachet.
 - Așii și zecile fac câte un punct: 8 în total. 4 la 4 este egal.
 - O partidă înseamnă 3 runde câștigate, sau 1 ori 5 la alegere.
-- **În trei**, mai târziu: 30 de cărți, fără doi optari, iar ceilalți doi taie ca șeptarii.
+- **În trei:** 30 de cărți, fără optarii de verde și de dubă, iar ceilalți doi taie ca șeptarii. Joacă fiecare pentru el, iar runda o ia cine are singur cele mai multe din cele opt.
 
 ### 3.3 Șaizeci și șase
 
@@ -118,7 +122,7 @@ Doi până la patru jucători, 32 de cărți, câte 5 în mână.
 - La ultima carte personajul strigă. Pentru jucător anunțul e automat.
 - Cine termină primul primește câte un punct pentru fiecare carte rămasă la ceilalți. Se joacă până la 15, sau 10 ori 30.
 
-**Regulile casei [de confirmat]:** tragi până poți da (implicit nu), asul sare peste următorul (implicit nu).
+**Regulile casei [de confirmat]:** tragi până poți da (implicit nu). La as, următorul stă o tură (implicit nu); în doi vine tot rândul tău, deci acoperi asul. Doiarul dă două cărți următorului (implicit nu); dacă răspunde cu alt doiar, cel de după ia patru, apoi șase.
 
 ### 3.5 Douăzeci și unu
 
@@ -225,18 +229,33 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
 3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac un pachet nedesfăcut, legat cu sfoară, cu Popa deasupra (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', pe ladă rămân cărțile împrăștiate, cu Popa deasupra.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Ultima alegere rămâne, deci se pornește dintr-o atingere.
-5. **Masa.**
+5. **Masa.** Cine a mai jucat un joc are pe sertarul lui un buton care pornește direct, cu ultimele alegeri.
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
 7. **Harta:** o hartă veche a celor șase regiuni, cu tuș și acuarelă, după granițele reale ale județelor (`tools/make_map.py`). **Se vede că sunt parte din România:** linia groasă e granița țării, iar restul județelor și numele țării continuă spre sud și est, din ce în ce mai șterse. Pe fiecare regiune stă portretul gazdei, cu trei boabe care se umplu pe măsură ce câștigi. Regiunile câștigate au culoarea mai puternică. Aceeași hartă, cu peisajele, întreabă la început „De unde ești?”. Cum se împart județele e doar o alegere pentru joc.
 8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
-9. Setări, Recorduri, Despre, Pauză, Eroare.
+9. Setări (pe trei file: Jocul, Înfățișarea, Sunetul), Recorduri, Răbojul, Despre, Pauză, Eroare.
+10. **Partida zilei**, de pe copertă: același joc, aceiași oameni și aceleași cărți pentru toți, după dată. Pachetul nu se taie, altfel cărțile ar diferi. Fără Popa prostu', care ține de reflexe. Se socotește prima partidă terminată, iar rezultatul se poate trimite cu un link (`?zi=2026-12-26`) care deschide aceeași partidă. O zi mai veche se joacă doar de plăcere.
+11. **Locuri și oameni**, din Hartă și din Despre: câteva rânduri despre regiune, câte un obicei pentru fiecare loc și povestea cărților. Scurt, că jocul e lucrul principal.
+
+### Răbojul
+
+Douăzeci de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate în feluri aparte, partida zilei și lucruri găsite prin cameră. Două sunt ascunse până vin (pisica hoață și ursul). Nu dau niciun avantaj.
+
+### Ajutor la masă
+
+- **Ultima mână:** cele două cărți mici de sub masă arată din nou ultima mână, cu cine a luat-o (la jocurile cu mâini).
+- **Mâna care a costat:** după o rundă pierdută la Cruce sau la 66 se arată mâna cea mai scumpă.
+- **Ținerea de minte:** cine a jucat contra ta în altă zi poate începe cu o vorbă despre cum a fost atunci.
 
 ### Lucruri uitate prin jur
 
-- **Pe masă**, privită de sus, sunt numai lucruri desenate de sus: o tavă cu pălincă și gustarea adusă de unul dintre cei de la masă, alta la fiecare partidă: slănină Florea, brânză badea Vasile, roșii uica Pătru, murături Ileana, nuci și prune Hans, sare cu ardei iute Áron. Pe ecranele late mai sunt pâinea, o cană cu vin și lampa. Dacă atingi tava, se ciocnește, cineva zice „noroc” pe limba lui și rămâne un pahar gol, cel mult trei. La un pumn în masă tremură toate.
+- **Pe masă**, privită de sus, sunt numai lucruri desenate de sus: o tavă cu pălincă și gustarea adusă de unul dintre cei de la masă, alta la fiecare partidă: slănină Florea, brânză badea Vasile, roșii uica Pătru, murături Ileana, nuci și prune Hans, sare cu ardei iute Áron. Pe ecranele late mai sunt pâinea, o cană cu vin și lampa. Dacă atingi tava, se ciocnește, cineva zice „noroc” pe limba lui și rămâne un pahar gol, cel mult trei. Gustarea și pâinea se mănâncă pe rând, din câteva atingeri, cana se bea, iar lampa se dă mai mic. Rar, la o împărțire nouă, o lăbuță fură slănina, brânza sau cozonacul. La un pumn în masă tremură toate.
 - **Pe margini**, văzute din față: la Pauză și la sfârșitul rundei, colțul ferestrei poartă pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui uica Pătru sau a lui Áron. Pisica stă pe Recorduri, cu coada peste margine, tăblița pe indicii, sticla cu pahare pe o partidă câștigată, cu cana pe una pierdută, iar la sfârșitul nunții atârnă un ștergar.
-- **Pe ladă** doarme pisica. Dacă o atingi, toarce. Pe ecranele late mai sunt sticla și cana.
-- Sunt numai de decor: nu acoperă nimic, nu dau nicio informație și dispar când nu e loc de ele.
+- **Pe ladă** doarme pisica. Dacă o atingi, toarce, la a treia atingere deschide un ochi, iar la a cincea se întoarce cu spatele. Lângă ea stau **sticla de pălincă și paharul**: atingi sticla și toarnă, atingi paharul și se bea. Sticla ține șase pahare pe zi. După al treilea, pachetul de cărți se vede dublu câteva secunde.
+- **Pe perete:** blidele sună fiecare pe nota lui (sol, mi, sol, sol, mi cheamă melcul), lampa se stinge și rămân doar ochii pisicii, iar unde e loc atârnă ardeii.
+- **După calendar** (`js/holidays.js`): ninsoare afară din decembrie până în februarie; colindători la ușă și cozonac pe masă între 20 decembrie și 7 ianuarie; ouă roșii de Paști, și la cel ortodox, și la cel catolic și protestant.
+- **Ursul lui Áron** trece uneori prin fața porții, după o victorie pe Greu cu Áron la masă.
+- Sunt numai de decor: nu acoperă cărțile, nu dau nicio informație, nu schimbă jocul și dispar când nu e loc de ele.
 
 ### Împărțitul
 
@@ -278,7 +297,7 @@ Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni
 
 ## 7. Imaginile
 
-Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg în `images/`, în format WebP, și se fac cu `tools/prepare_cards.py` și `tools/prepare_pictures.py`.
+Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg în `images/`, în format WebP, și se fac cu `tools/prepare_cards.py`, `tools/prepare_pictures.py` și apoi `tools/prepare_props.py` (mâncarea pe jumătate mâncată, sticla goală, ouăle, cozonacul, emblemele răbojului, obiceiurile).
 
 | Fișier pregătit | Din | Pregătire |
 |---|---|---|
@@ -374,7 +393,8 @@ js/
   games/         regulile: cruce.js, septic.js, saizecisase.js, apoi american.js, douazecisiunu.js, minti.js, popa.js
   kinds/         ce arată și ce spune masa la fiecare joc; kinds.js le ține pe toate
   ai/            characters.js și câte un fișier pentru fiecare joc
-  ui/table.js    masa
+  ui/table.js    masa; ui/props.js ce mai e pe ea; ui/room.js camera cu lada
+  daily.js  holidays.js  raboj.js  share.js
   text/ro.js     toate textele
 images/  icons/  fonts/  tests/  tools/  art/
 ```
@@ -393,7 +413,7 @@ images/  icons/  fonts/  tests/  tools/  art/
 
 ## 11. Mai târziu, dacă place
 
-Toate cele șapte jocuri, harta și nunta sunt gata. Idei rămase: engleza, Filcău, Cruce și Șeptic în trei, replici înregistrate. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
+Toate cele șapte jocuri, harta și nunta sunt gata. Idei rămase: engleza, Filcău, replici înregistrate. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
 
 ## 12. De încercat și de confirmat
 
