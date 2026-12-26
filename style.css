@@ -58,8 +58,8 @@ button { font: inherit; color: inherit; }
 .btn.quiet.light { color: var(--cream); text-shadow: 0 1px 3px #000; }
 .btn.choice { position: relative; border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 4px 11px; font-size: 1rem; min-height: 46px; filter: drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
 .btn.choice[aria-pressed='true'] { border-image-source: url('images/wood/nuc-simplu.webp'); background-color: #5f3a22; color: var(--cream); font-weight: 700; text-shadow: 0 1px 2px #1a0d04; }
-/* The tick sits on the corner, so choosing something never moves the others. */
-.btn.choice[aria-pressed='true']::before { content: '✓'; position: absolute; right: -6px; top: -11px; width: 23px; height: 23px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #3a2010; font-size: .9375rem; line-height: 1; text-shadow: none; box-shadow: 0 0 0 2px #5f3a22, 0 2px 3px rgb(20 10 4 / .5); }
+/* A kernel of corn on what's chosen, as on a bet. It lies on the corner, so choosing something never moves the others. */
+.btn.choice[aria-pressed='true']::before { content: ''; position: absolute; right: -7px; top: -14px; width: 25px; height: 31px; background: url('images/things/bob.webp') center / contain no-repeat; rotate: 24deg; filter: drop-shadow(0 0 1px #2a1408) drop-shadow(0 2px 2px rgb(20 10 4 / .7)); }
 .choices .row { gap: 10px; }
 /* Many of them stand in columns of one width. */
 .choices .row > .btn { min-width: 64px; }
@@ -297,6 +297,13 @@ details .choices { margin-bottom: 12px; }
 .setting > .row, .setting > .pictures { grid-column: 1 / -1; margin-top: 4px; }
 .setting > .row { flex-wrap: nowrap; gap: 8px; }
 .setting > .row > .btn { flex: 1 1 auto; min-width: 0; padding: 4px 6px; }
+.setting .label small { display: block; margin-top: 2px; font-weight: 400; font-size: .9375rem; line-height: 1.25; color: var(--soft); }
+.setup .how-hard > .setting:nth-last-child(3) { border: 0; }
+details .divider { margin: 2px auto 6px; }
+details > .setting { margin-top: 12px; }
+details > .btn { margin: 4px auto 0; display: flex; }
+summary .sign-for { width: 38px; height: 38px; }
+summary small { display: block; font-weight: 400; color: var(--red); line-height: 1.1; }
 .sign-for { width: 42px; height: 42px; object-fit: contain; }
 /* An acorn in a groove: to the right it's on. */
 .acorn { border-width: 0 0 1px; border-style: solid; background: none; min-height: 56px; cursor: pointer; }

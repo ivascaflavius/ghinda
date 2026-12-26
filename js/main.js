@@ -282,6 +282,17 @@ const choices = (label, options, chosen, pick) => h('div', { class: 'choices', r
   h('p', { class: 'label' }, label),
   part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(chosen), () => pick(id)))));
 
+const signOf = (name) => h('img', { class: 'sign-for', src: `images/${name.includes('/') ? name : `setari/${name}`}.webp`, alt: '', draggable: 'false' });
+// One line of the settings: what it's about, and under it what there is to choose.
+const named = (label, note) => h('span', { class: 'label' }, label, note && h('small', {}, note));
+const setting = (sign, label, what, note) => h('div', { class: 'setting', role: 'group', 'aria-label': label }, signOf(sign), named(label, note), what);
+// Yes or no: an acorn in a groove. The word is drawn by the styles, so what the
+// button is called never changes and it keeps the focus.
+const acorn = (sign, label, on, change, note) => h('button', { type: 'button', class: 'setting acorn', role: 'switch', 'aria-checked': String(!!on), onclick: () => change(!on) }, signOf(sign), named(label, note), h('i', { 'data-word': on ? T.setting.yes : T.setting.no }));
+const planks = (options, now, pick) => part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(now), () => pick(id))));
+// What stands beside each rule. An ace and a two say it best themselves.
+const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2' };
+
 const screens = {
   cover: () => [
     h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline)),
@@ -375,6 +386,14 @@ const screens = {
       saveOptions(chosen, { [name]: kind.Rules.OPTIONS[name].find((v) => String(v) === id) });
       render();
     });
+    // Yes or no is an acorn in a groove, as in the settings.
+    const rule = (name) => {
+      const { label, note, values } = words.rules[name];
+      const keep = (value) => { saveOptions(chosen, { [name]: value }); render(); };
+      if (typeof options[name] === 'boolean') return acorn(RULE_SIGNS[name], label, options[name], keep, note);
+      return setting(RULE_SIGNS[name], label, planks(values, options[name], (id) => keep(kind.Rules.OPTIONS[name].find((v) => String(v) === id))), note);
+    };
+    const changed = kind.house.filter((name) => options[name] !== kind.Rules.DEFAULTS[name]);
     const who = two ? T.setup.against : (kind.solo || seats === 3 ? T.setup.guest : T.setup.partner);
     return part('paper',
       h('h2', {}, words.name),
@@ -387,9 +406,13 @@ const screens = {
             h('img', { src: portrait(id), alt: '', width: 300, height: 300 }),
             h('b', {}, T.people[id].name), h('small', {}, T.people[id].from)))),
           h('p', { class: 'soft' }, [T.people[partner].about, !two && (seats === 3 ? T.setup.otherNote : T.setup.othersNote)].filter(Boolean).join(' ')))),
-        part('how-hard', choices(T.setup.level, T.setup.levels, level, (id) => set({ level: id })),
-        kind.main.filter((name) => name !== 'players').map(row),
-        kind.house.length > 0 && h('details', { open: houseOpen, ontoggle: (e) => { houseOpen = e.target.open; } }, h('summary', {}, T.setup.house), kind.house.map(row)),
+        part('how-hard', setting('raboj/greu', T.setup.level, planks(T.setup.levels, level, (id) => set({ level: id }))),
+        kind.main.filter((name) => name !== 'players').map(rule),
+        kind.house.length > 0 && h('details', { open: houseOpen, ontoggle: (e) => { houseOpen = e.target.open; } }, h('summary', {}, signOf('casa'), h('span', {}, T.setup.house, changed.length > 0 && h('small', {}, T.setup.changed(changed.length)))),
+          h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
+          h('p', { class: 'soft' }, T.setup.houseNote),
+          kind.house.map(rule),
+          changed.length > 0 && button(T.setup.usual, () => { saveOptions(chosen, Object.fromEntries(kind.house.map((name) => [name, kind.Rules.DEFAULTS[name]]))); render(); }, 'quiet')),
         button(T.help, () => openHelp(chosen), 'plaque'))),
       part('row foot', button(T.back, () => go('chest'), 'quiet'),
         game && button(T.resumeGame, startTable, 'plaque'),
@@ -438,12 +461,6 @@ function enter() { go(getSettings().from ? 'chest' : 'origin'); }
 function settle(id) { saveSettings({ from: id, ...(IDS.includes(id) ? { partner: id } : {}) }); }
 
 const mute = () => part('row', toggle(T.mute, getSettings().muted, () => { saveSettings({ muted: !getSettings().muted }); updateSound(); render(); }));
-const signOf = (name) => h('img', { class: 'sign-for', src: `images/${name.includes('/') ? name : `setari/${name}`}.webp`, alt: '', draggable: 'false' });
-// One line of the settings: what it's about, and under it what there is to choose.
-const setting = (sign, label, ...what) => h('div', { class: 'setting', role: 'group', 'aria-label': label }, signOf(sign), h('p', { class: 'label' }, label), ...what);
-// Yes or no: an acorn in a groove. The word is drawn by the styles, so what the
-// button is called never changes and it keeps the focus.
-const acorn = (sign, label, on, change) => h('button', { type: 'button', class: 'setting acorn', role: 'switch', 'aria-checked': String(!!on), onclick: () => change(!on) }, signOf(sign), h('span', { class: 'label' }, label), h('i', { 'data-word': on ? T.setting.yes : T.setting.no }));
 const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('label', { class: 'volume' }, signOf(signs[i]), h('span', {}, label), h('input', {
   type: 'range', min: 0, max: 100, step: 5, value: getSettings()[id],
   oninput: (e) => { saveSettings({ [id]: Number(e.target.value) }); updateSound(); },
@@ -464,7 +481,7 @@ const dialogs = {
   settings: () => {
     const s = getSettings();
     const set = (change) => { saveSettings(change); play?.redraw(); render(); };
-    const some = (sign, label, options, now, pick) => setting(sign, label, part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(now), () => pick(id)))));
+    const some = (sign, label, options, now, pick) => setting(sign, label, planks(options, now, pick));
     const pictures = (sign, label, options, now, pick) => setting(sign, label, part('pictures', options.map(({ id, text, src, cls = '' }) => {
       const el = h('button', { type: 'button', class: `picture ${cls}`, 'aria-pressed': String(id === now), onclick: () => pick(id) }, src && h('img', { src, alt: '', draggable: 'false' }), h('span', {}, text));
       return el;

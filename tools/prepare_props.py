@@ -286,7 +286,7 @@ def on_white(name, count, gaps=True):
     edge = set(np.unique(np.concatenate([names[0], names[-1], names[:, 0], names[:, -1]]))) - {0}
     sizes = np.bincount(names.ravel())
     # Gaps such as those between ribbons or legs are background as well.
-    holes = {i for i in range(1, len(sizes)) if gaps and sizes[i] > 120}
+    holes = {i for i in range(1, len(sizes)) if gaps and sizes[i] > (120 if gaps is True else gaps)}
     back = np.isin(names, list(edge | holes))
     solid = ndimage.binary_opening(~back, iterations=1)
     alpha = np.clip(ndimage.gaussian_filter(solid.astype(float), .8) * 2 - .75, 0, 1)
@@ -361,16 +361,33 @@ def surprises():
 
 
 
+def white_to_clear(one):
+    """For fine scrollwork: as much of each pixel as was white becomes see-through,
+    so nothing pale is left between the stems."""
+    pixels = np.array(one).astype(float)
+    alpha = np.clip((250 - pixels[:, :, :3].min(-1)) / 110, 0, 1)
+    colour = np.clip((pixels[:, :, :3] - 255 * (1 - alpha[..., None])) / np.maximum(alpha, .02)[..., None], 0, 255)
+    return Image.fromarray(np.dstack([colour, alpha * 255]).astype(np.uint8), 'RGBA')
+
+
 def settings():
     names = ['viteza', 'atingere', 'taiat', 'puncte', 'indicii', 'semne', 'litere', 'casa', 'efecte', 'muzica', 'fara', 'vorba']
-    for name, one in zip(names, from_grid('settings', 4, 3, gaps=False)):
+    white = ['casa', 'vorba', 'litere', 'semne', 'fara']  # white themselves, so what's white in them stays
+    fine = from_grid('settings', 4, 3, gaps=8)  # the slit between the bow and its hair
+    for name, cut, whole, thin in zip(names, from_grid('settings', 4, 3), from_grid('settings', 4, 3, gaps=False), fine):
+        one = whole if name in white else thin if name == 'muzica' else cut
         one.thumbnail((130, 130), Image.LANCZOS)
         save(one, f'setari/{name}', 84)
 
 
 def map_and_about():
-    places = {'busola': 260, 'colt': 260, 'ornament': 520, 'biserica': 150, 'cetate': 170, 'car': 170, 'oi': 170, 'indicator': 130, 'scule': 130, 'litere-plumb': 130, 'lacat': 130, 'pergament': 130}
+    places = {'busola': 260, 'colt': 260, 'ornament': 700, 'biserica': 150, 'cetate': 170, 'car': 170, 'oi': 170, 'indicator': 130, 'scule': 130, 'litere-plumb': 130, 'lacat': 130, 'pergament': 130}
     for i, ((name, size), one) in enumerate(zip(places.items(), from_grid('map-and-about', 4, 3))):
+        if name in ('colt', 'ornament'):
+            sheet = Image.open(ART / 'map-and-about.jpg').convert('RGB')
+            w, h = sheet.width / 4, sheet.height / 3
+            one = white_to_clear(sheet.crop((round(i * w), 0, round((i + 1) * w), round(h))))
+            one = one.crop(Image.fromarray((np.array(one)[:, :, 3] > 60).astype(np.uint8) * 255).getbbox())
         one.thumbnail((size, size), Image.LANCZOS)
         save(one, f'harta/{name}' if i < 7 else f'despre/{name}', 84)
 

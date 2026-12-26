@@ -43,6 +43,9 @@ export const ro = {
     level: 'Cât de greu',
     levels: { usor: 'Ușor', mediu: 'Mediu', greu: 'Greu' },
     house: 'Regulile casei',
+    houseNote: 'Nu se joacă peste tot la fel. Alege ca la voi acasă.',
+    changed: (n) => count(n, 'una schimbată', 'schimbate'),
+    usual: 'Pune-le ca la început',
     start: 'No, dă!',
   },
   chest: {
@@ -205,11 +208,11 @@ export const ro = {
       rules: {
         players: { label: 'Câți sunteți', values: { 4: 'patru, pe echipe', 2: 'doi', 3: 'trei' } },
         target: { label: 'Până la', values: { 11: '11', 15: '15', 21: '21' } },
-        bidAfter: { label: 'Licitezi după', values: { 6: 'toate cărțile', 3: 'primele 3' } },
-        maxBid: { label: 'Licitația merge până la', values: { 4: '4', 6: '6' } },
-        mustBeat: { label: 'Musai să bați, dacă poți', values: { false: 'nu', true: 'da' } },
-        callOn: { label: 'Anunțul se face', values: { lead: 'când începi mâna', any: 'oricând dai cartea' } },
-        leadByTwo: { label: 'La final, avans de 2 puncte', values: { false: 'nu', true: 'da' } },
+        bidAfter: { label: 'Licitezi după', note: 'După primele 3 riști mai mult, că restul le vezi abia pe urmă.', values: { 6: 'toate cărțile', 3: 'primele 3' } },
+        maxBid: { label: 'Licitația merge până la', note: 'Fiecare punct promis înseamnă 33 de puncte din cărți.', values: { 4: '4', 6: '6' } },
+        mustBeat: { label: 'Musai să bați, dacă poți', note: 'Nu poți da una mică dacă ai una care bate.', values: { false: 'nu', true: 'da' } },
+        callOn: { label: 'Anunțul se face', note: 'Pătrarul și treiarul de aceeași culoare: 20 de puncte, sau 40 la tromf.', values: { lead: 'când începi mâna', any: 'oricând dai cartea' } },
+        leadByTwo: { label: 'La final, avans de 2 puncte', note: 'De exemplu, la 11 la 10 se mai joacă o rundă.', values: { false: 'nu', true: 'da' } },
       },
       table: {
         noTrump: 'nu e',
@@ -299,9 +302,9 @@ export const ro = {
       rules: {
         players: { label: 'Câți sunteți', values: { 2: 'doi', 3: 'trei', 4: 'patru' } },
         target: { label: 'Până la', values: { 10: '10 boabe', 15: '15 boabe', 30: '30 de boabe' } },
-        drawUntil: { label: 'Tragi până ai ce da', values: { false: 'nu', true: 'da' } },
-        aceSkips: { label: 'La as, următorul stă o tură', values: { false: 'nu', true: 'da' } },
-        twosDraw: { label: 'Doiarul dă două cărți următorului', values: { false: 'nu', true: 'da' } },
+        drawUntil: { label: 'Tragi până ai ce da', note: 'Altfel tragi una singură, iar dacă nu se potrivește trece rândul.', values: { false: 'nu', true: 'da' } },
+        aceSkips: { label: 'La as, următorul stă o tură', note: 'În doi vine tot rândul tău și acoperi asul.', values: { false: 'nu', true: 'da' } },
+        twosDraw: { label: 'Doiarul dă două cărți următorului', note: 'Dacă are și el un doiar, cel de după ia patru.', values: { false: 'nu', true: 'da' } },
       },
       table: {
         suit: 'Culoarea',
