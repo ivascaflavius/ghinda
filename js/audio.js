@@ -30,6 +30,7 @@ let touched = false;
 let playing = null; // the place whose music should be heard, or null
 let tension = false;
 let sleep = null;
+let until = 0; // when the last effect that's playing is over, on the clock of ctx
 const layers = {}; // what goes round and round: { source, gain }
 const last = {}; // when each effect was last heard, and which one it was
 const files = {};
@@ -107,7 +108,10 @@ export async function playSound(name, wait = 0, rate = 0) {
   if (rate) source.playbackRate.value = rate;
   else if (!PITCHED.includes(name)) source.playbackRate.value = 0.95 + Math.random() * 0.1;
   source.connect(effects);
-  source.start(Math.max(at, ctx.currentTime));
+  const from = Math.max(at, ctx.currentTime);
+  source.start(from);
+  until = Math.max(until, from + buffer.duration / source.playbackRate.value);
+  sleepSoon();
 }
 
 function glide(param, to, seconds = FADE) {
@@ -152,9 +156,10 @@ export function setTension(on) {
 
 const heard = () => { const { muted, music: level } = getSettings(); return !!playing && touched && !muted && level > 0 && !document.hidden; };
 
+// Not before everything that's playing has been heard to its end.
 function sleepSoon() {
   clearTimeout(sleep);
-  sleep = setTimeout(() => { if (!heard()) ctx.suspend().catch(() => {}); }, 3500);
+  sleep = setTimeout(() => { if (!heard()) ctx.suspend().catch(() => {}); }, Math.max(3500, (until - ctx.currentTime + 0.5) * 1000));
 }
 
 // Call after anything that decides whether there's sound: a setting, or the
