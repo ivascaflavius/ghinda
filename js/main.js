@@ -644,7 +644,7 @@ const dialogs = {
       toured === 'toate' ? [
         T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
         h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
-        h('section', { class: 'telling' }, part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('h3', {}, T.region.cards), h('p', {}, T.region.aboutCards)),
+        h('section', { class: 'telling' }, h('h3', {}, T.region.cards), part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('p', {}, T.region.aboutCards)),
       ] : tour(toured),
       button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque'),
     ],

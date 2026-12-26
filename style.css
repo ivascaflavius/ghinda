@@ -300,7 +300,7 @@ details .choices { margin-bottom: 12px; }
 .tab + .tab { margin-left: -2px; }
 .tab img { height: 30px; width: auto; max-width: 54px; object-fit: contain; }
 .tab[aria-pressed='false'] img { opacity: .75; }
-.tab[aria-pressed='true'] { margin-top: 0; border-top: 5px solid var(--red); border-bottom-color: transparent; background: linear-gradient(rgb(255 250 232 / .75), transparent); box-shadow: none; color: var(--red); }
+.tab[aria-pressed='true'] { margin-top: 0; border-top: 5px solid var(--red); border-bottom-color: transparent; background: linear-gradient(rgb(255 250 232 / .75), transparent) no-repeat border-box; box-shadow: none; color: var(--red); }
 .sheet > .tabs + .scroll { margin-top: -10px; }
 /* More than fit go sideways, the last one cut off to show that there are others. */
 .tabs.many { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -6px; -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
@@ -367,6 +367,7 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .prose { display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .prose h3 { font-size: 1.25rem; margin-top: 8px; color: var(--red); }
 .samples { display: flex; gap: 5px; }
+.telling .samples { justify-content: center; margin: 8px 0 10px; }
 .samples .card { width: min(calc((100% - 25px) / 6), 80px); }
 table { border-collapse: collapse; width: 100%; font-size: 1.125rem; }
 th { font-weight: 400; }
@@ -712,6 +713,8 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 @keyframes drawn { from { transform: translateY(40%) rotate(-8deg); opacity: 0; } }
 /* The pack, with the trump under it in Sixty-six */
 .stock { --pw: calc(var(--tw) * .74); display: flex; flex-direction: column; align-items: center; gap: 18px; z-index: 2; }
+/* With two the pack lies on the left, and what's played still goes in the very middle. */
+.two > .middle { grid-column: 1 / -1; }
 .two > .stock { grid-area: left; align-self: center; min-width: calc(var(--tw) * 1.3); padding-left: 6px; }
 .middle > .stock { --pw: calc(var(--tw) * .5); position: absolute; left: 4px; bottom: 6px; }
 .of-douazecisiunu .middle > .stock { left: 50%; bottom: 50%; transform: translate(-50%, 50%); }
