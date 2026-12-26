@@ -473,6 +473,10 @@ const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('
 
 const aboutSign = (name, folder = 'despre') => h('img', { class: 'sign-of', src: `images/${folder}/${name}.webp`, alt: '', draggable: 'false' });
 
+// The leaves of a dialog. They stay on top while what's on them scrolls.
+const tabs = (label, signs, names, now, pick) => h('div', { class: 'tabs', role: 'group', 'aria-label': label }, Object.entries(signs).map(([id, src]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(id === now), onclick: () => { pick(id); render(true); } },
+  h('img', { src: `images/${src}.webp`, alt: '', draggable: 'false' }), h('span', {}, names[id]))));
+
 // One place, as in a small museum.
 const tour = (id) => part('tour',
   h('section', { class: 'telling' }, h('img', { src: `images/obiceiuri/${id}.webp`, alt: T.region.scenes[id], width: 460, height: 440 }), h('h3', {}, T.people[id].place), h('p', {}, T.region.places[id])),
@@ -502,8 +506,8 @@ const dialogs = {
     const places = IDS.filter(Progress.hasPlace);
     return {
       title: T.settings,
+      top: tabs(T.setting.parts, { masa: 'icons/carti', vedere: 'raboj/blide', sunet: 'setari/muzica' }, T.setting.tabs, tab, (id) => { tab = id; }),
       body: [
-        h('div', { class: 'tabs', role: 'group', 'aria-label': T.setting.parts }, Object.entries({ masa: 'icons/carti', vedere: 'raboj/blide', sunet: 'setari/muzica' }).map(([id, src]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(tab === id), onclick: () => { tab = id; render(true); } }, h('img', { src: `images/${src}.webp`, alt: '', draggable: 'false' }), h('span', {}, T.setting.tabs[id])))),
         ...{ masa: () => [
           some('viteza', T.setting.speed, T.setting.speeds, s.speed, (id) => set({ speed: id })),
           some('atingere', T.setting.tap, T.setting.taps, tapsNow(), (id) => set({ taps: id })),
@@ -625,9 +629,8 @@ const dialogs = {
     const from = (text) => text && h('small', {}, text);
     return {
       title: T.words.title,
+      top: tabs(T.words.title, { oameni: 'setari/vorba', carti: 'icons/carti', sat: 'setari/casa' }, T.words.groups, group, (id) => { group = id; }),
       body: [
-        h('div', { class: 'tabs', role: 'group', 'aria-label': T.words.title }, Object.entries({ oameni: 'setari/vorba', carti: 'icons/carti', sat: 'setari/casa' }).map(([id, sign]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(id === group), onclick: () => { group = id; render(true); } },
-          h('img', { src: `images/${sign}.webp`, alt: '', draggable: 'false' }), T.words.groups[id]))),
         group === 'oameni' && [h('p', { class: 'soft' }, T.words.intro), h('p', { class: 'label' }, T.words.count(Lexicon.countHeard(), T.words.people.length))],
         h('ul', { class: 'wordlist' }, (group === 'oameni' ? T.words.people : group === 'carti' ? T.words.cards : T.words.village).map(({ word, means, from: whence }) => {
           if (group !== 'oameni') return h('li', {}, h('p', {}, h('b', {}, word), means, from(whence)));
@@ -771,9 +774,9 @@ function render(fresh = false) {
   if (dialog) {
     // The same dialog drawn again, after a choice: stay where the reader was.
     const place = dialog === shown && !fresh ? overlay.querySelector('.scroll').scrollTop : 0;
-    const { title, body = [], end = [button(T.close, () => open(null), 'red')] } = dialogs[dialog]();
+    const { title, top, body = [], end = [button(T.close, () => open(null), 'red')] } = dialogs[dialog]();
     overlay.replaceChildren(h('div', { class: 'backdrop' }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-      h('h2', {}, title), h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
+      h('h2', {}, title), top, h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
     overlay.querySelector('.scroll').scrollTop = place;
   } else overlay.replaceChildren();
   makeRoom();

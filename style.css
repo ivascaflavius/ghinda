@@ -287,11 +287,18 @@ details .choices { margin-bottom: 12px; }
 /* With room beside it, the corner goes into the hat like a head. */
 @media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 160px; left: -70px; top: -30px; transform: rotate(-24deg); transform-origin: 44% 31%; } }
 @keyframes rise { from { transform: translateY(26px); opacity: 0; } }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.tab { min-width: 0; min-height: 74px; padding: 5px 2px; border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; border-radius: 5px; color: var(--ink); font-weight: 700; line-height: 1.1; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; filter: drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
-.tab img { height: 34px; width: auto; max-width: 60px; object-fit: contain; filter: drop-shadow(0 1px 1px rgb(20 10 4 / .5)); }
-.tab[aria-pressed='true'] { border-image-source: url('images/wood/rosu-simplu.webp'); background-color: #93352a; color: #fff6e0; text-shadow: 0 1px 2px rgb(40 8 4 / .7); }
-.tab:active, .picture:active { transform: translateY(2px); }
+/* Leaves of paper, not planks: those are for what gets done. The open one runs
+   on into the sheet, the others lie behind it. */
+.tabs { display: flex; position: relative; z-index: 1; }
+.tabs::before, .tabs::after { content: ''; flex: 0 0 8px; border-bottom: 2px solid var(--edge); }
+.tabs { --edge: #a98a5a; }
+.tab { flex: 1 1 0; min-width: 0; min-height: 62px; margin-top: 7px; padding: 5px 3px 4px; border: 2px solid var(--edge); border-radius: 11px 11px 0 0; background: linear-gradient(#e6d3a5, #d3ba83); box-shadow: inset 0 -7px 7px -6px rgb(70 42 12 / .45); color: var(--ink); font-weight: 700; line-height: 1.1; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.tab + .tab { margin-left: -2px; }
+.tab img { height: 30px; width: auto; max-width: 54px; object-fit: contain; }
+.tab[aria-pressed='false'] img { opacity: .75; }
+.tab[aria-pressed='true'] { margin-top: 0; border-top: 5px solid var(--red); border-bottom-color: transparent; background: linear-gradient(rgb(255 250 232 / .75), transparent); box-shadow: none; color: var(--red); }
+.sheet > .tabs + .scroll { margin-top: -10px; }
+.tab:active span, .picture:active { transform: translateY(2px); }
 .setting { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 4px 12px; width: 100%; padding: 0 0 12px; text-align: left; border-bottom: 1px solid var(--line); }
 .setting:last-child { border: 0; padding-bottom: 0; }
 .setting > .row, .setting > .pictures { grid-column: 1 / -1; margin-top: 4px; }
@@ -802,8 +809,9 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .person img { width: 58px; }
   .person small { width: 100%; }
   .cover { gap: 6px; }
-  .tab { flex-direction: row; min-height: 46px; gap: 8px; }
-  .tab img { height: 28px; }
+  .tab { flex-direction: row; min-height: 44px; gap: 8px; }
+  .sheet > .tabs + .scroll { margin-top: -5px; }
+  .tab img { height: 26px; }
   /* The planks side by side, so the links under them still fit. */
   .menu { flex-flow: row wrap; gap: 6px 8px; max-width: 350px; }
   .menu > .row { width: 100%; justify-content: flex-start; }
