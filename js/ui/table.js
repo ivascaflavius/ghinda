@@ -12,7 +12,7 @@ import { createProps } from './props.js';
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast, onEaten, onStolen, onLast }) {
+export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onLast }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   // On the planks at the top there's room for "Vasile", not for "badea Vasile".
   const calls = names.map((name) => name.split(' ').at(-1));
@@ -67,7 +67,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     part('middle', trick, deckEl, !two && stock, last, banner), two && stock,
     part('mine-side', panel, strip, status, hand, mine, myPack, leds[0]));
 
-  const props = createProps({ people, packed, onToast, onEaten, onStolen });
+  const props = createProps({ people, packed, onToast, onEaten, onStolen, onFeast });
   el.prepend(props.el);
 
   let lifted = null;

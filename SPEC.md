@@ -234,9 +234,9 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
 7. **Harta:** o hartă veche a celor șase regiuni, cu tuș și acuarelă, după granițele reale ale județelor (`tools/make_map.py`). **Se vede că sunt parte din România:** linia groasă e granița țării, iar restul județelor și numele țării continuă spre sud și est, din ce în ce mai șterse. Pe fiecare regiune stă portretul gazdei, cu trei boabe care se umplu pe măsură ce câștigi. Regiunile câștigate au culoarea mai puternică. Aceeași hartă, cu peisajele, întreabă la început „De unde ești?”. Cum se împart județele e doar o alegere pentru joc.
 8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
-9. Setări (pe trei file de hârtie, care rămân sus când derulezi, ca și în lexicon: La masă, Înfățișare, Sunet și vorbă; da sau nu se alege cu o ghindă care alunecă într-un canal, iar locurile și versourile după imagine), Recorduri, Răbojul, Despre, Pauză, Eroare.
+9. Ferestrele de citit (Setări, Cum se joacă, Despre, Recorduri, Răbojul, Locuri și oameni, lexiconul, un loc de pe hartă) au mereu înălțimea ecranului, ca filele să nu sară. Mai mult de trei file merg în lateral. Întrebările scurte rămân mici. Setări (pe trei file de hârtie, care rămân sus când derulezi, ca și în lexicon: La masă, Înfățișare, Sunet și vorbă; da sau nu se alege cu o ghindă care alunecă într-un canal, iar locurile și versourile după imagine), Recorduri, Răbojul, Despre, Pauză, Eroare.
 10. **Partida zilei**, de pe copertă: același joc, aceiași oameni și aceleași cărți pentru toți, după dată. Pachetul nu se taie, altfel cărțile ar diferi. Fără Popa prostu', care ține de reflexe. Se socotește prima partidă terminată, iar rezultatul se poate trimite cu un link (`?zi=2026-12-26`) care deschide aceeași partidă. O zi mai veche se joacă doar de plăcere.
-11. **Locuri și oameni**, din Hartă și din Despre: un mic muzeu. Câteva rânduri despre regiune, apoi alegi un loc și vezi obiceiul, graiul, portul, bucatele și un obiect. La urmă, povestea cărților. Scurt și pe margine, că jocul e lucrul principal.
+11. **Locuri și oameni**, din Hartă și din Despre: un mic muzeu. Câteva rânduri despre regiune, apoi alegi un loc și vezi obiceiul, graiul, portul, bucatele și un obiect. File sus: Împreună (regiunea și povestea cărților), cele șase locuri și Peste an, **calendarul satului** cu 14 sărbători și munci, cea de acum prima. Scurt și pe margine, că jocul e lucrul principal.
 12. **Vorbe de pe la noi**, din Hartă, Cum se joacă, Despre și Locuri și oameni: lexiconul, pe trei file (de la masă, de la cărți, din sat). Înțelesurile se văd toate de la început. Când cineva zice o vorbă la masă, umbra lui devine portret și se trece replica. Originea se scrie numai unde se știe. La douăzeci de vorbe auzite, o crestătură pe răboj.
 
 ### Răbojul
@@ -255,6 +255,9 @@ Douăzeci de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate 
 - **Pe margini**, văzute din față: la Pauză și la sfârșitul rundei, colțul ferestrei poartă pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui uica Pătru sau a lui Áron. Pisica stă pe Recorduri, cu coada peste margine, tăblița pe indicii, sticla cu pahare pe o partidă câștigată, cu cana pe una pierdută, iar la sfârșitul nunții atârnă un ștergar.
 - **Pe ladă** doarme pisica. Dacă o atingi, toarce, la a treia atingere deschide un ochi, iar la a cincea se întoarce cu spatele. Lângă ea stau **sticla de pălincă și paharul**: atingi sticla și toarnă, atingi paharul și se bea. Sticla ține șase pahare pe zi. După al treilea, pachetul de cărți se vede dublu câteva secunde.
 - **Pe perete:** blidele sună fiecare pe nota lui (sol, mi, sol, sol, mi cheamă melcul), lampa se stinge și rămân doar ochii pisicii, iar unde e loc atârnă ardeii.
+- **La fereastră** (`js/ui/outside.js`): peisajul urmează anotimpul, iar din când în când trece ceva potrivit cu locul și luna: găini, gâște, oi, căruța cu fân, barza la Sibiu (aprilie până în august), ursul în Harghita (iarna doarme), sania, iepurele, boul împodobit de Rusalii. Atinse, scot un sunet și fug. Nu apar cu mișcare redusă.
+- **Obiectul de sărbătoare:** la fiecare din cele 12 momente din calendar apare ceva pe masă; atins, spune ce e. La Crăciun și la Paști se schimbă gustarea.
+- **Strigături:** la sfârșit, cine câștigă strigă două versuri. Tu alegi din două. Versurile sunt ale noastre. Uica Pătru se laudă în proză, că în Banat nu se strigă la joc, Hans nu prinde rima, Áron zice „Hopp!”. Pe „Tace” nu strigă nimeni.
 - **După calendar** (`js/holidays.js`): ninsoare afară din decembrie până în februarie; colindători la ușă și cozonac pe masă între 20 decembrie și 7 ianuarie; ouă roșii de Paști, și la cel ortodox, și la cel catolic și protestant.
 - **Ursul lui Áron** trece uneori prin fața porții, după o victorie pe Greu cu Áron la masă.
 - Sunt numai de decor: nu acoperă cărțile, nu dau nicio informație, nu schimbă jocul și dispar când nu e loc de ele.
@@ -313,7 +316,9 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 | `table-tall`, `table-wide` | cele două mese fără lampă | - |
 | `chest/sertar-1` până la `-6` | `art/drawers.webp` | plăcuța mărită, iar cărțile greșite înlocuite cu ale noastre |
 | `chest/capac`, `picioare`, `lemn` | lada veche | decupate, vopseaua dusă spre albastru |
-| `places/<id>-mic`, `<id>-mare` | peisaje | mic pentru „De unde ești?” și hartă, mare în spatele mesei |
+| `places/<id>-mic`, `<id>-<anotimp>` | peisaje | mic pentru „De unde ești?” și hartă, iar în spatele mesei cel din anotimpul de azi; acestea se aduc la nevoie și rămân salvate |
+| `afara/<cine>` | animale și căruțe | trec pe la fereastră, merg spre dreapta |
+| `calendar/<id>` | obiecte de sărbătoare | pe masă și în calendar |
 | `wedding` | nunta | - |
 | `ghinda` | ghinda împodobită de lângă titlu | conturul crem scos |
 | `setari/`, `harta/`, `despre/` | icoanele setărilor, desenele de pe hartă și de la Despre | tăiate din planșe |

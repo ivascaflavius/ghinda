@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { APP_VERSION } from '../js/version.js';
 import { DECK_32 } from '../js/deck.js';
 import { DRAWN } from '../js/speech.js';
+import { FEASTS, SEASONS } from '../js/holidays.js';
 import { NOTCHES } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 import { T as ro } from '../js/text.js';
@@ -29,11 +30,20 @@ test('the offline copy holds every file', () => {
   for (const { src } of JSON.parse(read('manifest.webmanifest')).icons) assert.ok(listed.includes(src), src);
 });
 
+const ANIMALS = ['gaina', 'oaie', 'gaste', 'caruta', 'barza', 'bou', 'caine', 'iepure', 'sanie'];
+test('every place has its four seasons, fetched only when needed', () => {
+  for (const id of IDS) for (const season of SEASONS) {
+    const f = `images/places/${id}-${season}.webp`;
+    assert.ok(exists(f), f);
+    assert.ok(!listed.includes(f), f);
+  }
+});
+
 test('every picture the game asks for exists and works offline', () => {
-  const people = IDS.flatMap((id) => [`images/people/${id}-normal.webp`, `images/places/${id}-mic.webp`, `images/places/${id}-mare.webp`, `images/cards/verso-${id}.webp`, `images/obiceiuri/${id}.webp`]);
+  const people = IDS.flatMap((id) => [`images/people/${id}-normal.webp`, `images/places/${id}-mic.webp`, `images/cards/verso-${id}.webp`, `images/obiceiuri/${id}.webp`]);
   const faces = IDS.flatMap((id) => DRAWN.map((face) => `images/people/${id}-${face}.webp`));
   const css = [...read('style.css').matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
-  for (const f of [...people, ...faces, ...css, 'images/cards/popa.webp', ...Object.keys(ro.region.parts).flatMap((what) => Object.keys(ro.region[what]).map((id) => `images/muzeu/${what}-${id}.webp`)), ...NOTCHES.map((id) => `images/raboj/${id}.webp`), ...[...read('js/main.js').matchAll(/(?:acorn|some|pictures)\('([a-z]+)'|volumes\(\['([a-z]+)', '([a-z]+)'/g)].flatMap((m) => m.slice(1).filter(Boolean)).map((name) => `images/setari/${name}.webp`), ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
+  for (const f of [...people, ...faces, ...css, 'images/cards/popa.webp', ...Object.keys(ro.region.parts).flatMap((what) => Object.keys(ro.region[what]).map((id) => `images/muzeu/${what}-${id}.webp`)), ...ANIMALS.map((id) => `images/afara/${id}.webp`), 'images/things/urs.webp', ...Object.keys(FEASTS).filter((id) => !['pasti', 'craciun'].includes(id)).map((id) => `images/calendar/${id}.webp`), ...NOTCHES.map((id) => `images/raboj/${id}.webp`), ...[...read('js/main.js').matchAll(/(?:acorn|some|pictures)\('([a-z]+)'|volumes\(\['([a-z]+)', '([a-z]+)'/g)].flatMap((m) => m.slice(1).filter(Boolean)).map((name) => `images/setari/${name}.webp`), ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
     assert.ok(exists(f), f);
     assert.ok(listed.includes(f), `${f} is missing from sw.js`);
   }

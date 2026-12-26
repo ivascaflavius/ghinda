@@ -106,6 +106,8 @@ export const ro = {
       aron: 'Brazi, izvoare de apă minerală și ierni lungi. Aici trăiesc mai ales secui. Porțile lor de lemn sculptat sunt înalte cât să treacă un car cu fân și au sus loc pentru porumbei.',
     },
     pick: 'Alege un loc',
+    all: 'Împreună',
+    year: 'Peste an',
     more: 'Vezi mai multe',
     parts: { port: 'Portul', bucate: 'Bucatele', obiecte: 'Un obiect' },
     port: {
@@ -152,6 +154,44 @@ export const ro = {
     },
     cards: 'Cărțile',
     aboutCards: 'Ghinda, verdele, roșul și duba sunt semne vechi, din lumea germană. Desenul de azi a apărut la Pesta, în jurul anului 1835. Treiarii și doiarii sunt personaje din piesa „Wilhelm Tell” a lui Schiller, iar așii sunt cele patru anotimpuri.',
+  },
+  // Sărbătorile și muncile de peste an, în ordinea din js/holidays.js.
+  calendar: {
+    title: 'Calendarul satului',
+    intro: 'Anul se socotea după munci și sărbători. Când vine câte una, apare ceva și pe masa de joc.',
+    now: 'Acum',
+    feasts: {
+      farsang: ['Fărșangul', 'zilele dinaintea postului', 'Se umblă cu măști, se face gălăgie și se mănâncă pancove, că vine postul. Așa îi zic sașii, maghiarii și bănățenii.'],
+      martisor: ['Mărțișorul', '1 martie', 'Un șnur alb cu roșu, dăruit la început de primăvară.'],
+      pasti: ['Paștile', 'primăvara', 'Se ciocnesc ouă roșii. În Ardeal, a doua zi, feciorii merg cu udatul: stropesc fetele cu apă sau cu parfum.'],
+      sangeorz: ['Sângeorzul', '23 aprilie', 'Se pun ramuri verzi la porți. În unele sate, un fecior îmbrăcat tot în frunze e plimbat pe uliță și udat, ca să fie an cu ploaie.'],
+      sambra: ['Sâmbra oilor', 'în mai', 'Înainte să plece la munte, oile se strâng la un loc și se măsoară laptele. După el se împarte brânza toată vara.'],
+      rusalii: ['Rusaliile', 'la 50 de zile după Paști', 'Casele se împodobesc cu ramuri de tei. În câteva sate din Transilvania, cel mai frumos bou e gătit cu flori și clopoței și adus prin sat.'],
+      sanziene: ['Sânzienele', '24 iunie', 'Fetele împletesc cununi din flori galbene de sânziene și le aruncă pe casă. Dacă rămân sus, e semn bun.'],
+      cununa: ['Cununa grâului', 'în iulie', 'La sfârșitul secerișului se face o cunună din cele mai frumoase spice. Pe drumul spre casă e udată cu apă, ca să fie rod și la anul.'],
+      prune: ['Prunele', 'în septembrie', 'Se culeg prunele pentru pălincă și pentru silvoiț, magiunul fiert o zi întreagă în căldare.'],
+      cules: ['Culesul viilor', 'în octombrie', 'Se culeg strugurii și se bea must. În Ardeal se face și bal, cu struguri agățați sus, pe care flăcăii încearcă să-i fure.'],
+      andrei: ['Sfântul Andrei', '30 noiembrie', 'Noaptea dinainte se ung cu usturoi ușile și ferestrele, ca să nu intre strigoii.'],
+      nicolae: ['Sfântul Nicolae', '6 decembrie', 'Copiii își lasă ghetele lustruite la geam. Dimineața găsesc nuci și mere, ori o nuielușă.'],
+      ignat: ['Ignatul', '20 decembrie', 'Se taie porcul. Vecinii care au ajutat rămân la pomana porcului.'],
+      craciun: ['Crăciunul', '25 decembrie', 'Se umblă cu colinda și cu steaua, iar gazda îi așteaptă cu cozonac, nuci și pălincă.'],
+    },
+  },
+  // Două versuri strigate de cine câștigă. Sunt ale noastre, nu culese.
+  strigaturi: {
+    pick: 'Ai câștigat, strigă și tu:',
+    mine: [
+      'Foaie verde de mohor,\nv-am bătut încetișor!', 'Cine-i bun la cărți și-n joc\nn-are lipsă de noroc!', 'Am un as și am un zece,\ncraiul vostru-ndată trece!',
+      'Masa asta-i de stejar,\nnu te pui cu un șeptar!', 'Zis-am una, zis-am două,\nși v-am luat pe toți la nouă!', 'Rar mă laud, da\' când mă laud,\npână-n deal vecinii-aud!',
+    ],
+    theirs: {
+      florea: ['Cât îi Crișu\' curgător,\ntăt te bat la cărți cu spor!', 'Frunză verde de pe ram,\ntăți tromfii la mine-i am!', 'Bea pălincă, nu ofta,\nmâne-i altă zi a ta!'],
+      vasile: ['Eu mi-s molcom ca o oaie,\nda\' la cărți îți dau bătaie!', 'Oile le mân la vale,\nboabele vin ele-n poale!', 'Cine-i iute, iute pică,\ncine-i molcom mult ridică!'],
+      patru: ['La noi, măi, nu să strigă.\nLa noi să câștigă!', 'Strige alții!\nIo număr boabele, măi.', 'Tot Banatu-i fruncea.\nȘe să mai rimez?'],
+      ileana: ['Țes la pânză, țes la lână,\nda\' știu ce-ai avut în mână!', 'Câte fire-s la război,\ntăte cărțile-s la noi!', 'Mă, bădiță cu clop mic,\nn-ai luat la cărți nimic!'],
+      hans: ['Cine numără câștigă,\ncine nu... Rima vine mâine.', 'Ordnung muss sein!\nDa, rimează cu „fain”.', 'Una, două, trei și-un as.\nRima: în curs de verificare.'],
+      aron: ['Hopp!', 'Hát... hopp!', 'Strig. În gând.'],
+    },
   },
   raboj: {
     title: 'Răbojul',
@@ -693,6 +733,7 @@ export const ro = {
       { word: 'răboj', means: 'bățul pe care se crestau socotelile: zile de lucru, oi, datorii' },
       { word: 'război', means: 'mașina de țesut, din lemn' },
       { word: 'rugă', means: 'în Banat, sărbătoarea satului, cu muzică și joc' },
+      { word: 'strigătură', means: 'două versuri strigate în ritmul jocului, la horă și la nuntă, cu haz sau cu înțepături' },
       { word: 'șezătoare', means: 'seara de iarnă în care se adună vecinii, lucrează și spun povești' },
       { word: 'taragot', means: 'instrument de suflat din lemn, cu sunet cald, îndrăgit în Banat' },
     ],

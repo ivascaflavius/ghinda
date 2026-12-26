@@ -341,10 +341,6 @@ def places():
         x, y = (img.width - wide) // 2, img.height - tall
         img = img.crop((x, y, x + wide, y + tall))
         save(img.resize((420, 220), Image.LANCZOS), f'places/{who}-mic', 72)
-        # As wide as it goes: what stands around the table.
-        img = Image.open(ART / 'places' / f'{name}.jpg')
-        img = img.crop((round(.035 * w), round(.09 * h), round(.965 * w), round(.86 * h)))
-        save(img.resize((1200, round(1200 * img.height / img.width)), Image.LANCZOS), f'places/{who}-mare', 66)
     img = Image.open(ART / 'wedding.jpg')
     w, h = img.size
     img = img.crop((round(.018 * w), round(.026 * h), round(.982 * w), round(.974 * h)))

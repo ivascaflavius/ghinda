@@ -721,11 +721,90 @@ def colinda():
     return x
 
 
+def voice(points, seconds, formants, rough=0.0):
+    """An animal's throat: a buzz that slides through points (when, hz), shaped
+    by where the beak or the mouth rings (hz, width, how strong)."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    f = np.interp(t, *zip(*points)) * (1 + rough * lowpass(rng.normal(0, 1, n), 60) * 6)
+    phase = np.cumsum(f) / SR
+    buzz = 2 * (phase % 1) - 1 + 0.12 * rng.normal(0, 1, n)
+    return sum(g * band(buzz, c - w, c + w) for c, w, g in formants)
+
+
+def cotcodac():
+    """A hen that was disturbed: cot, cot, cot, codaaac."""
+    x = silence(1.9)
+    beak = [(1050, 260, 1.0), (2300, 500, 0.7), (3600, 600, 0.25)]
+    at = 0.02
+    for _ in range(3):
+        d = near(0.09, 0.15)
+        put(x, voice([(0, 420), (d * .4, 520), (d, 330)], d, beak, 0.02) * np.hanning(int(d * SR)) ** 0.6, at, 0.55)
+        at += near(0.21, 0.1)
+    d = 0.52
+    env = np.interp(np.arange(int(d * SR)) / SR, [0, 0.03, 0.12, 0.4, d], [0, 0.6, 1, 0.75, 0])
+    put(x, voice([(0, 430), (0.1, 760), (0.3, 700), (d, 420)], d, beak, 0.03) * env, at, 1)
+    return x
+
+
+def gagait():
+    """Three geese that have something to say."""
+    x = silence(1.7)
+    for at, high in ((0.02, 1), (0.36, 1.12), (0.62, 0.94), (1.02, 1.06)):
+        d = near(0.24, 0.1)
+        env = np.interp(np.arange(int(d * SR)) / SR, [0, 0.02, d * .7, d], [0, 1, 0.8, 0])
+        put(x, voice([(0, 380 * high), (d * .3, 520 * high), (d, 400 * high)], d, [(900, 220, 1), (1750, 320, 0.8), (3000, 500, 0.3)], 0.05) * env, at, 0.8)
+    return x
+
+
+def latrat():
+    """A big dog, twice, from across the yard."""
+    x = silence(0.95)
+    for at in (0.02, 0.42):
+        d = 0.17
+        env = np.interp(np.arange(int(d * SR)) / SR, [0, 0.012, 0.06, d], [0, 1, 0.7, 0])
+        put(x, lowpass(voice([(0, 170), (0.05, 260), (d, 130)], d, [(520, 200, 1), (1150, 300, 0.6), (2300, 500, 0.2)], 0.06), 2600) * env, at, near(1, 0.1))
+    return x
+
+
+def talanga():
+    """The bell on a neck, at a walk."""
+    x = silence(2.4)
+    at = 0.02
+    for k in range(5):
+        put(x, modes([(740, 1, 0.5), (1190, 0.6, 0.32), (1930, 0.4, 0.2), (2870, 0.2, 0.1)], 0.7, 0.004), at, near(0.7, 0.3))
+        at += near(0.36, 0.12)
+    return x
+
+
+def copite():
+    """Four hooves on a dry road."""
+    x = silence(2.0)
+    at = 0.02
+    while at < 1.8:
+        for step, g in ((0, 1), (0.13, 0.6)):
+            put(x, wood(0.7 * g, 1.6, 0.16), at + step, near(0.9, 0.15))
+        at += near(0.36, 0.05)
+    return x
+
+
+def clampanit():
+    """A stork claps its beak, quicker and quicker."""
+    x = silence(1.6)
+    at, gap = 0.02, 0.12
+    while at < 1.4:
+        put(x, modes([(1250, 1, 0.02), (2150, 0.7, 0.014), (3300, 0.4, 0.01)], 0.06, 0.05), at, near(0.8, 0.15))
+        at += gap
+        gap = max(0.052, gap * 0.9)
+    return x
+
+
 # How loud each is, and how many different ones there are.
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
     knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), door: (0.17, 2), tap: (0.2, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
     musca: (0.3, 2), toarna: (0.24, 1), sorbi: (0.3, 2), blid: (0.26, 1), ou: (0.3, 2), fitil: (0.2, 1), colinda: (0.42, 1),
+    cotcodac: (0.24, 2), gagait: (0.2, 2), latrat: (0.26, 2), talanga: (0.22, 2), copite: (0.24, 1), clampanit: (0.24, 1),
 }
 STRUMS = {
     'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),

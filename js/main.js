@@ -20,7 +20,8 @@ import * as Updates from './updates.js';
 import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
 import { dayBefore, dayOf, finishDay, gameOf, isDay, NO_DAYS, streakOn } from './daily.js';
-import { seasonOf } from './holidays.js';
+import { FEASTS, feastOf, seasonOf } from './holidays.js';
+import { lookOutside } from './ui/outside.js';
 import { share } from './share.js';
 import { pointsOf } from './deck.js';
 
@@ -28,7 +29,7 @@ const PROFILE = 'https://github.com/ivascaflavius';
 const REPOSITORY = `${PROFILE}/ghinda`;
 
 let screen = 'cover'; // cover | origin | chest | setup | play | end | map | nunta
-let toured = 'florea'; // the place shown in Locuri și oameni
+let toured = 'toate'; // what's shown in Locuri și oameni: a place, all of them, or the year
 let group = 'oameni'; // of the words in the lexicon
 let dialog = null; // pause | settings | help | about | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon
 let under = []; // dialogs waiting beneath the one that's open
@@ -120,19 +121,22 @@ async function sendDaily() {
   render();
 }
 
-// Cut on the tally stick, and told in a corner that covers nothing for long.
-let notchTimer = null;
-function notched(ids) {
-  if (!ids.length) return;
+// Told in a corner that covers nothing for long.
+let cornerTimer = null;
+function corner(picture, title, text, ms) {
   const el = document.getElementById('notch');
-  const text = ids.map((id) => T.raboj.notches[id]).join('. ');
-  el.replaceChildren(h('img', { src: `images/raboj/${ids[0]}.webp`, alt: '' }), h('span', {}, h('b', {}, T.raboj.fresh), text));
+  el.replaceChildren(h('img', { src: picture, alt: '' }), h('span', {}, h('b', {}, title), text));
   el.classList.remove('show');
+  el.style.setProperty('--ms', `${ms}ms`);
   void el.offsetWidth;
   el.classList.add('show');
-  clearTimeout(notchTimer);
-  notchTimer = setTimeout(() => el.classList.remove('show'), 4600);
-  say(`${T.raboj.fresh}: ${text}`);
+  clearTimeout(cornerTimer);
+  cornerTimer = setTimeout(() => el.classList.remove('show'), ms);
+  say(`${title}: ${text}`);
+}
+// Cut on the tally stick.
+function notched(ids) {
+  if (ids.length) corner(`images/raboj/${ids[0]}.webp`, T.raboj.fresh, ids.map((id) => T.raboj.notches[id]).join('. '), 4600);
 }
 
 // Somebody who's playing against you, and hasn't since another day.
@@ -185,6 +189,7 @@ function startTable() {
     onLast() { open('last'); },
     onEaten(id) { notched(Raboj.tasted(id)); },
     onStolen() { notched(Raboj.carve('furt')); },
+    onFeast(id) { corner(`images/calendar/${id}.webp`, T.calendar.feasts[id][0], T.calendar.feasts[id][2], 7000); },
     onSaid(id, line) { if (Lexicon.hear(id, line) && Lexicon.countHeard() >= Lexicon.MANY) notched(Raboj.carve('vorbe')); },
     remembers,
     onRound(state) {
@@ -258,6 +263,13 @@ function finish() {
       return { id, face: faceFor(moment), line: talk(id, moment, getSettings().chatter) };
     }),
   };
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  const loudest = people.findIndex((id, i) => id && glad(i));
+  if (getSettings().chatter === 'tace') ending.cry = null;
+  else if (won) {
+    const first = any(T.strigaturi.mine);
+    ending.cry = { choice: [first, any(T.strigaturi.mine.filter((text) => text !== first))], text: null };
+  } else if (loudest > 0) ending.cry = { id: people[loudest], text: any(T.strigaturi.theirs[people[loudest]]) };
   play.nextDeal(); // marks it as over
   play.stop();
   play = null;
@@ -441,6 +453,9 @@ const screens = {
           : h('p', { class: 'final' }, ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(ending.score[i]))])),
         h('ul', { class: 'said' }, ending.lines.map(({ id, face, line }) => h('li', {}, h('img', { src: portrait(id, face), alt: '', width: 300, height: 300 }),
           h('p', {}, h('b', {}, T.people[id].name), line && h('span', {}, line))))),
+        ending.cry && (ending.cry.text
+          ? h('blockquote', { class: 'cry' }, h('p', {}, ending.cry.text), ending.cry.id && h('cite', {}, T.people[ending.cry.id].name))
+          : part('cries', h('p', { class: 'label' }, T.strigaturi.pick), ending.cry.choice.map((text) => button(text, () => { ending.cry = { text }; playSound('good'); render(); }, 'cry')))),
         ending.bear && part('sight wild', h('img', { src: 'images/places/aron-mic.webp', alt: T.end.bear, width: 420, height: 220 }), h('img', { class: 'bear', src: 'images/things/urs.webp', alt: '', width: 280, height: 188 })),
         ending.daily && shared && h('p', { class: 'sent', role: 'status' }, shared),
         !party && !ending.daily && h('p', { class: 'soft' }, (({ won, played }) => T.end.record(won, played, T.setup.levels[ending.level]))(getRecord(chosen, ending.level)))),
@@ -473,8 +488,9 @@ const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('
 
 const aboutSign = (name, folder = 'despre') => h('img', { class: 'sign-of', src: `images/${folder}/${name}.webp`, alt: '', draggable: 'false' });
 
-// The leaves of a dialog. They stay on top while what's on them scrolls.
-const tabs = (label, signs, names, now, pick) => h('div', { class: 'tabs', role: 'group', 'aria-label': label }, Object.entries(signs).map(([id, src]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(id === now), onclick: () => { pick(id); render(true); } },
+// The leaves of a dialog. They stay on top while what's on them scrolls. When
+// there are many, they go sideways.
+const tabs = (label, signs, names, now, pick) => h('div', { class: `tabs${Object.keys(signs).length > 3 ? ' many' : ''}`, role: 'group', 'aria-label': label }, Object.entries(signs).map(([id, src]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(id === now), onclick: () => { pick(id); render(true); } },
   h('img', { src: `images/${src}.webp`, alt: '', draggable: 'false' }), h('span', {}, names[id]))));
 
 // One place, as in a small museum.
@@ -483,6 +499,17 @@ const tour = (id) => part('tour',
   h('section', { class: 'telling' }, h('h4', {}, T.region.grai), h('p', {}, T.region.speech[id])),
   Object.entries(T.region.parts).map(([what, title]) => T.region[what][id] && h('section', { class: 'exhibit' },
     h('img', { src: `images/muzeu/${what}-${id}.webp`, alt: '', loading: 'lazy' }), h('div', {}, h('h4', {}, title), h('p', {}, T.region[what][id])))));
+
+// What the year brings, the feast that's on first.
+const year = () => {
+  const now = feastOf(new Date());
+  const picture = { pasti: 'table/oua', craciun: 'table/cozonac' };
+  const row = (id) => { const [name, when, text] = T.calendar.feasts[id]; return h('li', { class: id === now ? 'now' : '' }, h('img', { src: `images/${picture[id] ?? `calendar/${id}`}.webp`, alt: '', loading: 'lazy' }), h('p', {}, h('b', {}, name), h('small', {}, id === now ? `${T.calendar.now}, ${when}` : when), text)); };
+  return [h('h3', {}, T.calendar.title), h('p', { class: 'soft' }, T.calendar.intro), h('ul', { class: 'year' }, now && row(now), Object.keys(FEASTS).filter((id) => id !== now).map(row))];
+};
+// These are read or gone through, so they're all as high as the screen lets
+// them be, and what's on top doesn't jump when the rest gets shorter.
+const TALL = ['settings', 'help', 'about', 'records', 'tally', 'region', 'lexicon', 'visit'];
 
 const dialogs = {
   pause: () => ({
@@ -532,11 +559,10 @@ const dialogs = {
     };
   },
   help: () => ({
-    title: T.help,
+    title: screen === 'play' ? T.games[helped].name : T.help,
+    // During a game only its own rules are of use.
+    top: screen !== 'play' && tabs(T.chest.title, Object.fromEntries(Object.keys(KINDS).map((id) => [id, id === 'popa' ? 'cards/popa' : `chest/sertar-${DRAWERS.indexOf(id) + 1}`])), Object.fromEntries(Object.keys(KINDS).map((id) => [id, T.games[id].name])), helped, (id) => { helped = id; }),
     body: [
-      // During a game only its own rules are of use.
-      screen !== 'play' && h('div', { class: 'pictures games', role: 'group', 'aria-label': T.chest.title }, Object.keys(KINDS).map((id) => h('button', { type: 'button', class: `picture game${id === 'popa' ? ' of-card' : ''}`, 'aria-pressed': String(id === helped), onclick: () => { helped = id; render(true); } },
-        h('img', { src: id === 'popa' ? 'images/cards/popa.webp' : `images/chest/sertar-${DRAWERS.indexOf(id) + 1}.webp`, alt: '', draggable: 'false' }), h('span', {}, T.games[id].name)))),
       part('prose', T.games[helped].help.map(({ title, cards, text }) => [
         title && h('h3', {}, title),
         cards && part('samples signs', cards.map((card) => part('card', cardFace(card)))),
@@ -613,15 +639,14 @@ const dialogs = {
   },
   region: () => ({
     title: T.region.title,
-    body: [
-      T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
-      h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
-      h('div', { class: 'pictures', role: 'group', 'aria-label': T.region.pick }, IDS.map((id) => h('button', { type: 'button', class: 'picture', 'aria-pressed': String(id === toured), onclick: () => { toured = id; render(); } },
-        h('img', { src: `images/places/${id}-mic.webp`, alt: '', draggable: 'false' }), h('span', {}, T.people[id].short ?? T.people[id].place)))),
-      tour(toured),
+    top: tabs(T.region.pick, { toate: 'harta/biserica', ...Object.fromEntries(IDS.map((id) => [id, `places/${id}-mic`])), an: 'raboj/zi' }, { toate: T.region.all, ...Object.fromEntries(IDS.map((id) => [id, T.people[id].short ?? T.people[id].place])), an: T.region.year }, toured, (id) => { toured = id; }),
+    body: toured === 'an' ? year() : [
+      toured === 'toate' ? [
+        T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
+        h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
+        h('section', { class: 'telling' }, part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('h3', {}, T.region.cards), h('p', {}, T.region.aboutCards)),
+      ] : tour(toured),
       button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque'),
-      h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
-      h('section', { class: 'telling' }, part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('h3', {}, T.region.cards), h('p', {}, T.region.aboutCards)),
     ],
   }),
   lexicon: () => {
@@ -750,7 +775,11 @@ function dress() {
   const place = Progress.currentPlace();
   el.classList.toggle('placed', !!place);
   el.classList.toggle('snowing', !!place && seasonOf(new Date()).snow);
-  el.style.setProperty('--place', place ? `url('${new URL(`images/places/${place}-mare.webp`, document.baseURI)}')` : 'none');
+  // The small picture is there at once and without a connection.
+  const picture = (which) => (place ? `url('${new URL(`images/places/${place}-${which}.webp`, document.baseURI)}')` : 'none');
+  el.style.setProperty('--place', picture(seasonOf(new Date()).name));
+  el.style.setProperty('--soon', picture('mic'));
+  lookOutside(el, place);
 }
 
 // For screen readers: what changed by itself, or as a result. The element is
@@ -775,9 +804,11 @@ function render(fresh = false) {
     // The same dialog drawn again, after a choice: stay where the reader was.
     const place = dialog === shown && !fresh ? overlay.querySelector('.scroll').scrollTop : 0;
     const { title, top, body = [], end = [button(T.close, () => open(null), 'red')] } = dialogs[dialog]();
-    overlay.replaceChildren(h('div', { class: 'backdrop' }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    overlay.replaceChildren(h('div', { class: 'backdrop' }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}${TALL.includes(dialog) ? ' tall' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('h2', {}, title), top, h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
     overlay.querySelector('.scroll').scrollTop = place;
+    const open_ = overlay.querySelector(".many [aria-pressed='true']");
+    if (open_) open_.parentNode.scrollLeft = open_.offsetLeft - (open_.parentNode.clientWidth - open_.offsetWidth) / 2;
   } else overlay.replaceChildren();
   makeRoom();
   const closed = shown && !dialog;

@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES, NO_DAYS, dayBefore, finishDay, gameOf, isDay, streakOn } from '../js/daily.js';
-import { easters, seasonOf } from '../js/holidays.js';
+import { FEASTS, easters, feastOf, seasonOf } from '../js/holidays.js';
+import { whoGoesBy } from '../js/ui/outside.js';
+import { T } from '../js/text.js';
 import { earnedBy, earnedNow, falseAces } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 import { KINDS } from '../js/kinds.js';
@@ -56,3 +58,20 @@ test('what earns a notch, and what just misses', () => {
   assert.equal(falseAces({ log, drawn: [['rosu-9', 'duba-as', 'duba-2']] }), 1);
 });
 test('the plates know the snail song', () => assert.deepEqual(SNAIL, ['sol', 'mi', 'sol', 'sol', 'mi']));
+
+test('the feasts of the village come on their days', () => {
+  const on = (text) => feastOf(new Date(`${text}T12:00`));
+  const days = { '2027-03-01': 'martisor', '2027-04-23': 'sangeorz', '2027-06-24': 'sanziene', '2027-07-15': 'cununa', '2026-11-30': 'andrei', '2026-12-06': 'nicolae', '2026-12-18': 'ignat', '2026-12-26': 'craciun', '2027-01-07': 'craciun', '2027-01-08': null, '2027-02-05': 'farsang', '2027-03-28': 'pasti', '2027-05-02': 'pasti', '2027-06-20': 'rusalii', '2027-08-10': null };
+  for (const [day, feast] of Object.entries(days)) assert.equal(on(day), feast, day);
+  assert.deepEqual(Object.keys(T.calendar.feasts), Object.keys(FEASTS));
+});
+
+test('what goes by the window suits the season', () => {
+  for (const id of IDS) for (let m = 0; m < 12; m++) {
+    const who = whoGoesBy(id, new Date(2027, m, 12));
+    assert.ok(who.length, `${id} ${m}`);
+    if (m < 2 || m === 11) assert.ok(!who.some((w) => ['urs', 'barza', 'gaina', 'gaste', 'bou'].includes(w)));
+    else assert.ok(!who.includes('sanie'));
+  }
+  assert.deepEqual(whoGoesBy('vasile', new Date(2027, 5, 20)), ['bou']);
+});

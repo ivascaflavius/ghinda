@@ -382,6 +382,48 @@ def settings():
             save(one, 'raboj/vorbe', 84)  # magpies on the tally stick as well
 
 
+# The four panels of a sheet: the white round them and half of what's between them, in parts of the sheet.
+SEASONS = ['primavara', 'vara', 'toamna', 'iarna']
+MARGINS = {'florea': (.0148, .0255, .0076, .013), 'vasile': (0, 0, .0045, .0075), 'patru': (.021, .0355, .0092, .0145), 'ileana': (.021, .0355, .0092, .0145), 'hans': (.0162, .0282, .0092, .0145), 'aron': (0, 0, .0045, .0075)}
+
+
+def seasons():
+    for who, (mx, my, gx, gy) in MARGINS.items():
+        img = Image.open(ART / 'anotimpuri' / f'{who}.jpg').convert('RGB')
+        w, h = img.size
+        for i, season in enumerate(SEASONS):
+            left, right = ((.5 + gx) if i % 2 else mx) * w, ((1 - mx) if i % 2 else .5 - gx) * w
+            top, bottom = ((.5 + gy) if i // 2 else my) * h, ((1 - my) if i // 2 else .5 - gy) * h
+            # A little less all round, for the ink line, and the shape it has behind the table.
+            left, right = left + 7, right - 7
+            bottom -= .025 * (bottom - top)
+            one = img.crop((round(left), round(bottom - (right - left) * 559 / 1200), round(right), round(bottom)))
+            save(one.resize((1200, 559), Image.LANCZOS), f'places/{who}-{season}', 60)
+
+
+def animals():
+    # Too wide for a grid, so where each stands: left, right and which row.
+    spots = {'gaina': (.06, .32, 0), 'oaie': (.37, .63, 0), 'gaste': (.655, .96, 0), 'caruta': (.035, .385, 1), 'barza': (.41, .6, 1), 'bou': (.652, .965, 1), 'caine': (.04, .33, 2), 'iepure': (.385, .6, 2), 'sanie': (.625, .975, 2)}
+    cut, whole = on_white('animale', None, gaps=15), on_white('animale', None, gaps=False)
+    for name, (left, right, row) in spots.items():
+        one = cut if name in ('caruta', 'sanie', 'iepure') else whole  # the others are white themselves
+        w, h = one.size
+        one = one.crop((round(left * w), round((.03, .355, .68)[row] * h), round(right * w), round((.34, .67, .97)[row] * h)))
+        one = one.crop(one.getbbox())
+        one.thumbnail((420, 230), Image.LANCZOS)
+        save(one, f'afara/{name}', 82)
+
+
+def feasts():
+    # In the order of FEASTS in js/holidays.js, without Christmas and Easter.
+    names = ['farsang', 'martisor', 'sangeorz', 'sambra', 'rusalii', 'sanziene', 'cununa', 'prune', 'cules', 'andrei', 'nicolae', 'ignat']
+    whole = {'farsang', 'sambra', 'andrei', 'ignat'}  # white in themselves
+    for name, cut, full in zip(names, from_grid('calendar-sat', 4, 3), from_grid('calendar-sat', 4, 3, gaps=False)):
+        one = full if name in whole else cut
+        one.thumbnail((260, 260), Image.LANCZOS)
+        save(one, f'calendar/{name}', 84)
+
+
 def museum():
     # The same places in the same order as the customs.
     # In the food the only big gap is the one under the handle.
@@ -441,4 +483,7 @@ if __name__ == '__main__':
     settings()
     map_and_about()
     museum()
+    seasons()
+    animals()
+    feasts()
     customs()

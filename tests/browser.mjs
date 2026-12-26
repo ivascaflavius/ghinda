@@ -31,7 +31,7 @@ const check = (touch) => {
   if (wide > innerWidth) bad.push(`the page is ${wide} wide`);
   for (const el of top.querySelectorAll('button, a, summary, h1, h2, .box, .slate')) {
     const box = el.getBoundingClientRect();
-    if (!box.width || el.closest('[aria-hidden="true"]') || el.closest('.scroll')?.contains(el) || getComputedStyle(el).visibility === 'hidden') continue;
+    if (!box.width || el.closest('[aria-hidden="true"]') || el.closest('.scroll, .many')?.contains(el) || getComputedStyle(el).visibility === 'hidden') continue;
     const name = `"${(el.getAttribute('aria-label') || el.textContent).slice(0, 30)}"`;
     const held = el.classList.contains('held'); // the hand may dip below the edge a little
     if (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || (!held && box.bottom > innerHeight + 1)) bad.push(`${name} is outside`);

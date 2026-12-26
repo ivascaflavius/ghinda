@@ -19,10 +19,28 @@ export function easters(year) {
   return [old, at(year, Math.floor(n / 31), (n % 31) + 1)];
 }
 
+// The feasts of the village, from winter to winter: when each is on, given the
+// year's two Easters. Christmas and Easter bring food of their own to the table.
+const from = (m, d, m2, d2) => (y, today) => today >= at(y, m, d) && today <= at(y, m2, d2);
+const near = (first, last) => (y, today) => easters(y).some((sunday) => today >= sunday + first * DAY && today <= sunday + last * DAY);
+export const FEASTS = {
+  farsang: near(-57, -48), martisor: from(3, 1, 3, 9), pasti: near(-1, 6), sangeorz: from(4, 21, 4, 25), sambra: from(5, 3, 5, 18), rusalii: near(47, 51),
+  sanziene: from(6, 21, 6, 26), cununa: from(7, 5, 7, 31), prune: from(8, 28, 9, 20), cules: from(9, 25, 10, 20), andrei: from(11, 28, 11, 30),
+  nicolae: from(12, 4, 12, 6), ignat: from(12, 17, 12, 19), craciun: (y, today) => today >= at(y, 12, 20) || today <= at(y, 1, 7),
+};
+/** Which feast it is today, or null. Easter goes before what falls on it. */
+export function feastOf(date) {
+  const y = date.getFullYear();
+  const today = at(y, date.getMonth() + 1, date.getDate());
+  return FEASTS.pasti(y, today) ? 'pasti' : Object.keys(FEASTS).find((id) => FEASTS[id](y, today)) ?? null;
+}
+
+export const SEASONS = ['iarna', 'primavara', 'vara', 'toamna'];
 export function seasonOf(date) {
   const [y, m, d] = [date.getFullYear(), date.getMonth() + 1, date.getDate()];
   const today = at(y, m, d);
   return {
+    name: SEASONS[Math.floor((m % 12) / 3)],
     snow: m === 12 || m <= 2,
     carols: (m === 12 && d >= 20) || (m === 1 && d <= 7),
     eggs: easters(y).some((sunday) => today >= sunday - DAY && today < sunday + 7 * DAY),

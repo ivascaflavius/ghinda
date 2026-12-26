@@ -28,7 +28,7 @@ export const signsOn = () => getSettings().signs ?? smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onLast, onEaten, onStolen, onSaid, remembers, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, remembers, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -49,6 +49,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     onToast: () => toast(),
     onLast,
     onEaten: (id) => { speak(people.indexOf(id), 'gustare'); onEaten(id); },
+    onFeast,
     onStolen: (id) => { speak(people.indexOf(id), 'pisica'); onStolen(id); },
   });
 

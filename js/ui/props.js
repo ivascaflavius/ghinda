@@ -5,7 +5,7 @@
 
 import { h, prop } from '../dom.js';
 import { playSound } from '../audio.js';
-import { seasonOf } from '../holidays.js';
+import { feastOf, seasonOf } from '../holidays.js';
 
 // What each of them has brought to eat.
 const SNACKS = { florea: 'slanina', vasile: 'branza', patru: 'rosii', ileana: 'muraturi', hans: 'nuci', aron: 'sare' };
@@ -19,8 +19,9 @@ const stages = (name) => (FEAST[name] ?? [name, `${name}-1`, `${name}-2`, `${nam
 const onTable = (name, cls) => prop(name, cls, 'table');
 const show = (img, name) => { img.src = `images/table/${name}.webp`; };
 
-// onToast() -> whether they drank; onEaten(id), onStolen(id): whose food it was.
-export function createProps({ people, packed, onToast, onEaten, onStolen }) {
+// onToast() -> whether they drank; onEaten(id), onStolen(id): whose food it was;
+// onFeast(id): what's there for a feast was tapped.
+export function createProps({ people, packed, onToast, onEaten, onStolen, onFeast }) {
   const others = people.filter(Boolean);
   const host = others[Math.floor(Math.random() * others.length)];
   const season = seasonOf(new Date());
@@ -69,6 +70,14 @@ export function createProps({ people, packed, onToast, onEaten, onStolen }) {
   const lamp = onTable('lampa-sus');
   lamp.onclick = () => { playSound('fitil'); el.classList.toggle('dim'); };
   el.append(food, bread, wine, lamp);
+
+  // What the time of the year puts on the table. Tapped, it says what it is.
+  const feast = feastOf(new Date());
+  if (feast && !['pasti', 'craciun'].includes(feast)) {
+    const thing = prop(feast, 'feast', 'calendar');
+    thing.onclick = () => { again(thing); playSound('leaf'); onFeast(feast); };
+    el.append(thing);
+  }
 
   // Now and then a paw comes over the edge.
   let robbed = false;

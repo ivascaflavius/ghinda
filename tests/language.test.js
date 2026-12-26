@@ -76,6 +76,12 @@ test('a line only comes back after all the others', () => {
   assert.equal(talk('florea', 'start', 'tace'), null);
 });
 
+test('everybody has something to shout when they win, short enough for a small screen', () => {
+  assert.deepEqual(Object.keys(ro.strigaturi.theirs).sort(), [...IDS].sort());
+  for (const text of [...ro.strigaturi.mine, ...Object.values(ro.strigaturi.theirs).flat()]) for (const line of text.split('\n')) assert.ok(line.length <= 36, line);
+  for (const text of ro.strigaturi.mine) assert.equal(text.split('\n').length, 2, text);
+});
+
 test('rare words are explained', () => {
   assert.deepEqual(rareWords('No, bugăt pe amu!'), [['bugăt', 'destul'], ['amu', 'acum']]);
 });
