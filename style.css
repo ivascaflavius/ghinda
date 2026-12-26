@@ -443,6 +443,22 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 #notch img { width: 44px; height: 44px; object-fit: contain; flex: none; }
 #notch b { display: block; }
 @keyframes notch { 0% { visibility: visible; transform: translate(-50%, -140%); } 8%, 90% { visibility: visible; transform: translate(-50%, 0); } 100% { visibility: hidden; transform: translate(-50%, -140%); } }
+.wordlist { list-style: none; text-align: left; }
+.wordlist li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.wordlist p { flex: 1; min-width: 0; }
+.wordlist b { display: block; color: var(--red); font-size: 1.1875rem; line-height: 1.2; }
+.wordlist small, .lexicon q { display: block; font-size: 1rem; line-height: 1.3; margin-top: 2px; }
+.wordlist small { color: var(--soft); }
+.wordlist q { font-style: italic; quotes: '„' '”'; }
+/* Until it's heard, whoever might say it is only a shadow. */
+.wordlist img { width: 48px; height: 48px; border-radius: 50%; flex: none; filter: brightness(0); opacity: .16; }
+.wordlist .heard img { filter: none; opacity: 1; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px #5b3b1e; }
+.tour { display: grid; gap: 14px; }
+.tour h4 { font: 400 1.15rem/1.2 var(--heads); color: var(--red); margin: 0 0 3px; }
+.exhibit { display: flex; align-items: center; gap: 14px; text-align: left; border-top: 1px solid var(--line); padding-top: 14px; }
+.exhibit img { width: 42%; max-width: 230px; height: auto; max-height: 300px; object-fit: contain; flex: none; }
+.exhibit:nth-of-type(even) { flex-direction: row-reverse; }
+.btn .sign-for { width: 32px; height: 30px; margin-right: 9px; vertical-align: middle; }
 .notches { list-style: none; display: grid; gap: 4px 18px; text-align: left; }
 .notches li { display: flex; align-items: center; gap: 12px; min-height: 52px; color: var(--soft); border-bottom: 1px solid var(--line); }
 .notches img { width: 46px; height: 46px; object-fit: contain; flex: none; filter: brightness(0); opacity: .16; }

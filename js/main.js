@@ -13,6 +13,7 @@ import { startPlay, signsOn, tapsNow } from './play.js';
 import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
+import * as Lexicon from './lexicon.js';
 import { regionMap } from './ui/region.js';
 import { fetchFirstSounds, playSound, setMusic, startAudio, updateSound } from './audio.js';
 import * as Updates from './updates.js';
@@ -27,7 +28,9 @@ const PROFILE = 'https://github.com/ivascaflavius';
 const REPOSITORY = `${PROFILE}/ghinda`;
 
 let screen = 'cover'; // cover | origin | chest | setup | play | end | map | nunta
-let dialog = null; // pause | settings | help | about | install | tabs | hint | round | visit | records | replace | last | daily | tally | region
+let toured = 'florea'; // the place shown in Locuri și oameni
+let group = 'oameni'; // of the words in the lexicon
+let dialog = null; // pause | settings | help | about | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon
 let under = []; // dialogs waiting beneath the one that's open
 let shown = null; // the dialog on screen, which only slides in once
 let seen = null; // the screen that was drawn last
@@ -182,6 +185,7 @@ function startTable() {
     onLast() { open('last'); },
     onEaten(id) { notched(Raboj.tasted(id)); },
     onStolen() { notched(Raboj.carve('furt')); },
+    onSaid(id, line) { if (Lexicon.hear(id, line) && Lexicon.countHeard() >= Lexicon.MANY) notched(Raboj.carve('vorbe')); },
     remembers,
     onRound(state) {
       const [us, ...others] = state.summary.change;
@@ -350,7 +354,7 @@ const screens = {
         const wins = Progress.winsWith(id);
         const { place, name } = T.people[id];
         return { picture: portrait(id), name: T.people[id].short ?? place, wins: Math.min(wins, Progress.NEEDED), of: Progress.NEEDED, won: Progress.hasPlace(id), spoken: `${place}, ${name}, ${T.map.winsSpoken(wins)}`, onclick: () => { visited = id; open('visit'); } };
-      }), button(signed('carte', T.region.title), () => open('region'), 'plaque')),
+      }), part('row', button(signed('carte', T.region.title), () => open('region'), 'plaque'), button([signOf('vorba'), T.words.title], () => open('lexicon'), 'plaque'))),
     part('row foot', button(T.back, () => go('chest'), 'quiet'), (() => {
       const left = Progress.placesLeft();
       const party = Progress.getWedding();
@@ -469,6 +473,13 @@ const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('
 
 const aboutSign = (name, folder = 'despre') => h('img', { class: 'sign-of', src: `images/${folder}/${name}.webp`, alt: '', draggable: 'false' });
 
+// One place, as in a small museum.
+const tour = (id) => part('tour',
+  h('section', { class: 'telling' }, h('img', { src: `images/obiceiuri/${id}.webp`, alt: T.region.scenes[id], width: 460, height: 440 }), h('h3', {}, T.people[id].place), h('p', {}, T.region.places[id])),
+  h('section', { class: 'telling' }, h('h4', {}, T.region.grai), h('p', {}, T.region.speech[id])),
+  Object.entries(T.region.parts).map(([what, title]) => T.region[what][id] && h('section', { class: 'exhibit' },
+    h('img', { src: `images/muzeu/${what}-${id}.webp`, alt: '', loading: 'lazy' }), h('div', {}, h('h4', {}, title), h('p', {}, T.region[what][id])))));
+
 const dialogs = {
   pause: () => ({
     title: T.paused,
@@ -527,6 +538,7 @@ const dialogs = {
         cards && part('samples signs', cards.map((card) => part('card', cardFace(card)))),
         h('p', {}, text),
       ]), h('p', { class: 'soft' }, T.helpWords)),
+      button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque'),
     ],
   }),
   hint: () => ({
@@ -600,10 +612,33 @@ const dialogs = {
     body: [
       T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
       h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
-      IDS.map((id) => h('section', { class: 'telling' }, h('img', { src: `images/obiceiuri/${id}.webp`, alt: T.region.scenes[id], width: 460, height: 440, loading: 'lazy' }), h('h3', {}, T.people[id].place), h('p', {}, T.region.places[id]))),
+      h('div', { class: 'pictures', role: 'group', 'aria-label': T.region.pick }, IDS.map((id) => h('button', { type: 'button', class: 'picture', 'aria-pressed': String(id === toured), onclick: () => { toured = id; render(); } },
+        h('img', { src: `images/places/${id}-mic.webp`, alt: '', draggable: 'false' }), h('span', {}, T.people[id].short ?? T.people[id].place)))),
+      tour(toured),
+      button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque'),
+      h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       h('section', { class: 'telling' }, part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('h3', {}, T.region.cards), h('p', {}, T.region.aboutCards)),
     ],
   }),
+  lexicon: () => {
+    const heard = Lexicon.heard();
+    const from = (text) => text && h('small', {}, text);
+    return {
+      title: T.words.title,
+      body: [
+        h('div', { class: 'tabs', role: 'group', 'aria-label': T.words.title }, Object.entries({ oameni: 'setari/vorba', carti: 'icons/carti', sat: 'setari/casa' }).map(([id, sign]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(id === group), onclick: () => { group = id; render(true); } },
+          h('img', { src: `images/${sign}.webp`, alt: '', draggable: 'false' }), T.words.groups[id]))),
+        group === 'oameni' && [h('p', { class: 'soft' }, T.words.intro), h('p', { class: 'label' }, T.words.count(Lexicon.countHeard(), T.words.people.length))],
+        h('ul', { class: 'wordlist' }, (group === 'oameni' ? T.words.people : group === 'carti' ? T.words.cards : T.words.village).map(({ word, means, from: whence }) => {
+          if (group !== 'oameni') return h('li', {}, h('p', {}, h('b', {}, word), means, from(whence)));
+          // Whoever said it, or who might.
+          const [id, line] = heard[word] ?? [Lexicon.saidBy(word)[0][0]];
+          return h('li', { class: line ? 'heard' : '' }, h('img', { src: portrait(id), alt: line ? T.words.heard(T.people[id].name) : '', width: 300, height: 300, loading: 'lazy' }),
+            h('p', {}, h('b', {}, word), means, from(whence), line && h('q', {}, line)));
+        })),
+      ],
+    };
+  },
   tally: () => ({
     title: T.raboj.title,
     body: [
@@ -626,6 +661,7 @@ const dialogs = {
       body: [
         part(`sight${seasonOf(new Date()).snow ? ' snowing' : ''}`, h('img', { src: `images/places/${id}-mic.webp`, alt: '', width: 420, height: 220 }), h('img', { class: 'host', src: portrait(id), alt: '', width: 300, height: 300 }), h('img', { class: 'verso', src: backImage(id), alt: '', width: 320, height: 520 })),
         h('p', {}, T.region.places[id]),
+        button(signed('carte', T.region.more), () => { toured = id; over('region'); }, 'plaque'),
         h('p', {}, h('b', {}, name), `. ${about}`),
         h('p', { class: 'soft' }, Progress.hasPlace(id) ? T.map.yours : [Progress.hasBack(id) && `${T.map.onlyBack} `, T.map.locked(Progress.NEEDED - wins, name)].filter(Boolean).join('')),
         Progress.hasBack(id) && button(T.map.back + used(Progress.currentBack() === id), () => set({ back: id }), 'plaque'),
@@ -664,7 +700,7 @@ const dialogs = {
     title: T.about,
     body: [
       h('p', {}, T.author),
-      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => over('region'), 'plaque small'),
+      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => over('region'), 'plaque small'), button([aboutSign('vorba', 'setari'), T.words.title], () => over('lexicon'), 'plaque small'),
         [['indicator', T.profile, PROFILE], ['scule', T.source, REPOSITORY], ['litere-plumb', T.oldFontLink, 'https://www.dafont.com/arhaic-romanesc.font']].map(([sign, label, href]) => h('a', { class: 'btn plaque small', href, target: '_blank', rel: 'noopener' }, aboutSign(sign), label))),
       h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       part('fact', aboutSign('lacat'), h('p', {}, T.privacy)),

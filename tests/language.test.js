@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXTS } from '../js/text.js';
-import { rareWords, createSpeech } from '../js/speech.js';
+import { createSpeech } from '../js/speech.js';
+import { MANY, countHeard, hear, rareWords, saidBy } from '../js/lexicon.js';
 import { DRAWERS, KINDS } from '../js/kinds.js';
 import { IDS } from '../js/ai/characters.js';
 import { NOTCHES } from '../js/raboj.js';
@@ -77,6 +78,27 @@ test('a line only comes back after all the others', () => {
 
 test('rare words are explained', () => {
   assert.deepEqual(rareWords('No, bugăt pe amu!'), [['bugăt', 'destul'], ['amu', 'acum']]);
+});
+
+test('every word of the lexicon is said by somebody, and no form belongs to two', () => {
+  const { people, cards, village } = ro.words;
+  for (const { word } of people) assert.ok(saidBy(word).length, `nobody says ${word}`);
+  const forms = people.flatMap(({ word, forms: more = {} }) => [word, ...Object.keys(more)]);
+  assert.equal(new Set(forms).size, forms.length);
+  for (const { word, means } of [...people, ...cards, ...village]) assert.ok(word && means, word);
+  assert.ok(people.length >= MANY);
+  for (const id of IDS) {
+    for (const what of ['places', 'scenes', 'speech', 'port', 'bucate']) assert.ok(ro.region[what][id]?.length > 20, `${what} ${id}`);
+  }
+});
+
+test('a word counts once, for whoever said it first', () => {
+  const kept = new Map();
+  globalThis.localStorage ??= { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); }, removeItem: (k) => { kept.delete(k); } };
+  const before = countHeard();
+  assert.equal(hear('florea', 'No, bugăt pe amu!'), 2);
+  assert.equal(hear('ileana', 'No, amu să videm!'), 1);
+  assert.equal(countHeard() - before, 3);
 });
 
 test('what people remember, the notches and the days come out whole', () => {

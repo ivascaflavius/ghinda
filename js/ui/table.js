@@ -5,7 +5,8 @@
 
 import { T } from '../text.js';
 import { backImage, button, cardBack, cardFace, cardName, corn, h, suitImage } from '../dom.js';
-import { portrait, rareWords } from '../speech.js';
+import { portrait } from '../speech.js';
+import { rareWords } from '../lexicon.js';
 import { currentBack } from '../progress.js';
 import { createProps } from './props.js';
 

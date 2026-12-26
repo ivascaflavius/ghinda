@@ -378,6 +378,19 @@ def settings():
         one = whole if name in white else thin if name == 'muzica' else cut
         one.thumbnail((130, 130), Image.LANCZOS)
         save(one, f'setari/{name}', 84)
+        if name == 'vorba':
+            save(one, 'raboj/vorbe', 84)  # magpies on the tally stick as well
+
+
+def museum():
+    # The same places in the same order as the customs.
+    # In the food the only big gap is the one under the handle.
+    for sheet, size, back in (('port', (420, 440), False), ('bucate', (460, 330), 9000), ('obiecte', (420, 340), True)):
+        for name, one in zip(['florea', 'vasile', 'patru', 'ileana', 'hans', 'aron'], from_grid(sheet, 3, 2, gaps=back)):
+            if (sheet, name) == ('obiecte', 'florea'):
+                continue  # a real horn violin has no body; this one waits for a better drawing
+            one.thumbnail(size, Image.LANCZOS)
+            save(one, f'muzeu/{sheet}-{name}', 84)
 
 
 def map_and_about():
@@ -425,4 +438,5 @@ if __name__ == '__main__':
     surprises()
     settings()
     map_and_about()
+    museum()
     customs()

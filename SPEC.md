@@ -207,7 +207,8 @@ Jocul ascuns de pe capacul lăzii. Tu și trei personaje, partide de un minut, p
 - Cam una la trei mâini, plus momentele mari. Aceeași replică nu revine în aceeași partidă până nu s-au terminat celelalte.
 - În Setări: **Vorbă** cu Tace, Molcom, Slobod la gură.
 - **În afară de Minți! și Popa prostu', replicile și fețele nu dau de gol cărțile ascunse.**
-- Cuvintele rare au explicație la atingere: batăr (măcar), bugăt (destul), tumna (tocmai), tulai (vai), uică (nene).
+- Cuvintele rare au explicație la atingere și stau toate în lexicon (`T.words`, `js/lexicon.js`). Fiecare e zis de cel puțin un personaj, verificat de un test.
+- Uica Pătru vorbește bănățenește: „șe fași”, „dzâc”, „acu”, „tot”, perfectul simplu („vădzui”), nu cu „amu” și „tăt”, care sunt din nord. **[de confirmat]** de cineva din Banat, ca și Ileana de cineva din Maramureș.
 - La Popa prostu' fețele pot trăda, ca la Minți!.
 - Momente: `start`, `mana_buna`, `gandesti_mult`, `ia_mana`, `pierde_mana`, `partener`, `acuza`, `castiga`, `pierde`.
 - Țintă la lansare: cel puțin 4 replici de personaj pentru fiecare moment.
@@ -218,7 +219,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 |---|---|---|---|---|
 | Florea | No, servus! Dă cărțile, că nu stăm pân' mâne. | Amu, ori dai, ori merem acasă? | Tulai, Doamne, că rău mi-o mărs! | No, bugăt pe amu! |
 | badea Vasile | No, apăi, să fie într-un ceas bun. | Nu-i bai, cugetă liniștit. | D-apăi, așa-i la cărți. | No, că s-o nimerit. |
-| uica Pătru | Hai, măi, să vezi cum să joacă la noi. | Ce faci, măi, le numeri? | Lasă, măi, că vine ea și a mea. | Tăt Banatu-i fruncea! |
+| uica Pătru | Hai, măi, să vezi cum să joacă la noi. | Șe fași, măi, le numeri? | Lasă, că vine ea și a mea. | Tot Banatu-i fruncea! |
 | Ileana | No, hai, că-s gata de mult. | Mă, da' mult te mai gândești! | Bine, mă. Țin minte. | Ți-am știut cărțile, mă. |
 | Hans | Bun. Începem la timp. | Avem tot timpul. Dar nu chiar tot. | Am greșit cu două puncte. | Ordnung. Așa am socotit și eu. |
 | Áron | Hát... să jucăm. | ... | Hm. | Ai pierdut. |
@@ -235,7 +236,8 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
 9. Setări (pe trei file: La masă, Înfățișare, Sunet și vorbă; da sau nu se alege cu o ghindă care alunecă într-un canal, iar locurile și versourile după imagine), Recorduri, Răbojul, Despre, Pauză, Eroare.
 10. **Partida zilei**, de pe copertă: același joc, aceiași oameni și aceleași cărți pentru toți, după dată. Pachetul nu se taie, altfel cărțile ar diferi. Fără Popa prostu', care ține de reflexe. Se socotește prima partidă terminată, iar rezultatul se poate trimite cu un link (`?zi=2026-12-26`) care deschide aceeași partidă. O zi mai veche se joacă doar de plăcere.
-11. **Locuri și oameni**, din Hartă și din Despre: câteva rânduri despre regiune, câte un obicei pentru fiecare loc și povestea cărților. Scurt, că jocul e lucrul principal.
+11. **Locuri și oameni**, din Hartă și din Despre: un mic muzeu. Câteva rânduri despre regiune, apoi alegi un loc și vezi obiceiul, graiul, portul, bucatele și un obiect. La urmă, povestea cărților. Scurt și pe margine, că jocul e lucrul principal.
+12. **Vorbe de pe la noi**, din Hartă, Cum se joacă, Despre și Locuri și oameni: lexiconul, pe trei file (de la masă, de la cărți, din sat). Înțelesurile se văd toate de la început. Când cineva zice o vorbă la masă, umbra lui devine portret și se trece replica. Originea se scrie numai unde se știe. La douăzeci de vorbe auzite, o crestătură pe răboj.
 
 ### Răbojul
 
@@ -297,7 +299,7 @@ Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni
 
 ## 7. Imaginile
 
-Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg în `images/`, în format WebP, și se fac cu `tools/prepare_cards.py`, `tools/prepare_pictures.py` și apoi `tools/prepare_props.py` (mâncarea pe jumătate mâncată, sticla goală, ouăle, cozonacul, emblemele răbojului, obiceiurile).
+Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg în `images/`, în format WebP, și se fac cu `tools/prepare_cards.py`, `tools/prepare_pictures.py` și apoi `tools/prepare_props.py` (mâncarea pe jumătate mâncată, sticla goală, ouăle, cozonacul, emblemele răbojului, obiceiurile, muzeul).
 
 | Fișier pregătit | Din | Pregătire |
 |---|---|---|

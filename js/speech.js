@@ -28,9 +28,3 @@ export function createSpeech(random = Math.random) {
     return said[key].pop();
   };
 }
-
-// Words worth explaining in a line, with what they mean.
-export function rareWords(text) {
-  const found = text.toLowerCase().match(/[a-záéüăâîșț]+/g) ?? [];
-  return [...new Set(found)].filter((word) => Object.hasOwn(T.words, word)).map((word) => [word, T.words[word]]);
-}

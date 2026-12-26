@@ -8,6 +8,7 @@ import { DECK_32 } from '../js/deck.js';
 import { DRAWN } from '../js/speech.js';
 import { NOTCHES } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
+import { T as ro } from '../js/text.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const exists = (path) => existsSync(new URL(`../${path}`, import.meta.url));
@@ -32,7 +33,7 @@ test('every picture the game asks for exists and works offline', () => {
   const people = IDS.flatMap((id) => [`images/people/${id}-normal.webp`, `images/places/${id}-mic.webp`, `images/places/${id}-mare.webp`, `images/cards/verso-${id}.webp`, `images/obiceiuri/${id}.webp`]);
   const faces = IDS.flatMap((id) => DRAWN.map((face) => `images/people/${id}-${face}.webp`));
   const css = [...read('style.css').matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
-  for (const f of [...people, ...faces, ...css, 'images/cards/popa.webp', ...NOTCHES.map((id) => `images/raboj/${id}.webp`), ...[...read('js/main.js').matchAll(/(?:acorn|some|pictures)\('([a-z]+)'|volumes\(\['([a-z]+)', '([a-z]+)'/g)].flatMap((m) => m.slice(1).filter(Boolean)).map((name) => `images/setari/${name}.webp`), ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
+  for (const f of [...people, ...faces, ...css, 'images/cards/popa.webp', ...Object.keys(ro.region.parts).flatMap((what) => Object.keys(ro.region[what]).map((id) => `images/muzeu/${what}-${id}.webp`)), ...NOTCHES.map((id) => `images/raboj/${id}.webp`), ...[...read('js/main.js').matchAll(/(?:acorn|some|pictures)\('([a-z]+)'|volumes\(\['([a-z]+)', '([a-z]+)'/g)].flatMap((m) => m.slice(1).filter(Boolean)).map((name) => `images/setari/${name}.webp`), ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
     assert.ok(exists(f), f);
     assert.ok(listed.includes(f), `${f} is missing from sw.js`);
   }

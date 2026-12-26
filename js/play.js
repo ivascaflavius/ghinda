@@ -28,7 +28,7 @@ export const signsOn = () => getSettings().signs ?? smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onLast, onEaten, onStolen, remembers, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onLast, onEaten, onStolen, onSaid, remembers, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -69,6 +69,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     const id = people[seat];
     if (!id) return false;
     const line = talk(id, moment, getSettings().chatter);
+    if (line) onSaid(id, line);
     if (line) table.speak(seat, line, tell ? profiles[seat].gol : faceFor(moment), Math.max(2600, pace(3400)));
     return !!line;
   }
@@ -383,6 +384,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
       if (!state.dealNo && !(state.n ?? state.tricks.length + state.trick.length)) {
         // Somebody remembers how it went the last time.
         const old = getSettings().chatter !== 'tace' && remembers();
+        if (old) onSaid(people[old.seat], old.line);
         if (old) table.speak(old.seat, old.line, old.face, Math.max(3000, pace(3800)));
         else speak(people.length === 2 ? 1 : 2, 'start');
       }
