@@ -715,7 +715,8 @@ export const ro = {
     tabs: { masa: 'La masă', vedere: 'Înfățișare', sunet: 'Sunet și vorbă' },
     speed: 'Viteza',
     speeds: { tihnit: 'Tihnit', normal: 'Normal', iute: 'Iute' },
-    old: 'Titluri cu litere vechi',
+    old: 'Titluri cu litere',
+    oldWord: 'vechi', // scris chiar cu ele
     throws: 'Trântești tu cartea',
     throwsNote: 'O arunci în sus cu degetul. Dacă o arunci tare, bubuie masa. Merge și din atingere, ca înainte.',
     chibit: '„Ce-ai da tu?”',

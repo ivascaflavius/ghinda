@@ -214,8 +214,11 @@ details .choices { margin-bottom: 12px; }
 /* The stool with the cards for Popa: before the chest where that's as wide as
    the screen, beside it wherever there's a floor to stand on. */
 .furniture { position: relative; }
-.stool { --w: max(68px, calc(var(--dw) * .56)); position: absolute; z-index: 2; right: -6px; bottom: -42px; width: var(--w); padding: 0; border: 0; background: none; cursor: pointer; container-type: inline-size; aspect-ratio: 359 / 380; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .6)); }
-.stool > .wood { width: 100%; height: 100%; }
+.stool { --w: max(68px, calc(var(--dw) * .56)); position: absolute; z-index: 2; right: -6px; bottom: -42px; width: var(--w); container-type: inline-size; aspect-ratio: 359 / 380; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .6)); }
+.sit { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+/* Above the cards, which are what it's about. */
+.stool > .again { right: -4px; top: -30px; }
+.sit > .wood { width: 100%; height: 100%; }
 .lying { position: absolute; left: 0; right: 0; top: 12.5%; perspective: 260cqw; }
 .lying img, .lying .back { position: absolute; left: 50%; top: 0; width: 27cqw; height: auto; margin: 0; border-radius: 6% / 3.7%; transform: translate(-50%, -50%) rotateX(56deg) translateX(var(--x)) rotateZ(var(--z)); transition: transform .15s; box-shadow: 0 0 0 .5px var(--ink), 1px 2px 3px rgb(0 0 0 / .7); }
 .lying > :nth-child(1) { --x: -28cqw; --z: -24deg; }
@@ -225,7 +228,7 @@ details .choices { margin-bottom: 12px; }
 .left .lying > :nth-child(1) { --x: -27cqw; --z: 38deg; }
 .left .lying > :nth-child(2) { --x: -4cqw; --z: -74deg; }
 .left .lying > :nth-child(3) { --x: 28cqw; --z: 62deg; }
-.stool:active .lying > :nth-child(4) { transform: translate(-50%, -66%) rotateX(44deg) translateX(var(--x)) rotateZ(0deg); }
+.sit:active .lying > :nth-child(4) { transform: translate(-50%, -66%) rotateX(44deg) translateX(var(--x)) rotateZ(0deg); }
 .stool .plate, .old .stool .plate { left: -4%; right: -4%; top: 47%; height: 24%; background: url('images/chest/placuta.webp') center / 100% 100%; font-size: 12.5cqw; word-spacing: -.2em; }
 @media (min-width: 640px) and (max-aspect-ratio: 1/1) { .screen.chest { --dw: min(30vw, (100dvh - 254px) / 3.13, 290px); } }
 @media (min-width: 640px), (min-aspect-ratio: 1/1) { .stool { --w: clamp(56px, calc((100vw - var(--dw) * var(--columns, 2) - 60px) / 2 - 24px), 170px); right: calc(100% + 18px); bottom: 0; } }
@@ -344,6 +347,8 @@ details .choices { margin-bottom: 12px; }
 @media (min-width: 760px) and (min-height: 481px) { .frame.for-help, .frame.for-region { max-width: 740px; } .many .tab { flex-basis: 78px; } }
 .tab:active span, .picture:active { transform: translateY(2px); }
 .setting { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 4px 12px; width: 100%; padding: 0 0 12px; text-align: left; border-bottom: 1px solid var(--line); }
+/* A taste of them, switched on or not. */
+.old-letters { font: 400 1.15em/1 'Arhaic Romanesc', var(--title); -webkit-text-stroke: .022em currentcolor; }
 .setting:last-child { border: 0; padding-bottom: 0; }
 .setting > .row, .setting > .pictures { grid-column: 1 / -1; margin-top: 4px; }
 .setting > .row { flex-wrap: nowrap; gap: 8px; }

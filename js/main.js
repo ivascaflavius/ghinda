@@ -384,6 +384,15 @@ function atHost(id, kind, words) {
     theirs.length ? h('ul', {}, theirs.map(([name, value]) => h('li', {}, signOf(RULE_SIGNS[name]), h('span', {}, words.rules[name].label, value !== true && [' ', h('b', {}, words.rules[name].values[value])])))) : h('p', {}, T.setup.asUsual));
 }
 
+// Straight to the table, with whatever was chosen the last time. Only for a
+// game that's been played, since the others have to be set up first.
+function straightTo(id, sound) {
+  const going = !!loadGame(id);
+  if (!going && !Object.keys(T.setup.levels).some((level) => getRecord(id, level).played)) return null;
+  const label = (going ? T.chest.resume : T.chest.again)(T.games[id].name);
+  return h('button', { type: 'button', class: 'again', 'aria-label': label, title: label, onclick: () => { playSound(sound); choose(id); if (game) startTable(); else newGame(); } }, h('span', {}));
+}
+
 const screens = {
   cover: () => [
     h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline),
@@ -412,22 +421,20 @@ const screens = {
       room.things, stands('cana'),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
-        const known = going || Object.keys(T.setup.levels).some((level) => getRecord(id, level).played);
         return part(`slot${going ? ' going' : ''}`, h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
           // One that's in use was left pulled out, with its cards in it.
           going && h('span', { class: 'inside', 'aria-hidden': 'true' }, [0, 1, 2].map(() => cardBack())),
           h('img', { class: 'front', src: `images/chest/sertar-${i + 1}.webp`, alt: '', width: 500, height: 400 }),
           h('span', { class: `plate${T.games[id].name.length > 9 ? ' long' : ''}` }, T.games[id].name),
           going && h('small', { class: 'going' }, T.chest.going)),
-          // Straight to the table, with whatever was chosen the last time.
-          known && h('button', { type: 'button', class: 'again', 'aria-label': (going ? T.chest.resume : T.chest.again)(T.games[id].name), title: (going ? T.chest.resume : T.chest.again)(T.games[id].name), onclick: () => { playSound('drawer'); choose(id); if (game) startTable(); else newGame(); } }, h('span', {})));
+          straightTo(id, 'drawer'));
       })),
       h('img', { class: 'feet', src: 'images/chest/picioare.webp', alt: '', width: 1000, height: 132 }),
       // The children's game, on a stool of its own: laid out, or left lying.
-      h('button', { type: 'button', class: `stool${loadGame('popa') ? ' left' : ''}`, 'aria-label': [T.chest.popa, loadGame('popa') && T.chest.going].filter(Boolean).join(', '), onclick: () => { playSound('card'); choose('popa'); go('setup'); } },
+      part(`stool${loadGame('popa') ? ' left' : ''}`, h('button', { type: 'button', class: 'sit', 'aria-label': [T.chest.popa, loadGame('popa') && T.chest.going].filter(Boolean).join(', '), onclick: () => { playSound('card'); choose('popa'); go('setup'); } },
         h('img', { class: 'wood', src: 'images/things/scaunel.webp', alt: '', width: 359, height: 380 }),
         h('span', { class: 'lying' }, [0, 1, 2].map(() => cardBack()), h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
-        h('span', { class: 'plate' }, T.games.popa.name))),
+        h('span', { class: 'plate' }, T.games.popa.name)), straightTo('popa', 'card'))),
     part('places-to-go', [
       ['harta', T.map.title, () => go('map')],
       ['raboj', T.records.title, () => { problem = null; open('records'); }],
@@ -619,7 +626,7 @@ const dialogs = {
         ],
         vedere: () => [
           acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
-          acorn('litere', T.setting.old, s.old, (on) => set({ old: on })),
+          acorn('litere', [T.setting.old, ' ', h('b', { class: 'old-letters' }, T.setting.oldWord)], s.old, (on) => set({ old: on })),
           pictures('icons/carti', T.setting.cards, Object.entries(T.setting.ages).map(([id, text]) => ({ id, text, src: `images/setari/carti-${id}.webp` })), s.cards, (id) => set({ cards: id })),
           pictures('casa', T.setting.from, [...IDS.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` })), { id: 'other', text: T.origin.other, cls: 'plain' }], s.from, (id) => { settle(id); render(); }),
           backs.length > 1 && pictures('icons/carti', T.setting.backs, backs.map((id) => ({ id, text: nameOf(id), src: backImage(id), cls: 'back-of' })), Progress.currentBack(), (id) => set({ back: id })),
