@@ -268,12 +268,43 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     if (moment) { speak(moment.seat, moment.moment); looking.moment = null; }
     const go = () => {
       hurried = null;
+      if (looking.rest?.length) { giveRest(looking); return; }
       table.collect(to);
       playSound('collect');
       later(COLLECT, () => { looking = null; table.cleared(); carryOn(); });
     };
     hurried = { go, since: performance.now() };
     later(ms, go);
+  }
+
+  // After somebody laid down all they had: the tricks it comes to, with a card
+  // from each in turn. A tap goes on to the next one.
+  function giveRest({ rest, view }) {
+    const [{ cards, winner }, ...more] = rest;
+    // Whoever laid theirs down has nothing left in the hand.
+    const left = { ...view, hand: view.hand.filter((card) => !cards.some((p) => p.card === card)), counts: view.counts.map((n) => Math.max(0, n - 1)) };
+    looking = { to: winner, ms: 700, rest: more, view: left };
+    table.cleared();
+    const show = (n) => table.render(left, { plays: cards.slice(0, n), busy: true, showPoints: showsPoints(level) });
+    const go = () => {
+      hurried = null;
+      show(cards.length);
+      later(260, () => {
+        table.collect(winner);
+        playSound('collect');
+        later(COLLECT, () => {
+          if (more.length) giveRest(looking);
+          else { looking = null; table.cleared(); carryOn(); }
+        });
+      });
+    };
+    hurried = { go, since: performance.now() };
+    const next = (n) => {
+      show(n);
+      playSound('card');
+      if (n < cards.length) later(190, () => next(n + 1)); else later(looking.ms, go);
+    };
+    next(1);
   }
 
   // Popa prostu': cards go round, and anybody with four alike knocks as soon
@@ -375,6 +406,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
       const then = Rules.view(before, 0);
       if (show.without === 0) then.hand = [];
       if (show.without !== undefined) then.counts = then.counts.map((n, i) => (i === show.without ? 0 : n));
+      looking.view = { ...then, turn: -1 };
       table.render({ ...then, turn: -1, claimer: before.claimer, claim: before.claim ?? step.rank }, { plays: show.plays, spread: !!show.spread, busy: true, showPoints: showsPoints(level) });
     } else if (state.tricks?.length > before.tricks?.length && state.dealNo === before.dealNo) {
       const last = state.tricks.at(-1);

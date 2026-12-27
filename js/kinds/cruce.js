@@ -79,11 +79,12 @@ export default {
     return { moment: move.value ? 'licitez' : 'pas', sound: 'chalk', say: T.table.bidOf(names[seat], move.value || W.pass) };
   },
 
-  // Everything that's left, down on the table together.
+  // Everything that's left, down on the table together. Then trick by trick,
+  // so it's seen what the others had to give.
   show(before, after) {
     if (!after.claimed || before.claimed) return null;
     const { seat, cards } = after.claimed;
-    return { plays: cards.map((card) => ({ seat, card })), spread: true, without: seat, ms: 2600, to: seat };
+    return { plays: cards.map((card) => ({ seat, card })), spread: true, without: seat, ms: 1900, to: seat, rest: after.tricks.slice(before.tricks.length) };
   },
 
   summary(state, names) {

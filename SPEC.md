@@ -284,7 +284,7 @@ Douăzeci și una de crestături pentru isprăvi, în `js/raboj.js`: jocuri câ�
 - O atingere pe masă trece mai repede peste o mână strânsă.
 - La Cruce și Șeptic în patru, partenerul are semnul „cu tine”.
 - Butoanele de la masă au câte o mână desenată deasupra cuvântului (`images/maini/`, din `art/hands.jpg`).
-- **Duci tot (Cruce):** când ești la rând să începi și nimeni nu mai poate lua vreo mână, poți da toate cărțile rămase deodată. Se judecă numai după cărțile văzute de toți, ca butonul să nu dea nimic de gol. Personajele fac la fel.
+- **Duci tot (Cruce):** când ești la rând să începi și nimeni nu mai poate lua vreo mână, poți da toate cărțile rămase deodată. Se judecă numai după cărțile văzute de toți, ca butonul să nu dea nimic de gol. Personajele fac la fel. Apoi se dau pe rând și cărțile celorlalți, mână cu mână, ca să se vadă ce aveau; o atingere trece la mâna următoare.
 - **Punctele rundei** se văd sub scor pe Ușor și Mediu. Pe Greu sunt ascunse, ca la o masă adevărată, dacă nu le pornește jucătorul din Setări.
 - **Cum a fost runda:** la rezultat, un buton arată toate mâinile pe rând, cu cine a luat, câte puncte și scorul de după. În timpul rundei se poate vedea numai ultima mână, ca să nu se trișeze.
 - Tromful, licitația și scorul se văd tot timpul. Scorul, tromful și butonul de pauză (o clepsidră) sunt scânduri de nuc.
