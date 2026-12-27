@@ -310,6 +310,10 @@ def drawers():
         around.paste(seen, ((752 - wide) // 2, 436))
         front.paste((30, 20, 12), (0, 0), around.filter(ImageFilter.MaxFilter(7)))
         front.paste(big, ((752 - wide) // 2, 436), seen)
+        if i == 0:  # and one by itself, for the stool
+            alone = big.convert('RGB')
+            alone.putalpha(seen)
+            save(alone.resize((393, 77), Image.LANCZOS), 'chest/placuta', 80)
         save(front.resize((500, 400), Image.LANCZOS), f'chest/sertar-{i + 1}', 80)
 
 

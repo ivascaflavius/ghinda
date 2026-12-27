@@ -1,8 +1,9 @@
 // The game of the day, the holidays and the tally stick.
 import test from 'node:test';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { GAMES, NO_DAYS, dayBefore, finishDay, gameOf, isDay, streakOn } from '../js/daily.js';
-import { FEASTS, easters, feastOf, seasonOf } from '../js/holidays.js';
+import { FEASTS, SEASONS, bowlOf, easters, feastOf, seasonOf } from '../js/holidays.js';
 import { whoGoesBy } from '../js/ui/outside.js';
 import { T } from '../js/text.js';
 import { earnedBy, earnedNow, falseAces } from '../js/raboj.js';
@@ -136,4 +137,10 @@ test('Cruce: the rest is laid down at once only when nobody can take any of it',
     }
   }
   assert.ok(offered > 20, String(offered));
+});
+
+test('the bowl on the chest holds what the season has', () => {
+  // Easter is on 12 April in 2026, and on the 5th for the others.
+  assert.deepEqual([[2026, 0, 10], [2026, 2, 20], [2026, 3, 4], [2026, 4, 9], [2026, 6, 1], [2026, 9, 1], [2026, 11, 27]].map((d) => bowlOf(new Date(...d))), ['iarna', 'iarna', 'primavara', 'primavara', 'vara', 'toamna', 'iarna']);
+  for (const name of [...SEASONS.flatMap((one) => [one, `${one}-1`]), 'gol']) assert.ok(existsSync(new URL(`../images/blid/${name}.webp`, import.meta.url)), name);
 });

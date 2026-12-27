@@ -454,6 +454,17 @@ def map_and_about():
         save(one, f'harta/{name}' if i < 7 else f'despre/{name}', 84)
 
 
+def bowls():
+    """What's in the bowl on the chest, by season: full, and nearly eaten."""
+    names = ['primavara', 'vara', 'toamna', 'primavara-1', 'vara-1', 'toamna-1', 'iarna', 'iarna-1', 'gol']
+    for name, one in zip(names, from_grid('blide-sezon', 3, 3, gaps=False)):
+        one.thumbnail((240, 240), Image.LANCZOS)
+        save(one, f'blid/{name}', 84)
+    stool, = on_white('scaunel', 1)
+    stool.thumbnail((380, 380), Image.LANCZOS)
+    save(stool, 'things/scaunel', 84)
+
+
 def customs():
     """Scenes with uneven edges. Only the white around them goes, not the snow."""
     img = Image.open(ART / 'customs.jpg').convert('RGB')
@@ -492,3 +503,4 @@ if __name__ == '__main__':
     animals()
     feasts()
     customs()
+    bowls()

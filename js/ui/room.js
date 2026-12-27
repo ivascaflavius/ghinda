@@ -9,7 +9,7 @@ import { portrait } from '../speech.js';
 import { playSound } from '../audio.js';
 import { load, save } from '../settings.js';
 import { dayOf } from '../daily.js';
-import { seasonOf } from '../holidays.js';
+import { bowlOf, seasonOf } from '../holidays.js';
 import { carve } from '../raboj.js';
 
 const FULL = 6; // glasses in the bottle, every day anew
@@ -75,7 +75,7 @@ export function createRoom({ onNotch }) {
   show();
   function seeDouble() {
     whisper(T.room.double);
-    const pack = screen()?.querySelector('.forgotten');
+    const pack = screen()?.querySelector('.stool');
     if (!pack) return;
     const other = pack.cloneNode(true);
     other.classList.add('ghost');
@@ -84,6 +84,21 @@ export function createRoom({ onNotch }) {
     pack.after(other);
     later(3200, () => other.remove());
   }
+
+  // The bowl: what the season has, until there's no more of it today.
+  const LOOKS = [bowlOf(new Date()), `${bowlOf(new Date())}-1`, 'gol'].map((name) => `images/blid/${name}.webp`);
+  const tasted = load('blid.v1');
+  let eaten = tasted?.day === today() && LOOKS[tasted.eaten] ? tasted.eaten : 0;
+  const food = h('img', { class: 'prop', src: LOOKS[eaten], alt: '', width: 240, height: 198, draggable: 'false' });
+  const bowl = h('span', { class: 'stands blid' }, food);
+  bowl.onclick = () => {
+    again(bowl, 'nudged');
+    if (eaten === LOOKS.length - 1) { playSound('clink'); whisper(T.room.bowl); return; }
+    eaten++;
+    save('blid.v1', { day: today(), eaten });
+    food.src = LOOKS[eaten];
+    playSound(LOOKS[0].includes('primavara') ? 'ou' : 'musca');
+  };
 
   // The cat: purrs, opens an eye, and at last sits with its back to everybody.
   const sleeping = prop('pisica');
@@ -148,5 +163,5 @@ export function createRoom({ onNotch }) {
     });
   }
 
-  return { wall, things: [cat, bottle, glass], leave: () => timers.forEach(clearTimeout) };
+  return { wall, things: [cat, bottle, glass, bowl], leave: () => timers.forEach(clearTimeout) };
 }

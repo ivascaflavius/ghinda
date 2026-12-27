@@ -228,7 +228,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 1. **Coperta:** patru personaje la masă, titlul în stânga sus, „No, dă!” și cel mult încă trei butoane mari. „Instalează” stă jos, lângă „Despre”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
-3. **Lada:** meniul. Șase sertare, câte un joc, iar pe capac un pachet nedesfăcut, legat cu sfoară, cu Popa deasupra (pe telefonul întors stă căzută lângă ladă), care deschide Popa prostu'. Cartea are nume pentru cititoare de ecran și se poate atinge ușor. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', pe ladă rămân cărțile împrăștiate, cu Popa deasupra.
+3. **Lada:** meniul. Șase sertare, câte un joc, iar pentru Popa prostu' un scăunel cu trei picioare, cu cărțile întinse și Popa deasupra, și cu numele pe o plăcuță ca la sertare. Pe telefonul în picioare stă în fața lăzii, altfel lângă ea. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', cărțile rămân împrăștiate pe scăunel.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Fiecare regulă are o icoană și un rând care o explică; da sau nu se alege cu ghinda, ca în Setări. Lângă titlu scrie câte sunt schimbate, iar un buton le pune ca la început. Ultima alegere rămâne, deci se pornește dintr-o atingere.
 5. **Masa.** Cine a mai jucat un joc are pe sertarul lui un buton care pornește direct, cu ultimele alegeri.
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
@@ -253,7 +253,7 @@ Douăzeci de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate 
 
 - **Pe masă**, privită de sus, sunt numai lucruri desenate de sus: o tavă cu pălincă și gustarea adusă de unul dintre cei de la masă, alta la fiecare partidă: slănină Florea, brânză badea Vasile, roșii uica Pătru, murături Ileana, nuci și prune Hans, sare cu ardei iute Áron. Pe ecranele late mai sunt pâinea, o cană cu vin și lampa. Dacă atingi tava, se ciocnește, cineva zice „noroc” pe limba lui și rămâne un pahar gol, cel mult trei. Gustarea și pâinea se mănâncă pe rând, din câteva atingeri, cana se bea, iar lampa se dă mai mic. Rar, la o împărțire nouă, o lăbuță fură slănina, brânza sau cozonacul. La un pumn în masă tremură toate.
 - **Pe margini**, văzute din față: la Pauză și la sfârșitul rundei, colțul ferestrei poartă pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui uica Pătru sau a lui Áron. Pisica stă pe Recorduri, cu coada peste margine, tăblița pe indicii, sticla cu pahare pe o partidă câștigată, cu cana pe una pierdută, iar la sfârșitul nunții atârnă un ștergar.
-- **Pe ladă** doarme pisica. Dacă o atingi, toarce, la a treia atingere deschide un ochi, iar la a cincea se întoarce cu spatele. Lângă ea stau **sticla de pălincă și paharul**: atingi sticla și toarnă, atingi paharul și se bea. Sticla ține șase pahare pe zi. După al treilea, pachetul de cărți se vede dublu câteva secunde.
+- **Pe ladă** doarme pisica. Dacă o atingi, toarce, la a treia atingere deschide un ochi, iar la a cincea se întoarce cu spatele. Lângă ea stau **sticla de pălincă și paharul**: atingi sticla și toarnă, atingi paharul și se bea. Sticla ține șase pahare pe zi. După al treilea, scăunelul cu cărți se vede dublu câteva secunde. În celălalt capăt e **blidul**, cu ce-i în anotimpul de acum: mere și nuci iarna și până la Paști, apoi ouă roșii și cireșe, prune vara, struguri toamna. Din două atingeri s-a gătat, până a doua zi.
 - **Pe perete:** blidele sună fiecare pe nota lui (sol, mi, sol, sol, mi cheamă melcul), lampa se stinge și rămân doar ochii pisicii, iar unde e loc atârnă ardeii.
 - **La fereastră** (`js/ui/outside.js`): peisajul urmează anotimpul, iar din când în când trece ceva potrivit cu locul și luna: găini, gâște, oi, căruța cu fân, barza la Sibiu (aprilie până în august), ursul în Harghita (iarna doarme), sania, iepurele, boul împodobit de Rusalii. Atinse, scot un sunet și fug. Nu apar cu mișcare redusă.
 - **Obiectul de sărbătoare:** la fiecare din cele 12 momente din calendar apare ceva pe masă; atins, spune ce e. La Crăciun și la Paști se schimbă gustarea.
@@ -390,6 +390,7 @@ Tot textul stă de la început în `js/text/ro.js`, ca engleza să se poată ad�
 
 - HTML, CSS și module ES simple, fără framework și fără build. GitHub Pages, publicat prin GitHub Actions după teste.
 - Pornit din proiectul de bază al skill-ului `responsive-webapp`. Codul și comentariile în engleză, textele în română.
+- Versiunea se vede sub titlu, iar în Despre și luna ei (`APP_MONTH` din `js/version.js`, schimbată odată cu versiunea).
 - Merge fără internet și se poate instala. Buton de actualizare când apare o versiune nouă.
 - 320 × 568 până la 2560 × 1080, în picioare și pe lat. Doar atingere sau mouse, plus tastatură pentru accesibilitate. Fără comenzi pe ecran.
 - Butonul Înapoi merge câte un pas în aplicație și nu te scoate din joc.

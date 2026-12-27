@@ -132,7 +132,7 @@ async function playOn(page, until = 'end', look = null) {
 
 // From the chest to a table.
 async function begin(page, name, look = null, options = []) {
-  if (name === 'Popa') await page.locator('.forgotten:not(.ghost)').click();
+  if (name === 'Popa') await page.locator('.stool:not(.ghost)').click();
   else await page.locator('.drawer .plate').getByText(name, { exact: true }).click();
   // The one that's chosen already has a tick before its name.
   for (const option of options) { const el = page.locator('.setup .choice').filter({ hasText: new RegExp(`^${option}$`) }).first(); if (await el.getAttribute('aria-pressed') === 'false') await el.click(); }

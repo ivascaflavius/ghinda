@@ -1,7 +1,7 @@
 // main.js
 // Screens and dialogs. A game itself runs in play.js, the words are in text.js.
 
-import { APP_VERSION } from './version.js';
+import { APP_MONTH, APP_VERSION } from './version.js';
 import { T, language } from './text.js';
 import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
@@ -312,7 +312,7 @@ const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/car
 
 const screens = {
   cover: () => [
-    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline)),
+    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline), h('small', {}, T.version(APP_VERSION))),
     part('menu',
       game
         ? [button(`${T.resumeGame}: ${T.games[chosen].name}`, startTable, 'red'), button(T.chest.title, enter, 'plaque')]
@@ -336,9 +336,6 @@ const screens = {
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
       room.things, stands('cana'),
-      // A pack still tied up, with Popa on top, or a game of it left lying.
-      h('button', { type: 'button', class: `forgotten${loadGame('popa') ? ' left' : ''}`, 'aria-label': [T.chest.popa, loadGame('popa') && T.chest.going].filter(Boolean).join(', '), onclick: () => { playSound('card'); choose('popa'); go('setup'); } },
-        loadGame('popa') ? [[0, 1, 2].map(() => cardBack()), h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })] : h('span', { class: 'bundle' }, h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 }))),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
         const known = going || Object.keys(T.setup.levels).some((level) => getRecord(id, level).played);
@@ -351,7 +348,12 @@ const screens = {
           // Straight to the table, with whatever was chosen the last time.
           known && h('button', { type: 'button', class: 'again', 'aria-label': (going ? T.chest.resume : T.chest.again)(T.games[id].name), title: (going ? T.chest.resume : T.chest.again)(T.games[id].name), onclick: () => { playSound('drawer'); choose(id); if (game) startTable(); else newGame(); } }, h('span', {})));
       })),
-      h('img', { class: 'feet', src: 'images/chest/picioare.webp', alt: '', width: 1000, height: 132 })),
+      h('img', { class: 'feet', src: 'images/chest/picioare.webp', alt: '', width: 1000, height: 132 }),
+      // The children's game, on a stool of its own: laid out, or left lying.
+      h('button', { type: 'button', class: `stool${loadGame('popa') ? ' left' : ''}`, 'aria-label': [T.chest.popa, loadGame('popa') && T.chest.going].filter(Boolean).join(', '), onclick: () => { playSound('card'); choose('popa'); go('setup'); } },
+        h('img', { class: 'wood', src: 'images/things/scaunel.webp', alt: '', width: 359, height: 380 }),
+        h('span', { class: 'lying' }, [0, 1, 2].map(() => cardBack()), h('img', { src: 'images/cards/popa.webp', alt: '', width: 320, height: 520 })),
+        h('span', { class: 'plate' }, T.games.popa.name))),
     part('places-to-go', [
       ['harta', T.map.title, () => go('map')],
       ['raboj', T.records.title, () => { problem = null; open('records'); }],
@@ -759,7 +761,7 @@ const dialogs = {
       part('fact', aboutSign('pergament'), h('p', {}, T.license)),
       h('h3', {}, T.thanks),
       h('dl', { class: 'credits' }, T.credits.map(([what, whence]) => [h('dt', {}, what), h('dd', {}, whence)])),
-      h('p', { class: 'soft' }, T.version(APP_VERSION)),
+      h('p', { class: 'soft' }, T.version(APP_VERSION, APP_MONTH)),
     ],
   }),
   install: () => ({ title: T.install, body: [h('p', {}, T.installApple)] }),

@@ -35,6 +35,13 @@ export function feastOf(date) {
   return FEASTS.pasti(y, today) ? 'pasti' : Object.keys(FEASTS).find((id) => FEASTS[id](y, today)) ?? null;
 }
 
+/** What's in the bowl: before Easter there are still last autumn's apples. */
+export function bowlOf(date) {
+  const today = at(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  const { name } = seasonOf(date);
+  return name === 'primavara' && today < Math.min(...easters(date.getFullYear())) - DAY ? 'iarna' : name;
+}
+
 export const SEASONS = ['iarna', 'primavara', 'vara', 'toamna'];
 export function seasonOf(date) {
   const [y, m, d] = [date.getFullYear(), date.getMonth() + 1, date.getDate()];

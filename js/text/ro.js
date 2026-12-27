@@ -51,7 +51,7 @@ export const ro = {
   chest: {
     cover: 'Înapoi la copertă',
     title: 'Ce jucăm?',
-    popa: 'Popa prostu\', pachetul de pe capac',
+    popa: 'Popa prostu\', cărțile de pe scăunel',
     going: 'partidă începută',
     again: (name) => `${name}: joacă iar, la fel ca ultima dată`,
     resume: (name) => `${name}: continuă partida`,
@@ -60,6 +60,7 @@ export const ro = {
   room: {
     double: ['florea', 'Gata, amu văd cărțile duble!'],
     finished: ['vasile', 'Apăi, s-a gătat. Mâine aduc alta.'],
+    bowl: ['ileana', 'S-o gătat. Mâne mai pun.'],
     empty: ['hans', 'Sticla e goală. Dopul se pune la loc.'],
     cat: ['ileana', 'Lăsați mâța, mă, că s-o supărat!'],
     snail: ['ileana', 'Melc, melc, codobelc! Uite-l că vine.'],
@@ -277,7 +278,7 @@ export const ro = {
     other: 'De altundeva',
   },
 
-  // Jocurile din ladă, și Popa de pe capac.
+  // Jocurile din ladă, și Popa de pe scăunel.
   games: {
     cruce: {
       name: 'Cruce',
@@ -684,7 +685,7 @@ export const ro = {
   ],
   oldFontLink: 'Literele vechi',
   license: 'Gratuit și open source, sub licența MIT.',
-  version: (v) => `Versiunea ${v}`,
+  version: (v, month) => `Versiunea ${v}${month ? `, ${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}` : ''}`,
 
   // Vorbele care se explică la atingere și stau în lexicon. forms: cum mai apar
   // în replici, cu înțelesul lor acolo. from: de unde vin, numai unde se știe.

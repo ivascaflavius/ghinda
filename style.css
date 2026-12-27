@@ -101,6 +101,7 @@ button { font: inherit; color: inherit; }
 .cover > * { position: relative; }
 .title { color: var(--cream); text-shadow: 0 2px 8px rgb(0 0 0 / .6); }
 .title h1 { font-size: clamp(3.6rem, 17vw, 7.5rem); }
+.title small { display: block; margin-top: 3px; font-size: .95rem; opacity: .9; }
 .title p { font-size: clamp(1.15rem, 4.4vw, 1.7rem); font-weight: 700; margin-top: 6px; }
 .menu .quiet { padding: 8px 10px; }
 .menu .row { gap: 0; }
@@ -155,9 +156,9 @@ details .choices { margin-bottom: 12px; }
 
 /* The chest. The room behind it is as dark as in the picture. */
 /* The chest stands in the room, its feet on the floor and the menu before it. */
-.screen.chest { --dw: min(43.5vw, (100dvh - 222px) / 3.13, 290px); background: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-tall.webp') 50% 100% / auto max(104dvh, 216vw) no-repeat #3b2a19; color: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 0 max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.screen.chest { --dw: min(43.5vw, (100dvh - 254px) / 3.13, 290px); background: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-tall.webp') 50% 100% / auto max(104dvh, 216vw) no-repeat #3b2a19; color: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 0 max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 .screen.chest > h2 { flex: none; align-self: stretch; margin: 0 -8px; min-height: 54px; padding: max(6px, env(safe-area-inset-top)) 56px 8px; display: grid; place-items: center; font-size: 1.8rem; text-shadow: 0 2px 3px #000; background: url('images/grinda.webp') center / 100% 100%; box-shadow: 0 6px 12px rgb(20 10 2 / .6); }
-.screen.chest > .furniture { margin-top: auto; flex: none; filter: drop-shadow(0 6px 8px rgb(20 10 2 / .55)); }
+.screen.chest > .furniture { margin-top: auto; margin-bottom: 32px; flex: none; filter: drop-shadow(0 6px 8px rgb(20 10 2 / .55)); }
 .places-to-go { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(100%, 372px); flex: none; }
 .places-to-go .btn { padding: 0 2px; }
 @media (min-width: 640px) { .places-to-go { display: flex; justify-content: center; gap: 10px; width: auto; } .places-to-go .btn { padding: 0 14px; } }
@@ -185,30 +186,28 @@ details .choices { margin-bottom: 12px; }
 .going .front { translate: 0 8.6cqw; scale: 1.02 .93; }
 .going .plate { translate: 0 8.2cqw; }
 .going .front { position: relative; filter: drop-shadow(0 -1.4cqw 1cqw rgb(0 0 0 / .65)) drop-shadow(0 2.4cqw 1.6cqw rgb(0 0 0 / .7)); }
-@media (min-aspect-ratio: 1/1) { .screen.chest { background-image: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-wide.webp'); background-size: auto, auto max(104dvh, 54vw); --dw: min(28.5vw, (100dvh - 156px) / 2.36, 400px); } .drawers { grid-template-columns: repeat(3, var(--dw)); } }
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .screen.chest { gap: 4px; padding-top: 6px; padding-bottom: 4px; --dw: min((100vw - 140px) / 3, (100dvh - 92px) / 2 * 1.25); } .screen.chest > h2, .lid, .feet { display: none; } }
+@media (min-aspect-ratio: 1/1) { .screen.chest { background-image: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-wide.webp'); background-size: auto, auto max(104dvh, 54vw); --dw: min(28.5vw, (100dvh - 156px) / 2.36, 400px); } .screen.chest > .furniture { margin-bottom: 0; } .furniture { --columns: 3; } .drawers { grid-template-columns: repeat(3, var(--dw)); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .screen.chest { gap: 4px; padding-top: 6px; padding-bottom: 4px; --dw: min((100vw - 170px) / 3, (100dvh - 92px) / 2 * 1.25); } .screen.chest > h2, .lid, .feet { display: none; } }
 
-/* The card somebody forgot on the lid */
+/* The stool with the cards for Popa: before the chest where that's as wide as
+   the screen, beside it wherever there's a floor to stand on. */
 .furniture { position: relative; }
-.forgotten { --w: max(58px, calc(var(--dw) * .36)); position: absolute; z-index: 2; right: 11%; top: calc(var(--dw) * .075 - 24px); width: var(--w); height: 48px; padding: 0; border: 0; background: none; cursor: pointer; perspective: 260px; }
-/* Lying flat on the lid, as seen from where we stand. A whole pack, tied with
-   a string: the edges of its cards are shadows straight down from the top one. */
-.bundle { position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 320 / 520; border-radius: 6% / 3.7%; transform: translate(-50%, -66%) rotateX(58deg) rotateZ(58deg); transition: transform .15s; box-shadow: 1.3px 0.8px 0 #efe0ba, 2.6px 1.6px 0 #8d7347, 3.9px 2.5px 0 #efe0ba, 5.3px 3.3px 0 #8d7347, 6.6px 4.1px 0 #efe0ba, 7.9px 4.9px 0 #8d7347, 9.2px 5.8px 0 #efe0ba, 10.5px 6.6px 0 #8d7347, 11.8px 7.4px 0 #efe0ba, 13.1px 8.2px 0 #8d7347, 14.5px 9.0px 0 #efe0ba, 15.8px 9.9px 0 #8d7347, 17.1px 10.7px 0 #efe0ba, 24px 17px 8px rgb(0 0 0 / .7); }
-.forgotten .bundle img { position: static; width: 100%; height: 100%; transform: none; box-shadow: none; }
-.bundle::before, .bundle::after { content: ''; position: absolute; background: repeating-linear-gradient(var(--way), #b3271c 0 2px, #f3e3c0 2px 4px); box-shadow: 0 0 2px rgb(0 0 0 / .7); }
-.bundle::before { --way: 0deg; left: 47%; width: 3px; top: 0; bottom: 0; }
-.bundle::after { --way: 90deg; top: 48%; height: 3px; left: 0; right: 0; }
-.forgotten:active .bundle { transform: translate(-50%, -74%) rotateX(50deg) rotateZ(52deg) scale(1.05); }
-.forgotten img { position: absolute; left: 50%; top: 50%; width: 62%; height: auto; border-radius: 6% / 3.7%; transform: translate(-50%, -50%) rotateX(58deg) rotateZ(58deg); transition: transform .15s; box-shadow: 2px 2px 0 #cbb488, 5px 6px 7px rgb(0 0 0 / .75); }
-.forgotten .back { margin: 0; }
-.forgotten.left { --w: max(76px, calc(var(--dw) * .52)); right: 6%; top: calc(var(--dw) * .075 - 31px); }
-.forgotten.left img { width: 47%; }
-.forgotten.left .back:nth-child(1) { transform: translate(-108%, -62%) rotateX(58deg) rotateZ(24deg); }
-.forgotten.left .back:nth-child(2) { transform: translate(12%, -66%) rotateX(58deg) rotateZ(108deg); }
-.forgotten.left .back:nth-child(3) { transform: translate(-128%, -44%) rotateX(58deg) rotateZ(74deg); }
-.forgotten:active img { transform: translate(-50%, -56%) rotateX(50deg) rotateZ(52deg) scale(1.06); }
-/* With no lid on show it has dropped to the floor beside the chest. */
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .forgotten, .forgotten.left { right: 100%; margin-right: 4px; top: auto; bottom: 0; --w: min(64px, 7.9vw); } }
+.stool { --w: max(68px, calc(var(--dw) * .56)); position: absolute; z-index: 2; right: -6px; bottom: -42px; width: var(--w); padding: 0; border: 0; background: none; cursor: pointer; container-type: inline-size; aspect-ratio: 359 / 380; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .6)); }
+.stool > .wood { width: 100%; height: 100%; }
+.lying { position: absolute; left: 0; right: 0; top: 12.5%; perspective: 260cqw; }
+.lying img, .lying .back { position: absolute; left: 50%; top: 0; width: 27cqw; height: auto; margin: 0; border-radius: 6% / 3.7%; transform: translate(-50%, -50%) rotateX(56deg) translateX(var(--x)) rotateZ(var(--z)); transition: transform .15s; box-shadow: 0 0 0 .5px var(--ink), 1px 2px 3px rgb(0 0 0 / .7); }
+.lying > :nth-child(1) { --x: -28cqw; --z: -24deg; }
+.lying > :nth-child(2) { --x: -14cqw; --z: -10deg; }
+.lying > :nth-child(3) { --x: 28cqw; --z: 20deg; }
+.lying > :nth-child(4) { --x: 7cqw; --z: 5deg; }
+.left .lying > :nth-child(1) { --x: -27cqw; --z: 38deg; }
+.left .lying > :nth-child(2) { --x: -4cqw; --z: -74deg; }
+.left .lying > :nth-child(3) { --x: 28cqw; --z: 62deg; }
+.stool:active .lying > :nth-child(4) { transform: translate(-50%, -66%) rotateX(44deg) translateX(var(--x)) rotateZ(0deg); }
+.stool .plate, .old .stool .plate { left: -4%; right: -4%; top: 47%; height: 24%; background: url('images/chest/placuta.webp') center / 100% 100%; font-size: 12.5cqw; word-spacing: -.2em; }
+@media (min-width: 640px) and (max-aspect-ratio: 1/1) { .screen.chest { --dw: min(30vw, (100dvh - 254px) / 3.13, 290px); } }
+@media (min-width: 640px), (min-aspect-ratio: 1/1) { .stool { --w: clamp(56px, calc((100vw - var(--dw) * var(--columns, 2) - 60px) / 2 - 24px), 170px); right: calc(100% + 18px); bottom: 0; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .stool { right: calc(100% + 8px); } }
 
 .home { position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(6px, env(safe-area-inset-top)); width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; }
 .home img { height: 42px; width: auto; filter: drop-shadow(0 2px 3px #000); }
@@ -391,6 +390,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 @keyframes breathe { 50% { transform: scale(1.02, 1.045); } }
 .furniture > .sticla { left: 29%; height: min(calc(var(--dw) * .38), 76px); }
 .furniture > .pahar { left: calc(29% + min(var(--dw) * .24, 46px)); height: min(calc(var(--dw) * .16), 32px); bottom: calc(100% - var(--dw) * .12); }
+.furniture > .blid { right: 9%; height: min(calc(var(--dw) * .3), 66px); }
 .furniture > .cana { display: none; }
 /* What's in them: the full one lies over the empty one, cut off at the top. */
 .stands .level { position: absolute; left: 0; top: 0; }
@@ -438,8 +438,8 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* With the lamp out, all that shows is the cat. */
 .room::after { content: ''; position: absolute; inset: 0; background: rgb(4 6 16 / .86); opacity: 0; transition: opacity .5s; pointer-events: none; }
 .dark .room::after { opacity: 1; }
-.chest > h2, .drawers, .lid, .feet, .places-to-go, .home, .forgotten, .stands .prop { transition: filter .5s; }
-.dark > h2, .dark > .home, .dark > .places-to-go, .dark .drawers, .dark .lid, .dark .feet, .dark .forgotten, .dark .stands .prop { filter: brightness(.34) saturate(.6); }
+.chest > h2, .drawers, .lid, .feet, .places-to-go, .home, .stool, .stands .prop { transition: filter .5s; }
+.dark > h2, .dark > .home, .dark > .places-to-go, .dark .drawers, .dark .lid, .dark .feet, .dark .stool, .dark .stands .prop { filter: brightness(.34) saturate(.6); }
 .dark .pisica .prop { filter: brightness(.16); }
 .eyes { display: none; }
 .dark .eyes { display: block; position: absolute; left: 65%; top: 57%; width: 19%; height: 13%; background: radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 0 0 / 38% 100% no-repeat, radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 100% 60% / 38% 100% no-repeat; filter: drop-shadow(0 0 5px #ffd84a); animation: blink 4s infinite; }
