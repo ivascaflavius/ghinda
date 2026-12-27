@@ -62,6 +62,7 @@ async function open(width, height, touch, settings = {}) {
   await page.clock.install();
   await page.addInitScript((s) => { if (!localStorage.getItem('ghinda.settings.v1')) localStorage.setItem('ghinda.settings.v1', JSON.stringify(s)); }, settings);
   await page.goto(ADDRESS);
+  await page.locator('.screen').waitFor(); // the loading screen comes first
   await page.evaluate(() => document.fonts.ready);
   const look = async (name) => {
     await page.clock.runFor(700);
@@ -242,6 +243,7 @@ try {
 try {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });
   await page.goto(`${ADDRESS}?zi=2026-12-20`);
+  await page.locator('.screen').waitFor();
   if (!await page.getByRole('dialog', { name: 'Partida din 20 decembrie' }).count()) problems.push('a link does not open its day');
   if (page.url().includes('zi=')) problems.push('the day stays in the address');
   await press(page, 'Închide');
@@ -268,10 +270,13 @@ try {
   for (const id of ['sticla', 'pisica', 'blide', 'lampa', 'zi']) if (!cut.includes(id)) problems.push(`no notch for ${id}`);
   await begin(page, 'Cruce', null, ['patru, pe echipe']);
   await playOn(page, 'card');
-  while (!await page.locator('.taken:visible').count()) {
+  // Somebody may take everything at once, so the round can be over early.
+  for (let i = 0; i < 40; i++) {
+    if (await page.locator('.sheet.round').count()) { await page.locator('.sheet.round .foot .red').click(); await playOn(page, 'card'); }
+    if (await page.locator('.taken:visible').count()) break;
     await page.locator('.held.can').first().click({ position: { x: 14, y: 40 }, force: true });
     await page.clock.runFor(60);
-    if (await wait(page) !== 'card') break;
+    await wait(page);
   }
   for (let i = 0; i < 6; i++) await poke('.props .snack');
   await page.locator('.taken').click();
