@@ -1,51 +1,108 @@
 // hindsight.js
-// Where a round of Cruce went wrong. The round is dealt and played again up to
-// each card of the player's, and Hans weighs what else could have been given,
-// going only by what could be seen from that seat at the time.
+// Where a round went wrong, for the games of tricks. The round is dealt and
+// played again up to each choice of the player's, and Hans weighs what else
+// could have been done, going only by what could be seen from that seat then.
 
-import * as Rules from './games/cruce.js';
+import * as Cruce from './games/cruce.js';
+import * as Septic from './games/septic.js';
+import * as Sase from './games/saizecisase.js';
 import { weigh } from './ai/cruce.js';
 import { weighAlone } from './ai/cruce-singur.js';
+import { chances } from './ai/septic.js';
+import { weighCards } from './ai/saizecisase.js';
 import { profile } from './ai/characters.js';
 import { createRandom, mixSeed } from './random.js';
+import { pointsOf } from './deck.js';
 
-const ENOUGH = 0.6; // points of score on average, for it to be worth saying
-
-/** Every card the player chose: [{ at, card, view }], at being the trick. */
-export function choices(state) {
-  const { summary, claimed, tricks, dealer, bids } = state;
-  if (state.game !== 'cruce' || !summary) return [];
-  const players = state.hands.length;
-  const out = [];
-  let now = Rules.cut({ ...state, winner: null, score: state.score.map((s, i) => s - summary.change[i]) }, state.cut);
-  for (let i = 1; i <= players; i++) now = Rules.apply(now, { type: 'bid', value: bids[(dealer + i) % players] });
-  // What's laid down all at once was nobody's choice any more.
-  tricks.slice(0, tricks.length - (claimed?.cards.length ?? 0)).forEach(({ cards }, at) => cards.forEach(({ seat, card }) => {
-    if (seat === 0) out.push({ at, card, view: Rules.view(now, 0) });
-    now = Rules.apply(now, { type: 'card', card });
-  }));
-  return out;
-}
-
-/** What Hans would have given instead: { card, loss }, or null if it hardly mattered. */
-export function better({ card, view }, seed) {
-  const can = Rules.playable(view.hand, view.trick, view.trump, view.options.mustBeat, Rules.strict(view));
-  if (can.length < 2) return null;
-  const random = createRandom(mixSeed(seed, view.tricks.length + 501));
-  const worth = (view.counts.length === 4 ? weigh : weighAlone)(view, profile('hans', 'greu'), random, can);
+const hans = profile('hans', 'greu');
+const again = (Rules, state) => Rules.cut({ ...state, winner: null, score: state.score.map((s, i) => s - state.summary.change[i]) }, state.cut);
+// The best of these, if it's better than what was done by enough to be worth saying.
+function compare(moves, worth, mine, enough) {
   const best = Math.max(...worth);
-  const loss = best - worth[can.indexOf(card)];
-  return loss >= ENOUGH ? { card: can[worth.indexOf(best)], loss } : null;
+  const loss = best - worth[mine];
+  return loss >= enough ? { move: moves[worth.indexOf(best)], loss } : null;
 }
+const byCard = (weighing, enough) => ({ card, view, can }, random) => (can.length < 2 ? null
+  : compare(can.map((c) => ({ type: 'card', card: c })), weighing(view, random, can), can.indexOf(card), enough));
 
-/** The choice that cost the most: { at, card, instead, loss } or null. Takes
- *  breaths in between, so the page isn't held up. */
+// choices(state): every choice the player made, [{ at, card, view }], at being
+// the trick and card null for not going on. better(choice, random): { move, loss }.
+const GAMES = {
+  cruce: {
+    choices(state) {
+      const { claimed, tricks, dealer, bids } = state;
+      const players = state.hands.length;
+      const out = [];
+      let now = again(Cruce, state);
+      for (let i = 1; i <= players; i++) now = Cruce.apply(now, { type: 'bid', value: bids[(dealer + i) % players] });
+      // What's laid down all at once was nobody's choice any more.
+      tricks.slice(0, tricks.length - (claimed?.cards.length ?? 0)).forEach(({ cards }, at) => cards.forEach(({ seat, card }) => {
+        if (seat === 0) { const view = Cruce.view(now, 0); out.push({ at, card, view, can: Cruce.playable(view.hand, view.trick, view.trump, view.options.mustBeat, Cruce.strict(view)) }); }
+        now = Cruce.apply(now, { type: 'card', card });
+      }));
+      return out;
+    },
+    // In points on the board.
+    better: byCard((view, random, can) => (view.counts.length === 4 ? weigh : weighAlone)(view, hans, random, can), 0.6),
+  },
+  septic: {
+    choices(state) {
+      const out = [];
+      let now = again(Septic, state);
+      state.tricks.forEach(({ cards }, at) => {
+        const note = (card) => { if (now.turn === 0) out.push({ at, card, view: Septic.view(now, 0) }); };
+        cards.forEach(({ card }) => { note(card); now = Septic.apply(now, { type: 'card', card }); });
+        if (now.trick.length) { note(null); now = Septic.apply(now, { type: 'stop' }); }
+      });
+      return out;
+    },
+    // In chances to take the round.
+    better({ card, view }, random) {
+      const { moves, worth, same } = chances(view, hans, random);
+      return moves.length < 2 ? null : compare(moves, worth, moves.findIndex((m) => same(m, card ? { type: 'card', card } : { type: 'stop' })), 0.18);
+    },
+  },
+  saizecisase: {
+    choices(state) {
+      const { swapped, closed, tricks, trick } = state;
+      // Rounds from before it was written down when that happened.
+      if ([swapped, closed].some((one) => one && one.at === undefined)) return [];
+      const out = [];
+      let now = again(Sase, state);
+      [...tricks, ...(trick.length ? [{ cards: trick }] : [])].forEach(({ cards }, at) => {
+        if (swapped?.at === at) now = Sase.apply(now, { type: 'swap' });
+        if (closed?.at === at) now = Sase.apply(now, { type: 'close' });
+        cards.forEach(({ seat, card }) => {
+          if (seat === 0) { const view = Sase.view(now, 0); out.push({ at, card, view, can: Sase.playable(view.hand, view.trick, view.trump, Sase.strict(view)) }); }
+          now = Sase.apply(now, { type: 'card', card });
+        });
+      });
+      return out;
+    },
+    // In points on the board.
+    better: byCard((view, random, can) => weighCards(view, hans, random, can), 0.5),
+  },
+};
+
+export const choices = (state) => (state.summary && GAMES[state.game]?.choices(state)) || [];
+
+/** The choice that cost the most: { at, card, instead, loss, view } or null;
+ *  no card means not going on. Takes breaths, so the page isn't held up. */
 export async function turningPoint(state) {
   let worst = null;
-  for (const choice of choices(state)) {
+  for (const [i, choice] of choices(state).entries()) {
     await new Promise((done) => { setTimeout(done, 0); });
-    const found = better(choice, state.seed);
-    if (found && found.loss > (worst?.loss ?? 0)) worst = { at: choice.at, card: choice.card, instead: found.card, loss: found.loss };
+    const found = GAMES[state.game].better(choice, createRandom(mixSeed(state.seed, i + 501)));
+    if (found && found.loss > (worst?.loss ?? 0)) worst = { at: choice.at, card: choice.card, instead: found.move.card ?? null, loss: found.loss, view: choice.view };
   }
   return worst;
+}
+
+export const SLIPS = ['incepi', 'nu_iei', 'iei', 'greu', 'mic'];
+/** What sort of a mistake it was, at Cruce. */
+export function slipOf({ card, instead, view: { trick, trump } }) {
+  if (!trick.length) return 'incepi';
+  const takes = (c) => Cruce.winning([...trick, { seat: 0, card: c }], trump).seat === 0;
+  if (takes(card) !== takes(instead)) return takes(card) ? 'iei' : 'nu_iei';
+  return pointsOf(card) > pointsOf(instead) ? 'greu' : 'mic';
 }

@@ -3,7 +3,7 @@
 
 import { DECK_32, rankOf } from '../deck.js';
 import * as Rules from '../games/septic.js';
-import { explore, unseen } from './explore.js';
+import { explore, unseen, weighMoves } from './explore.js';
 
 const { DECK_30, cuts, legalMoves, mayGoOn, teamOf, winning, worth } = Rules;
 const isSeven = (card) => rankOf(card) === '7';
@@ -33,11 +33,28 @@ function habit(state, random) {
   return cheap(hand);
 }
 
+// Two cards of the same rank are the same choice.
+const same = (a, b) => a.type === b.type && (!a.card || rankOf(a.card) === rankOf(b.card));
+const movesFor = (view) => legalMoves({ ...view, hands: { [view.seat]: view.hand } }, view.seat);
+
 export function chooseMove(view, profile, random) {
-  const moves = legalMoves({ ...view, hands: { [view.seat]: view.hand } }, view.seat);
+  const moves = movesFor(view);
   if (random() < profile.slips) return moves[Math.floor(random() * moves.length)];
-  // Two cards of the same rank are the same choice.
-  const different = moves.filter((move, i) => moves.findIndex((m) => m.type === move.type && (!m.card || rankOf(m.card) === rankOf(move.card))) === i);
+  const different = moves.filter((move, i) => moves.findIndex((m) => same(m, move)) === i);
+  return explore({ moves: different, ...thinking(view, profile, random) });
+}
+
+/** For each move, how likely it is to take the round. A round that nobody
+ *  takes counts as half. */
+export function chances(view, profile, random) {
+  const all = movesFor(view);
+  const moves = all.filter((move, i) => all.findIndex((m) => same(m, move)) === i);
+  const mine = teamOf(view.seat, view.options.players);
+  const value = ({ summary: { change } }) => (change[mine] ? 1 : change.some(Boolean) ? 0 : 0.5);
+  return { moves, worth: weighMoves({ moves, ...thinking(view, profile, random), tries: 160, value }), same };
+}
+
+function thinking(view, profile, random) {
   const { players } = view.options;
   const mine = teamOf(view.seat, players);
   const others = (points) => Math.max(...points.filter((_, i) => i !== mine));
@@ -46,8 +63,8 @@ export function chooseMove(view, profile, random) {
     const hands = view.counts.map((n, seat) => (seat === view.seat ? view.hand : free.splice(0, n)));
     return { ...view, hands, stock: free.slice(0, view.left) };
   };
-  return explore({
-    moves: different, tries: Math.ceil(profile.tries * 0.4), guess, rules: Rules, habit, random,
+  return {
+    tries: Math.ceil(profile.tries * 0.4), guess, rules: Rules, habit, random,
     value: ({ summary: { points } }) => Math.sign(points[mine] - others(points)) * 2 + (points[mine] - others(points)) / 4,
-  });
+  };
 }

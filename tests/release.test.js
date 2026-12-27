@@ -71,7 +71,7 @@ test('browsers are told not to darken the light look themselves', () => {
 
 test('every class the pages use has its styles', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-  const code = ['main.js', 'dom.js', 'ui/table.js', 'ui/region.js', 'ui/room.js', 'ui/props.js'].map((f) => readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8')).join('\n');
+  const code = ['main.js', 'dom.js', 'ui/table.js', 'ui/region.js', 'ui/room.js', 'ui/props.js', 'ui/lockboard.js'].map((f) => readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8')).join('\n');
   const used = [...code.matchAll(/(?:part\(|class: )['`]([a-z -]+)/g)].flatMap((m) => m[1].trim().split(' '));
   const plain = ['foot']; // only to be found by
   assert.ok(used.length > 50);

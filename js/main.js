@@ -27,16 +27,20 @@ import { lookOutside } from './ui/outside.js';
 import { share } from './share.js';
 import { GAMES, gamesOf, weekOf } from './evening.js';
 import { houseAt, rulesAt } from './hosts.js';
-import { choices as ownCards, turningPoint } from './hindsight.js';
+import { choices as ownCards, slipOf, turningPoint } from './hindsight.js';
+import * as Habits from './habits.js';
+import * as Lesson from './lesson.js';
+import { LOCKS } from './data/locks.js';
+import { createBoard, goalOf } from './ui/lockboard.js';
 import { pointsOf } from './deck.js';
 
 const PROFILE = 'https://github.com/ivascaflavius';
 const REPOSITORY = `${PROFILE}/ghinda`;
 
-let screen = 'cover'; // cover | origin | chest | setup | play | end | map | nunta | sezatoare
+let screen = 'cover'; // cover | origin | chest | setup | play | end | map | nunta | sezatoare | locks
 let toured = 'toate'; // what's shown in Locuri și oameni: a place, all of them, or the year
 let group = 'oameni'; // of the words in the lexicon
-let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon | review
+let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon | review | lesson | habits | story | locklist
 let under = []; // dialogs waiting beneath the one that's open
 let shown = null; // the dialog on screen, which only slides in once
 let seen = null; // the screen that was drawn last
@@ -86,6 +90,12 @@ function begin(id, guest, options, slot) {
   const { Rules, seats } = KINDS[id];
   game = { people: seat(seats(options), guest), guest, level: getSettings().level, slot, state: Rules.create(options, Math.floor(Math.random() * 2 ** 32)) };
   save(slot, game);
+  startTable();
+}
+// The first round, with badea Vasile across the table. It isn't kept.
+function startLesson() {
+  chosen = 'cruce';
+  game = { people: Lesson.PEOPLE, guest: 'vasile', level: 'usor', slot: null, lesson: true, state: Lesson.begin() };
   startTable();
 }
 function newGame() {
@@ -212,7 +222,7 @@ const partyNow = () => (atWedding() ? 'nunta' : atEvening() ? 'sezatoare' : null
 function leaveTable(to) {
   play?.stop();
   play = null;
-  if (partyNow() || atDaily()) choose(getSettings().last in KINDS ? getSettings().last : 'cruce');
+  if (partyNow() || atDaily() || game?.lesson) choose(getSettings().last in KINDS ? getSettings().last : 'cruce');
   go(to);
 }
 
@@ -225,6 +235,7 @@ function startTable() {
     onChange(state) {
       if (state.dealNo !== game.state.dealNo) nextTune();
       game = { ...game, state };
+      if (game.lesson) return;
       if (!game.daily || game.daily === today()) notched(Raboj.carve(...Raboj.earnedNow(state)));
       save(slot, state.phase === 'over' ? null : game);
     },
@@ -241,6 +252,7 @@ function startTable() {
       const [us, ...others] = state.summary.change;
       const them = Math.max(...others);
       playSound(us === them ? 'chalk' : us > them ? 'good' : 'bad');
+      if (game.lesson) { mood = { deal: state.dealNo, id: 'vasile', face: 'vesel', line: T.lesson.end }; open('round'); return; }
       if (!mood || mood.deal !== state.dealNo) mood = { deal: state.dealNo, ...play.afterRound() };
       noteRound(state);
       open('round');
@@ -273,7 +285,16 @@ function nextTune() {
 }
 
 function noteRound(state) {
-  if (state.game === 'cruce' && state.bidder === 0 && state.summary.kept) Progress.noteBest('bid', state.bid);
+  if (state.game !== 'cruce') return;
+  const { bidder, bid, summary: { made, kept } } = state;
+  // The dialog may be opened again, after a pause or a reload.
+  if (game.noted === state.dealNo) return;
+  game = { ...game, noted: state.dealNo };
+  if (game.slot) save(game.slot, game);
+  if (bidder === 0) Habits.noteBid({ bid, made: made[0], kept });
+  if (bidder === 0 && kept) Progress.noteBest('bid', bid);
+  // Hans has a look at it in any case, once the result has been read.
+  setTimeout(() => think(state), 1200);
 }
 
 function finish() {
@@ -286,6 +307,7 @@ function finish() {
   const guest = game.guest ?? people[2] ?? people[1];
   addRecord(chosen, level, won);
   Progress.noteResult(won);
+  if (people.length === 4 && !kind.solo) Habits.noteMate(people[2], won);
   Object.entries(kind.records?.(state) ?? {}).forEach(([name, value]) => Progress.noteBest(name, value));
   // Who remembers it: those who played against you, if they won or you did.
   people.forEach((id, i) => {
@@ -497,7 +519,11 @@ const screens = {
             h('img', { src: portrait(id), alt: '', width: 300, height: 300 }),
             h('b', {}, T.people[id].name), h('small', {}, T.people[id].from)))),
           h('p', { class: 'soft' }, [T.people[partner].about, !two && (seats === 3 ? T.setup.otherNote : T.setup.othersNote)].filter(Boolean).join(' ')))),
-        part('how-hard', setting('raboj/greu', T.setup.level, planks(T.setup.levels, level, (id) => set({ level: id }))),
+        part('how-hard',
+        chosen === 'cruce' && part('ways',
+          button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => open('lesson'), 'plaque'),
+          button([aboutSign('lacat'), h('span', {}, T.locks.title, h('small', {}, T.locks.count(Progress.getLocks().done.length, LOCKS.length)))], () => { lockAt = Progress.getLocks().at; go('locks'); }, 'plaque')),
+        setting('raboj/greu', T.setup.level, planks(T.setup.levels, level, (id) => set({ level: id }))),
         kind.main.filter((name) => name !== 'players').map(rule),
         hosts && kind.house.length > 0 && atHost(partner, kind, words),
         !hosts && kind.house.length > 0 && h('details', { open: houseOpen, ontoggle: (e) => { houseOpen = e.target.open; } }, h('summary', {}, signOf('casa'), h('span', {}, T.setup.house, changed.length > 0 && h('small', {}, T.setup.changed(changed.length)))),
@@ -509,6 +535,23 @@ const screens = {
       part('row foot', button(T.back, () => go('chest'), 'quiet'),
         game && button(T.resumeGame, startTable, 'plaque'),
         button(game ? T.newGame : T.setup.start, newGame, 'red')));
+  },
+
+  locks: () => {
+    board?.stop();
+    const lock = LOCKS[lockAt];
+    const guests = IDS.map((_, i) => IDS[(lockAt + i) % IDS.length]);
+    lockEnd = null;
+    board = createBoard({ lock, people: [null, ...guests.slice(0, 3)], say, onEnd: lockDone });
+    const now = board;
+    arrived.then(() => { if (board === now) now.begin(); });
+    return [
+      h('header', { class: 'lock-head' },
+        h('h2', {}, T.locks.one(lockAt + 1)),
+        h('p', {}, h('b', {}, goalOf(lock)), h('span', { class: 'lock-trump' }, `${T.table.trump}:`, suitImage(lock.trump, T.suits[lock.trump])))),
+      board.el,
+      lockFoot(),
+    ];
   },
 
   play: () => play.el,
@@ -526,6 +569,7 @@ const screens = {
         done && h('p', {}, ending.title),
         party && !done && h('p', { class: 'soft' }, `${words.game(now.at)}. ${words.score(now.won)}`),
         ending.earned && part('earned', h('img', { src: backImage(ending.earned), alt: '', width: 320, height: 520 }), h('p', {}, T.unlocked(T.people[ending.earned].place))),
+        ending.earned && button(signed('carte', T.stories.of(T.people[ending.earned].name)), () => { visited = ending.earned; open('story'); }, 'plaque'),
         ending.standing
           ? h('ol', { class: 'standing', 'aria-label': ending.letters ? T.end.letters : ending.count ? T.end.scores : T.end.standing }, ending.standing.map(({ name, value }) => h('li', {}, h('span', {}, name), h('b', {}, value, ending.corn && corn()))))
           : h('p', { class: 'final' }, ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(ending.score[i]))])),
@@ -544,6 +588,32 @@ const screens = {
         : part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'quiet'), button(signed('carti', T.end.again), newGame, 'red'))));
   },
 };
+// The buttons under a lock: other ones once it's over.
+function lockFoot() {
+  const last = lockAt === LOCKS.length - 1;
+  return part('row lock-foot',
+    button(T.back, () => go('setup'), 'plaque'),
+    button(T.locks.list, () => open('locklist'), 'plaque'),
+    !lockEnd ? button(T.locks.help, () => board.help(), 'plaque') : null,
+    lockEnd && (lockEnd.open && !last ? button(T.locks.next, () => openLock(lockAt + 1), 'red') : button(T.locks.retry, () => openLock(lockAt), 'red')));
+}
+function openLock(n) {
+  lockAt = n;
+  Progress.setLocks({ ...Progress.getLocks(), at: n });
+  dialog = null;
+  under = [];
+  seen = null; // drawn as if it had just been entered
+  render();
+}
+function lockDone(end) {
+  lockEnd = end;
+  const { done, at } = Progress.getLocks();
+  if (end.open && !end.helped && !done.includes(lockAt)) Progress.setLocks({ done: [...done, lockAt], at });
+  document.querySelector('.lock-foot')?.replaceWith(lockFoot());
+}
+let lockAt = 0;
+let lockEnd = null; // how the lock on the table came out
+let board = null;
 let houseOpen = false;
 let helped = 'cruce'; // the game that the help is about
 
@@ -587,7 +657,7 @@ const year = () => {
 };
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
-const TALL = ['settings', 'help', 'about', 'note', 'records', 'tally', 'region', 'lexicon', 'visit', 'review'];
+const TALL = ['settings', 'help', 'about', 'note', 'records', 'tally', 'region', 'lexicon', 'visit', 'review', 'lesson', 'habits', 'story', 'locklist'];
 
 const dialogs = {
   pause: () => ({
@@ -614,15 +684,18 @@ const dialogs = {
       top: tabs(T.setting.parts, { masa: 'icons/carti', vedere: 'raboj/blide', sunet: 'setari/muzica' }, T.setting.tabs, tab, (id) => { tab = id; }),
       body: [
         ...{ masa: () => [
+          h('h3', { class: 'group-of' }, T.setting.groups.joci),
           some('viteza', T.setting.speed, T.setting.speeds, s.speed, (id) => set({ speed: id })),
           some('atingere', T.setting.tap, T.setting.taps, tapsNow(), (id) => set({ taps: id })),
           acorn('maini/ultima', T.setting.throws, s.throws, (on) => set({ throws: on }), T.setting.throwsNote),
-          acorn('vorba', T.setting.chibit, s.chibit, (on) => set({ chibit: on }), T.setting.chibitNote),
-          acorn('casa', T.setting.hosts, s.hosts, (on) => set({ hosts: on }), T.setting.hostsNote),
           acorn('taiat', T.setting.ritual, s.ritual, (on) => set({ ritual: on })),
+          h('h3', { class: 'group-of' }, T.setting.groups.ajutor),
+          acorn('vorba', T.setting.chibit, s.chibit, (on) => set({ chibit: on }), T.setting.chibitNote),
           acorn('puncte', T.setting.points, showsPoints(screen === 'play' ? game.level : s.level), (on) => set({ points: on }), T.setting.pointsNote),
           // Asking for the tips again starts them from the beginning.
           acorn('indicii', T.setting.hints, s.hints, (on) => set({ hints: on, seen: [] })),
+          h('h3', { class: 'group-of' }, T.setting.groups.reguli),
+          acorn('casa', T.setting.hosts, s.hosts, (on) => set({ hosts: on }), T.setting.hostsNote),
         ],
         vedere: () => [
           acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
@@ -650,9 +723,52 @@ const dialogs = {
         cards && part('samples signs', cards.map((card) => part('card', cardFace(card)))),
         h('p', {}, text),
       ]), h('p', { class: 'soft' }, T.helpWords)),
+      helped === 'cruce' && screen !== 'play' && button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => over('lesson'), 'plaque'),
       button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque'),
     ],
   }),
+  // Before sitting down with badea Vasile.
+  lesson: () => ({
+    title: T.lesson.title,
+    body: [
+      part('quote', h('img', { src: portrait('vasile', 'vesel'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.vasile.name), h('span', {}, T.lesson.hello))),
+      part('samples signs', ['verde-as', 'verde-10', 'verde-4', 'verde-3', 'verde-2', 'verde-9'].map((card) => part('card', cardFace(card)))),
+      T.lesson.before.map((text) => h('p', {}, text)),
+    ],
+    end: [button(T.close, () => open(null), 'quiet'), button(T.lesson.start, startLesson, 'red')],
+  }),
+  story: () => ({
+    title: T.stories[visited].title,
+    body: [
+      part('sight', h('img', { src: `images/places/${visited}-mic.webp`, alt: '', width: 420, height: 220 }), h('img', { class: 'host', src: portrait(visited, 'vesel'), alt: '', width: 300, height: 300 })),
+      part('prose', T.stories[visited].text.map((text) => h('p', {}, text)), h('p', { class: 'soft' }, T.stories.told(T.people[visited].name))),
+    ],
+  }),
+  locklist: () => {
+    const { done } = Progress.getLocks();
+    return {
+      title: T.locks.title,
+      body: [
+        h('p', {}, T.locks.note),
+        h('p', { class: 'label' }, T.locks.count(done.length, LOCKS.length)),
+        [3, 4, 5].map((size) => [h('h3', {}, T.locks.size(size)), part('lock-list', LOCKS.map((lock, i) => lock.hands[0].length === size && h('button', { type: 'button', class: `lock-no${done.includes(i) ? ' done' : ''}`, 'aria-current': i === lockAt ? 'true' : null, 'aria-label': done.includes(i) ? `${i + 1}, ${T.locks.isOpen}` : null, onclick: () => openLock(i) }, String(i + 1))))]),
+      ],
+    };
+  },
+  habits: () => {
+    const { bids, mates, seen: rounds, clean, slip } = Habits.habits();
+    const one = (n) => T.habits.number(n);
+    return {
+      title: T.habits.title,
+      body: [
+        !bids && !mates.length && !rounds && h('p', {}, T.habits.none),
+        bids && h('section', { class: 'habit' }, h('h3', {}, T.habits.bids), h('table', {}, h('tbody', {}, [[T.habits.said, one(bids.said)], [T.habits.made, one(bids.made)], [T.habits.kept, T.habits.of(bids.kept, bids.n)]].map(([label, value]) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, value))))), h('p', {}, T.habits.verdict[bids.verdict])),
+        mates.length > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.mates), h('ul', { class: 'said' }, mates.map(({ id, won, played }) => h('li', {}, h('img', { src: portrait(id), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[id].name), h('span', {}, T.habits.won(won, played))))))),
+        rounds > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.hans), part('quote', h('img', { src: portrait('hans', slip ? 'banuitor' : 'normal'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.hans.name), h('span', {}, `${T.habits.seen(rounds, clean)} ${slip ? T.habits.slips[slip] : rounds < Habits.ENOUGH ? T.habits.more : T.habits.mixed}`)))),
+        h('p', { class: 'soft' }, T.habits.note),
+      ],
+    };
+  },
   hint: () => ({
     title: T.hints.title,
     body: [h('p', {}, T.hints.tips[hint])],
@@ -679,7 +795,7 @@ const dialogs = {
         h('p', { class: 'soft' }, note),
         button(signed('carti', T.review.title), () => over('review'), 'plaque'),
       ],
-      end: [button(last ? T.round.end : T.round.next, () => { if (last) finish(); else { closeAll(); play.nextDeal(); } }, 'red')],
+      end: game.lesson ? [button(T.lesson.again, startLesson, 'quiet'), button(T.lesson.play, () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')] : [button(last ? T.round.end : T.round.next, () => { if (last) finish(); else { closeAll(); play.nextDeal(); } }, 'red')],
     };
   },
   // Only from the result, so it tells nothing to whoever is still playing.
@@ -699,7 +815,7 @@ const dialogs = {
           return h('li', { class: thought.key === roundKey(state) && thought.found?.at === i ? 'broke' : '' },
             h('p', {}, h('b', {}, `${i + 1}. ${winner === null ? T.review.ended : T.review.took(play.names[winner], winner === 0)}`), h('span', {}, winner !== null && `+${worth}`), h('small', {}, points.join(' – '))),
             part('lately signs', cards.map(({ seat: at, card }) => h('figure', { class: card === top ? 'best' : '' }, part('card', cardFace(card)), h('figcaption', {}, short(play.names[at]))))),
-            thought.key === roundKey(state) && thought.found?.at === i && part('instead', part('card', cardFace(thought.found.instead)), h('p', {}, h('b', {}, T.review.here), T.review.instead(thought.found.instead))),
+            thought.key === roundKey(state) && thought.found?.at === i && part('instead', thought.found.instead && part('card', cardFace(thought.found.instead)), h('p', {}, h('b', {}, T.review.here), T.review.instead(thought.found.instead))),
             calls.map((call) => h('p', { class: 'called' }, `${play.names[call.seat]}: ${T.table.call(call.points, call.suit)}`)),
             bonus > 0 && h('p', { class: 'called' }, T.review.last(bonus)));
         })),
@@ -799,6 +915,7 @@ const dialogs = {
         button(signed('carte', T.region.more), () => { toured = id; over('region'); }, 'plaque'),
         h('p', {}, h('b', {}, name), `. ${about}`),
         h('p', { class: 'soft' }, Progress.hasPlace(id) ? T.map.yours : [Progress.hasBack(id) && `${T.map.onlyBack} `, T.map.locked(Progress.NEEDED - wins, name)].filter(Boolean).join('')),
+        Progress.hasPlace(id) && button(signed('carte', T.stories.of(name)), () => over('story'), 'plaque'),
         Progress.hasBack(id) && button(T.map.back + used(Progress.currentBack() === id), () => set({ back: id }), 'plaque'),
         Progress.hasPlace(id) && (Progress.currentPlace() === id ? button(T.map.inside, () => set({ place: null }), 'plaque') : button(T.map.table, () => set({ place: id }), 'plaque')),
       ],
@@ -819,6 +936,7 @@ const dialogs = {
         best.bid > 0 && h('p', {}, T.records.bid(best.bid)),
         best.lies > 0 && h('p', {}, T.records.lies(best.lies)),
         best.wedding > 0 && h('p', {}, T.wedding.best(best.wedding)),
+        rows.length > 0 && button([aboutSign('indicii', 'setari'), T.habits.title], () => over('habits'), 'plaque'),
         button(signed('raboj', `${T.raboj.title}: ${T.raboj.count(Raboj.cut(), Raboj.NOTCHES.length)}`), () => over('tally'), 'plaque'),
         h('p', { class: 'soft' }, T.records.fileNote),
         problem && h('p', { class: 'problem', role: 'alert' }, problem),
@@ -858,25 +976,29 @@ const dialogs = {
   tabs: () => ({ title: T.update, body: [h('p', {}, T.otherTab)] }),
 };
 
-// Hans looks at a finished round of Cruce. It takes him a moment, so it's only
-// done when somebody asks how the round went.
+// Hans looks at a finished round. It takes him a moment. What he finds at Cruce
+// is also kept, for "Cum joci tu".
 let thought = { key: null, found: null, done: false };
 const roundKey = (state) => `${state.seed}.${state.dealNo}`;
-function hansSays(state) {
-  if (state.game !== 'cruce') return null;
+// False if there was nothing to choose.
+function think(state) {
   const key = roundKey(state);
-  if (thought.key !== key) {
-    if (!ownCards(state).length) return null; // it was all laid down at once
-    const mine = { key, found: null, done: false };
-    thought = mine;
-    turningPoint(state).then((found) => {
-      Object.assign(mine, { found, done: true });
-      if (thought === mine && dialog === 'review') render();
-    });
-  }
+  if (thought.key === key) return true;
+  if (!ownCards(state).length) return false; // a game he has no eye for, or all laid down at once
+  const mine = { key, found: null, done: false };
+  thought = mine;
+  turningPoint(state).then((found) => {
+    Object.assign(mine, { found, done: true });
+    if (state.game === 'cruce' && !game?.lesson) Habits.noteSlip(key, found && slipOf(found));
+    if (thought === mine && dialog === 'review') render();
+  });
+  return true;
+}
+function hansSays(state) {
+  if (!think(state)) return null;
   const { found, done } = thought;
   return h('div', { class: 'quote', role: 'status' }, h('img', { src: portrait('hans', found ? 'banuitor' : done ? 'vesel' : 'normal'), alt: '', width: 300, height: 300 }),
-    h('p', {}, h('b', {}, T.people.hans.name), h('span', {}, !done ? T.review.thinking : found ? `${T.review.at(found.at + 1)} ${T.review.instead(found.instead)} ${T.review.why(found.loss)}` : T.review.fine)));
+    h('p', {}, h('b', {}, T.people.hans.name), h('span', {}, !done ? T.review.thinking : found ? `${T.review.at(found.at + 1)} ${T.review.instead(found.instead)} ${T.review.why(found.loss, state.game)}` : T.review.fine)));
 }
 
 // After a round that went the wrong way: the trick that did the most harm.
@@ -930,7 +1052,9 @@ function render(fresh = false) {
   const focused = document.activeElement?.textContent;
   if (dialog && !shown) opener = focused;
   const kept = app.querySelector('.scroll')?.scrollTop ?? 0;
-  if (screen !== 'play' || seen !== 'play' || !app.contains(play.el)) {
+  // A lock that's on the table stays as it is under a dialog.
+  const still = screen === 'locks' && seen === 'locks';
+  if (!still && (screen !== 'play' || seen !== 'play' || !app.contains(play.el))) {
     app.replaceChildren(h('div', { class: `screen ${screen}`, tabindex: -1 }, screens[screen]()));
     dress();
     if (seen === screen && app.querySelector('.scroll')) app.querySelector('.scroll').scrollTop = kept;
@@ -953,6 +1077,7 @@ function render(fresh = false) {
   const same = screen === seen;
   if (!same) arrived = arrive(app.firstElementChild);
   if (screen !== 'chest') { room?.leave(); room = null; }
+  if (screen !== 'locks') { board?.stop(); board = null; }
   rustle(fresh);
   shown = dialog;
   seen = screen;
@@ -986,7 +1111,7 @@ addEventListener('resize', makeRoom);
 
 // Everything on paper sounds like it: a page turned as it opens, or put away.
 // A result has a sound of its own, and so has a drawer.
-const PAGES = ['origin', 'map', 'nunta', 'sezatoare'];
+const PAGES = ['locks', 'origin', 'map', 'nunta', 'sezatoare'];
 function rustle(fresh) {
   if (dialog !== shown) {
     if (dialog === 'round') return;
@@ -1042,7 +1167,7 @@ const navigation = createNavigation({
   where: () => ({ screen, dialog }),
   act: (action) => {
     if (action === 'pause') pause();
-    else if (['cover', 'chest', 'map'].includes(action)) go(action);
+    else if (['cover', 'chest', 'map', 'setup'].includes(action)) go(action);
     else open(null);
   },
 });

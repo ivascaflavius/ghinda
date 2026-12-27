@@ -12,6 +12,7 @@ import { createSpeech, faceFor } from './speech.js';
 import { cardName } from './dom.js';
 import { createTable } from './ui/table.js';
 import { playSound, setTension } from './audio.js';
+import * as Lesson from './lesson.js';
 
 const SPEED = { tihnit: 1.6, normal: 1, iute: 0.5 };
 const THINK = 750;
@@ -63,6 +64,16 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     return true;
   }
 
+  // The lesson: what has to be done, and badea Vasile saying why. He goes on
+  // saying it until it's done.
+  function teach() {
+    const next = Lesson.MOVES[Lesson.at(state)];
+    const text = T.lesson.tips[Lesson.step(state)];
+    table.advise(next.card ?? null);
+    table.speak(people.indexOf('vasile'), text, 'normal', 1e8);
+    say(text);
+  }
+
   // Whoever has seen enough of a trick may tap it away, but not with the same
   // tap that finished it.
   function hurryOn() {
@@ -78,7 +89,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   const idle = IDS.filter((id) => !people.includes(id));
   const watcher = idle[state.seed % idle.length];
   // Where results are compared everybody plays alone.
-  const mayAsk = () => getSettings().chibit && !game.daily && !game.fixed && !kind.live && !paused && state.turn === 0 && ['bid', 'bet', 'play'].includes(state.phase);
+  const mayAsk = () => getSettings().chibit && !game.daily && !game.fixed && !game.lesson && !kind.live && !paused && state.turn === 0 && ['bid', 'bet', 'play'].includes(state.phase);
   function advise() {
     if (!mayAsk() || looking || waiting()) return;
     const view = seen();
@@ -94,7 +105,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
 
   function speak(seat, moment, tell = false) {
     const id = people[seat];
-    if (!id) return false;
+    if (!id || game.lesson) return false;
     const line = talk(id, moment, getSettings().chatter);
     if (line) onSaid(id, line);
     if (line) table.speak(seat, line, tell ? profiles[seat].gol : faceFor(moment), Math.max(2600, pace(3400)));
@@ -107,6 +118,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   function draw() {
     table.el.classList.toggle('signs', signsOn());
     table.el.classList.toggle('throws', getSettings().throws);
+    table.el.classList.toggle('lesson', !!game.lesson);
     if (!looking && !waiting()) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: paused, ask: mayAsk() });
   }
 
@@ -152,6 +164,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
       return;
     }
     if (kind.live) { live(); return; }
+    if (game.lesson && state.turn === 0) { teach(); return; }
     if (state.turn === 0) {
       if (hint()) return;
       if (state.phase === 'play') say(kind.status(seen(), table.names) || T.table.yourTurn);
@@ -160,6 +173,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     }
     later(THINK * (0.75 + Math.random() * 0.6), () => {
       const { turn } = state;
+      if (game.lesson) { move(Lesson.MOVES[Lesson.at(state)]); return; }
       // A chance of its own for each decision, so a game can be played again.
       const n = state.n !== undefined ? state.n : state.dealNo * 1000 + state.tricks.length * 40 + state.trick.length * 4 + turn + (state.phase === 'bid' ? 500 : 0);
       move(kind.chooseMove(Rules.view(state, turn), profiles[turn], createRandom(mixSeed(state.seed ^ 0x5bd1e995, n))));
@@ -354,6 +368,11 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   // hard: it was thrown, and fast.
   function move(step, { hard = false } = {}) {
     if (paused) return;
+    if (game.lesson && state.turn === 0) {
+      const { type, value, card } = Lesson.MOVES[Lesson.at(state)];
+      if (step.type !== type || step.value !== value || step.card !== card) { table.tell(T.lesson.other); say(T.lesson.other); playSound('no'); return; }
+      table.quiet(people.indexOf('vasile'));
+    }
     table.advise(null);
     clearTimeout(timer);
     clearTimeout(hurry);
@@ -443,7 +462,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     names: table.names,
     sides: table.sides,
     begin() {
-      if (!state.dealNo && !(state.n ?? state.tricks.length + state.trick.length)) {
+      if (!game.lesson && !state.dealNo && !(state.n ?? state.tricks.length + state.trick.length)) {
         // Somebody remembers how it went the last time.
         const old = getSettings().chatter !== 'tace' && remembers();
         if (old) onSaid(people[old.seat], old.line);

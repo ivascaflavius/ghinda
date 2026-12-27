@@ -338,6 +338,75 @@ try {
   await context.close();
 } catch (err) { problems.push(`the evening: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 
+// The first round with badea Vasile, a lock, a story and how you play.
+for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
+  try {
+    const { page, context, look } = await open(w, h, 1, { speed: 'iute', hints: false, from: 'florea' });
+    await page.evaluate(() => {
+      localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3 }));
+      localStorage.setItem('ghinda.records.v1', JSON.stringify({ cruce: { mediu: [3, 5] } }));
+    });
+    await page.reload();
+    await press(page, 'No, dă!');
+    await page.locator('.drawer .plate').getByText('Cruce', { exact: true }).click();
+    await press(page, 'Învață cu badea Vasile');
+    await look('lesson');
+    await press(page, 'Hai la masă');
+    let given = 0;
+    let bid = false;
+    for (let i = 0; i < 300 && !await page.locator('.sheet.round').count(); i++) {
+      const plank = page.locator('.panel:not([hidden]) .btn').getByText('2', { exact: true });
+      if (await plank.count() && !bid) { await look('lesson-bid'); await plank.click(); bid = true; }
+      const card = page.locator('.held.advised');
+      if (await card.count()) {
+        if (!await page.locator('.top .bubble').count()) problems.push(`${w}x${h} badea Vasile says nothing`);
+        if (given === 0) await page.locator('.held:not(.advised)').first().click({ position: { x: 8, y: 24 } });
+        await look(`lesson-${given}`);
+        await card.click({ position: { x: 12, y: 30 } });
+        given++;
+      }
+      await page.clock.runFor(200);
+    }
+    if (given !== 6) problems.push(`${w}x${h} the lesson has ${given} cards instead of 6`);
+    await look('lesson-end');
+    if (await page.evaluate(() => localStorage.getItem('ghinda.game.v1'))) problems.push('the lesson is kept as a game');
+    await press(page, 'Joacă o partidă');
+    await page.locator('.ways .btn').nth(1).click();
+    // One with help, one without.
+    for (const helped of [true, false]) {
+      for (let i = 0; i < 90 && !await page.locator('.lock-foot .red').count(); i++) {
+        await page.clock.runFor(300);
+        const can = page.locator('.mine-card[aria-disabled="false"]');
+        if (!await can.count()) continue;
+        if (helped) { await press(page, 'Arată-mi'); await look('lock-help'); await page.locator('.mine-card.advised').click(); } else await can.last().click();
+      }
+      await look(`lock-${helped}`);
+      if (helped && !await page.locator('.lock-status.opened').count()) problems.push(`${w}x${h} the lock doesn't open with the cards pointed out`);
+      if (helped) {
+        if ((await page.evaluate(() => JSON.parse(localStorage.getItem('ghinda.incuietori.v1') ?? '{"done":[]}'))).done.length) problems.push('a lock opened with help is counted');
+        await press(page, 'Alege');
+        await look('lock-list');
+        await page.locator('.lock-no').nth(59).click();
+        await look('lock-last');
+      }
+    }
+    await page.goBack();
+    if (!await page.locator('.setup').count()) problems.push('Back from a lock does not go to the page of the game');
+    await press(page, 'Înapoi');
+    await press(page, 'Harta');
+    await page.locator('.spot').first().click();
+    await press(page, 'Povestea lui Florea');
+    await look('story');
+    await press(page, 'Închide');
+    await press(page, 'Închide');
+    await press(page, 'Înapoi');
+    await press(page, 'Recorduri');
+    await press(page, 'Cum joci tu');
+    await look('habits');
+    await context.close();
+  } catch (err) { problems.push(`${w}x${h} the lesson: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+}
+
 await browser.close();
 server.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }

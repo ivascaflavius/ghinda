@@ -135,11 +135,11 @@ export function apply(state, move) {
   if (!legal) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
   const seat = state.turn;
   if (move.type === 'card') return playCard(state, move.card);
-  if (move.type === 'close') return { ...state, closed: { seat, taken: state.taken[1 - seat] } };
+  if (move.type === 'close') return { ...state, closed: { seat, taken: state.taken[1 - seat], at: state.tricks.length } };
   if (move.type === 'swap') {
     const nine = cardOf(state.trump, '9');
     return {
-      ...state, up: nine, swapped: { seat, card: state.up },
+      ...state, up: nine, swapped: { seat, card: state.up, at: state.tricks.length },
       hands: state.hands.map((hand, i) => (i === seat ? [...hand.filter((c) => c !== nine), state.up] : hand)),
       stock: [...state.stock.slice(0, -1), nine],
     };

@@ -424,7 +424,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     props.destroy();
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, steal: props.steal, render, collect, cleared, speak, look, pass, deck, ask, advise, thump, countdown, announce, tell, destroy };
+  return { el, names, sides, steal: props.steal, render, collect, cleared, speak, quiet, look, pass, deck, ask, advise, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.

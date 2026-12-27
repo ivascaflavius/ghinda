@@ -3,7 +3,7 @@
 
 import { DECK_24, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
 import * as Rules from '../games/saizecisase.js';
-import { explore, unseen } from './explore.js';
+import { explore, unseen, weighMoves } from './explore.js';
 
 const { callFor, legalMoves, winning } = Rules;
 
@@ -27,13 +27,21 @@ function habit(state, random) {
 }
 
 export function chooseMove(view, profile, random) {
-  const { seat, trump } = view;
+  const { seat } = view;
   const moves = legalMoves({ ...view, hands: { [seat]: view.hand }, stock: { length: view.left } }, seat);
   // There's nothing to lose by taking the higher trump.
   const swap = moves.find((m) => m.type === 'swap');
   if (swap && random() < profile.memorie + 0.2) return swap;
   const real = moves.filter((m) => m.type !== 'swap');
   if (random() < profile.slips) return real.filter((m) => m.type === 'card')[Math.floor(random() * view.hand.length)] ?? real[0];
+  return explore({ moves: real, ...thinking(view, profile, random) });
+}
+
+/** For each card, how many points of score it brings on average. */
+export const weighCards = (view, profile, random, cards) => weighMoves({ moves: cards.map((card) => ({ type: 'card', card })), ...thinking(view, profile, random), tries: 120 });
+
+function thinking(view, profile, random) {
+  const { seat, trump } = view;
   const other = 1 - seat;
   const played = new Set([...view.tricks.flatMap((t) => t.cards), ...view.trick].map((p) => p.card));
   // What the other one has shown: half of a pair, or the trump they swapped for.
@@ -47,10 +55,10 @@ export function chooseMove(view, profile, random) {
     hands[other] = [...shown, ...free.splice(0, view.counts[other] - shown.length)];
     return { ...view, hands, stock: view.left ? [...free.slice(0, view.left - 1), view.up] : [] };
   };
-  return explore({
-    moves: real, tries: Math.ceil(profile.tries * 0.45), guess, rules: Rules, habit, random,
+  return {
+    tries: Math.ceil(profile.tries * 0.45), guess, rules: Rules, habit, random,
     value: ({ summary: { change, points } }) => change[seat] - change[other] + (points[seat] - points[other]) / 200,
     // Closing is for those with the nerve for it.
     bonus: (move) => (move.type === 'close' ? (profile.curaj - 0.6) * 0.5 : 0),
-  });
+  };
 }

@@ -235,7 +235,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
 7. **Harta:** o hartă veche a celor șase regiuni, cu tuș și acuarelă, după granițele reale ale județelor (`tools/make_map.py`). **Se vede că sunt parte din România:** linia groasă e granița țării, iar restul județelor și numele țării continuă spre sud și est, din ce în ce mai șterse. Pe fiecare regiune stă portretul gazdei, cu trei boabe care se umplu pe măsură ce câștigi. Regiunile câștigate au culoarea mai puternică. Aceeași hartă, cu peisajele, întreabă la început „De unde ești?”. Cum se împart județele e doar o alegere pentru joc.
 8. **Cum se joacă:** pentru fiecare joc, scurt, cu cărți desenate. Prima partidă de Cruce are indicii pe masă.
-9. Ferestrele de citit (Setări, Cum se joacă, Despre, Recorduri, Răbojul, Locuri și oameni, lexiconul, un loc de pe hartă) au mereu înălțimea ecranului, ca filele să nu sară. Mai mult de trei file merg în lateral. Întrebările scurte rămân mici. Setări (pe trei file de hârtie, care rămân sus când derulezi, ca și în lexicon: La masă, Înfățișare, Sunet și vorbă; cât de vechi arată cărțile, adică noi, purtate (așa pornește) sau vechi, se alege după imagine; da sau nu se alege cu o ghindă care alunecă într-un canal, iar locurile și versourile după imagine), Recorduri, Răbojul, Despre, Pauză, Eroare.
+9. Ferestrele de citit (Setări, Cum se joacă, Despre, Recorduri, Răbojul, Locuri și oameni, lexiconul, un loc de pe hartă) au mereu înălțimea ecranului, ca filele să nu sară. Mai mult de trei file merg în lateral. Întrebările scurte rămân mici. Setări (pe trei file de hârtie, care rămân sus când derulezi, ca și în lexicon: La masă, împărțită în Cum joci, Ajutor și Reguli, apoi Înfățișare, Sunet și vorbă; cât de vechi arată cărțile, adică noi, purtate (așa pornește) sau vechi, se alege după imagine; da sau nu se alege cu o ghindă care alunecă într-un canal, iar locurile și versourile după imagine), Recorduri, Răbojul, Despre, Pauză, Eroare.
 10. **Partida zilei**, de pe copertă: același joc, aceiași oameni și aceleași cărți pentru toți, după dată. Pachetul nu se taie, altfel cărțile ar diferi. Fără Popa prostu', care ține de reflexe. Se socotește prima partidă terminată, iar rezultatul se poate trimite cu un link (`?zi=2026-12-26`) care deschide aceeași partidă. O zi mai veche se joacă doar de plăcere.
 11. **Locuri și oameni**, din Hartă și din Despre: un mic muzeu. Câteva rânduri despre regiune, apoi alegi un loc și vezi obiceiul, graiul, portul, bucatele și un obiect. File sus: Împreună (regiunea și povestea cărților), cele șase locuri și Peste an, **calendarul satului** cu 14 sărbători și munci, cea de acum prima. Scurt și pe margine, că jocul e lucrul principal.
     **De știut**, din Despre: că jocul e făcut din pasiune, că poate avea greșeli și lipsuri, că nu susține idei separatiste sau iredentiste și că vrea să arate conviețuirea celor de aici. Cu un buton spre GitHub pentru cine găsește o greșeală.
@@ -250,7 +250,20 @@ Douăzeci și una de crestături pentru isprăvi, în `js/raboj.js`: jocuri câ�
 - **Ultima mână:** cele două cărți mici de sub masă arată din nou ultima mână, cu cine a luat-o (la jocurile cu mâini).
 - **Mâna care a costat:** după o rundă pierdută la Cruce sau la 66 se arată mâna cea mai scumpă.
 - **„Ce-ai da tu?”:** butonul rotund cu coțofene, când ești la rând. Răspunde cineva care nu e la masă, după firea lui, și vede doar cărțile tale. Cartea se ridică, cu chenar verde. Nu apare la Popa prostu', la Partida zilei și la șezătoare. Se oprește din Setări.
-- **Unde s-a rupt runda (Cruce):** la „Cum a fost runda”, Hans împarte din nou runda (`js/hindsight.js`) și cântărește fiecare carte a ta numai după ce se vedea atunci. Arată cea mai scumpă alegere, dacă a costat în medie cel puțin 0,6 puncte pe tablă.
+- **Unde s-a rupt runda (Cruce, Șeptic și 66):** la „Cum a fost runda”, Hans împarte din nou runda (`js/hindsight.js`) și cântărește fiecare carte a ta numai după ce se vedea atunci. Arată cea mai scumpă alegere, dacă a costat în medie cel puțin 0,6 puncte pe tablă (0,5 la 66). La Șeptic se socotește șansa de a lua runda, de la 18% în sus.
+- **Cum joci tu**, din Recorduri (`js/habits.js`): cât zici și cât faci la licitația de la Cruce, cu cine câștigi în patru și ce greșeală repeți, după Hans. Verdictele vin abia după câteva runde.
+
+### Învață cu badea Vasile
+
+O rundă de Cruce cu cărți pregătite (`js/lesson.js`), din pagina jocului și din „Cum se joacă”. Badea Vasile e partenerul și spune la fiecare pas ce să dai și de ce; altă carte nu se poate da. Nu se salvează și nu se trece nicăieri.
+
+### Încuietori
+
+60 de sfârșituri de rundă la Cruce, cu 3, 4 sau 5 cărți și toate pe față: iei toate mâinile, ultima mână sau un număr de puncte. Ceilalți doi răspund mereu cel mai bine pentru ei (`js/locks.js`). Prima alegere adevărată are o singură carte bună, care nu e cea la îndemână. Se fac cu `tools/make_locks.mjs`, iar un test le deschide pe toate. Cele deschise cu ajutor nu se numără.
+
+### Poveștile gazdelor
+
+Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el din sat. Sunt născocite de noi, iar ecranul o spune.
 - **Ținerea de minte:** cine a jucat contra ta în altă zi poate începe cu o vorbă despre cum a fost atunci.
 
 ### Lucruri uitate prin jur
@@ -417,6 +430,7 @@ js/
   games/         regulile: cruce.js, septic.js, saizecisase.js, apoi american.js, douazecisiunu.js, minti.js, popa.js
   kinds/         ce arată și ce spune masa la fiecare joc; kinds.js le ține pe toate
   ai/            characters.js și câte un fișier pentru fiecare joc
+  hindsight.js   ce vede Hans; habits.js cum joci tu; lesson.js prima rundă; locks.js încuietorile (data/locks.js)
   ui/table.js    masa; ui/props.js ce mai e pe ea; ui/room.js camera cu lada
   daily.js  holidays.js  raboj.js  share.js
   text/ro.js     toate textele
