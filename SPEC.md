@@ -227,7 +227,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 ## 5. Ecranele
 
-1. **Coperta:** patru personaje la masă, titlul în stânga sus, „No, dă!” și cel mult încă trei butoane mari. „Instalează” stă jos, lângă „Despre”.
+1. **Coperta:** Florea, Ileana, badea Vasile și Hans la masă, aceiași în picioare și pe lat, titlul în stânga sus, „No, dă!” și cel mult încă trei butoane mari. „Instalează” stă jos, lângă „Despre”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
 3. **Lada:** meniul. Șase sertare, câte un joc, iar pentru Popa prostu' un scăunel cu trei picioare, cu cărțile întinse și Popa deasupra, și cu numele pe o plăcuță ca la sertare. Pe telefonul în picioare stă în fața lăzii, altfel lângă ea. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', cărțile rămân împrăștiate pe scăunel.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Fiecare regulă are o icoană și un rând care o explică; da sau nu se alege cu ghinda, ca în Setări. Lângă titlu scrie câte sunt schimbate, iar un buton le pune ca la început. Ultima alegere rămâne, deci se pornește dintr-o atingere.
