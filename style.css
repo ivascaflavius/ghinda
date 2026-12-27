@@ -636,6 +636,12 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .sign b { font: 400 29cqw/1 var(--title); letter-spacing: -.03em; }
 .sign .suit { height: 24cqw; width: auto; margin-top: 2cqw; }
 .signs .sign { display: flex; }
+/* Wear over the whole card: tools/prepare_patina.py. */
+.age, .card:has(> .back)::after { position: absolute; inset: 0; background: 0 0 / 100% 100%; pointer-events: none; opacity: .56; }
+.card:has(> .back)::after { content: ''; background-image: url('images/cards/patina-3.webp'); }
+.age-0 { background-image: url('images/cards/patina-0.webp'); } .age-1 { background-image: url('images/cards/patina-1.webp'); } .age-2 { background-image: url('images/cards/patina-2.webp'); } .age-3 { background-image: url('images/cards/patina-3.webp'); } .age-4 { background-image: url('images/cards/patina-4.webp'); } .age-5 { background-image: url('images/cards/patina-5.webp'); }
+[data-cards='vechi'] .age, [data-cards='vechi'] .card:has(> .back)::after { opacity: 1; }
+[data-cards='noi'] .age, [data-cards='noi'] .card:has(> .back)::after, .tile .age { display: none; }
 .suit { height: 1.5em; width: auto; }
 
 /* The table */

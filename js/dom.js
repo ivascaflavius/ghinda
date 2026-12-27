@@ -27,6 +27,7 @@ const SIGNS = { as: 'A' };
 export const cardFace = (card, alt = cardName(card)) => [
   h('img', { src: `images/cards/${card}.webp`, alt, draggable: 'false', width: 320, height: 520 }),
   card !== 'popa' && h('span', { class: 'sign', 'aria-hidden': 'true' }, h('b', {}, SIGNS[rankOf(card)] ?? rankOf(card)), suitImage(suitOf(card))),
+  h('i', { class: `age age-${[...card].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 6}` }), // how worn it is
 ];
 export const backImage = (id) => `images/cards/verso-${id}.webp`;
 export const cardBack = () => h('img', { class: 'back', src: backImage(currentBack()), alt: '', draggable: 'false', width: 320, height: 520 });

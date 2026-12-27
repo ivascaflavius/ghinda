@@ -550,6 +550,7 @@ const dialogs = {
         vedere: () => [
           acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
           acorn('litere', T.setting.old, s.old, (on) => set({ old: on })),
+          pictures('icons/carti', T.setting.cards, Object.entries(T.setting.ages).map(([id, text]) => ({ id, text, src: `images/setari/carti-${id}.webp` })), s.cards, (id) => set({ cards: id })),
           pictures('casa', T.setting.from, [...IDS.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` })), { id: 'other', text: T.origin.other, cls: 'plain' }], s.from, (id) => { settle(id); render(); }),
           backs.length > 1 && pictures('icons/carti', T.setting.backs, backs.map((id) => ({ id, text: nameOf(id), src: backImage(id), cls: 'back-of' })), Progress.currentBack(), (id) => set({ back: id })),
           places.length > 0 && pictures('casa', T.setting.place, [{ id: 'none', text: T.setting.inside, src: `images/table-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp` }, ...places.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` }))], Progress.currentPlace() ?? 'none', (id) => { set({ place: id }); dress(); }),
@@ -835,6 +836,7 @@ function render(fresh = false) {
     if (seen === screen && app.querySelector('.scroll')) app.querySelector('.scroll').scrollTop = kept;
   }
   document.documentElement.classList.toggle('old', getSettings().old);
+  document.documentElement.dataset.cards = getSettings().cards;
   app.inert = !!dialog;
   if (dialog) {
     // The same dialog drawn again, after a choice: stay where the reader was.

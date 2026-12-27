@@ -657,6 +657,8 @@ export const ro = {
     ritual: 'Se taie și se împarte',
     chatter: 'Cât vorbesc la masă',
     chatters: { tace: 'Tace', molcom: 'Molcom', slobod: 'Slobod la gură' },
+    cards: 'Cât de vechi sunt cărțile',
+    ages: { noi: 'Noi', purtate: 'Purtate', vechi: 'Vechi' },
     signs: 'Semne mari pe cărți',
     tap: 'Dai o carte din',
     taps: { one: 'o atingere', two: 'două atingeri' },

@@ -11,6 +11,7 @@ const DEFAULTS = {
   points: null, // of the round: null is decided by the level
   hints: true, seen: [],
   from: null, // whose place the player is from, or 'other'
+  cards: 'purtate', // how old they look
   back: null, place: null, // what the cards and the table look like, once won
   partner: 'florea', level: 'mediu', last: 'cruce',
   options: {}, // of Cruce, from before there were other games
