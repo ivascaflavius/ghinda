@@ -146,7 +146,7 @@ for (const [width, height, touch] of SIZES) {
     await look('cover');
     for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); if (name === 'Setări') for (const part of ['Înfățișare', 'Sunet și vorbă', 'La masă']) { await press(page, part); await look(part); } await press(page, 'Închide'); }
     await press(page, 'Partida zilei'); await look('daily'); await press(page, 'Închide');
-    await press(page, 'Despre'); await press(page, 'Locuri și oameni'); await look('region'); await press(page, 'Închide'); await press(page, 'Închide');
+    await press(page, 'Despre'); await press(page, 'De știut'); await look('note'); await press(page, 'Închide'); await press(page, 'Locuri și oameni'); await look('region'); await press(page, 'Închide'); await press(page, 'Închide');
     await press(page, 'No, dă!');
     await look('origin');
     await page.locator('.spot').nth(4).click();

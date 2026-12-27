@@ -32,7 +32,7 @@ const REPOSITORY = `${PROFILE}/ghinda`;
 let screen = 'cover'; // cover | origin | chest | setup | play | end | map | nunta
 let toured = 'toate'; // what's shown in Locuri și oameni: a place, all of them, or the year
 let group = 'oameni'; // of the words in the lexicon
-let dialog = null; // pause | settings | help | about | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon | review
+let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon | review
 let under = []; // dialogs waiting beneath the one that's open
 let shown = null; // the dialog on screen, which only slides in once
 let seen = null; // the screen that was drawn last
@@ -512,7 +512,7 @@ const year = () => {
 };
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
-const TALL = ['settings', 'help', 'about', 'records', 'tally', 'region', 'lexicon', 'visit', 'review'];
+const TALL = ['settings', 'help', 'about', 'note', 'records', 'tally', 'region', 'lexicon', 'visit', 'review'];
 
 const dialogs = {
   pause: () => ({
@@ -754,7 +754,7 @@ const dialogs = {
     title: T.about,
     body: [
       h('p', {}, T.author),
-      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => over('region'), 'plaque small'), button([aboutSign('vorba', 'setari'), T.words.title], () => over('lexicon'), 'plaque small'),
+      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => over('region'), 'plaque small'), button([aboutSign('vorba', 'setari'), T.words.title], () => over('lexicon'), 'plaque small'), button([aboutSign('noroc', 'icons'), T.note.title], () => over('note'), 'plaque small'),
         [['indicator', T.profile, PROFILE], ['scule', T.source, REPOSITORY], ['litere-plumb', T.oldFontLink, 'https://www.dafont.com/arhaic-romanesc.font']].map(([sign, label, href]) => h('a', { class: 'btn plaque small', href, target: '_blank', rel: 'noopener' }, aboutSign(sign), label))),
       h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       part('fact', aboutSign('lacat'), h('p', {}, T.privacy)),
@@ -762,6 +762,15 @@ const dialogs = {
       h('h3', {}, T.thanks),
       h('dl', { class: 'credits' }, T.credits.map(([what, whence]) => [h('dt', {}, what), h('dd', {}, whence)])),
       h('p', { class: 'soft' }, T.version(APP_VERSION, APP_MONTH)),
+    ],
+  }),
+  note: () => ({
+    title: T.note.title,
+    body: [
+      T.note.parts.map(([sign, title, text]) => part('fact note', aboutSign(sign, 'harta'), h('div', {}, h('h3', {}, title), h('p', {}, text)))),
+      h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
+      h('p', {}, T.note.mistake),
+      part('row', h('a', { class: 'btn plaque small', href: `${REPOSITORY}/issues`, target: '_blank', rel: 'noopener' }, aboutSign('indicator'), T.note.write)),
     ],
   }),
   install: () => ({ title: T.install, body: [h('p', {}, T.installApple)] }),

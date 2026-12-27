@@ -336,6 +336,8 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .links .sign-of { width: 36px; height: 36px; object-fit: contain; flex: none; }
 .divider { display: block; width: min(78%, 330px); height: auto; margin: 0 auto; }
 .fact { display: flex; align-items: center; gap: 12px; text-align: left; }
+.fact.note { align-items: flex-start; margin-bottom: 14px; }
+.fact.note h3 { margin: 0 0 2px; text-align: left; }
 .fact .sign-of { width: 42px; height: 42px; object-fit: contain; flex: none; }
 .about h3 { font-size: 1.25rem; color: var(--red); }
 .credits { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; text-align: left; line-height: 1.25; }

@@ -675,6 +675,17 @@ export const ro = {
   author: 'O idee de Flavius Ivașca, dezvoltată și construită cu ajutorul AI.',
   profile: 'Flavius pe GitHub',
   thanks: 'Mulțumiri',
+  note: {
+    title: 'De știut',
+    parts: [
+      ['oi', 'Făcut din pasiune', 'Ghindă e un joc făcut în timpul liber, din drag pentru jocurile de cărți și pentru locurile din care vin, nu o lucrare de istorie sau de etnografie.'],
+      ['biserica', 'Poate avea greșeli', 'Unele lucruri pot fi incomplete, simplificate sau greșite, iar altele lipsesc. Obiceiurile, vorbele și regulile se schimbă de la un sat la altul, iar personajele sunt inventate.'],
+      ['cetate', 'Fără politică', 'Jocul nu susține nicio idee separatistă, iredentistă sau îndreptată împotriva cuiva. Harta e un desen: arată de unde sunt cei de la masă, nu trasează granițe.'],
+      ['car', 'La aceeași masă', 'Ardealul, Banatul, Crișana și Maramureșul fac parte din România și au o cultură bogată, făcută împreună de români, maghiari, secui, sași, șvabi, romi, evrei, sârbi, ucraineni și alții. Jocul vrea să arate conviețuirea lor și lucrurile bune pe care le împart: o masă, o vorbă, o partidă de cărți.'],
+    ],
+    mistake: 'Ai găsit o greșeală sau lipsește ceva? Scrie-mi pe GitHub.',
+    write: 'Scrie-mi',
+  },
   source: 'Codul sursă',
   privacy: 'Partida și setările rămân doar pe dispozitivul tău. Nu există conturi, reclame sau urmărire.',
   // Fiecare rând: ce este, de unde vine.
