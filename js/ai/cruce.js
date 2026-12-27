@@ -6,7 +6,7 @@
 // It only ever receives view(), so it can't look at anybody's cards.
 
 import { DECK_24, SUITS, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
-import { LEVEL, playable } from '../games/cruce.js';
+import { LEVEL, playable, takesAll } from '../games/cruce.js';
 import { chooseAlone } from './cruce-singur.js';
 
 // Inside, cards are numbers: suit * 6 + strength, 5 being the ace.
@@ -228,6 +228,7 @@ export function chooseBid(view, profile, random) {
 }
 
 export function chooseMove(view, profile, random) {
+  if (takesAll(view, view.hand)) return { type: 'rest' };
   if (view.counts.length !== 4) return chooseAlone(view, profile, random);
   if (view.phase === 'bid') return { type: 'bid', value: chooseBid(view, profile, random) };
   return { type: 'card', card: chooseCard(view, profile, random) };

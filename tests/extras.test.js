@@ -102,3 +102,38 @@ test('the points of the round are hidden on the hardest level, unless asked for'
   assert.equal(showsPoints('greu'), true);
   saveSettings({ points: null });
 });
+
+test('Cruce: the rest is laid down at once only when nobody can take any of it', () => {
+  const { Rules } = KINDS.cruce;
+  let offered = 0;
+  for (let seed = 0; seed < 900; seed++) {
+    const random = createRandom(seed);
+    const players = Rules.OPTIONS.players[seed % 3];
+    let state = Rules.create({ players, mustBeat: seed % 2 === 0, callOn: seed % 5 ? 'lead' : 'any' }, seed);
+    while (state.phase !== 'summary') {
+      const moves = Rules.legalMoves(state, state.turn);
+      const rest = moves.find((m) => m.type === 'rest');
+      if (rest) {
+        offered++;
+        const { turn } = state;
+        assert.deepEqual(Rules.takesAll(Rules.view(state, turn), state.hands[turn]), Rules.takesAll(state, state.hands[turn]));
+        const after = Rules.apply(state, rest);
+        assert.equal(after.phase, 'summary');
+        assert.ok(after.tricks.slice(state.tricks.length).every(({ winner }) => winner === turn), `${seed}`);
+        assert.equal(after.points.reduce((a, b) => a + b), 120 + after.calls.reduce((sum, c) => sum + c.points, 0));
+        // Whatever the others would have done instead.
+        for (let k = 0; k < 6; k++) {
+          let other = state;
+          for (const card of Rules.takesAll(state, state.hands[turn])) {
+            other = Rules.apply(other, { type: 'card', card });
+            while (other.phase === 'play' && other.trick.length) { const can = Rules.legalMoves(other, other.turn); other = Rules.apply(other, can[Math.floor(random() * can.length)]); }
+            assert.equal(other.tricks.at(-1).winner, turn, `${seed}`);
+          }
+        }
+      }
+      const cards = moves.filter((m) => m.type !== 'rest');
+      state = Rules.apply(state, cards[Math.floor(random() * cards.length)]);
+    }
+  }
+  assert.ok(offered > 20, String(offered));
+});

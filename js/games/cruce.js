@@ -4,7 +4,7 @@
 // card may be played. Nothing here knows about the screen, the clock or
 // Math.random(). Seats go round 0 (you), 1, 2 (your partner in four), 3.
 
-import { DECK_24, POINTS, cardOf, pointsOf, rankOf, strengthOf, suitOf } from '../deck.js';
+import { DECK_24, POINTS, SUITS, cardOf, pointsOf, rankOf, strengthOf, suitOf } from '../deck.js';
 import { createRandom } from '../random.js';
 import { pack } from './pack.js';
 
@@ -47,6 +47,7 @@ function deal(state) {
     bid: 0,
     trump: null,
     trick: [],
+    claimed: null, // { seat, cards }: who laid down all the rest at once
     tricks: [], // finished ones: { cards: [{ seat, card }], winner }
     calls: [], // { seat, suit, points }
     points: new Array(players === 4 ? 2 : players).fill(0),
@@ -99,7 +100,28 @@ export function legalMoves(state, seat) {
     for (let value = state.bid + 1; value <= state.options.maxBid; value++) moves.push({ type: 'bid', value });
     return moves;
   }
-  return playable(state.hands[seat], state.trick, state.trump, state.options.mustBeat, strict(state)).map((card) => ({ type: 'card', card }));
+  const cards = playable(state.hands[seat], state.trick, state.trump, state.options.mustBeat, strict(state)).map((card) => ({ type: 'card', card }));
+  return takesAll(state, state.hands[seat]) ? [...cards, { type: 'rest' }] : cards;
+}
+
+// The order in which a hand takes every trick that's left, whatever the others
+// hold, or null. It goes by nothing but the cards everybody has seen, so
+// offering it gives nothing away.
+export function takesAll({ phase, trick, trump, tricks, stock, left }, hand) {
+  if (phase !== 'play' || trick.length || !trump || hand.length < 2 || (stock?.length ?? left ?? 0)) return null;
+  const out = new Set([...hand, ...tricks.flatMap(({ cards }) => cards.map((p) => p.card))]);
+  const down = (cards, suit) => cards.filter((card) => suitOf(card) === suit).sort((a, b) => strengthOf(b) - strengthOf(a));
+  const order = [];
+  for (const suit of [trump, ...SUITS.filter((s) => s !== trump)]) {
+    const theirs = down(DECK_24.filter((card) => !out.has(card)), suit);
+    for (const card of down(hand, suit)) {
+      if (theirs.length && strengthOf(theirs[0]) > strengthOf(card)) return null;
+      order.push(card);
+      theirs.pop(); // somebody has to follow, at the least with the lowest
+    }
+    if (suit === trump && theirs.length && order.length < hand.length) return null;
+  }
+  return order;
 }
 
 // The pair a card belongs to, if the hand still holds the other half.
@@ -162,11 +184,28 @@ function applyCard(state, card) {
   return { ...done, phase: 'summary', summary, score, winner: winnerOf(score, state.options) };
 }
 
+// All of them down at once. The tricks are still played one by one, for the
+// points: the others show a pair if they can, and give the least otherwise.
+function applyRest(state) {
+  const seat = state.turn;
+  const cards = takesAll(state, state.hands[seat]);
+  let now = state;
+  for (const card of cards) {
+    now = applyCard(now, card);
+    while (now.phase === 'play' && now.trick.length) {
+      const can = playable(now.hands[now.turn], now.trick, now.trump, now.options.mustBeat, strict(now));
+      now = applyCard(now, can.find((c) => callFor(now.hands[now.turn], c, now)) ?? can.reduce((a, b) => (strengthOf(b) < strengthOf(a) ? b : a)));
+    }
+  }
+  return { ...now, claimed: { seat, cards } };
+}
+
 export function apply(state, move) {
   const legal = legalMoves(state, state.turn).some((m) => m.type === move.type && m.value === move.value && m.card === move.card);
   if (!legal) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
   if (move.type === 'bid') return applyBid(state, move.value);
   if (move.type === 'card') return applyCard(state, move.card);
+  if (move.type === 'rest') return applyRest(state);
   if (state.winner !== null) return { ...state, phase: 'over' };
   return deal({ ...state, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer, state), redealt: false });
 }

@@ -9,7 +9,8 @@ import { explore, unseen } from './explore.js';
 const { LEVEL, callFor, legalMoves, winning } = Rules;
 
 function habit(state, random) {
-  const moves = legalMoves(state, state.turn);
+  // In a guess some cards may be there twice, so nobody can be sure of the rest.
+  const moves = legalMoves(state, state.turn).filter((m) => m.type !== 'rest');
   if (moves.length === 1 || random() < 0.08) return moves[Math.floor(random() * moves.length)];
   const { trick, trump, turn } = state;
   const hand = state.hands[turn];

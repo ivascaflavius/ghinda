@@ -42,6 +42,7 @@ export default {
   tag: (v, seat) => (v.phase === 'bid' && v.bids[seat] !== null ? { text: v.bids[seat] ? String(v.bids[seat]) : W.pass, high: v.bidder === seat } : null),
 
   panel(v) {
+    if (Rules.takesAll(v, v.hand)) return { title: W.allMine, buttons: [{ label: W.layAll, move: { type: 'rest' } }] };
     if (v.phase !== 'bid') return null;
     const buttons = [{ label: W.pass, move: { type: 'bid', value: 0 }, kind: 'pass' }];
     for (let value = 1; value <= v.options.maxBid; value++) buttons.push({ label: String(value), move: { type: 'bid', value }, disabled: value <= v.bid });
@@ -73,8 +74,16 @@ export default {
   },
   // What a move that isn't a card sets off.
   react(before, after, seat, move, names) {
+    if (move.type === 'rest') return { announce: W.takesAll(names[seat], seat === 0), sound: 'pound', moment: 'ia' };
     if (after.dealNo !== before.dealNo) return { announce: W.redealt };
     return { moment: move.value ? 'licitez' : 'pas', sound: 'chalk', say: T.table.bidOf(names[seat], move.value || W.pass) };
+  },
+
+  // Everything that's left, down on the table together.
+  show(before, after) {
+    if (!after.claimed || before.claimed) return null;
+    const { seat, cards } = after.claimed;
+    return { plays: cards.map((card) => ({ seat, card })), spread: true, without: seat, ms: 2600, to: seat };
   },
 
   summary(state, names) {

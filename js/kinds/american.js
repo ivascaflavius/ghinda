@@ -14,6 +14,17 @@ const covering = (v) => v.options.aceSkips && v.counts.length === 2 && v.pile.at
 
 const lastly = (v) => (Rules.movesFor(v, v.hand).some((m) => m.type === 'last') ? [{ label: W.sayLast, move: { type: 'last' } }] : []);
 
+// What everybody has to know once somebody's cards are down.
+function told(before, after, seat, names) {
+  const { players, aceSkips } = after.options;
+  if (after.forgot === seat) return W.forgot(names[seat], seat === 0);
+  if (!aceSkips || rankOf(Rules.topOf(after)) !== 'as' || after.phase !== 'play') return null;
+  const aces = before.more ? (before.run ?? 0) + (after.pile.length > before.pile.length ? 1 : 0) : 1;
+  const out = Rules.sitOut(aces, players);
+  const who = (seat + 1) % players;
+  return out > 1 ? W.waitMany(out) : W.waits(names[who], who === 0);
+}
+
 export default {
   id: 'american',
   Rules,
@@ -22,7 +33,7 @@ export default {
   deck: DECK_32,
   packets: [3, 2], // how many cards at a time
   main: ['players', 'target'],
-  house: ['sayLast', 'drawUntil', 'aceSkips', 'twosDraw'],
+  house: ['sameRank', 'sayLast', 'drawUntil', 'aceSkips', 'twosDraw'],
   short: { target: 5 },
   seats: ({ players }) => players,
   sort: sortCards,
@@ -43,21 +54,23 @@ export default {
     return v.counts[seat] === 1 || (v.said && v.turn === seat) ? { text: W.last } : null;
   },
   pile: (v) => ({ count: v.left }),
-  actions: (v) => (!v.choosing && !v.drawn && !v.owed && canPlay(v).length ? [...lastly(v), { label: W.draw, move: { type: 'draw' } }] : []),
+  actions: (v) => (!v.choosing && !v.more && !v.drawn && !v.owed && canPlay(v).length ? [...lastly(v), { label: W.draw, move: { type: 'draw' } }] : []),
   panel(v, names) {
     if (v.phase === 'summary') return { title: v.summary.winner === 0 ? W.youWon(v.summary.change[0]) : W.won(names[v.summary.winner], v.summary.change[v.summary.winner]), buttons: [next(v)] };
     if (v.choosing) return { title: W.choose, buttons: Rules.movesFor(v, v.hand).map((move) => ({ label: T.suits[move.suit], suit: move.suit, move })) };
+    if (v.more) return { title: W.more(T.ranks[v.more]), buttons: [...lastly(v), { label: W.enough, move: { type: 'stop' }, kind: 'pass' }] };
     if (v.owed) return { title: W.owed(v.owed), buttons: [{ label: W.take(v.owed), move: { type: 'draw' }, kind: 'pass' }, ...lastly(v)] };
     if (v.drawn) return { title: W.play, buttons: [...lastly(v), { label: W.keep, move: { type: 'pass' }, kind: 'pass' }] };
     if (canPlay(v).length) return null;
     const [move] = Rules.movesFor(v, v.hand);
     return { title: covering(v) ? `${W.cover}. ${W.nothing}` : W.nothing, buttons: [{ label: move.type === 'draw' ? W.draw : W.pass, move, kind: 'pass' }] };
   },
-  status: (v) => (v.choosing || v.owed || v.drawn || !canPlay(v).length ? '' : covering(v) ? W.cover : T.table.yourTurn),
-  why: (v) => (v.owed ? W.onlyTwo : v.drawn ? W.onlyDrawn : W.mustFit(T.suits[v.suit])),
+  status: (v) => (v.choosing || v.more || v.owed || v.drawn || !canPlay(v).length ? '' : covering(v) ? W.cover : T.table.yourTurn),
+  why: (v) => (v.more ? W.onlySame : v.owed ? W.onlyTwo : v.drawn ? W.onlyDrawn : W.mustFit(T.suits[v.suit])),
   hint(v) {
     if (v.phase !== 'play') return null;
     if (v.choosing) return 'suit';
+    if (v.more) return null;
     if (v.owed) return 'owed';
     if (lastly(v).length) return 'last';
     if (v.drawn || !canPlay(v).length) return 'draw';
@@ -65,21 +78,17 @@ export default {
   },
   react(before, after, seat, move, names) {
     if (move.type === 'last') return { announce: W.said(names[seat], seat === 0), sound: 'knuckles', moment: seat ? 'ultima' : null };
+    if (move.type === 'stop') return { announce: told(before, after, seat, names) };
     if (move.type === 'suit') return { announce: W.asks(names[seat], T.suits[move.suit], seat === 0), sound: 'chalk' };
     if (move.type === 'draw' && before.owed) return { announce: W.takes(names[seat], before.owed, seat === 0), sound: 'collect' };
     if (move.type === 'draw') return { sound: 'draw', say: W.draws(names[seat]) };
     return { say: W.passes(names[seat]) };
   },
   // Said about a card, besides who played it.
-  called(before, after, seat, card, names) {
-    const { players, aceSkips } = after.options;
-    if (after.forgot === seat) return W.forgot(names[seat], seat === 0);
-    if (!aceSkips || rankOf(card) !== 'as' || after.phase !== 'play') return null;
-    const who = (seat + 1) % players;
-    return W.waits(names[who], who === 0);
-  },
-  moment: (before, after, seat) => {
+  called: (before, after, seat, card, names) => (after.more ? null : told(before, after, seat, names)),
+  moment: (before, after, seat, step) => {
     if (after.phase === 'summary') return seat ? 'runda_buna' : null;
+    if (!['card', 'stop'].includes(step.type) || after.more) return null;
     return after.hands[seat].length === 1 && !before.options.sayLast ? 'ultima' : null;
   },
 };

@@ -194,3 +194,24 @@ test('Șeptic american: with the house rule, whoever does not say "ultima" takes
   assert.equal(after.said, false);
   assert.ok(!American.legalMoves({ ...start, options: { ...start.options, sayLast: false } }, 0).some((m) => m.type === 'last'));
 });
+
+test('Șeptic american: with the house rule, cards of one rank go down in the same turn', () => {
+  const options = { players: 3, sameRank: true, twosDraw: true, aceSkips: true, sayLast: true };
+  const start = { ...American.create(options, 3), turn: 0, suit: 'verde', pile: [{ seat: 2, card: 'verde-9' }], hands: [['verde-10', 'rosu-10', 'duba-10', 'rosu-3'], ['duba-as', 'duba-8'], ['duba-3', 'duba-9']] };
+  const one = American.apply(start, { type: 'card', card: 'verde-10' });
+  assert.equal(one.turn, 0);
+  assert.deepEqual(American.legalMoves(one, 0), [{ type: 'card', card: 'rosu-10' }, { type: 'card', card: 'duba-10' }, { type: 'stop' }]);
+  const stopped = American.apply(one, { type: 'stop' });
+  assert.equal(stopped.turn, 1);
+  assert.equal(stopped.suit, 'verde');
+  // All three, and "ultima" said before the last of them.
+  const two = American.apply(one, { type: 'card', card: 'rosu-10' });
+  const all = American.apply(American.apply(two, { type: 'last' }), { type: 'card', card: 'duba-10' });
+  assert.deepEqual([all.turn, all.suit, all.hands[0].length, all.forgot, all.more, all.run], [1, 'duba', 1, null, null, 0]);
+  const play = (hand, card, next) => American.apply(American.apply({ ...start, hands: [hand, ...start.hands.slice(1)] }, { type: 'card', card }), { type: 'card', card: next });
+  assert.equal(play(['verde-2', 'rosu-2', 'duba-3', 'duba-4'], 'verde-2', 'rosu-2').owed, 4);
+  assert.equal(play(['verde-as', 'rosu-as', 'duba-3', 'duba-4'], 'verde-as', 'rosu-as').turn, 0); // both others sit out
+  assert.equal(play(['verde-7', 'rosu-7', 'duba-3', 'duba-4'], 'verde-7', 'rosu-7').choosing, true);
+  assert.equal(play(['verde-2', 'rosu-2'], 'verde-2', 'rosu-2').phase, 'summary');
+  assert.equal(American.apply({ ...start, options: { ...start.options, sameRank: false } }, { type: 'card', card: 'verde-10' }).turn, 1);
+});

@@ -340,7 +340,10 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     const show = kind.show?.(before, state);
     if (show) {
       looking = show;
-      table.render({ ...Rules.view(before, 0), turn: -1, claimer: before.claimer, claim: before.claim ?? step.rank }, { plays: show.plays, busy: true });
+      const then = Rules.view(before, 0);
+      if (show.without === 0) then.hand = [];
+      if (show.without !== undefined) then.counts = then.counts.map((n, i) => (i === show.without ? 0 : n));
+      table.render({ ...then, turn: -1, claimer: before.claimer, claim: before.claim ?? step.rank }, { plays: show.plays, spread: !!show.spread, busy: true, showPoints: showsPoints(level) });
     } else if (state.tricks?.length > before.tricks?.length && state.dealNo === before.dealNo) {
       const last = state.tricks.at(-1);
       looking = { to: last.winner, ms: LOOK };

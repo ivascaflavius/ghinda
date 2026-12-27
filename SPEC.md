@@ -119,7 +119,7 @@ Doi până la patru jucători, 32 de cărți, câte 5 în mână.
 - Șeptarul merge oricând și alegi tu culoarea care urmează.
 - Dacă nu poți da, tragi o carte. O poți da imediat dacă se potrivește.
 - Când se termină pachetul, se amestecă toate cărțile jucate, în afară de cea de sus.
-- La ultima carte personajul strigă. Pentru jucător anunțul e automat, dacă nu e pornită regula casei „Zici singur «ultima»”: atunci se zice înainte de a da penultima carte, iar cine uită trage una. Uită uneori și personajele.
+- La ultima carte personajul strigă. Pentru jucător anunțul e automat, dacă nu e pornită regula casei „Zici singur «ultima»”: atunci se zice înainte de a da penultima carte, iar cine uită trage una. Uită uneori și personajele. Altă regulă a casei, „Dai mai multe deodată”: cărțile de același fel se pot da pe toate în aceeași tură; culoarea e a ultimei, fiecare doiar adaugă două cărți, fiecare as mai ține pe cineva o tură.
 - Cine termină primul primește câte un punct pentru fiecare carte rămasă la ceilalți. Se joacă până la 15, sau 10 ori 30.
 
 **Regulile casei [de confirmat]:** tragi până poți da (implicit nu). La as, următorul stă o tură (implicit nu); în doi vine tot rândul tău, deci acoperi asul. Doiarul dă două cărți următorului (implicit nu); dacă răspunde cu alt doiar, cel de după ia patru, apoi șase.
@@ -276,6 +276,7 @@ Douăzeci de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate 
 - În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
 - O atingere dă cartea. Din Setări se poate cere ca prima atingere doar să o ridice, iar a doua să o joace.
 - Cine a dat primul are lângă portret semnul culorii cerute (la Șeptic, valoarea), până se ia mâna. Când ești la rând scrie și în cuvinte: „badea Vasile cere verde” sau „N-ai verde, tai cu tromf”.
+- **Duci tot (Cruce):** când ești la rând să începi și nimeni nu mai poate lua vreo mână, poți da toate cărțile rămase deodată. Se judecă numai după cărțile văzute de toți, ca butonul să nu dea nimic de gol. Personajele fac la fel.
 - **Punctele rundei** se văd sub scor pe Ușor și Mediu. Pe Greu sunt ascunse, ca la o masă adevărată, dacă nu le pornește jucătorul din Setări.
 - **Cum a fost runda:** la rezultat, un buton arată toate mâinile pe rând, cu cine a luat, câte puncte și scorul de după. În timpul rundei se poate vedea numai ultima mână, ca să nu se trișeze.
 - Tromful, licitația și scorul se văd tot timpul. Scorul, tromful și butonul de pauză (o clepsidră) sunt scânduri de nuc.

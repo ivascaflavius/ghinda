@@ -12,6 +12,7 @@ function habit(state, random) {
   const moves = Rules.movesFor(state, hand);
   if (moves.at(-1).type === 'last') return moves.at(-1);
   if (moves.length === 1) return moves[0];
+  if (state.more) return moves[0]; // the more, the better
   if (state.owed) return moves[0]; // pass it on
   if (moves[0].type === 'suit') return moves.reduce((a, b) => (count(hand, b.suit) > count(hand, a.suit) ? b : a));
   const cards = moves.filter((m) => m.type === 'card');
