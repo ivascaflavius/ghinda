@@ -163,5 +163,5 @@ export function createRoom({ onNotch }) {
     });
   }
 
-  return { wall, things: [cat, bottle, glass, bowl], leave: () => timers.forEach(clearTimeout) };
+  return { wall, things: { cat, bottle, glass, bowl }, leave: () => timers.forEach(clearTimeout) };
 }

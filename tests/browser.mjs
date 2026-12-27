@@ -338,6 +338,30 @@ try {
   await context.close();
 } catch (err) { problems.push(`the evening: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 
+// The name beside the acorn in both kinds of letters, and what's on the chest
+// at even distances.
+for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 800]]) {
+  try {
+    const { page, context } = await open(w, h, 1, { hints: false, from: 'florea' });
+    for (const old of [true, false]) {
+      const beside = await page.evaluate((on) => {
+        document.querySelector('.title').closest('.old, :root').classList.toggle('old', on);
+        document.documentElement.classList.toggle('old', on);
+        const h1 = document.querySelector('.title h1');
+        return h1.scrollWidth <= h1.clientWidth && h1.clientHeight < h1.querySelector('img').clientHeight * 1.5;
+      }, old);
+      if (!beside) problems.push(`${w}x${h} the name is not beside the acorn (${old ? 'old' : 'new'} letters)`);
+    }
+    await press(page, 'No, dă!');
+    const gaps = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.on-lid > *')].map((el) => el.getBoundingClientRect()).filter((b) => b.width);
+      return boxes.slice(1).map((b, i) => b.left - boxes[i].right);
+    });
+    if (h > 480 && (gaps.length !== 3 || Math.min(...gaps) < 4 || Math.max(...gaps) - Math.min(...gaps) > 2)) problems.push(`${w}x${h} the things on the chest are not evenly set: ${gaps}`);
+    await context.close();
+  } catch (err) { problems.push(`${w}x${h} the chest: ${err.message.split('\n').slice(0, 4).join(' | ')}`); }
+}
+
 // The first round with badea Vasile, a lock, a story and how you play.
 for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
   try {

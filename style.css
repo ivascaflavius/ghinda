@@ -28,7 +28,7 @@ h1, h2, h3, p, ul { margin: 0; padding: 0; }
    it has nothing but capitals. */
 .old { --heads: 'Arhaic Romanesc', 'Abril Fatface', Georgia, serif; }
 .old :is(h1, h2, h3, .plate, .big) { letter-spacing: 0; word-spacing: -.12em; -webkit-text-stroke: .022em currentcolor; }
-.old .title h1 { display: flex; align-items: center; gap: .14em; }
+.title h1 { display: flex; align-items: center; gap: .14em; }
 .title h1 img { height: 1.28em; width: auto; margin: -.14em 0; filter: drop-shadow(0 0 7px rgb(255 205 120 / .35)) drop-shadow(0 2px 5px rgb(0 0 0 / .65)); }
 .title h1 { line-height: 1.15; }
 h1, h2, h3 { font-family: var(--heads); font-weight: 400; line-height: 1.1; }
@@ -128,7 +128,7 @@ button { font: inherit; color: inherit; }
 .menu .quiet { padding: 8px 10px; }
 .menu .row { gap: 0; }
 .menu { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-@media (max-width: 359px) { .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
+@media (max-width: 359px) { .title h1 { font-size: 3.35rem; } .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
 @media (min-aspect-ratio: 1/1) {
   .cover { background-image: url('images/cover-wide.webp'); background-position: 100% 55%; }
   .cover::before { background: linear-gradient(90deg, rgb(24 14 6 / .82), rgb(24 14 6 / .5) 26%, transparent 48%), linear-gradient(rgb(24 14 6 / .55), transparent 34%); }
@@ -141,7 +141,10 @@ button { font: inherit; color: inherit; }
 /* Paper: set-up, the end, and every dialog. The title and the last buttons
    stay put; what's between them scrolls. */
 .setup, .end, .origin, .map, .nunta, .sezatoare { background: url('images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-.paper, .sheet { width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 24px solid transparent; border-image: url('images/hartie.webp') 100 fill / 40px / 5px stretch; background: linear-gradient(var(--paper), var(--paper)) center / calc(100% - 24px) calc(100% - 24px) no-repeat border-box; filter: drop-shadow(0 8px 16px rgb(0 0 0 / .5)); }
+.paper, .sheet { --edge: 24px; width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: var(--edge) solid transparent; position: relative; isolation: isolate; }
+/* The paper and its shadow lie under everything. With the filter on the sheet
+   itself the shadow was drawn again with every button under the mouse. */
+.paper::before, .sheet::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--edge) * -1); border: var(--edge) solid transparent; border-image: url('images/hartie.webp') 100 fill / 40px / 5px stretch; background: linear-gradient(var(--paper), var(--paper)) center / calc(100% - 24px) calc(100% - 24px) no-repeat border-box; filter: drop-shadow(0 8px 16px rgb(0 0 0 / .5)); pointer-events: none; }
 .paper h2, .sheet h2 { font-size: 1.75rem; }
 .paper > *, .sheet > * { flex: none; }
 .scroll > * { flex: none; }
@@ -215,7 +218,7 @@ details .choices { margin-bottom: 12px; }
    the screen, beside it wherever there's a floor to stand on. */
 .furniture { position: relative; }
 .stool { --w: max(68px, calc(var(--dw) * .56)); position: absolute; z-index: 2; right: -6px; bottom: -42px; width: var(--w); container-type: inline-size; aspect-ratio: 359 / 380; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .6)); }
-.sit { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.sit { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; transition: transform .12s, filter .12s; }
 /* Above the cards, which are what it's about. */
 .stool > .again { right: -4px; top: -30px; }
 .sit > .wood { width: 100%; height: 100%; }
@@ -388,8 +391,8 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .compass span:nth-of-type(1) { left: 50%; top: -9%; } .compass span:nth-of-type(2) { left: 109%; top: 50%; } .compass span:nth-of-type(3) { left: 50%; top: 110%; } .compass span:nth-of-type(4) { left: -8%; top: 50%; }
 .small-one { position: absolute; height: auto; transform: translate(-50%, -50%); pointer-events: none; }
 .old-map { position: relative; }
-.old-map::before, .old-map::after { content: ''; position: absolute; top: 4px; left: 2px; width: min(15%, 118px); aspect-ratio: 1; background: url('images/harta/colt.webp') 0 0 / contain no-repeat; pointer-events: none; }
-.old-map::after { left: auto; right: 2px; transform: scaleX(-1); }
+.old-map > h2::before, .old-map > h2::after { content: ''; position: absolute; top: 4px; left: 2px; width: min(15%, 118px); aspect-ratio: 1; background: url('images/harta/colt.webp') 0 0 / contain no-repeat; pointer-events: none; }
+.old-map > h2::after { left: auto; right: 2px; transform: scaleX(-1); }
 .pictures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .picture { position: relative; min-width: 0; min-height: 44px; padding: 0 0 5px; border: 2px solid #a98a5a; border-radius: 6px; background: linear-gradient(#fbf3da, #ecdcb2); color: var(--ink); cursor: pointer; line-height: 1.15; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
 .picture img { width: 100%; height: 54px; object-fit: cover; margin-bottom: 4px; }
@@ -419,21 +422,25 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .chalk th, .chalk td { background: var(--walnut); color: var(--chalk); font-size: 1.35rem; border: 0; }
 
 /* On the lid: well in from its back edge, each with its shadow under it. */
-.furniture > .stands { position: absolute; bottom: calc(100% - var(--dw) * .1); cursor: pointer; }
+.on-lid { position: absolute; left: 4%; right: 6%; bottom: calc(100% - var(--dw) * .115); display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.on-lid .stands { position: relative; flex: none; cursor: pointer; pointer-events: auto; }
+.pours { display: flex; align-items: flex-end; gap: calc(var(--dw) * .045); }
 .stands .prop { position: relative; display: block; height: 100%; filter: none; }
 .stands::before { content: ''; position: absolute; left: 0; right: -14%; bottom: -5px; height: 15px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .85), rgb(0 0 0 / .5) 55%, transparent); }
 /* Small things, with room around them for a finger. */
 .stands::after { content: ''; position: absolute; inset: -8px -7px; }
-.furniture > .pisica { left: 3%; height: min(calc(var(--dw) * .28), 84px); }
+/* As wide asleep as with its back turned, so nothing else moves. */
+.on-lid .pisica { width: calc(var(--dw) * .55); height: calc(var(--dw) * .33); }
+.pisica .prop { margin: 0 auto; }
 .pisica .prop { transform-origin: 40% 100%; }
-.furniture > .offended { left: 8%; height: min(calc(var(--dw) * .42), 118px); bottom: calc(100% - var(--dw) * .17); }
+.on-lid .offended { height: calc(var(--dw) * .46); margin-bottom: calc(var(--dw) * -.06); }
 .offended::before { display: none; }
 .stirs { animation: breathe .85s ease-in-out 3; }
 @keyframes breathe { 50% { transform: scale(1.02, 1.045); } }
-.furniture > .sticla { left: 29%; height: min(calc(var(--dw) * .38), 76px); }
-.furniture > .pahar { left: calc(29% + min(var(--dw) * .24, 46px)); height: min(calc(var(--dw) * .16), 32px); bottom: calc(100% - var(--dw) * .12); }
-.furniture > .blid { right: 9%; height: min(calc(var(--dw) * .3), 66px); }
-.furniture > .cana { display: none; }
+.on-lid .sticla { height: calc(var(--dw) * .38); }
+.on-lid .pahar { height: calc(var(--dw) * .16); }
+.on-lid .cana { height: calc(var(--dw) * .24); }
+.on-lid .blid { height: calc(var(--dw) * .32); }
 /* What's in them: the full one lies over the empty one, cut off at the top. */
 .stands .level { position: absolute; left: 0; top: 0; }
 .sticla .level { clip-path: inset(var(--gone) 0 0 0); transition: clip-path .7s .15s ease-out; }
@@ -445,14 +452,9 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 @keyframes raised { 30%, 60% { translate: 0 -34px; rotate: -38deg; } }
 .ghost { pointer-events: none; opacity: .55; animation: sway 1.6s ease-in-out 2; }
 @keyframes sway { 0%, 100% { translate: 0; } 25% { translate: 17px -5px; rotate: 3deg; } 75% { translate: -15px 3px; rotate: -3deg; } }
-@media (min-width: 640px) {
-  .furniture > .sticla { left: 21%; }
-  .furniture > .pahar { left: calc(21% + 40px); }
-  .furniture > .cana { display: block; left: calc(21% + 80px); height: 48px; bottom: calc(100% - var(--dw) * .125); }
-}
 .crawls { height: 24px; left: 0; bottom: calc(100% - var(--dw) * .19); animation: crawl 17s linear forwards; }
 @keyframes crawl { from { left: 0; } to { left: calc(100% - 42px); } }
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .furniture > .stands, .furniture > .crawls { display: none; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .on-lid, .furniture > .crawls { display: none; } }
 
 /* The room itself, laid exactly over its picture. */
 .room { position: fixed; inset: 0; overflow: hidden; }
@@ -966,7 +968,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .menu > .row { width: 100%; justify-content: flex-start; }
   .left .bubble, .right .bubble { top: -20px; padding: 4px 10px; font-size: 1rem; }
   .paper, .frame, .frame.for-end { max-width: 660px; }
-  .paper, .sheet { gap: 6px; border-width: 18px; }
+  .paper, .sheet { --edge: 18px; gap: 6px; }
   .paper h2, .sheet h2 { font-size: 1.35rem; }
   /* The score first and whole, with the rest beside it. */
   .frame.for-round { max-width: 700px; }
@@ -990,6 +992,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 /* Only with a mouse: on a touch screen a highlight would stay behind after a tap. */
 @media (hover: hover) and (pointer: fine) {
   .drawer:hover:not(:disabled, :active) { transform: translateY(2px) scale(1.015); filter: brightness(1.12); }
+  .sit:hover:not(:active) { transform: scale(1.04); filter: brightness(1.12); }
   .spot:hover .face-of { filter: brightness(1.08); }
   .btn.plaque:hover:not(:disabled, :active), .btn.red:hover:not(:disabled, :active), .btn.pass:hover:not(:active) { filter: brightness(1.08) drop-shadow(0 3px 2px rgb(20 10 4 / .5)); transform: translateY(-1px); }
   .btn.quiet:hover:not(:active) { background-color: color-mix(in srgb, currentcolor 10%, transparent); }
@@ -1021,6 +1024,9 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .group-of { font-size: 1.2rem; color: var(--red); text-align: left; margin: 4px 0 -4px; }
 
 /* Two other ways to Cruce: a lesson, and the locks. */
+/* One by itself is as wide as its words where there's room to spare. */
+.ways > :only-child { grid-column: 1 / -1; }
+@media (min-width: 640px), (min-aspect-ratio: 1/1) { .scroll > .btn.plaque, .how-hard > .btn.plaque, .ways > :only-child { align-self: center; justify-self: center; min-width: min(100%, 280px); } }
 .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ways .btn { padding: 4px 0; font-size: 1.0625rem; min-height: 58px; gap: 8px; }
 .ways .btn small { display: block; font-weight: 400; font-size: .9375rem; }

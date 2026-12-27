@@ -440,7 +440,8 @@ const screens = {
     h('button', { type: 'button', class: 'home', 'aria-label': T.chest.cover, title: T.chest.cover, onclick: () => go('cover') }, h('img', { src: 'images/icons/usa.webp', alt: '', width: 105, height: 132 })),
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
-      room.things, stands('cana'),
+      // The cat, the bottle with its glass, the jug and the bowl, at even distances.
+      part('on-lid', room.things.cat, part('pours', room.things.bottle, room.things.glass), stands('cana'), room.things.bowl),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
         return part(`slot${going ? ' going' : ''}`, h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
@@ -723,8 +724,8 @@ const dialogs = {
         cards && part('samples signs', cards.map((card) => part('card', cardFace(card)))),
         h('p', {}, text),
       ]), h('p', { class: 'soft' }, T.helpWords)),
-      helped === 'cruce' && screen !== 'play' && button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => over('lesson'), 'plaque'),
-      button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque'),
+      part('ways', helped === 'cruce' && screen !== 'play' && button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => over('lesson'), 'plaque'),
+        button([signOf('vorba'), h('span', {}, T.words.title)], () => over('lexicon'), 'plaque')),
     ],
   }),
   // Before sitting down with badea Vasile.
@@ -936,8 +937,8 @@ const dialogs = {
         best.bid > 0 && h('p', {}, T.records.bid(best.bid)),
         best.lies > 0 && h('p', {}, T.records.lies(best.lies)),
         best.wedding > 0 && h('p', {}, T.wedding.best(best.wedding)),
-        rows.length > 0 && button([aboutSign('indicii', 'setari'), T.habits.title], () => over('habits'), 'plaque'),
-        button(signed('raboj', `${T.raboj.title}: ${T.raboj.count(Raboj.cut(), Raboj.NOTCHES.length)}`), () => over('tally'), 'plaque'),
+        part('ways', rows.length > 0 && button([aboutSign('indicii', 'setari'), h('span', {}, T.habits.title)], () => over('habits'), 'plaque'),
+          button(signed('raboj', h('span', {}, `${T.raboj.title}: ${T.raboj.count(Raboj.cut(), Raboj.NOTCHES.length)}`)), () => over('tally'), 'plaque')),
         h('p', { class: 'soft' }, T.records.fileNote),
         problem && h('p', { class: 'problem', role: 'alert' }, problem),
         part('row', button(T.records.save, saveFile, 'plaque'), button(T.records.load, chooseFile, 'plaque')),
