@@ -239,6 +239,7 @@ details .choices { margin-bottom: 12px; }
 .spot { --f: 46px; position: absolute; transform: translate(-50%, calc(var(--f) / -2)); min-width: 46px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1; white-space: nowrap; color: var(--ink); }
 .face-of { width: var(--f); height: var(--f); object-fit: cover; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e, 0 4px 7px rgb(20 10 4 / .6); }
 .spot b { margin-top: 5px; font: 400 .9375rem/1 var(--heads); text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper), 0 0 5px var(--paper), 0 0 6px var(--paper); }
+.spot b { white-space: pre; text-align: center; }
 .old .spot b { font-size: .8125rem; }
 /* What's been won with each, counted in corn. */
 .kernels { display: flex; gap: 1px; margin-top: -9px; padding: 2px 4px; border-radius: 9px; background: var(--walnut); box-shadow: 0 0 0 1.5px var(--paper); z-index: 1; }

@@ -103,8 +103,8 @@ export const ro = {
       vasile: 'Podiș cu sate pe văi și stâne pe înălțimi. Primăvara, la măsuriș, se mulg oile și se socotește câtă brânză primește fiecare gospodar peste vară. Se scria pe răboj.',
       patru: 'Între munte și câmpie, cu români, sârbi, șvabi, maghiari, bulgari și slovaci. La rugă, sărbătoarea satului, se cântă la taragot și se joacă până dimineața.',
       ileana: 'Porți înalte de lemn și biserici cu turnuri subțiri, dintre care opt sunt în patrimoniul UNESCO. Femeile țes la război covoare de lână vopsită cu plante.',
-      hans: 'Sașii au venit aici în secolul al XII-lea și și-au întărit bisericile cu ziduri și turnuri. Iarna, la Agnita, ies lolele: oameni cu măști, panglici și tălăngi, care alungă frigul.',
-      aron: 'Brazi, izvoare de apă minerală și ierni lungi. Aici trăiesc mai ales secui. Porțile lor de lemn sculptat sunt înalte cât să treacă un car cu fân și au sus loc pentru porumbei.',
+      hans: 'Sașii au venit aici în secolul al XII-lea și și-au întărit bisericile cu ziduri și turnuri. Iarna, la Agnita, ies lolele: oameni cu măști, panglici și tălăngi, care alungă frigul. În germană, Ardealul se cheamă Siebenbürgen.',
+      aron: 'Brazi, izvoare de apă minerală și ierni lungi. Aici trăiesc mai ales secui, de aceea locului, cu o parte din Mureș, i se mai zice Secuime. Porțile lor de lemn sculptat sunt înalte cât să treacă un car cu fân și au sus loc pentru porumbei.',
     },
     pick: 'Alege un loc',
     all: 'Împreună',
@@ -869,7 +869,7 @@ export const ro = {
       },
     },
     hans: {
-      name: 'Hans', from: 'din Sibiu', place: 'Sibiu', about: 'Dascăl. Numără tot și joacă la sigur.',
+      name: 'Hans', from: 'din Sibiu', place: 'Sibiu și Brașov', about: 'Dascăl. Numără tot și joacă la sigur.',
       lines: {
         start: ['Bun. Începem la timp.', 'Regulile le știm toți, sper.', 'Am ascuțit și creta.', 'Guten Tag. Cărțile sunt numărate.'],
         licitez: ['După socoteala mea, atât.', 'Am calculat. Merge.', 'Nici mai mult, nici mai puțin.', 'Șansele sunt bune.'],
@@ -903,7 +903,7 @@ export const ro = {
       },
     },
     aron: {
-      name: 'Áron', from: 'din Harghita', place: 'Harghita', about: 'Tăcut și răbdător. Lovește la final.',
+      name: 'Áron', from: 'din Harghita', place: 'Harghita și Covasna', about: 'Tăcut și răbdător. Lovește la final.',
       lines: {
         start: ['Hát... să jucăm.', 'Bun. Dă.', 'Am venit.', 'No. Cărți.'],
         licitez: ['Da.', 'Atât.', 'Hát, atât.', 'Zic.'],

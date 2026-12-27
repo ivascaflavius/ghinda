@@ -188,8 +188,8 @@ Jocul ascuns de pe capacul lăzii. Tu și trei personaje, partide de un minut, p
 | `vasile` | badea Vasile | Ardealul de mijloc | molcom, bun la suflet | sigur, rar riscă |
 | `patru` | uica Pătru | Banat | mândru | ține la licitație, riscă pentru scor mare |
 | `ileana` | Ileana | Maramureș | ageră | ține minte cărțile jucate |
-| `hans` | Hans, dascălul | Sibiu | exact | numără punctele, joacă la procent |
-| `aron` | Áron | Harghita | tăcut, sec | răbdător, lovește la final |
+| `hans` | Hans, dascălul | Sibiu și Brașov | exact | numără punctele, joacă la procent |
+| `aron` | Áron | Harghita și Covasna | tăcut, sec | răbdător, lovește la final |
 
 ### Cum gândesc
 
