@@ -12,7 +12,7 @@ const canPlay = (v) => Rules.movesFor(v, v.hand).filter((m) => m.type === 'card'
 // With two, whoever played an ace that skips has to play again.
 const covering = (v) => v.options.aceSkips && v.counts.length === 2 && v.pile.at(-1).seat === 0 && rankOf(v.pile.at(-1).card) === 'as';
 
-const lastly = (v) => (Rules.movesFor(v, v.hand).some((m) => m.type === 'last') ? [{ label: W.sayLast, move: { type: 'last' } }] : []);
+const lastly = (v) => (Rules.movesFor(v, v.hand).some((m) => m.type === 'last') ? [{ label: W.sayLast, sign: 'ultima', move: { type: 'last' } }] : []);
 
 // What everybody has to know once somebody's cards are down.
 function told(before, after, seat, names) {
@@ -54,18 +54,18 @@ export default {
     return v.counts[seat] === 1 || (v.said && v.turn === seat) ? { text: W.last } : null;
   },
   pile: (v) => ({ count: v.left }),
-  actions: (v) => (!v.choosing && !v.more && !v.drawn && !v.owed && canPlay(v).length ? [...lastly(v), { label: W.draw, move: { type: 'draw' } }] : []),
+  actions: (v) => (!v.choosing && !v.more && !v.drawn && !v.owed && canPlay(v).length ? [...lastly(v), { label: W.draw, sign: 'trag', move: { type: 'draw' } }] : []),
   panel(v, names) {
     if (v.phase === 'summary') return { title: v.summary.winner === 0 ? W.youWon(v.summary.change[0]) : W.won(names[v.summary.winner], v.summary.change[v.summary.winner]), buttons: [next(v)] };
     if (v.choosing) return { title: W.choose, buttons: Rules.movesFor(v, v.hand).map((move) => ({ label: T.suits[move.suit], suit: move.suit, note: W.have(v.hand.filter((card) => suitOf(card) === move.suit).length), move })) };
-    if (v.more) return { title: W.more(T.ranks[v.more]), buttons: [...lastly(v), { label: W.enough, move: { type: 'stop' }, kind: 'pass' }] };
-    if (v.owed) return { title: W.owed(v.owed), buttons: [{ label: W.take(v.owed), move: { type: 'draw' }, kind: 'pass' }, ...lastly(v)] };
-    if (v.drawn) return { title: W.play, buttons: [...lastly(v), { label: W.keep, move: { type: 'pass' }, kind: 'pass' }] };
+    if (v.more) return { title: W.more(T.ranks[v.more]), buttons: [...lastly(v), { label: W.enough, sign: 'stau', move: { type: 'stop' }, kind: 'pass' }] };
+    if (v.owed) return { title: W.owed(v.owed), buttons: [{ label: W.take(v.owed), sign: 'iau', move: { type: 'draw' }, kind: 'pass' }, ...lastly(v)] };
+    if (v.drawn) return { title: W.play, buttons: [...lastly(v), { label: W.keep, sign: 'pastrez', move: { type: 'pass' }, kind: 'pass' }] };
     if (canPlay(v).length) return null;
     const [move] = Rules.movesFor(v, v.hand);
-    return { title: covering(v) ? `${W.cover}. ${W.nothing}` : W.nothing, buttons: [{ label: move.type === 'draw' ? W.draw : W.pass, move, kind: 'pass' }] };
+    return { title: covering(v) ? `${W.cover}. ${W.nothing}` : W.nothing, buttons: [{ label: move.type === 'draw' ? W.draw : W.pass, sign: move.type === 'draw' ? 'trag' : 'pas', move, kind: 'pass' }] };
   },
-  status: (v) => (v.choosing || v.more || v.owed || v.drawn || !canPlay(v).length ? '' : covering(v) ? W.cover : T.table.yourTurn),
+  status: (v) => (v.choosing || v.more || v.owed || v.drawn || !canPlay(v).length ? '' : covering(v) ? W.cover : W.fits(v.suit, rankOf(v.pile.at(-1).card))),
   why: (v) => (v.more ? W.onlySame : v.owed ? W.onlyTwo : v.drawn ? W.onlyDrawn : W.mustFit(T.suits[v.suit])),
   hint(v) {
     if (v.phase !== 'play') return null;

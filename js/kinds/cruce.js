@@ -42,9 +42,9 @@ export default {
   tag: (v, seat) => (v.phase === 'bid' && v.bids[seat] !== null ? { text: v.bids[seat] ? String(v.bids[seat]) : W.pass, high: v.bidder === seat } : null),
 
   panel(v) {
-    if (Rules.takesAll(v, v.hand)) return { title: W.allMine, buttons: [{ label: W.layAll, move: { type: 'rest' } }] };
+    if (Rules.takesAll(v, v.hand)) return { title: W.allMine, buttons: [{ label: W.layAll, sign: 'toate', move: { type: 'rest' } }] };
     if (v.phase !== 'bid') return null;
-    const buttons = [{ label: W.pass, move: { type: 'bid', value: 0 }, kind: 'pass' }];
+    const buttons = [{ label: W.pass, sign: 'pas', move: { type: 'bid', value: 0 }, kind: 'pass' }];
     for (let value = 1; value <= v.options.maxBid; value++) buttons.push({ label: String(value), move: { type: 'bid', value }, disabled: value <= v.bid });
     return { title: v.counts.length === 4 ? W.yourBid : W.myBidding, buttons };
   },

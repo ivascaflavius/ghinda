@@ -8,6 +8,9 @@ const dayName = (day) => `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7
 const suits = { ghinda: 'ghindă', verde: 'verde', rosu: 'roșu', duba: 'dubă' };
 const ranks = { as: 'As', 10: 'Zece', 4: 'Pătrar', 3: 'Treiar', 2: 'Doiar', 9: 'Nouar', 8: 'Optar', 7: 'Șeptar' };
 
+const theRanks = { as: 'asul', 10: 'zecele', 4: 'pătrarul', 3: 'treiarul', 2: 'doiarul', 9: 'nouarul', 8: 'optarul', 7: 'șeptarul' };
+const theCard = (card) => { const [suit, rank] = card.split('-'); return `${theRanks[rank]} de ${suits[suit]}`; };
+
 export const ro = {
   title: 'Ghindă',
   tagline: 'Jocuri de cărți din Ardeal și Banat',
@@ -46,6 +49,9 @@ export const ro = {
     house: 'Regulile casei',
     houseNote: 'Nu se joacă peste tot la fel. Alege ca la voi acasă.',
     changed: (n) => count(n, 'una schimbată', 'schimbate'),
+    at: (name) => `Acasă la ${name}`,
+    atNote: 'Se joacă după regulile gazdei, alese de noi după firea fiecăruia. Se opresc din Setări.',
+    asUsual: 'Aici se joacă la fel ca peste tot.',
     usual: 'Pune-le ca la început',
     start: 'No, dă!',
   },
@@ -234,6 +240,8 @@ export const ro = {
     winsSpoken: (n) => (n >= 3 ? 'câștigate' : `${n} din 3 câștigate`),
     wedding: 'Nunta',
     weddingLocked: (n) => `Nunta: încă ${count(n, 'un loc', 'locuri')}`,
+    evening: 'Șezătoarea',
+    eveningOn: (n) => `Șezătoarea: jocul ${n} din 3`,
     weddingOn: (n) => `Nunta: jocul ${n} din 7`,
     playHere: 'Joacă aici',
     back: 'Folosește verso-ul',
@@ -257,6 +265,22 @@ export const ro = {
     best: (n) => `Cea mai bună nuntă: ${n} din 7`,
     again: 'Încă o nuntă',
     leave: 'La hartă',
+  },
+  // Aceleași nume ca la nuntă, că ecranul e același.
+  evening: {
+    title: 'Șezătoarea',
+    text: 'În fiecare săptămână, trei jocuri scurte. Cărțile și oamenii sunt aceiași pentru toată lumea, la nivelul Mediu, și se schimbă lunea.',
+    start: 'Hai la șezătoare!',
+    next: (name) => `Urmează: ${name}`,
+    go: 'Mai departe',
+    game: (n) => `Șezătoarea, jocul ${n} din 3`,
+    score: (n) => `Ai câștigat până acum ${n}.`,
+    done: (n) => (n >= 2 ? 'Faină șezătoare!' : 'S-a gătat șezătoarea'),
+    result: (n) => `Ai câștigat ${n} din 3 jocuri.`,
+    best: (n) => `Săptămâna asta: ${n} din 3. Se socotește prima dată, apoi joci de plăcere.`,
+    again: 'Încă o dată',
+    leave: 'La hartă',
+    opened: 'De acum e șezătoare în fiecare săptămână. O găsești pe hartă.',
   },
   records: {
     title: 'Recorduri',
@@ -415,6 +439,7 @@ export const ro = {
         takes: (name, n, mine) => (mine ? `Ai luat ${count(n, 'o carte', 'cărți')}` : `${name} ia ${count(n, 'o carte', 'cărți')}`),
         onlyTwo: 'Dai un doiar sau iei cărțile',
         onlyDrawn: 'Acum poți da doar cartea trasă',
+        fits: (suit, rank) => (rank === '7' ? `Dai ${suits[suit]} sau un șeptar` : `Dai ${suits[suit]}, un ${ranks[rank].toLowerCase()} sau un șeptar`),
         mustFit: (suit) => `Dai ${suit}, aceeași carte sau un șeptar`,
         asks: (name, suit, mine) => (mine ? `Ai cerut ${suit}` : `${name} cere ${suit}`),
         draws: (name) => `${name}: trage o carte`,
@@ -556,6 +581,7 @@ export const ro = {
     faceDown: 'o carte întoarsă',
     leftOver: 'Câte mai pot fi din fiecare',
     yourTurn: 'E rândul tău',
+    mate: 'cu tine',
     asks: (name, suit) => `${name} cere ${suits[suit]}`,
     asksRank: (name, rank) => `${name} a dat ${ranks[rank].toLowerCase()}`,
     voidCut: (suit) => `N-ai ${suits[suit]}, tai cu tromf`,
@@ -576,7 +602,43 @@ export const ro = {
     again: 'Atinge încă o dată ca să o dai',
   },
 
+  // Chibițul: cineva care nu joacă și se uită peste umărul tău.
+  chibit: {
+    ask: 'Ce-ai da tu?',
+    title: (name) => `${name}, pe la spate`,
+    says: {
+      florea: (what) => `Io aș ${what}, frace.`,
+      vasile: (what) => `Eu, în locul tău, aș ${what}.`,
+      patru: (what) => `Io aș ${what}, măi.`,
+      ileana: (what) => `Mă, eu aș ${what}.`,
+      hans: (what) => `După socoteală, aș ${what}.`,
+      aron: (what) => `Hm. Aș ${what}.`,
+    },
+    would: (game, move, view) => ({
+      card: () => `da ${theCard(move.card)}`,
+      bid: () => (move.value ? `zice ${move.value}` : 'zice pas'),
+      bet: () => `pune ${count(move.value, 'un bob', 'boabe')}`,
+      draw: () => (view.owed ? 'lua cărțile' : game === 'douazecisiunu' ? 'mai cere una' : 'trage una'),
+      stop: () => ({ douazecisiunu: 'sta', septic: 'lăsa mâna' })[game] ?? 'zice „atât”',
+      pass: () => (view.drawn ? 'păstra cartea' : 'zice pas'),
+      suit: () => `cere ${suits[move.suit]}`,
+      last: () => 'zice „ultima”',
+      claim: () => `zice că-i ${ranks[move.rank].toLowerCase()}`,
+      believe: () => 'crede',
+      accuse: () => 'zice „Minți!”',
+      swap: () => 'lua tromful întors',
+      close: () => 'închide pachetul',
+      rest: () => 'da tot ce a rămas',
+    })[move.type](),
+  },
+
   review: {
+    thinking: 'Hans se uită peste runda ta...',
+    fine: 'La cărțile pe care le-ai avut, n-ai greșit nimic de seamă.',
+    instead: (card) => `Eu aș fi dat ${theCard(card)}.`,
+    why: (loss) => { const n = Math.round(loss * 2) / 2; return `Din ce se vedea atunci, ieșea în medie cu vreo ${n === 1 ? 'un punct' : `${String(n).replace('.', ',')} puncte`} mai bine pe tablă.`; },
+    at: (n) => `Runda s-a rupt la mâna a ${n}-a.`.replace('mâna a 1-a', 'prima mână'),
+    here: 'Aici s-a rupt runda',
     title: 'Cum a fost runda',
     note: 'Mână cu mână: cine a luat, câte puncte erau în ea și cum stăteați după.',
     septic: 'Mână cu mână: cine a luat, câți ași și zeci erau în ea și cum stăteați după.',
@@ -654,6 +716,12 @@ export const ro = {
     speed: 'Viteza',
     speeds: { tihnit: 'Tihnit', normal: 'Normal', iute: 'Iute' },
     old: 'Titluri cu litere vechi',
+    throws: 'Trântești tu cartea',
+    throwsNote: 'O arunci în sus cu degetul. Dacă o arunci tare, bubuie masa. Merge și din atingere, ca înainte.',
+    chibit: '„Ce-ai da tu?”',
+    chibitNote: 'Cineva care nu joacă îți spune ce ar da el. Nu și la Partida zilei sau la șezătoare.',
+    hosts: 'Acasă la gazdă',
+    hostsNote: 'Cruce și Șeptic american se joacă după regulile celui pe care îl alegi la masă.',
     ritual: 'Se taie și se împarte',
     chatter: 'Cât vorbesc la masă',
     chatters: { tace: 'Tace', molcom: 'Molcom', slobod: 'Slobod la gură' },

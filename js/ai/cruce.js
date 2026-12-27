@@ -176,6 +176,12 @@ export function chooseCard(view, profile, random) {
   const can = playable(view.hand, view.trick, view.trump, view.options.mustBeat);
   if (can.length === 1) return can[0];
   if (random() < profile.slips) return can[Math.floor(random() * can.length)];
+  const totals = weigh(view, profile, random, can);
+  return can[totals.indexOf(Math.max(...totals))];
+}
+
+/** How well each of these cards does on average, in points of score. */
+export function weigh(view, profile, random, can) {
   const mine = view.hand.map((card) => CODE[card]);
   const known = recall(view, profile, random);
   const trump = SUITS.indexOf(view.trump);
@@ -189,7 +195,7 @@ export function chooseCard(view, profile, random) {
       totals[k] += worth(points, team(view.seat), team(view.bidder), view.bid);
     });
   }
-  return can[totals.indexOf(Math.max(...totals))];
+  return totals.map((sum) => sum / profile.tries);
 }
 
 // How often each number of points is made, with the best suit as trump.

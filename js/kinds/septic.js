@@ -38,7 +38,7 @@ export default {
   line: (v) => T.table.round(...v.points),
   tag: () => null,
   pile: (v) => ({ count: v.left }),
-  panel: (v) => (Rules.mayGoOn(v) ? { title: W.goOn, buttons: [{ label: W.stop, move: { type: 'stop' }, kind: 'pass' }] } : null),
+  panel: (v) => (Rules.mayGoOn(v) ? { title: W.goOn, buttons: [{ label: W.stop, sign: 'stau', move: { type: 'stop' }, kind: 'pass' }] } : null),
   led: (card) => ({ rank: rankOf(card) }),
   status: (v, names) => {
     if (Rules.mayGoOn(v)) return '';

@@ -8,11 +8,15 @@ import { backImage, button, cardBack, cardFace, cardName, corn, h, suitImage } f
 import { portrait } from '../speech.js';
 import { rareWords } from '../lexicon.js';
 import { currentBack } from '../progress.js';
+import { getSettings } from '../settings.js';
 import { createProps } from './props.js';
+
+// A hand doing what the button says, over the words.
+const handed = (sign, label) => [h('img', { class: 'hand-of', src: `images/${sign.includes('/') ? sign : `maini/${sign}`}.webp`, alt: '', draggable: 'false' }), h('span', {}, label)];
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onLast }) {
+export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onLast, onAsk, onHurry }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   // On the planks at the top there's room for "Vasile", not for "badea Vasile".
   const calls = names.map((name) => name.split(' ').at(-1));
@@ -47,12 +51,15 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     const bubble = h('button', { type: 'button', class: 'bubble', hidden: true });
     const el = h('section', { class: `seat ${places[seat]}`, 'aria-label': names[seat] },
       part('portrait', face, h('span', { class: 'dealer', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack()), tag),
-      part('who', h('p', { class: 'name' }, names[seat]), purse, backs), bubble);
+      part('who', h('p', { class: 'name' }, names[seat]), !own && !two && seat === 2 && h('small', { class: 'mate' }, T.table.mate), purse, backs), bubble);
     return { el, face, backs, tag, purse, bubble, timer: null };
   });
   const myPack = h('span', { class: 'dealer mine', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack());
   const deckEl = h('div', { class: 'deck', hidden: true, 'aria-hidden': 'true' }, h('div', { class: 'card half low' }, cardBack()), h('div', { class: 'card half high' }, cardBack()));
   const mine = h('span', { class: 'tag mine' });
+  // Somebody looking on, who may be asked what they would do.
+  const asker = h('button', { type: 'button', class: 'asker', 'aria-label': T.chibit.ask, title: T.chibit.ask, hidden: true, onclick: () => onAsk() }, h('img', { src: 'images/setari/vorba.webp', alt: '', draggable: 'false' }));
+  let advised = null;
 
   const leds = people.map((id, seat) => {
     const led = h('span', { class: `led${id ? '' : ' mine'}`, role: 'img', hidden: true });
@@ -65,10 +72,12 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       part('slate', score, line), boxes),
     seats.map((s) => s?.el),
     part('middle', trick, deckEl, !two && stock, last, banner), two && stock,
-    part('mine-side', panel, strip, status, hand, mine, myPack, leds[0]));
+    part('mine-side', panel, strip, status, hand, mine, myPack, asker, leds[0]));
 
   const props = createProps({ people, packed, onToast, onEaten, onStolen, onFeast });
   el.prepend(props.el);
+  // A tap anywhere that isn't for something else: no need to wait any longer.
+  el.addEventListener('click', (e) => { if (!e.target.closest('button, .prop')) onHurry(); });
 
   let lifted = null;
 
@@ -156,7 +165,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     const labels = can.map((a) => a.label).join();
     if (actions.dataset.now === labels) return;
     actions.dataset.now = labels;
-    actions.replaceChildren(...can.map(({ label, move }) => button(label, () => onMove(move), 'plaque small')));
+    actions.replaceChildren(...can.map(({ label, move, sign }) => button(handed(sign, label), () => onMove(move), 'plaque small handed')));
   }
 
   // Cards already on the table stay as they are, so only the new one moves.
@@ -175,6 +184,40 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     });
     const best = !spread && plays.length > 1 && kind.best(plays, trump, people.length);
     [...trick.children].forEach((c) => c.classList.toggle('best', c.dataset.card === best));
+  }
+
+  // Thrown up the table with a finger instead of tapped, for those who switch
+  // it on. The faster, the harder it lands.
+  function throwable(item, card, allowed, give) {
+    let from = null;
+    const drop = () => { from = null; item.style.translate = ''; item.classList.remove('dragged'); };
+    item.onpointerdown = (e) => {
+      if (!getSettings().throws || !allowed || e.button) return;
+      from = { x: e.clientX, y: e.clientY, last: [] };
+      item.setPointerCapture(e.pointerId);
+    };
+    item.onpointermove = (e) => {
+      if (!from) return;
+      const [x, y] = [e.clientX - from.x, e.clientY - from.y];
+      from.last = [...from.last.filter((p) => e.timeStamp - p.at < 90), { y: e.clientY, at: e.timeStamp }];
+      if (Math.hypot(x, y) < 8) return;
+      item.classList.add('dragged');
+      item.style.translate = `${x}px ${y}px`;
+    };
+    item.onpointercancel = drop;
+    item.onpointerup = (e) => {
+      if (!from) return;
+      const { last } = from;
+      const up = from.y - e.clientY;
+      const moved = Math.hypot(e.clientX - from.x, up) >= 8;
+      const time = Math.max(8, e.timeStamp - (last[0]?.at ?? 0));
+      const speed = last.length > 1 ? (last[0].y - e.clientY) / time : 0; // pixels in a millisecond
+      drop();
+      if (!moved) return; // a tap, which the click sees to
+      item.dataset.moved = '1';
+      setTimeout(() => { delete item.dataset.moved; }, 0);
+      if (up > 50) give(speed > 1.1);
+    };
   }
 
   function showHand(view, { taps, busy }) {
@@ -202,8 +245,11 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       item.classList.toggle('can', ok);
       item.classList.toggle('lifted', card === lifted);
       item.classList.toggle('pair', ok && kind.pair(view, card));
+      item.classList.toggle('advised', ok && card === advised);
       item.setAttribute('aria-disabled', String(!ok));
+      throwable(item, card, ok, (hard) => { lifted = null; onMove({ type: 'card', card }, { hard }); });
       item.onclick = () => {
+        if (item.dataset.moved) return;
         if (!ok) { onRefused(turn ? kind.why(view, card) : T.table.wait); return; }
         if (taps === 'two' && lifted !== card) {
           lifted = card;
@@ -231,10 +277,10 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     if (panel.dataset.now === key) return;
     panel.dataset.now = key;
     panel.classList.toggle('wide', !!now.wide);
-    panel.replaceChildren(...[now.title && h('p', {}, now.title), now.note && h('p', { class: 'aside' }, now.note), part('row', now.buttons.map(({ label, move, kind: look = 'plaque', disabled, suit, card, note, corn: worth }) => {
+    panel.replaceChildren(...[now.title && h('p', {}, now.title), now.note && h('p', { class: 'aside' }, now.note), part('row', now.buttons.map(({ label, move, kind: look = 'plaque', disabled, suit, card, note, sign, corn: worth }) => {
       // With a picture it stands on its words, as a tile.
       const picture = suit ? suitImage(suit) : card && h('span', { class: 'bit' }, part('card', cardFace(card, '')));
-      const b = button(picture ? [picture, h('span', {}, label)] : label, () => onMove(move), picture ? `${look} tile` : look);
+      const b = button(picture ? [picture, h('span', {}, label)] : sign ? handed(sign, label) : label, () => onMove(move), picture ? `${look} tile` : sign ? `${look} handed` : look);
       if (worth) b.append(h('small', {}, String(worth), corn()));
       if (note) b.append(h('small', { class: 'note' }, note));
       b.disabled = !!disabled;
@@ -243,7 +289,8 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   }
 
   // busy: something is still moving, or the trick is being looked at.
-  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, spread = false, dealing = false } = {}) {
+  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, spread = false, dealing = false, ask: mayAsk = false } = {}) {
+    asker.hidden = !mayAsk;
     showScore(view, showPoints);
     if (dealing) boxes.replaceChildren();
     last.hidden = dealing || !kind.led || !view.tricks?.length || !['play', 'summary'].includes(view.phase);
@@ -326,7 +373,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     panel.hidden = !question;
     panel.classList.remove('wide');
     panel.dataset.now = question ? 'ask' : '';
-    panel.replaceChildren(...(question ? [h('p', {}, question.title), part('row', question.buttons.map(({ label, act }) => button(label, act, 'plaque')))] : []));
+    panel.replaceChildren(...(question ? [h('p', {}, question.title), part('row', question.buttons.map(({ label, act, sign }) => button(handed(sign, label), act, 'plaque handed')))] : []));
   }
 
   // A fist on the table: everything on it jumps a little.
@@ -338,6 +385,12 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       el.classList.add('thump');
       thumpTimer = setTimeout(() => el.classList.remove('thump'), 450);
     }, ms);
+  }
+
+  // What the one looking on would give.
+  function advise(card) {
+    advised = card;
+    hand.querySelectorAll('.held').forEach((c) => c.classList.toggle('advised', c.dataset.card === card));
   }
 
   // How long is left to choose a card.
@@ -366,7 +419,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     props.destroy();
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, steal: props.steal, render, collect, cleared, speak, look, pass, deck, ask, thump, countdown, announce, tell, destroy };
+  return { el, names, sides, steal: props.steal, render, collect, cleared, speak, look, pass, deck, ask, advise, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.

@@ -41,7 +41,7 @@ export default {
     return at < 0 ? null : { text: `${at + 1}.`, high: !at };
   },
   panel(v, names) {
-    if (v.phase !== 'summary') return { buttons: [{ label: W.knock, move: { type: 'knock', seat: 0 }, kind: 'red big', disabled: v.knocks.includes(0) }] };
+    if (v.phase !== 'summary') return { buttons: [{ label: W.knock, sign: 'bat', move: { type: 'knock', seat: 0 }, kind: 'red big', disabled: v.knocks.includes(0) }] };
     const { how, last, popa, change } = v.summary;
     const name = (seat) => (seat === 0 ? T.you : names[seat]);
     const said = { last: W.last(name(last), last === 0), wrong: W.wrong(name(last), last === 0), long: W.long }[how];

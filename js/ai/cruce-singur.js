@@ -4,7 +4,7 @@
 
 import { DECK_24, SUITS, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
 import * as Rules from '../games/cruce.js';
-import { explore, unseen } from './explore.js';
+import { explore, unseen, weighMoves } from './explore.js';
 
 const { LEVEL, callFor, legalMoves, winning } = Rules;
 
@@ -96,11 +96,18 @@ export function chooseAlone(view, profile, random) {
   if (view.phase === 'bid') return { type: 'bid', value: bidFor(view, profile, random) };
   const moves = Rules.playable(view.hand, view.trick, view.trump, view.options.mustBeat, Rules.strict(view)).map((card) => ({ type: 'card', card }));
   if (moves.length > 1 && random() < profile.slips) return moves[Math.floor(random() * moves.length)];
-  return explore({
-    moves, tries: Math.ceil(profile.tries * 0.35), guess: guesser(view, profile, random), rules: Rules, habit, random,
+  return explore({ moves, ...thinking(view, profile, random) });
+}
+
+/** How well each of these cards does on average, in points of score. */
+export const weighAlone = (view, profile, random, can) => weighMoves({ moves: can.map((card) => ({ type: 'card', card })), ...thinking(view, profile, random) });
+
+function thinking(view, profile, random) {
+  return {
+    tries: Math.ceil(profile.tries * 0.35), guess: guesser(view, profile, random), rules: Rules, habit, random,
     value: ({ points, summary: { change } }) => {
       const others = (list) => (list.reduce((a, b) => a + b) - list[view.seat]) / (list.length - 1);
       return change[view.seat] - others(change) + (points[view.seat] - others(points)) / 60;
     },
-  });
+  };
 }

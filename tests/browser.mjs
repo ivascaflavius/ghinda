@@ -285,6 +285,59 @@ try {
   await context.close();
 } catch (err) { problems.push(`the game of the day: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 
+// Thrown cards, whoever looks on, the rules of a host and the evening of the week.
+try {
+  const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'patru', throws: true, hosts: true, partner: 'florea' });
+  await page.evaluate(() => { localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3, vasile: 3, patru: 3, ileana: 3, hans: 3, aron: 3 })); localStorage.setItem('ghinda.best.v1', JSON.stringify({ wedding: 2 })); });
+  await page.reload();
+  await press(page, 'No, dă!');
+  await page.locator('.drawer .plate').getByText('Cruce', { exact: true }).click();
+  await page.locator('.at-host').scrollIntoViewIfNeeded();
+  await look('at-host');
+  if (await page.locator('.setup details').count()) problems.push('the rules can be changed at a host');
+  await page.locator('.foot .red').click();
+  await playOn(page, 'card');
+  if (await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ghinda.game.v1')).state.options).join()) !== '4,11,3,6,false,lead,false') problems.push('not the rules of the host');
+  await press(page, 'Ce-ai da tu?');
+  await look('advice');
+  if (!await page.locator('.held.advised').count() && !await page.locator('.panel:not([hidden])').count()) problems.push('no card is shown by whoever looks on');
+  const drag = async (up) => {
+    const card = page.locator('.held.can').first();
+    const box = await card.boundingBox();
+    const [x, y] = [box.x + 14, box.y + 40];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 5; i++) await page.mouse.move(x, y - (up / 5) * i);
+    const name = await card.getAttribute('data-card');
+    await page.mouse.up();
+    return page.locator(`.held[data-card="${name}"]`).count();
+  };
+  if (!await drag(30)) problems.push('a card dragged a little was given');
+  if (await drag(260)) problems.push('a card thrown was not given');
+  await look('thrown');
+  await playOn(page, 'round');
+  await press(page, 'Cum a fost runda');
+  for (let i = 0; i < 60 && !await page.locator('.review .quote').filter({ hasNotText: 'se uită' }).count(); i++) { await page.clock.runFor(100); await new Promise((done) => { setTimeout(done, 60); }); }
+  await look('hans');
+  if (await page.locator('.review .quote').filter({ hasText: 'se uită' }).count()) problems.push('Hans never says anything');
+  await press(page, 'Închide');
+  await page.goBack();
+  await press(page, 'La ladă');
+  await press(page, 'Harta');
+  await press(page, 'Șezătoarea');
+  await look('evening');
+  await press(page, 'Hai la șezătoare!');
+  for (let i = 0; i < 3; i++) {
+    await playOn(page, 'end');
+    await look(`evening-${i + 1}`);
+    if (i < 2) await press(page, 'Mai departe');
+  }
+  if (!await page.evaluate(() => JSON.parse(localStorage.getItem('ghinda.sezatoare.v1')).first)) problems.push('the evening is not kept');
+  await press(page, 'Încă o dată');
+  await look('evening-again');
+  await context.close();
+} catch (err) { problems.push(`the evening: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+
 await browser.close();
 server.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }

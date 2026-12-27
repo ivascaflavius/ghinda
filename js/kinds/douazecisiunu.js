@@ -52,7 +52,7 @@ export default {
       return { title: [said, W.result(mine)].filter(Boolean).join(' '), buttons: [next(v)] };
     }
     if (v.phase === 'bet') return { title: W.howMuch, buttons: Rules.BETS.map((value) => ({ label: String(value), move: { type: 'bet', value }, disabled: value > v.purse[0] })) };
-    return { title: v.bank === 0 ? W.youBank(total(v.hand)) : W.youHave(total(v.hand)), buttons: [{ label: W.draw, move: { type: 'draw' } }, { label: W.stop, move: { type: 'stop' }, kind: 'pass' }] };
+    return { title: v.bank === 0 ? W.youBank(total(v.hand)) : W.youHave(total(v.hand)), buttons: [{ label: W.draw, sign: 'trag', move: { type: 'draw' } }, { label: W.stop, sign: 'stau', move: { type: 'stop' }, kind: 'pass' }] };
   },
   status: () => '',
   why: () => W.noPlay,

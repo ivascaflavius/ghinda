@@ -8,6 +8,9 @@ const DEFAULTS = {
   speed: 'normal', ritual: true, old: true, chatter: 'molcom',
   signs: null, // null: decided by the size of the screen
   taps: null,
+  throws: false, // cards can be thrown with a finger
+  chibit: true, // somebody looking on can be asked
+  hosts: false, // the house rules of whoever is asked to the table
   points: null, // of the round: null is decided by the level
   hints: true, seen: [],
   from: null, // whose place the player is from, or 'other'

@@ -16,8 +16,13 @@ export function unseen(deck, view, known, profile, random, big) {
 
 // guess() -> a whole state; habit(state, random) -> a move; value(state) -> how
 // good the finished round is.
-export function explore({ moves, tries, guess, rules, habit, value, random, bonus = () => 0 }) {
+export function explore({ moves, ...how }) {
   if (moves.length === 1) return moves[0];
+  const totals = weighMoves({ moves, ...how });
+  return moves[totals.indexOf(Math.max(...totals))];
+}
+/** How well each move does on average. */
+export function weighMoves({ moves, tries, guess, rules, habit, value, random, bonus = () => 0 }) {
   const totals = moves.map((move) => bonus(move) * tries);
   for (let i = 0; i < tries; i++) {
     const start = guess();
@@ -27,5 +32,5 @@ export function explore({ moves, tries, guess, rules, habit, value, random, bonu
       totals[k] += value(state);
     });
   }
-  return moves[totals.indexOf(Math.max(...totals))];
+  return totals.map((sum) => sum / tries);
 }

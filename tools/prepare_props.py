@@ -387,6 +387,37 @@ def settings():
             save(one, 'raboj/vorbe', 84)  # magpies on the tally stick as well
 
 
+def hands():
+    """What's drawn on the buttons at the table. The edge of the table and the
+    hatching under things are too thin for this size, so only what's solid stays."""
+    names = ['trag', 'stau', 'pas', 'cred', 'minti', 'bat', 'inchid', 'schimb', 'ultima', 'toate', 'iau', 'pastrez']
+    img = Image.open(ART / 'hands.jpg').convert('RGB')
+    img.thumbnail((1600, 1600), Image.LANCZOS)
+    w, h = img.width / 4, img.height / 3
+    for i, name in enumerate(names):
+        x, y = i % 4 * w, i // 4 * h
+        one = img.crop((round(x), round(y), round(x + w), round(y + h)))
+        pixels = np.array(one).astype(float)
+        pale = pixels.min(-1) > 236
+        parts, _ = ndimage.label(pale)
+        edge = set(np.unique(np.concatenate([parts[0], parts[-1], parts[:, 0], parts[:, -1]]))) - {0}
+        solid = ~np.isin(parts, list(edge))
+        core = ndimage.binary_opening(solid, iterations=6)
+        parts, count = ndimage.label(core)
+        sizes = np.bincount(parts.ravel())
+        core = np.isin(parts, [k for k in range(1, count + 1) if sizes[k] > 1500])
+        solid &= ndimage.binary_dilation(core, iterations=4)
+        # A pale rim, so that a brown sleeve can be told from a brown plank.
+        rim = ndimage.binary_dilation(solid, iterations=5)
+        alpha = np.clip(ndimage.gaussian_filter(rim.astype(float), 1.2) * 2 - .5, 0, 1)
+        inside = np.clip(ndimage.gaussian_filter(solid.astype(float), .8) * 2 - .5, 0, 1)[..., None]
+        pixels = pixels * inside + np.array([251, 241, 217]) * (1 - inside)
+        one = Image.fromarray(np.dstack([pixels, alpha * 255]).astype(np.uint8), 'RGBA')
+        one = one.crop(one.getbbox())
+        one.thumbnail((132, 132), Image.LANCZOS)
+        save(one, f'maini/{name}', 84)
+
+
 # The four panels of a sheet: the white round them and half of what's between them, in parts of the sheet.
 SEASONS = ['primavara', 'vara', 'toamna', 'iarna']
 MARGINS = {'florea': (.0148, .0255, .0076, .013), 'vasile': (0, 0, .0045, .0075), 'patru': (.021, .0355, .0092, .0145), 'ileana': (.021, .0355, .0092, .0145), 'hans': (.0162, .0282, .0092, .0145), 'aron': (0, 0, .0045, .0075)}
@@ -545,6 +576,7 @@ if __name__ == '__main__':
     title_plate()
     surprises()
     settings()
+    hands()
     map_and_about()
     museum()
     seasons()

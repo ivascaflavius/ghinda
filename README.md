@@ -21,8 +21,10 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 - **Popa prostu'**, cartea uitată pe ladă: strângi patru la fel și bați în masă
 - **Șase adversari**: Florea din Crișana, badea Vasile din Ardealul de mijloc, uica Pătru din Banat, Ileana din Maramureș, Hans din Sibiu și Áron din Harghita
 - **Harta**, cu versouri și locuri de câștigat, iar la capăt **nunta**: șapte jocuri scurte, cu toată lumea
+- **Șezătoarea**, după prima nuntă: trei jocuri scurte pe săptămână, aceleași pentru toți
+- **Ce-ai da tu?** Cineva din spate îți șoptește o carte, iar după o rundă de Cruce Hans îți arată unde s-a rupt
 - **Partida zilei**, aceeași pentru toată lumea, cu rezultatul de trimis prietenilor
-- **Răbojul**, cu douăzeci de isprăvi de crestat, și o cameră în care merită să atingi lucrurile
+- **Răbojul**, cu douăzeci și una de isprăvi de crestat, și o cameră în care merită să atingi lucrurile
 - **Locuri și oameni**, pe scurt despre Ardeal, Banat, Crișana și Maramureș
 - Trei niveluri și „regulile casei”, pentru că nu se joacă peste tot la fel
 - Calculatorul nu trișează: fiecare adversar știe doar ce ar vedea un om de pe locul lui

@@ -243,12 +243,14 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 ### Răbojul
 
-Douăzeci de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate în feluri aparte, partida zilei și lucruri găsite prin cameră. Două sunt ascunse până vin (pisica hoață și ursul). Nu dau niciun avantaj.
+Douăzeci și una de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate în feluri aparte, partida zilei și lucruri găsite prin cameră. Două sunt ascunse până vin (pisica hoață și ursul). Nu dau niciun avantaj.
 
 ### Ajutor la masă
 
 - **Ultima mână:** cele două cărți mici de sub masă arată din nou ultima mână, cu cine a luat-o (la jocurile cu mâini).
 - **Mâna care a costat:** după o rundă pierdută la Cruce sau la 66 se arată mâna cea mai scumpă.
+- **„Ce-ai da tu?”:** butonul rotund cu coțofene, când ești la rând. Răspunde cineva care nu e la masă, după firea lui, și vede doar cărțile tale. Cartea se ridică, cu chenar verde. Nu apare la Popa prostu', la Partida zilei și la șezătoare. Se oprește din Setări.
+- **Unde s-a rupt runda (Cruce):** la „Cum a fost runda”, Hans împarte din nou runda (`js/hindsight.js`) și cântărește fiecare carte a ta numai după ce se vedea atunci. Arată cea mai scumpă alegere, dacă a costat în medie cel puțin 0,6 puncte pe tablă.
 - **Ținerea de minte:** cine a jucat contra ta în altă zi poate începe cu o vorbă despre cum a fost atunci.
 
 ### Lucruri uitate prin jur
@@ -278,6 +280,10 @@ Douăzeci de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate 
 - În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
 - O atingere dă cartea. Din Setări se poate cere ca prima atingere doar să o ridice, iar a doua să o joace.
 - Cine a dat primul are lângă portret semnul culorii cerute (la Șeptic, valoarea), până se ia mâna. Când ești la rând scrie și în cuvinte: „badea Vasile cere verde” sau „N-ai verde, tai cu tromf”.
+- **Trântești tu cartea:** opțiune, oprită implicit. Cartea se aruncă în sus cu degetul; aruncată repede, bubuie masa. Atingerea merge în continuare.
+- O atingere pe masă trece mai repede peste o mână strânsă.
+- La Cruce și Șeptic în patru, partenerul are semnul „cu tine”.
+- Butoanele de la masă au câte o mână desenată deasupra cuvântului (`images/maini/`, din `art/hands.jpg`).
 - **Duci tot (Cruce):** când ești la rând să începi și nimeni nu mai poate lua vreo mână, poți da toate cărțile rămase deodată. Se judecă numai după cărțile văzute de toți, ca butonul să nu dea nimic de gol. Personajele fac la fel.
 - **Punctele rundei** se văd sub scor pe Ușor și Mediu. Pe Greu sunt ascunse, ca la o masă adevărată, dacă nu le pornește jucătorul din Setări.
 - **Cum a fost runda:** la rezultat, un buton arată toate mâinile pe rând, cu cine a luat, câte puncte și scorul de după. În timpul rundei se poate vedea numai ultima mână, ca să nu se trișeze.
@@ -293,6 +299,8 @@ Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni
 - Câștigi trei partide cu fiecare, din orice joc, ca să primești **verso-ul locului** și **masa locului** (peisajul se vede pe fereastra din spatele mesei, cu pervaz de lemn). Victoria se socotește celui ales înainte de joc.
 - Fiecare pornește cu verso-ul locului de unde a spus că este.
 - După toate șase vine **nunta**: un turneu cu câte o partidă scurtă din fiecare dintre cele șapte jocuri, cu toată lumea. Cât de scurtă, spune `short` din `js/kinds/`. Nunta se poate întrerupe și relua.
+- După prima nuntă se deschide **șezătoarea** (`js/evening.js`): în fiecare săptămână, de luni, trei jocuri scurte, Cruce și alte două, cu aceleași cărți și aceiași oameni pentru toți, pe Mediu. Se socotește prima dată.
+- **Acasă la gazdă** (`js/hosts.js`): opțiune, oprită implicit. Cruce și Șeptic american se joacă după regulile celui ales la masă. Sunt alese după firea personajului, nu ca reguli ale zonei. **[de confirmat]** cu oameni de acolo, dacă vrem să le numim așa.
 - Recorduri: partide câștigate pe joc și nivel, cea mai mare licitație reușită, cele mai multe minciuni crezute.
 - Se poate salva și încărca progresul dintr-un fișier.
 
@@ -429,7 +437,7 @@ images/  icons/  fonts/  tests/  tools/  art/
 
 ## 11. Mai târziu, dacă place
 
-Toate cele șapte jocuri, harta și nunta sunt gata. Idei rămase: engleza, replici înregistrate. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
+Toate cele șapte jocuri, harta și nunta sunt gata. Idei rămase: engleza. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
 
 ## 12. De încercat și de confirmat
 

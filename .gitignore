@@ -14,3 +14,4 @@ npm-debug.log*
 
 # Pictures of failed browser tests
 tests/out/
+__pycache__/

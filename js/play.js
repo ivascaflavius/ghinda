@@ -6,7 +6,7 @@ import { T } from './text.js';
 import { getSettings, saveSettings, showsPoints } from './settings.js';
 import { createRandom, mixSeed } from './random.js';
 import { KINDS } from './kinds.js';
-import { profile } from './ai/characters.js';
+import { IDS, profile } from './ai/characters.js';
 import { leastUseful, reaction } from './ai/popa.js';
 import { createSpeech, faceFor } from './speech.js';
 import { cardName } from './dom.js';
@@ -28,7 +28,7 @@ export const signsOn = () => getSettings().signs ?? smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, remembers, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, onAdvice, remembers, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -38,14 +38,16 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   let paused = false;
   let mixed = -1; // the deal that was last shuffled for
   let dealing = false; // the cards are on their way from the pack
+  let hurried = null; // skips the rest of the look at a finished trick
   let looking = null; // { to, ms }: a finished trick, or a card turned over, is still on the table
   const knocks = {}; // Popa: who is about to knock
   const talk = createSpeech();
   const profiles = people.map((id) => id && profile(id, level));
 
   const table = createTable({
-    kind, people, target: state.options.target, onPause, onMove: (step) => (step.type === 'next' ? proceed() : move(step)),
-    onRefused: (why) => { table.tell(why); say(why); playSound('no'); },
+    kind, people, target: state.options.target, onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
+    onAsk: advise, onHurry: hurryOn,
+    onRefused: (why) => { if (hurryOn()) return; table.tell(why); say(why); playSound('no'); },
     onToast: () => toast(),
     onLast,
     onEaten: (id) => { speak(people.indexOf(id), 'gustare'); onEaten(id); },
@@ -59,6 +61,30 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     playSound('clink');
     speak(1 + Math.floor(Math.random() * (people.length - 1)), 'noroc');
     return true;
+  }
+
+  // Whoever has seen enough of a trick may tap it away, but not with the same
+  // tap that finished it.
+  function hurryOn() {
+    if (!hurried || paused || performance.now() - hurried.since < 400) return false;
+    const { go } = hurried;
+    hurried = null;
+    clearTimeout(timer);
+    go();
+    return true;
+  }
+
+  // Somebody who isn't playing looks over the shoulder. They see one hand only.
+  const idle = IDS.filter((id) => !people.includes(id));
+  const watcher = idle[state.seed % idle.length];
+  // Where results are compared everybody plays alone.
+  const mayAsk = () => getSettings().chibit && !game.daily && !game.fixed && !kind.live && !paused && state.turn === 0 && ['bid', 'bet', 'play'].includes(state.phase);
+  function advise() {
+    if (!mayAsk() || looking || waiting()) return;
+    const view = seen();
+    const best = kind.chooseMove(view, profile(watcher, level), createRandom(mixSeed(state.seed ^ 0x9e3779b9, (state.n ?? state.dealNo * 100 + view.tricks.length * 5) + 77)));
+    table.advise(best.type === 'card' ? best.card : null);
+    onAdvice(watcher, T.chibit.says[watcher](T.chibit.would(state.game, best, view)));
   }
 
   const pace = (ms) => ms * SPEED[getSettings().speed];
@@ -80,7 +106,8 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
 
   function draw() {
     table.el.classList.toggle('signs', signsOn());
-    if (!looking && !waiting()) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: paused });
+    table.el.classList.toggle('throws', getSettings().throws);
+    if (!looking && !waiting()) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: paused, ask: mayAsk() });
   }
 
   // The last rounds, when somebody may soon have won.
@@ -148,7 +175,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   // One shuffles, and whoever sits before them cuts the pack or knocks on it.
   function shuffleAndCut() {
     // Everybody has the same cards in the game of the day, so nobody cuts them.
-    if (!getSettings().ritual || game.daily) {
+    if (!getSettings().ritual || game.daily || game.fixed) {
       playSound('shuffle');
       state = Rules.cut(state, 0);
       onChange(state);
@@ -188,8 +215,8 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
         say(T.table.cutOrKnock);
         // Anywhere but the very ends, as with a real pack.
         table.ask({ title: T.table.cutOrKnock, buttons: [
-          { label: T.table.cutIt, act: () => decide(3 + Math.floor(Math.random() * (size - 6))) },
-          { label: T.table.knockIt, act: () => decide(0) },
+          { label: T.table.cutIt, sign: 'setari/taiat', act: () => decide(3 + Math.floor(Math.random() * (size - 6))) },
+          { label: T.table.knockIt, sign: 'bat', act: () => decide(0) },
         ] });
         return;
       }
@@ -239,11 +266,14 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   function finishTrick() {
     const { to, ms, moment } = looking;
     if (moment) { speak(moment.seat, moment.moment); looking.moment = null; }
-    later(ms, () => {
+    const go = () => {
+      hurried = null;
       table.collect(to);
       playSound('collect');
       later(COLLECT, () => { looking = null; table.cleared(); carryOn(); });
-    });
+    };
+    hurried = { go, since: performance.now() };
+    later(ms, go);
   }
 
   // Popa prostu': cards go round, and anybody with four alike knocks as soon
@@ -296,8 +326,10 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     else nextDeal();
   }
 
-  function move(step) {
+  // hard: it was thrown, and fast.
+  function move(step, { hard = false } = {}) {
     if (paused) return;
+    table.advise(null);
     clearTimeout(timer);
     clearTimeout(hurry);
     const before = state;
@@ -312,7 +344,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
       playSound('draw');
       flinch(step.card, state.turn);
     } else if (step.type === 'card') {
-      slam = blow(before, step, seat);
+      slam = hard ? 2 : blow(before, step, seat);
       if (slam === 2) thump(LANDS);
       else if (slam) playSound('slam', LANDS / 1000);
       else playSound('card');
@@ -403,7 +435,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
       return { id, line: talk(id, moment, getSettings().chatter), face: faceFor(moment) };
     },
     nextDeal,
-    pause() { paused = true; clearTimeout(timer); clearTimeout(hurry); hush(); table.countdown(0); },
+    pause() { paused = true; hurried = null; clearTimeout(timer); clearTimeout(hurry); hush(); table.countdown(0); },
     // Playing again without carrying on yet: the next step comes from elsewhere.
     free() { paused = false; },
     resume() {

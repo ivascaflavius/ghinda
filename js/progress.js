@@ -56,7 +56,13 @@ export const setDays = (value) => save('daily.v1', value);
 export const getWedding = () => load('wedding.v1');
 export const setWedding = (value) => save('wedding.v1', value);
 
-const NAMES = ['settings.v1', 'records.v1', 'wins.v1', 'best.v1', 'wedding.v1', 'meet.v1', 'daily.v1', 'raboj.v1', 'palinca.v1', 'vorbe.v1'];
+// The evening of the week: { open, week, at, won, first: { week, won } }. It opens
+// once there has been a wedding.
+export const getEvening = () => load('sezatoare.v1');
+export const setEvening = (value) => save('sezatoare.v1', { ...value, open: true });
+export const eveningOpen = () => !!getEvening()?.open || getBest().wedding > 0;
+
+const NAMES = ['settings.v1', 'records.v1', 'wins.v1', 'best.v1', 'wedding.v1', 'sezatoare.v1', 'meet.v1', 'daily.v1', 'raboj.v1', 'palinca.v1', 'vorbe.v1'];
 export const packUp = () => JSON.stringify({ app: 'ghinda', version: 1, data: Object.fromEntries(NAMES.map((name) => [name, load(name)])) });
 // Null if it isn't a file of ours.
 export function unpack(text) {

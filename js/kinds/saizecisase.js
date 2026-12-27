@@ -37,8 +37,8 @@ export default {
   pile: (v) => ({ count: v.left, up: v.up, closed: !!v.closed }),
   // Small ones beside the pack: they can be used on any lead, and mostly aren't.
   actions: (v) => [
-    swapping(v) && { label: W.swap, move: { type: 'swap' } },
-    Rules.canClose(v, v.left) && { label: W.close, move: { type: 'close' } },
+    swapping(v) && { label: W.swap, sign: 'schimb', move: { type: 'swap' } },
+    Rules.canClose(v, v.left) && { label: W.close, sign: 'inchid', move: { type: 'close' } },
   ].filter(Boolean),
   panel: () => null,
   led: (card) => ({ suit: suitOf(card) }),
