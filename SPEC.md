@@ -116,7 +116,7 @@ Valorile implicite sunt **[de confirmat]** cu cineva care joacă des.
 Doi până la patru jucători, 32 de cărți, câte 5 în mână.
 
 - Dai o carte de aceeași culoare sau valoare cu cea de sus.
-- Șeptarul merge oricând și alegi tu culoarea care urmează.
+- Șeptarul merge oricând și alegi tu culoarea care urmează. Alegerea se face din patru plăcuțe cu semnul mare și cu câte cărți ai din fiecare culoare.
 - Dacă nu poți da, tragi o carte. O poți da imediat dacă se potrivește.
 - Când se termină pachetul, se amestecă toate cărțile jucate, în afară de cea de sus.
 - La ultima carte personajul strigă. Pentru jucător anunțul e automat, dacă nu e pornită regula casei „Zici singur «ultima»”: atunci se zice înainte de a da penultima carte, iar cine uită trage una. Uită uneori și personajele. Altă regulă a casei, „Dai mai multe deodată”: cărțile de același fel se pot da pe toate în aceeași tură; culoarea e a ultimei, fiecare doiar adaugă două cărți, fiecare as mai ține pe cineva o tură.
@@ -141,7 +141,8 @@ Unul ține banca, ceilalți joacă fiecare cu ea. 32 de cărți.
 Joc propriu, pornit de la „iei o carte, spui ce ai luat, poți să minți”. Doi până la patru jucători, 32 de cărți, câte 20 de boabe și o grămadă comună. **[de confirmat după primele partide]**
 
 1. La rândul tău tragi o carte, te uiți la ea și spui ce ai luat, adevărat sau nu.
-2. Pe rând, ceilalți te cred sau zic „Minți!”. Primul care te acuză oprește întrebarea.
+   Alegi dintre opt cărți desenate, cu numele și boabele lor, iar cea adevărată poartă semnul „asta e”.
+2. Pe rând, ceilalți te cred sau zic „Minți!”. Pe buton scrie cât câștigi sau pierzi. Primul care te acuză oprește întrebarea.
 3. **Te cred toți:** iei din grămadă valoarea spusă, iar cartea rămâne cu fața în jos.
 4. **Te acuză și ai mințit:** îi plătești acuzatorului valoarea spusă.
 5. **Te acuză și ai zis adevărul:** acuzatorul îți plătește dublu.

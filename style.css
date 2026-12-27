@@ -777,16 +777,34 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .of-minti .from-left { --x: -22%; } .of-minti .from-right { --x: 22%; }
 /* Words are wider than a number: they sit on the edge, off the face. */
 .portrait .tag.word { top: -16px; padding: 1px 8px; font-size: .9375rem; right: 50%; transform: translateX(50%); white-space: nowrap; }
-.strip { list-style: none; display: flex; justify-content: center; gap: 3px; margin-bottom: 4px; }
+.strip { position: relative; z-index: 2; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-bottom: 4px; }
 .strip li { min-width: 34px; padding: 1px 5px; border-radius: 7px; background: var(--cream); color: var(--ink); text-align: center; line-height: 1.25; font-size: .875rem; }
+/* What they are, over them all. */
+.strip::before { content: attr(aria-label); flex: 0 0 100%; text-align: center; color: var(--cream); font-size: .9375rem; line-height: 1.2; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .strip b { font-family: var(--title); font-weight: 400; margin-right: 2px; }
 .strip .gone { opacity: .5; text-decoration: line-through; }
-.panel .suit { height: 24px; margin-right: 5px; }
-.panel .btn:has(.suit) { font-size: 1rem; padding: 0; }
 .panel .btn small { display: inline-flex; align-items: center; gap: 2px; margin-left: 3px; font-weight: 400; font-size: .9375rem; }
-.panel.wide .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-.panel.wide .btn { font-size: 1rem; padding: 0; min-width: 0; min-height: 50px; }
+.panel .note { display: block; margin: 0; font-size: .875rem; line-height: 1.15; }
+.panel .btn:has(.note) { flex-direction: column; gap: 1px; }
+.panel .aside { font-weight: 400; font-size: .9375rem; line-height: 1.2; }
+/* A picture on top, then what it's called, then what it's worth. */
+.panel .tile { position: relative; flex-direction: column; gap: 2px; padding: 5px 4px 3px; font-size: 1.0625rem; line-height: 1.1; min-width: 74px; }
+.tile .suit { height: 40px; width: auto; }
+.panel .tile small { margin: 0; }
+.panel .tile small:not(.note) { font-size: 1rem; font-weight: 700; }
+.tile .bit { width: min(58px, 14vw); height: 40px; overflow: hidden; border-radius: 5px; box-shadow: 0 0 0 1px rgb(42 28 16 / .6), 0 2px 4px rgb(0 0 0 / .4); }
+.tile .card { width: 100%; box-shadow: none; border-radius: 0; }
+.tile .sign { display: flex; min-width: 46cqw; }
+.tile .sign b { font-size: 42cqw; }
+.tile .sign .suit { height: 28cqw; }
+.panel.wide .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.panel.wide .btn { min-width: 0; }
+.panel.wide .tile { padding: 4px 3px 2px; gap: 1px; }
 .panel .true { filter: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 5px var(--gold)); }
+/* On the card it's true of. */
+.panel .true .note { position: absolute; right: -3px; top: -7px; padding: 1px 7px 2px; border-radius: 9px; background: var(--red); color: var(--cream); font-weight: 700; white-space: nowrap; }
+@media (max-height: 620px) { .panel .aside { display: none; } .tile .bit { height: 32px; } .tile .suit { height: 30px; } }
+@media (max-height: 480px) { .panel.wide .row { grid-template-columns: repeat(8, 1fr); } .tile .bit { width: 50px; height: 40px; } .panel.wide .tile { font-size: 1rem; } }
 .panel p { max-width: 430px; margin: 0 auto 4px; }
 .panel .red.big { font-size: 1.5rem; padding: 0 22px; }
 

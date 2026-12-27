@@ -2,7 +2,7 @@
 // What the table shows and says for Șeptic american.
 
 import { T } from '../text.js';
-import { DECK_32, rankOf, sortCards } from '../deck.js';
+import { DECK_32, rankOf, sortCards, suitOf } from '../deck.js';
 import * as Rules from '../games/american.js';
 import { chooseMove } from '../ai/american.js';
 
@@ -57,7 +57,7 @@ export default {
   actions: (v) => (!v.choosing && !v.more && !v.drawn && !v.owed && canPlay(v).length ? [...lastly(v), { label: W.draw, move: { type: 'draw' } }] : []),
   panel(v, names) {
     if (v.phase === 'summary') return { title: v.summary.winner === 0 ? W.youWon(v.summary.change[0]) : W.won(names[v.summary.winner], v.summary.change[v.summary.winner]), buttons: [next(v)] };
-    if (v.choosing) return { title: W.choose, buttons: Rules.movesFor(v, v.hand).map((move) => ({ label: T.suits[move.suit], suit: move.suit, move })) };
+    if (v.choosing) return { title: W.choose, buttons: Rules.movesFor(v, v.hand).map((move) => ({ label: T.suits[move.suit], suit: move.suit, note: W.have(v.hand.filter((card) => suitOf(card) === move.suit).length), move })) };
     if (v.more) return { title: W.more(T.ranks[v.more]), buttons: [...lastly(v), { label: W.enough, move: { type: 'stop' }, kind: 'pass' }] };
     if (v.owed) return { title: W.owed(v.owed), buttons: [{ label: W.take(v.owed), move: { type: 'draw' }, kind: 'pass' }, ...lastly(v)] };
     if (v.drawn) return { title: W.play, buttons: [...lastly(v), { label: W.keep, move: { type: 'pass' }, kind: 'pass' }] };

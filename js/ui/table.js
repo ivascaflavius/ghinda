@@ -227,13 +227,16 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     panel.hidden = !now;
     if (!now) { panel.replaceChildren(); panel.dataset.now = ''; return; }
     // Drawing it again would lose the button somebody is on.
-    const key = JSON.stringify([now.title, now.buttons.map((b) => [b.label, b.disabled])]);
+    const key = JSON.stringify([now.title, now.buttons.map((b) => [b.label, b.disabled, b.note])]);
     if (panel.dataset.now === key) return;
     panel.dataset.now = key;
     panel.classList.toggle('wide', !!now.wide);
-    panel.replaceChildren(...[now.title && h('p', {}, now.title), part('row', now.buttons.map(({ label, move, kind: look = 'plaque', disabled, suit, corn: worth }) => {
-      const b = button(suit ? [suitImage(suit), label] : label, () => onMove(move), look);
+    panel.replaceChildren(...[now.title && h('p', {}, now.title), now.note && h('p', { class: 'aside' }, now.note), part('row', now.buttons.map(({ label, move, kind: look = 'plaque', disabled, suit, card, note, corn: worth }) => {
+      // With a picture it stands on its words, as a tile.
+      const picture = suit ? suitImage(suit) : card && h('span', { class: 'bit' }, part('card', cardFace(card, '')));
+      const b = button(picture ? [picture, h('span', {}, label)] : label, () => onMove(move), picture ? `${look} tile` : look);
       if (worth) b.append(h('small', {}, String(worth), corn()));
+      if (note) b.append(h('small', { class: 'note' }, note));
       b.disabled = !!disabled;
       return b;
     }))].filter(Boolean));

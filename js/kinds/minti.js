@@ -2,7 +2,7 @@
 // What the table shows and says for Minți!.
 
 import { T } from '../text.js';
-import { DECK_32, RANKS, rankOf } from '../deck.js';
+import { DECK_32, RANKS, rankOf, suitOf } from '../deck.js';
 import * as Rules from '../games/minti.js';
 import { chooseMove } from '../ai/minti.js';
 import { next } from './american.js';
@@ -41,8 +41,8 @@ export default {
   strip: (v) => RANKS.map((rank) => ({ label: rank === 'as' ? 'A' : rank, left: 4 - v.known.filter((card) => rankOf(card) === rank).length })),
   panel(v, names) {
     if (v.phase === 'summary') return { title: v.winner === 0 ? W.youWon : W.won(names[v.winner]), buttons: [next(v)] };
-    if (v.claim === null) return { title: W.whatIsIt, wide: true, buttons: RANKS.map((rank) => ({ label: T.ranks[rank], corn: WORTH[rank], move: { type: 'claim', rank }, kind: rankOf(v.hand[0]) === rank ? 'plaque true' : 'plaque' })) };
-    return { title: W.claims(names[v.claimer], T.ranks[v.claim], WORTH[v.claim]), buttons: [{ label: W.believe, move: { type: 'believe' } }, { label: W.accuse, move: { type: 'accuse' }, kind: 'red' }] };
+    if (v.claim === null) return { title: W.whatIsIt, note: W.whatFor, wide: true, buttons: RANKS.map((rank) => ({ label: T.ranks[rank], card: `${suitOf(v.hand[0])}-${rank}`, corn: WORTH[rank], move: { type: 'claim', rank }, ...(rankOf(v.hand[0]) === rank ? { kind: 'plaque true', note: W.truth } : { kind: 'plaque' }) })) };
+    return { title: W.claims(names[v.claimer], T.ranks[v.claim], WORTH[v.claim]), buttons: [{ label: W.believe, move: { type: 'believe' } }, { label: W.accuse, note: W.stake(WORTH[v.claim]), move: { type: 'accuse' }, kind: 'red' }] };
   },
   status: (v) => (v.claim === null ? W.yours : ''),
   why: () => W.yours,
