@@ -69,6 +69,8 @@ export const ro = {
     finished: ['vasile', 'Apăi, s-a gătat. Mâine aduc alta.'],
     bowl: ['ileana', 'S-o gătat. Mâne mai pun.'],
     empty: ['hans', 'Sticla e goală. Dopul se pune la loc.'],
+    jug: ['florea', 'No, vinu\' s-o gătat. Da\' bun o fost, frace!'],
+    under: ['vasile', 'Uite bobul de porumb! Îl căutam de ieri.'],
     cat: ['ileana', 'Lăsați mâța, mă, că s-o supărat!'],
     snail: ['ileana', 'Melc, melc, codobelc! Uite-l că vine.'],
     dark: ['aron', 'Întuneric. Bun.'],

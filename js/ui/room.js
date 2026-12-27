@@ -1,6 +1,6 @@
 // ui/room.js
 // What can be touched in the room with the chest, besides the chest: the
-// bottle and the glass, the cat, the plates, the lamp, the peppers. Only for
+// bottle and the glass, the jug, the cat, the plates, the lamp, the peppers. Only for
 // fun. None of it changes a game.
 
 import { T } from '../text.js';
@@ -100,6 +100,27 @@ export function createRoom({ onNotch }) {
     playSound(LOOKS[0].includes('primavara') ? 'ou' : 'musca');
   };
 
+  // The jug: wine, a mouthful at a time. Empty, it can be lifted.
+  const SIPS = 3;
+  const poured = load('cana.v1');
+  let sips = poured?.day === today() && poured.sips >= 0 && poured.sips <= SIPS ? poured.sips : 0;
+  const jug = h('span', { class: 'stands cana' }, prop('bob'), prop('cana'));
+  jug.onclick = () => {
+    if (sips === SIPS) {
+      if (jug.classList.contains('lifted')) return;
+      playSound('clink');
+      again(jug, 'lifted');
+      later(2400, () => jug.classList.remove('lifted'));
+      later(600, () => whisper(T.room.under));
+      return;
+    }
+    sips++;
+    save('cana.v1', { day: today(), sips });
+    playSound('sorbi');
+    again(jug, 'drunk');
+    if (sips === SIPS) { jug.classList.remove('nudged'); whisper(T.room.jug); }
+  };
+
   // The cat: purrs, opens an eye, and at last sits with its back to everybody.
   const sleeping = prop('pisica');
   const cat = h('span', { class: 'stands pisica' }, sleeping, h('span', { class: 'eyes' }));
@@ -163,5 +184,5 @@ export function createRoom({ onNotch }) {
     });
   }
 
-  return { wall, things: { cat, bottle, glass, bowl }, leave: () => timers.forEach(clearTimeout) };
+  return { wall, things: { cat, bottle, glass, jug, bowl }, leave: () => timers.forEach(clearTimeout) };
 }

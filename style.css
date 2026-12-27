@@ -429,18 +429,19 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .stands::before { content: ''; position: absolute; left: 0; right: -14%; bottom: -5px; height: 15px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .85), rgb(0 0 0 / .5) 55%, transparent); }
 /* Small things, with room around them for a finger. */
 .stands::after { content: ''; position: absolute; inset: -8px -7px; }
-/* As wide asleep as with its back turned, so nothing else moves. */
-.on-lid .pisica { width: calc(var(--dw) * .55); height: calc(var(--dw) * .33); }
+/* As wide asleep as with its back turned, so nothing else moves. The pictures
+   inside have the same names, and must not get the widths. */
+.on-lid > .pisica { width: calc(var(--dw) * .55); height: calc(var(--dw) * .33); }
 .pisica .prop { margin: 0 auto; }
 .pisica .prop { transform-origin: 40% 100%; }
-.on-lid .offended { height: calc(var(--dw) * .46); margin-bottom: calc(var(--dw) * -.06); }
+.on-lid > .offended { height: calc(var(--dw) * .5); margin-bottom: calc(var(--dw) * -.06); }
 .offended::before { display: none; }
 .stirs { animation: breathe .85s ease-in-out 3; }
 @keyframes breathe { 50% { transform: scale(1.02, 1.045); } }
-.on-lid .sticla { height: calc(var(--dw) * .38); }
-.on-lid .pahar { height: calc(var(--dw) * .16); }
-.on-lid .cana { height: calc(var(--dw) * .24); }
-.on-lid .blid { height: calc(var(--dw) * .32); }
+.pours > .sticla { height: calc(var(--dw) * .38); }
+.pours > .pahar { height: calc(var(--dw) * .16); }
+.on-lid > .cana { height: calc(var(--dw) * .24); }
+.on-lid > .blid { height: calc(var(--dw) * .32); }
 /* What's in them: the full one lies over the empty one, cut off at the top. */
 .stands .level { position: absolute; left: 0; top: 0; }
 .sticla .level { clip-path: inset(var(--gone) 0 0 0); transition: clip-path .7s .15s ease-out; }
@@ -450,6 +451,12 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 @keyframes wobble { 25% { rotate: 6deg; } 55% { rotate: -4deg; } 80% { rotate: 2deg; } }
 .drunk { animation: raised .9s ease-in-out; transform-origin: 50% 100%; }
 @keyframes raised { 30%, 60% { translate: 0 -34px; rotate: -38deg; } }
+/* What was under the jug. */
+.cana .bob { position: absolute; left: 36%; bottom: 0; width: 24%; height: auto; opacity: 0; }
+.lifted .bob { animation: found 2.4s; }
+.lifted .prop:not(.bob) { animation: lifted 2.4s ease-in-out; transform-origin: 100% 60%; }
+@keyframes found { 12%, 88% { opacity: 1; } }
+@keyframes lifted { 25%, 75% { translate: 0 -62%; rotate: 14deg; } }
 .ghost { pointer-events: none; opacity: .55; animation: sway 1.6s ease-in-out 2; }
 @keyframes sway { 0%, 100% { translate: 0; } 25% { translate: 17px -5px; rotate: 3deg; } 75% { translate: -15px 3px; rotate: -3deg; } }
 .crawls { height: 24px; left: 0; bottom: calc(100% - var(--dw) * .19); animation: crawl 17s linear forwards; }

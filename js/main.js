@@ -6,7 +6,7 @@ import { T, language } from './text.js';
 import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { backImage, button, cardBack, cardFace, corn, h, link, prop, signed, stands, suitImage } from './dom.js';
+import { backImage, button, cardBack, cardFace, corn, h, link, prop, signed, suitImage } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
@@ -441,7 +441,7 @@ const screens = {
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
       // The cat, the bottle with its glass, the jug and the bowl, at even distances.
-      part('on-lid', room.things.cat, part('pours', room.things.bottle, room.things.glass), stands('cana'), room.things.bowl),
+      part('on-lid', room.things.cat, part('pours', room.things.bottle, room.things.glass), room.things.jug, room.things.bowl),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
         return part(`slot${going ? ' going' : ''}`, h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },

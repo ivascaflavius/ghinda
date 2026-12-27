@@ -357,6 +357,15 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
       const boxes = [...document.querySelectorAll('.on-lid > *')].map((el) => el.getBoundingClientRect()).filter((b) => b.width);
       return boxes.slice(1).map((b, i) => b.left - boxes[i].right);
     });
+    if (h > 480) {
+      // The cat turned round keeps its shape, and the jug is emptied, then lifted.
+      for (let i = 0; i < 5; i++) await page.locator('.stands.pisica').click();
+      const shape = async () => { const box = await page.locator('.stands.pisica img').boundingBox(); return box.width / box.height; };
+      for (let i = 0; i < 40 && Math.abs(await shape() - 238 / 380) > .02; i++) await new Promise((done) => { setTimeout(done, 50); });
+      if (Math.abs(await shape() - 238 / 380) > .02) problems.push(`${w}x${h} the cat is out of shape: ${await shape()}`);
+      for (let i = 0; i < 4; i++) { await page.locator('.stands.cana').click(); await page.clock.runFor(1000); }
+      if (!await page.locator('.stands.cana.lifted').count()) problems.push(`${w}x${h} the jug is not lifted`);
+    }
     if (h > 480 && (gaps.length !== 3 || Math.min(...gaps) < 4 || Math.max(...gaps) - Math.min(...gaps) > 2)) problems.push(`${w}x${h} the things on the chest are not evenly set: ${gaps}`);
     await context.close();
   } catch (err) { problems.push(`${w}x${h} the chest: ${err.message.split('\n').slice(0, 4).join(' | ')}`); }
