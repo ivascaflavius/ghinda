@@ -140,7 +140,7 @@ button { font: inherit; color: inherit; }
 
 /* Paper: set-up, the end, and every dialog. The title and the last buttons
    stay put; what's between them scrolls. */
-.setup, .end, .origin, .map, .nunta, .sezatoare { background: url('images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.setup, .end, .origin, .map, .sezatoare { background: url('images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 .paper, .sheet { --edge: 24px; width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: var(--edge) solid transparent; position: relative; isolation: isolate; }
 /* The paper and its shadow lie under everything. With the filter on the sheet
    itself the shadow was drawn again with every button under the mouse. */
@@ -283,7 +283,21 @@ details .choices { margin-bottom: 12px; }
 .sight > img:first-child { width: 100%; height: auto; border-radius: 10px; }
 .sight .host { width: 26% !important; height: auto; right: 8px; top: 8px; }
 .verso { position: absolute; left: 14px; bottom: -8px; width: 18%; height: auto; border-radius: 6% / 3.7%; transform: rotate(-6deg); box-shadow: 0 2px 6px rgb(0 0 0 / .5); }
-.nunta, .nunta.screen { background: url('images/wedding.webp') center / cover; }
+.targ.screen { background: url('images/targ/in-picioare.webp') center / cover; display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+@media (min-aspect-ratio: 1/1) { .targ.screen { background-image: url('images/targ/pe-lat.webp'); } }
+/* The stalls along the road: who has each, and which were won. */
+.stalls { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; }
+.stalls li { position: relative; width: calc((100% - 24px) / 4); max-width: 104px; padding-bottom: 14px; }
+.stalls img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 14%; border-radius: 4px; }
+.stalls .who-with { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px #5b3b1e; }
+.stalls .now > img:first-child { box-shadow: 0 0 0 3px var(--red); }
+.stalls li:not(.now, .won, .lost, .gone) { opacity: .62; }
+.stalls :is(.lost, .gone) > img { filter: saturate(.25) brightness(.85); }
+.stalls :is(.won, .lost)::after { content: '✓'; position: absolute; right: -3px; top: -6px; width: 25px; height: 25px; border-radius: 50%; background: var(--green); color: #fff; box-shadow: 0 0 0 2px var(--paper); font: 700 1rem/25px sans-serif; text-align: center; }
+.stalls .lost::after { content: '✕'; background: var(--red); }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .stalls li { width: calc((100% - 48px) / 7); } }
+.prize { display: grid; justify-items: center; gap: 6px; }
+.prize img { width: auto; height: 150px; filter: drop-shadow(0 4px 6px rgb(60 35 5 / .45)); animation: pop .5s ease-out; }
 .sezatoare.screen { background: linear-gradient(rgb(24 14 6 / .35), rgb(24 14 6 / .35)), url('images/cover-tall.webp') 66% 45% / cover #1d140c; }
 @media (min-aspect-ratio: 1/1) { .sezatoare.screen { background-image: linear-gradient(rgb(24 14 6 / .35), rgb(24 14 6 / .35)), url('images/cover-wide.webp'); } }
 .tonight { display: flex; justify-content: center; gap: 8px; }
@@ -442,6 +456,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .pours > .pahar { height: calc(var(--dw) * .16); }
 .on-lid > .cana { height: calc(var(--dw) * .24); }
 .on-lid > .blid { height: calc(var(--dw) * .32); }
+.on-lid > .trofeu { height: calc(var(--dw) * .3); }
 /* What's in them: the full one lies over the empty one, cut off at the top. */
 .stands .level { position: absolute; left: 0; top: 0; }
 .sticla .level { clip-path: inset(var(--gone) 0 0 0); transition: clip-path .7s .15s ease-out; }
@@ -685,7 +700,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 
 /* The table */
 .play { background: url('images/table-tall.webp') center / 100% 100%; }
-@media (min-aspect-ratio: 1/1) { .map, .play, .setup, .end, .origin, .map, .nunta { background-image: url('images/table-wide.webp'); } }
+@media (min-aspect-ratio: 1/1) { .map, .play, .setup, .end, .origin, .map { background-image: url('images/table-wide.webp'); } }
 .table { position: relative; height: 100%; max-width: 1500px; margin: 0 auto; overflow: clip; display: grid; grid-template: 'bar bar bar' auto 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
 .bar { grid-area: bar; display: flex; align-items: stretch; gap: 6px; z-index: 4; }
 /* Planks too, like the menu: walnut, and oak where a suit has to stand out. */
@@ -906,6 +921,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .play.placed { --sill: 26px; --sky: calc(max(6px, env(safe-area-inset-top)) + 68px + var(--face)); position: relative; background-position: 0 100%; background-size: 100% calc(100% - var(--sky) + 6px); background-repeat: no-repeat; background-color: #3b2716; }
 .play.placed::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--sky); background: url('images/grinda.webp') 50% 100% / max(100%, 700px) var(--sill) no-repeat, linear-gradient(rgb(30 16 6 / .45), transparent 22%, transparent 70%, rgb(30 16 6 / .5)) 0 0 / 100% calc(100% - var(--sill)) no-repeat, var(--place) 50% var(--look, 70%) / cover, var(--soon) 50% var(--look, 70%) / cover; box-shadow: 0 2px 0 #1d1008, 0 12px 18px rgb(20 10 2 / .6); }
 @media (min-aspect-ratio: 1/1) { .play.placed { --sky: 25dvh; --look: 94%; } } /* the ground has to be seen, for what walks on it */
+.play.fairground { --look: 40%; } /* the stalls and the church */
 .outside { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sky) - var(--sill)); overflow: hidden; pointer-events: none; }
 .passer { position: absolute; left: 0; bottom: 1px; }
 .walks { height: 100%; width: auto; transform-origin: 50% 100%; animation: walks .9s ease-in-out infinite; filter: drop-shadow(0 1px 1px rgb(30 20 8 / .35)); }

@@ -1,6 +1,6 @@
 // progress.js
 // What's been won: places on the map, their card backs and tables, the best
-// results, the wedding, and all of it in a file.
+// results, the fair, and all of it in a file.
 
 import { getSettings, load, save } from './settings.js';
 import { IDS } from './ai/characters.js';
@@ -28,7 +28,8 @@ export function currentPlace() {
 }
 export const placesLeft = () => IDS.filter((id) => !hasPlace(id)).length;
 
-// The best of each: { streak, now, bid, lies, wedding }
+// The best of each: { streak, now, bid, lies, wedding }, the last being
+// the most stalls won at a fair, which used to be a wedding
 export const getBest = () => load('best.v1') ?? {};
 export function noteBest(name, value) {
   const best = getBest();
@@ -52,12 +53,12 @@ export function noteMeeting(id, won, day) {
 export const getDays = () => load('daily.v1');
 export const setDays = (value) => save('daily.v1', value);
 
-// The wedding: which game is on, and how many were won.
-export const getWedding = () => load('wedding.v1');
-export const setWedding = (value) => save('wedding.v1', value);
+// The fair: { at, won, guests, took: [whether each stall so far was won] }
+export const getFair = () => load('wedding.v1');
+export const setFair = (value) => save('wedding.v1', value);
 
 // The evening of the week: { open, week, at, won, first: { week, won } }. It opens
-// once there has been a wedding.
+// once there has been a fair.
 export const getEvening = () => load('sezatoare.v1');
 export const setEvening = (value) => save('sezatoare.v1', { ...value, open: true });
 export const eveningOpen = () => !!getEvening()?.open || getBest().wedding > 0;

@@ -303,5 +303,9 @@ export const REST = [
   'raboj/zero.webp',
   'raboj/zi.webp',
   'raboj/zile.webp',
-  'wedding.webp',
+  'targ/ghinda-aur-panglica.webp',
+  'targ/ghinda-aur.webp',
+  'targ/in-picioare.webp',
+  'targ/pe-lat.webp',
+  'targ/priveliste.webp',
 ];

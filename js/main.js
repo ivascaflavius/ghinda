@@ -37,7 +37,7 @@ import { pointsOf } from './deck.js';
 const PROFILE = 'https://github.com/ivascaflavius';
 const REPOSITORY = `${PROFILE}/ghinda`;
 
-let screen = 'cover'; // cover | origin | chest | setup | play | end | map | nunta | sezatoare | locks
+let screen = 'cover'; // cover | origin | chest | setup | play | end | map | targ | sezatoare | locks
 let toured = 'toate'; // what's shown in Locuri și oameni: a place, all of them, or the year
 let group = 'oameni'; // of the words in the lexicon
 let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon | review | lesson | habits | story | locklist
@@ -55,14 +55,14 @@ let unpacked = null; // a file waiting for a yes
 let problem = null;
 let mood = null; // what somebody says about the round
 const talk = createSpeech();
-const WEDDING = 'game.nunta.v1';
+const FAIR = 'game.nunta.v1'; // from when it was a wedding
 const EVENING = 'game.sezatoare.v1';
 const DAILY = 'game.zi.v1';
 let room = null; // the things around the chest
 let dailyDay = null; // whose game of the day is being looked at
 let shared = null; // what came of sending a result
 let tab = 'masa'; // of the settings
-const ORDER = Object.keys(KINDS); // of the games at the wedding
+const ORDER = Object.keys(KINDS); // of the stalls at the fair, one game at each
 
 function placeOf(id) { return id === 'cruce' ? 'game.v1' : `game.${id}.v1`; }
 
@@ -108,7 +108,6 @@ function optionsNow() {
   return { ...kind.Rules.DEFAULTS, ...getOptions(chosen), ...(hosts ? houseAt(partner, kind) : {}) };
 }
 
-// At the wedding: one short game of each, with somebody else every time.
 // The game of the day: the same cards and people for everybody.
 const today = () => dayOf(new Date());
 const atDaily = () => game?.slot === DAILY;
@@ -173,18 +172,25 @@ function remembers() {
   return { seat: at, line, face: old.won ? 'banuitor' : 'siret' };
 }
 
-const atWedding = () => game?.slot === WEDDING;
-function weddingGame() {
-  let party = Progress.getWedding();
-  if (!party || party.at >= ORDER.length) {
-    party = { at: 0, won: 0, guests: mixed(IDS) };
-    Progress.setWedding(party);
-  }
+// At the fair: seven stalls with a short game at each. Everybody has one, and
+// at the last stands whoever lost to you the most and wants to win it back.
+const atFair = () => game?.slot === FAIR;
+function fairNow() {
+  const party = Progress.getFair();
+  if (party && party.at < ORDER.length) return party;
+  const guests = mixed(IDS);
+  const again = guests.slice(0, -1).reduce((a, b) => (Progress.winsWith(b) > Progress.winsWith(a) ? b : a));
+  return { at: 0, won: 0, guests: [...guests, again], took: [] };
+}
+const hostAt = (party, i) => party.guests[i % party.guests.length];
+function fairGame() {
+  const party = fair ?? fairNow();
+  Progress.setFair(party);
   chosen = ORDER[party.at];
-  game = loadGame(chosen, WEDDING);
+  game = loadGame(chosen, FAIR);
   if (game) { startTable(); return; }
   const kind = KINDS[chosen];
-  begin(chosen, party.guests[party.at % IDS.length], { ...kind.Rules.DEFAULTS, ...kind.short }, WEDDING);
+  begin(chosen, hostAt(party, party.at), { ...kind.Rules.DEFAULTS, ...kind.short }, FAIR);
 }
 
 // Once a week: three short games, the same for everybody. One that's begun is
@@ -211,14 +217,19 @@ function eveningGame() {
   startTable();
 }
 
+// Drawn before the first game, so that the stalls can be seen.
+let fair = null;
+// The golden acorn, for four stalls out of seven. With a ribbon, for all.
+const PRIZE = 4;
+const trophy = (won) => `images/targ/ghinda-aur${won >= ORDER.length ? '-panglica' : ''}.webp`;
 // Both are a row of games with a score of their own, on the same screens.
 const PARTIES = {
-  nunta: { words: T.wedding, order: () => ORDER, now: () => { const p = Progress.getWedding(); return p && p.at < ORDER.length ? p : null; }, get: Progress.getWedding, set: Progress.setWedding, play: weddingGame, best: () => Progress.getBest().wedding },
+  targ: { words: T.fair, order: () => ORDER, now: () => (fair ??= fairNow()), get: Progress.getFair, set: (value) => { Progress.setFair(value); fair = null; }, play: fairGame, best: () => Progress.getBest().wedding },
   sezatoare: { words: T.evening, order: () => gamesOf(eveningNow().week).map((one) => one.game), now: eveningNow, get: Progress.getEvening, set: Progress.setEvening, play: eveningGame,
     best: () => { const first = Progress.getEvening()?.first; return first?.week === weekOf(today()) ? first.won : null; } },
 };
-const partyNow = () => (atWedding() ? 'nunta' : atEvening() ? 'sezatoare' : null);
-// Back among the drawers, where the wedding's game isn't one of them.
+const partyNow = () => (atFair() ? 'targ' : atEvening() ? 'sezatoare' : null);
+// Back among the drawers, where a game at the fair isn't one of them.
 function leaveTable(to) {
   play?.stop();
   play = null;
@@ -273,7 +284,7 @@ let band = { from: 0, since: 0 };
 const TURN = 45000;
 function tuneNow() {
   if (screen !== 'play') return null;
-  if (atWedding()) return 'nunta';
+  if (atFair()) return 'targ';
   const others = [game.guest, ...game.people.filter((id) => id !== game.guest)].filter(Boolean);
   return others[band.from % others.length];
 }
@@ -345,18 +356,19 @@ function finish() {
   if (party) {
     const { get, set, order } = PARTIES[party];
     const now = get();
-    const next = { ...now, at: now.at + 1, won: now.won + (won ? 1 : 0) };
+    const next = { ...now, at: now.at + 1, won: now.won + (won ? 1 : 0), ...(party === 'targ' && { took: [...Array.from({ length: now.at }, (_, i) => now.took?.[i] ?? null), won] }) };
     const over = next.at >= order().length;
     // Only the first time in a week counts.
     if (over && party === 'sezatoare' && next.first?.week !== next.week) next.first = { week: next.week, won: next.won };
     set(next);
-    if (over && party === 'nunta') {
+    if (over && party === 'targ') {
+      if (next.won >= PRIZE && !(Progress.getBest().wedding >= PRIZE)) ending.prize = 'first';
       Progress.noteBest('wedding', next.won);
       if (!Progress.eveningOpen() || !Progress.getEvening()) { Progress.setEvening(Progress.getEvening()); ending.opened = true; }
     }
     choose(getSettings().last);
   } else game = null;
-  const feast = party === 'nunta' && Progress.getWedding();
+  const feast = party === 'targ' && Progress.getFair();
   const fresh = Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0 }), ...(bear ? ['urs'] : []));
   go('end');
   notched(fresh);
@@ -383,17 +395,25 @@ const planks = (options, now, pick) => part('row', Object.entries(options).map((
 // What stands beside each rule. An ace and a two say it best themselves.
 const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', sayLast: 'vorba', sameRank: 'icons/carti', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2' };
 
-// Before the next game of a wedding, or of an evening.
+// Before the next game of a fair, or of an evening.
 function gathering(id) {
   const { words, order, now, play: start, best } = PARTIES[id];
   const on = now();
   const games = order();
-  const least = id === 'nunta' ? 1 : 0;
+  const least = id === 'targ' ? 1 : 0;
+  const host = id === 'targ' && hostAt(on, on.at);
   return part('paper',
     h('h2', {}, words.title),
-    part('scroll', h('p', {}, words.text),
+    part('scroll', !(id === 'targ' && on.at > 0) && h('p', {}, words.text),
       on?.at > 0 && h('p', {}, words.score(on.won)),
       id === 'sezatoare' && part('tonight', games.map((one, i) => part(i < on.at ? 'gone' : '', h('img', { src: `images/chest/sertar-${DRAWERS.indexOf(one) + 1}.webp`, alt: '', width: 500, height: 400 }), h('img', { class: 'who-with', src: portrait(gamesOf(on.week)[i].guest), alt: '', width: 300, height: 300 }), h('b', {}, T.games[one].name)))),
+      id === 'targ' && h('ol', { class: 'stalls' }, games.map((one, i) => {
+        const took = i < on.at ? on.took?.[i] ?? null : undefined;
+        return h('li', { class: i === on.at ? 'now' : took ? 'won' : took === false ? 'lost' : took === null ? 'gone' : '', 'aria-label': `${T.games[one].name}, ${T.people[hostAt(on, i)].name}${took === undefined ? '' : `, ${took ? words.yours : words.theirs}`}` },
+          h('img', { src: one === 'popa' ? 'images/cards/popa.webp' : `images/chest/sertar-${DRAWERS.indexOf(one) + 1}.webp`, alt: '', width: 500, height: 400 }),
+          h('img', { class: 'who-with', src: portrait(hostAt(on, i)), alt: '', width: 300, height: 300 }));
+      })),
+      host && part('quote', h('img', { src: portrait(host, on.at === 6 ? 'siret' : 'vesel'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[host].name), h('span', {}, (on.at === 6 ? words.again7 : words.welcome)[host]))),
       h('p', { class: 'label' }, words.next(T.games[games[on?.at ?? 0]].name)),
       typeof best() === 'number' && best() >= least && h('p', { class: 'soft' }, words.best(best()))),
     part('row foot', button(T.back, () => go('map'), 'quiet'), button(on?.at > 0 ? words.go : words.start, start, 'red')));
@@ -436,12 +456,12 @@ const screens = {
     part('row foot', button(T.origin.other, () => { settle('other'); go('chest'); }, 'plaque'))),
 
   chest: () => [
-    (room?.leave(), room = createRoom({ onNotch: notched })).wall,
+    (room?.leave(), room = createRoom({ onNotch: notched, prize: Progress.getBest().wedding >= PRIZE ? trophy(Progress.getBest().wedding) : null })).wall,
     h('button', { type: 'button', class: 'home', 'aria-label': T.chest.cover, title: T.chest.cover, onclick: () => go('cover') }, h('img', { src: 'images/icons/usa.webp', alt: '', width: 105, height: 132 })),
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
       // The cat, the bottle with its glass, the jug and the bowl, at even distances.
-      part('on-lid', room.things.cat, part('pours', room.things.bottle, room.things.glass), room.things.jug, room.things.bowl),
+      part('on-lid', room.things.cat, room.things.prize, part('pours', room.things.bottle, room.things.glass), room.things.jug, room.things.bowl),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
         return part(`slot${going ? ' going' : ''}`, h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
@@ -476,14 +496,14 @@ const screens = {
       }), part('row', button(signed('carte', T.region.title), () => open('region'), 'plaque'), button([signOf('vorba'), T.words.title], () => open('lexicon'), 'plaque'))),
     part('row foot', button(T.back, () => go('chest'), 'quiet'), (() => {
       const left = Progress.placesLeft();
-      const party = Progress.getWedding();
+      const party = Progress.getFair();
       const on = party && party.at < ORDER.length;
-      const el = button(left ? T.map.weddingLocked(left) : on ? T.map.weddingOn(party.at + 1) : T.map.wedding, () => go('nunta'), 'red');
+      const el = button(left ? T.map.fairLocked(left) : on ? T.map.fairOn(party.at + 1) : T.map.fair, () => go('targ'), 'red');
       el.disabled = left > 0;
       return el;
     })(), Progress.eveningOpen() && button(((at) => (at ? T.map.eveningOn(at + 1) : T.map.evening))(eveningNow().at), () => go('sezatoare'), 'red'))),
 
-  nunta: () => gathering('nunta'),
+  targ: () => gathering('targ'),
   sezatoare: () => gathering('sezatoare'),
 
   setup: () => {
@@ -566,6 +586,7 @@ const screens = {
       h('h2', {}, done ? words.done(now.won) : ending.title),
       part('scroll',
         done && h('p', { class: 'label' }, words.result(now.won)),
+        done && party === 'targ' && part('prize', now.won >= PRIZE && h('img', { src: trophy(now.won), alt: '', width: 300, height: 400 }), h('p', {}, words.prize(now.won, ending.prize === 'first'))),
         ending.opened && h('p', {}, T.evening.opened),
         done && h('p', {}, ending.title),
         party && !done && h('p', { class: 'soft' }, `${words.game(now.at)}. ${words.score(now.won)}`),
@@ -583,7 +604,7 @@ const screens = {
         ending.daily && shared && h('p', { class: 'sent', role: 'status' }, shared),
         !party && !ending.daily && h('p', { class: 'soft' }, (({ won, played }) => T.end.record(won, played, T.setup.levels[ending.level]))(getRecord(chosen, ending.level)))),
       party
-        ? part('row foot', button(words.leave, () => go('map'), 'quiet'), button(done ? words.again : words.go, () => (done ? go(party) : PARTIES[party].play()), 'red'))
+        ? part('row foot', button(words.leave, () => go('map'), 'quiet'), button(done ? words.again : words.go, () => (done || party === 'targ' ? go(party) : PARTIES[party].play()), 'red'))
         : ending.daily ? part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'quiet'),
           Progress.getDays()?.result?.day === ending.daily ? button(T.daily.share, sendDaily, 'red') : button(T.daily.again, () => playDaily(ending.daily), 'red'))
         : part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'quiet'), button(signed('carti', T.end.again), newGame, 'red'))));
@@ -936,7 +957,7 @@ const dialogs = {
         best.streak > 0 && h('p', {}, T.records.streak(best.streak)),
         best.bid > 0 && h('p', {}, T.records.bid(best.bid)),
         best.lies > 0 && h('p', {}, T.records.lies(best.lies)),
-        best.wedding > 0 && h('p', {}, T.wedding.best(best.wedding)),
+        best.wedding > 0 && h('p', {}, T.fair.best(best.wedding)),
         part('ways', rows.length > 0 && button([aboutSign('indicii', 'setari'), h('span', {}, T.habits.title)], () => over('habits'), 'plaque'),
           button(signed('raboj', h('span', {}, `${T.raboj.title}: ${T.raboj.count(Raboj.cut(), Raboj.NOTCHES.length)}`)), () => over('tally'), 'plaque')),
         h('p', { class: 'soft' }, T.records.fileNote),
@@ -1032,11 +1053,13 @@ function chooseFile() {
 function dress() {
   const el = document.querySelector('.screen.play');
   if (!el) return;
-  const place = Progress.currentPlace();
-  el.classList.toggle('placed', !!place);
+  const fairground = atFair();
+  const place = fairground ? null : Progress.currentPlace();
+  el.classList.toggle('placed', !!place || fairground);
+  el.classList.toggle('fairground', fairground);
   el.classList.toggle('snowing', !!place && seasonOf(new Date()).snow);
   // The small picture is there at once and without a connection.
-  const picture = (which) => (place ? `url('${new URL(`images/places/${place}-${which}.webp`, document.baseURI)}')` : 'none');
+  const picture = (which) => (fairground ? `url('${new URL('images/targ/priveliste.webp', document.baseURI)}')` : place ? `url('${new URL(`images/places/${place}-${which}.webp`, document.baseURI)}')` : 'none');
   el.style.setProperty('--place', picture(seasonOf(new Date()).name));
   el.style.setProperty('--soon', picture('mic'));
   lookOutside(el, place);
@@ -1112,7 +1135,7 @@ addEventListener('resize', makeRoom);
 
 // Everything on paper sounds like it: a page turned as it opens, or put away.
 // A result has a sound of its own, and so has a drawer.
-const PAGES = ['locks', 'origin', 'map', 'nunta', 'sezatoare'];
+const PAGES = ['locks', 'origin', 'map', 'targ', 'sezatoare'];
 function rustle(fresh) {
   if (dialog !== shown) {
     if (dialog === 'round') return;

@@ -17,7 +17,7 @@ export default {
   packets: [2, 2], // how many cards at a time
   main: ['players', 'target'],
   house: [],
-  short: { target: 1, players: 4 }, // at the wedding
+  short: { target: 1, players: 4 }, // at the fair
   seats: ({ players }) => players,
   cutTo: ({ options }) => (options.players === 3 ? 30 : 32),
   // Suits mean nothing here, so the same ranks stay together.
