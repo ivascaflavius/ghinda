@@ -764,6 +764,24 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .thrown.best { box-shadow: 0 0 0 3px var(--gold), 0 4px 12px rgb(0 0 0 / .5); }
 @keyframes throw { from { transform: translate(var(--fx), var(--fy)) rotate(25deg); opacity: .4; } }
 @keyframes slam { from { transform: translate(var(--fx), var(--fy)) rotate(30deg); } 60% { transform: translate(var(--x), calc(var(--y) - 12%)) rotate(var(--r)) scale(1.28); } 85% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.96); } }
+/* Whole hands on the table. Upright, each has a row of its own; on its side,
+   there's room beside. --at is the place in the fan. */
+.laid .thrown { --row: 0; --side: 0vw; width: calc(var(--tw) * .56); inset: 50% auto auto 50%; transform: translate(calc(-50% + var(--side) + var(--at) * 43%), calc(-50% + var(--row) * 106%)) rotate(calc(var(--at) * 3deg)); }
+.laid .from-top { --row: -1.5; }
+.laid .from-left { --row: -.5; --side: -7vw; }
+.laid .from-right { --row: .5; --side: 7vw; }
+.laid .from-me { --row: 1.5; }
+.trick.laid ~ .taken { visibility: hidden; }
+@media (max-aspect-ratio: 1/1) and (min-height: 740px) { .laid .thrown { width: calc(var(--tw) * .68); } }
+/* Down a little, towards where the hand was, or the first would be under a face. */
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .trick.laid { top: 5.5dvh; } }
+@media (min-aspect-ratio: 1/1) {
+  .laid .thrown { width: calc(var(--tw) * .8); }
+  .laid .from-top { --row: -.5; }
+  .laid .from-left { --row: 0; --side: -21vw; }
+  .laid .from-right { --row: 0; --side: 21vw; }
+  .laid .from-me { --row: .55; }
+}
 .to-me .thrown { transform: translate(0, 40dvh) scale(.4); opacity: 0; }
 .to-top .thrown { transform: translate(0, -36dvh) scale(.4); opacity: 0; }
 .to-left .thrown { transform: translate(-45vw, 0) scale(.4); opacity: 0; }
@@ -802,8 +820,6 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .left .backs.open { align-self: flex-start; }
 .right .backs.open { align-self: flex-end; }
 .heap .thrown { --x: 0%; --y: 0%; --r: var(--tilt); }
-/* Low enough to be seen under the words that go with it. */
-.spread .thrown { --y: 46%; }
 .thrown > .back { width: 100%; height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
 .passing { width: calc(var(--sw) * .55); inset: 20% auto auto 22%; animation: passing .34s ease-in-out both; }
 .on-me { --tx: 0; --ty: 34dvh; } .on-top { --tx: 0; --ty: -30dvh; } .on-left { --tx: -38vw; --ty: 0; } .on-right { --tx: 38vw; --ty: 0; }
@@ -884,7 +900,6 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 @keyframes hops { 0%, 100% { transform: rotate(4deg); } 50% { transform: translateY(-14%) rotate(-5deg); } }
 .banner { position: absolute; z-index: 5; top: 50%; left: 50%; width: max-content; max-width: min(86vw, 520px); padding: 8px 20px; transform: translate(-50%, -50%); background: var(--red); color: var(--cream); font: 400 1.5rem/1.15 var(--heads); text-align: center; border-radius: 6px; box-shadow: 0 0 0 3px var(--cream), 0 6px 16px rgb(0 0 0 / .5); opacity: 0; pointer-events: none; }
 .banner.show { animation: banner 1.9s ease-out; }
-.trick.spread ~ .banner { margin-top: -3rem; }
 @keyframes banner { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6) rotate(-4deg); } 10%, 82% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg); } }
 
 .mine-side { grid-area: mine; position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; }

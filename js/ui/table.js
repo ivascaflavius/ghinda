@@ -169,20 +169,25 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   }
 
   // Cards already on the table stay as they are, so only the new one moves.
-  // spread: they're all one player's, side by side.
-  function showTrick(plays, trump, slam, spread) {
-    trick.classList.toggle('spread', spread);
-    const wanted = new Set(plays.map((p) => p.card));
+  // laid: whole hands instead, each in a fan before whoever had it.
+  function showTrick(plays, trump, slam, laid) {
+    trick.classList.toggle('laid', !!laid);
+    const wanted = new Set([...plays, ...(laid ?? []).flatMap(({ cards }) => cards.map((card) => ({ card })))].map((p) => p.card));
     [...trick.children].forEach((c) => { if (!wanted.has(c.dataset.card) && !c.classList.contains('passing')) c.remove(); });
     plays.forEach(({ seat, card, hidden }, i) => {
       if (trick.querySelector(`[data-card="${card}"]`)) return;
       const item = h('div', { class: `card thrown from-${places[seat]}${slam ? ' slam' : ''}${slam === 2 ? ' hard' : ''}`, 'data-card': card }, hidden ? cardBack() : cardFace(card));
       item.style.setProperty('--tilt', `${((i * 37 + card.length * 23 + seat * 41) % 17) - 8}deg`);
       item.style.setProperty('--lap', Math.floor(i / people.length)); // a later round lies a little further
-      if (spread) { item.style.setProperty('--x', `${(i - (plays.length - 1) / 2) * 58}%`); item.style.setProperty('--r', `${(i - (plays.length - 1) / 2) * 5}deg`); }
       trick.append(item);
     });
-    const best = !spread && plays.length > 1 && kind.best(plays, trump, people.length);
+    laid?.forEach(({ seat, cards }) => cards.forEach((card, i) => {
+      if (trick.querySelector(`[data-card="${card}"]`)) return;
+      const item = h('div', { class: `card thrown from-${places[seat]}`, 'data-card': card }, cardFace(card));
+      item.style.setProperty('--at', i - (cards.length - 1) / 2);
+      trick.append(item);
+    }));
+    const best = !laid && plays.length > 1 && kind.best(plays, trump, people.length);
     [...trick.children].forEach((c) => c.classList.toggle('best', c.dataset.card === best));
   }
 
@@ -289,14 +294,14 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   }
 
   // busy: something is still moving, or the trick is being looked at.
-  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, spread = false, dealing = false, ask: mayAsk = false } = {}) {
+  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, laid = null, dealing = false, ask: mayAsk = false } = {}) {
     asker.hidden = !mayAsk;
     showScore(view, showPoints);
     if (dealing) boxes.replaceChildren();
     last.hidden = dealing || !kind.led || !view.tricks?.length || !['play', 'summary'].includes(view.phase);
     showSeats(view);
     showStock(view, busy, dealing);
-    showTrick(plays, view.trump, slam, spread);
+    showTrick(plays, view.trump, slam, laid);
     showHand(view, { taps, busy });
     showPanel(view, busy);
     showStrip(view);
