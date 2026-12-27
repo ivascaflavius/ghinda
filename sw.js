@@ -318,6 +318,7 @@ const FILES = [
   'js/ai/saizecisase.js',
   'js/ai/septic.js',
   'js/audio.js',
+  'js/boot.js',
   'js/daily.js',
   'js/deck.js',
   'js/dom.js',
@@ -344,6 +345,7 @@ const FILES = [
   'js/map.js',
   'js/navigation.js',
   'js/phone.js',
+  'js/pictures.js',
   'js/play.js',
   'js/progress.js',
   'js/raboj.js',
@@ -442,8 +444,23 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  // 'reload' goes past the browser's own cache, which may hold older files.
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })))));
+  event.waitUntil(caches.open(CACHE).then(async (cache) => {
+    const queue = [...FILES];
+    let done = 0;
+    const next = async () => {
+      while (queue.length) {
+        const file = queue.shift();
+        // 'no-cache' asks again, since the browser's own cache may hold older files.
+        const answer = await fetch(new Request(file, { cache: 'no-cache' }));
+        if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
+        await cache.put(file, answer);
+        done++;
+        // The loading screen shows how far it is.
+        if (done % 6 === 0) self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((tabs) => tabs.forEach((tab) => tab.postMessage({ fetched: done / FILES.length })));
+      }
+    };
+    await Promise.all(Array.from({ length: 8 }, next));
+  }));
 });
 
 self.addEventListener('activate', (event) => {

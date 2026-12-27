@@ -22,11 +22,16 @@
   <script src="js/errors.js"></script>
 </head>
 <body>
+  <div id="boot">
+    <img src="images/ghinda.webp" alt="Ghindă" width="413" height="460">
+    <p>Se pregătește masa</p>
+    <div role="progressbar" aria-label="Se încarcă" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  </div>
   <main id="app"></main>
   <div id="overlay"></div>
   <div id="said" aria-live="polite"></div>
   <div id="notch" aria-hidden="true"></div>
-  <noscript>Ghindă are nevoie de JavaScript.</noscript>
+  <noscript><style>#boot { display: none; }</style>Ghindă are nevoie de JavaScript.</noscript>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

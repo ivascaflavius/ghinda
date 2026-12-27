@@ -78,6 +78,19 @@ button { font: inherit; color: inherit; }
 .btn.quiet:active:not(:disabled) { background-color: color-mix(in srgb, currentcolor 16%, transparent); transform: scale(.97); }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 
+/* The loading screen: a groove that fills with corn. */
+#boot { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 42%, #5a3d25, #2c1c10 55%, #1d140c); color: var(--cream); transition: opacity .4s; }
+#boot.gone { opacity: 0; pointer-events: none; }
+#boot img { height: min(30dvh, 210px); width: auto; filter: drop-shadow(0 0 22px rgb(255 205 120 / .3)) drop-shadow(0 5px 10px rgb(0 0 0 / .6)); }
+#boot p { font-weight: 700; font-size: 1.15rem; text-shadow: 0 2px 4px #000; }
+#boot [role=progressbar] { width: min(272px, 76vw); padding: 5px 8px; border-radius: 19px; background: linear-gradient(#170d06, #3a2415); box-shadow: inset 0 3px 6px #000, 0 0 0 3px #6b4526, 0 0 0 4px #1a0f07, 0 4px 8px 4px rgb(0 0 0 / .45); }
+#boot i { display: block; height: 26px; width: calc(var(--at, 0) * 100%); background: url('images/things/bob.webp') 0 50% / 21px 26px repeat-x; transition: width .25s ease-out; }
+#boot .btn { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); }
+/* The version under the title, and next to it the way to a newer one. */
+.edition { display: flex; align-items: center; gap: 12px; margin-top: 3px; min-height: 26px; }
+.edition .btn { animation: come .5s; }
+.edition .sign-of { height: 26px; width: auto; margin-right: 6px; }
+
 /* Coming in: the room first, then what stands in it. */
 .screen.coming { pointer-events: none; }
 .screen.coming, .screen.coming > * { opacity: 0; }
@@ -101,7 +114,7 @@ button { font: inherit; color: inherit; }
 .cover > * { position: relative; }
 .title { color: var(--cream); text-shadow: 0 2px 8px rgb(0 0 0 / .6); }
 .title h1 { font-size: clamp(3.6rem, 17vw, 7.5rem); }
-.title small { display: block; margin-top: 3px; font-size: .95rem; opacity: .9; }
+.title small { display: block; font-size: .95rem; opacity: .9; }
 .title p { font-size: clamp(1.15rem, 4.4vw, 1.7rem); font-weight: 700; margin-top: 6px; }
 .menu .quiet { padding: 8px 10px; }
 .menu .row { gap: 0; }

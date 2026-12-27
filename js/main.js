@@ -18,6 +18,7 @@ import * as Lexicon from './lexicon.js';
 import { regionMap } from './ui/region.js';
 import { fetchFirstSounds, playSound, setMusic, startAudio, updateSound } from './audio.js';
 import * as Updates from './updates.js';
+import { boot } from './boot.js';
 import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
 import { dayBefore, dayOf, finishDay, gameOf, isDay, NO_DAYS, streakOn } from './daily.js';
@@ -312,14 +313,14 @@ const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/car
 
 const screens = {
   cover: () => [
-    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline), h('small', {}, T.version(APP_VERSION))),
+    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline),
+      // Only here, so an update never interrupts anything.
+      part('edition', h('small', {}, T.version(APP_VERSION)), Updates.updateReady() && button(signed('talanga', T.update), async () => { if (!await Updates.switchToUpdate()) open('tabs'); }, 'plaque small'))),
     part('menu',
       game
         ? [button(`${T.resumeGame}: ${T.games[chosen].name}`, startTable, 'red'), button(T.chest.title, enter, 'plaque')]
         : button(T.deal, enter, 'red big'),
       button(((label) => [h('img', { class: 'sign-of', src: 'images/things/calendar.webp', alt: '', draggable: 'false' }), label])(Progress.getDays()?.result?.day === today() ? T.daily.done : T.daily.title), () => { dailyDay = today(); shared = null; open('daily'); }, 'plaque'),
-      // Only here, so an update never interrupts anything.
-      Updates.updateReady() && button(T.update, async () => { if (!await Updates.switchToUpdate()) open('tabs'); }, 'plaque'),
       links()),
   ],
 
@@ -918,9 +919,9 @@ const warmUp = () => warm([
   ...(screen === 'cover' ? [`images/room-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp`, 'images/grinda.webp', 'images/hartie.webp', 'images/chest/capac.webp', 'images/chest/picioare.webp', ...DRAWERS.map((id, i) => `images/chest/sertar-${i + 1}.webp`)] : []),
   ...(['chest', 'setup'].includes(screen) ? [backImage(Progress.currentBack()), ...KINDS[chosen].deck.map((card) => `images/cards/${card}.webp`)] : []),
 ]);
-addEventListener('load', () => { warmUp(); fetchFirstSounds(); });
+addEventListener('load', fetchFirstSounds);
 
-function go(next) { screen = next; dialog = null; under = []; render(); }
+function go(next) { if (next === 'cover') Updates.lookForUpdate(); screen = next; dialog = null; under = []; render(); }
 // Closing goes back to the dialog beneath, if there was one.
 function open(next) {
   dialog = next ?? under.pop() ?? null;
@@ -960,6 +961,7 @@ document.addEventListener('keydown', (e) => {
   if (dialog && dialog !== 'round') open(null); else if (screen === 'play') pause(); else if (screen !== 'cover') go(backAction({ screen, dialog: null }));
 });
 window.addEventListener('resize', () => play?.redraw());
+await boot(() => { if (seen === 'cover' && screen === 'cover' && !dialog) render(); });
 // Somebody was sent a game of the day. It's taken out of the address, so a
 // reload doesn't open it again.
 const sent = new URLSearchParams(location.search).get('zi');
@@ -967,5 +969,4 @@ if (sent !== null) {
   history.replaceState(history.state, '', location.pathname);
   if (isDay(sent) && sent <= today()) { dailyDay = sent; dialog = 'daily'; }
 }
-Updates.startUpdates(() => { if (screen === 'cover' && !dialog) render(); });
 render();

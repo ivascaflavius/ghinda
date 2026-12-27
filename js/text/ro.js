@@ -19,6 +19,7 @@ export const ro = {
   about: 'Despre',
   close: 'Închide',
   back: 'Înapoi',
+  boot: { table: 'Se pregătește masa', fetching: 'Aduc versiunea nouă', starting: 'Gata, o pornesc', play: 'Joacă acum' },
   update: 'Actualizează',
   install: 'Instalează',
   installApple: 'Din meniul Partajează, alege Adaugă pe ecranul principal.',

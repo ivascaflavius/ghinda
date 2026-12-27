@@ -57,17 +57,25 @@ export async function switchToUpdate() {
   return !!agreed;
 }
 
-// Is there something newer? Gives up after a few seconds, so a slow network
-// never holds anyone up.
-export async function findUpdate(limit = 4000) {
+// Somebody has been here before, so there may be something newer.
+export const hasOlder = () => isPublished() && !!navigator.serviceWorker?.controller;
+
+// Is there something newer, here already or on its way? Gives up soon, so a
+// slow network never holds anyone up.
+export async function isNewer(limit = 2500) {
   if (!registration) return false;
-  const search = (async () => {
-    await registration.update();
-    const next = registration.installing;
-    if (next) await new Promise((resolve) => { next.addEventListener('statechange', () => { if (next.state !== 'installing') resolve(); }); });
-  })().catch(() => {});
-  await Promise.race([search, wait(limit)]);
-  return updateReady();
+  if (!registration.waiting) await Promise.race([registration.update().catch(() => {}), wait(limit)]);
+  return !!(registration.waiting || registration.installing);
+}
+
+// Until all of it has come. onStep: how much there is, from 0 to 1.
+export async function untilFetched(onStep) {
+  const next = registration.installing;
+  if (!next) return;
+  const hear = ({ data }) => { if (data?.fetched) onStep(data.fetched); };
+  navigator.serviceWorker.addEventListener('message', hear);
+  await new Promise((resolve) => { next.addEventListener('statechange', () => { if (next.state !== 'installing') resolve(); }); });
+  navigator.serviceWorker.removeEventListener('message', hear);
 }
 
 export async function install() {
