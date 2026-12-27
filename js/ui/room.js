@@ -89,7 +89,7 @@ export function createRoom({ onNotch }) {
   const LOOKS = [bowlOf(new Date()), `${bowlOf(new Date())}-1`, 'gol'].map((name) => `images/blid/${name}.webp`);
   const tasted = load('blid.v1');
   let eaten = tasted?.day === today() && LOOKS[tasted.eaten] ? tasted.eaten : 0;
-  const food = h('img', { class: 'prop', src: LOOKS[eaten], alt: '', width: 240, height: 198, draggable: 'false' });
+  const food = h('img', { class: 'prop', src: LOOKS[eaten], alt: '', width: 240, height: 200, draggable: 'false' });
   const bowl = h('span', { class: 'stands blid' }, food);
   bowl.onclick = () => {
     again(bowl, 'nudged');

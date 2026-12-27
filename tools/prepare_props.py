@@ -454,12 +454,60 @@ def map_and_about():
         save(one, f'harta/{name}' if i < 7 else f'despre/{name}', 84)
 
 
+# Round the fruit in the four full bowls, without the bowl. Then how far it's
+# moved up to lie in the empty one.
+HEAPS = {
+    'primavara': (145, [(0, 0), (438, 0), (438, 105), (434, 117), (412, 124), (393, 136), (391, 146), (399, 151), (404, 160), (404, 172), (395, 182), (367, 190), (300, 203), (215, 206), (130, 203), (90, 197), (60, 190), (50, 187), (43, 172), (40, 147), (24, 135), (10, 131), (0, 120)]),
+    'vara': (111, [(0, 0), (438, 0), (438, 50), (388, 60), (387, 93), (389, 102), (397, 104), (404, 113), (406, 125), (404, 140), (397, 150), (360, 163), (300, 170), (215, 173), (130, 169), (80, 162), (50, 154), (42, 147), (36, 135), (36, 112), (41, 107), (47, 100), (57, 97), (60, 88), (58, 60), (0, 60)]),
+    'toamna': (145, [(0, 0), (438, 0), (438, 60), (398, 80), (400, 99), (410, 112), (406, 130), (396, 139), (398, 149), (406, 156), (409, 165), (405, 175), (395, 182), (370, 192), (300, 203), (215, 206), (145, 203), (100, 203), (60, 197), (48, 185), (46, 168), (30, 165), (20, 155), (20, 140), (24, 128), (22, 100), (0, 90)]),
+    'iarna': (131, [(0, 0), (438, 0), (438, 90), (418, 100), (417, 135), (412, 150), (400, 160), (370, 169), (300, 175), (215, 177), (130, 174), (70, 169), (40, 161), (28, 152), (24, 140), (22, 95), (0, 90)]),
+}
+
+
+def heaped(one, empty, up, outline):
+    """The same bowl for all four, so it doesn't turn when it's emptied."""
+    mask = Image.new('L', (one.width * 4, one.height * 4))
+    ImageDraw.Draw(mask).polygon([(x * 4, y * 4) for x, y in outline], fill=255)
+    pixels = np.array(one).astype(float)
+    pixels[:, :, 3] *= np.array(mask.resize(one.size, Image.LANCZOS)) / 255
+    fruit = Image.fromarray(pixels.astype(np.uint8), 'RGBA')
+    # The near side of the bowl goes over the fruit, from the top of its green.
+    bowl = np.array(empty).astype(float)
+    green = (bowl[:, :, 1] > bowl[:, :, 0] + 8) & (bowl[:, :, 3] > 200)
+    x = np.arange(empty.width)
+    middle, half = (empty.width - 1) / 2, empty.width / 2
+    round_ = np.sqrt(np.clip(1 - ((x - middle) / half) ** 2, 0, 1))
+    tops = []
+    for i in x:
+        rows = np.nonzero(green[:, i])[0]
+        run = len(rows) - 1
+        while run > 0 and rows[run] - rows[run - 1] <= 2:
+            run -= 1
+        tops.append(rows[run] if len(rows) else 0)
+    inner = slice(40, -40)
+    slope, start = np.polyfit(round_[inner], np.array(tops)[inner], 1)
+    y = np.arange(empty.height)[:, None]
+    bowl[:, :, 3] *= np.clip(y - (start + slope * round_ - 3), 0, 1)
+    whole = Image.new('RGBA', (empty.width, up + empty.height))
+    whole.alpha_composite(empty, (0, up))
+    whole.alpha_composite(fruit.crop((0, 0, empty.width, min(fruit.height, whole.height))))
+    whole.alpha_composite(Image.fromarray(bowl.astype(np.uint8), 'RGBA'), (0, up))
+    return whole
+
+
 def bowls():
     """What's in the bowl on the chest, by season: full, and nearly eaten."""
     names = ['primavara', 'vara', 'toamna', 'primavara-1', 'vara-1', 'toamna-1', 'iarna', 'iarna-1', 'gol']
-    for name, one in zip(names, from_grid('blide-sezon', 3, 3, gaps=False)):
-        one.thumbnail((240, 240), Image.LANCZOS)
-        save(one, f'blid/{name}', 84)
+    found = dict(zip(names, from_grid('blide-sezon', 3, 3, gaps=90)))  # between the stems too
+    for name, (up, outline) in HEAPS.items():
+        found[name] = heaped(found[name], found['gol'], up, outline)
+    wide, high = max(one.width for one in found.values()), max(one.height for one in found.values())
+    for name, one in found.items():
+        # All on the same foot, so the bowl stays where it is while it empties.
+        whole = Image.new('RGBA', (wide, high))
+        whole.paste(one, ((wide - one.width) // 2, high - one.height))
+        whole.thumbnail((240, 240), Image.LANCZOS)
+        save(whole, f'blid/{name}', 84)
     stool, = on_white('scaunel', 1)
     stool.thumbnail((380, 380), Image.LANCZOS)
     save(stool, 'things/scaunel', 84)
