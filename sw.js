@@ -4,12 +4,16 @@
 // is saved in the background and waits; the page says when to switch
 // (js/updates.js), which it only does from the menu.
 //
-// Publishing replaces BUILD, which is what makes the browser see an update.
+// Publishing replaces BUILD, which is what makes the browser see an update, and
+// fills in PRINTS (tools/stamp.mjs), by which files that haven't changed are
+// taken from the older build instead of being fetched again.
 // tests/release.test.js checks that FILES is complete.
 
 const BUILD = 'dev';
 const PREFIX = 'ghinda-'; // other apps share this github.io address, and so the same cache storage
 const CACHE = PREFIX + BUILD;
+const PRINTS = {}; // of what's in each file
+const AT_ONCE = 12;
 
 const FILES = [
   './',
@@ -467,25 +471,59 @@ const FILES = [
   'sounds/toarna-1.mp3',
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then(async (cache) => {
-    const queue = [...FILES];
-    let done = 0;
-    const next = async () => {
-      while (queue.length) {
-        const file = queue.shift();
-        // 'no-cache' asks again, since the browser's own cache may hold older files.
-        const answer = await fetch(new Request(file, { cache: 'no-cache' }));
-        if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
-        await cache.put(file, answer);
-        done++;
-        // The loading screen shows how far it is.
-        if (done % 6 === 0) self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((tabs) => tabs.forEach((tab) => tab.postMessage({ fetched: done / FILES.length })));
-      }
-    };
-    await Promise.all(Array.from({ length: 8 }, next));
-  }));
-});
+async function printOf(answer) {
+  const sum = await crypto.subtle.digest('SHA-256', await answer.arrayBuffer());
+  return [...new Uint8Array(sum)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 20);
+}
+const isRight = async (file, answer) => await printOf(answer.clone()) === PRINTS[file];
+
+// What's in some cache already, exactly as it has to be. It goes by what's in
+// the file, so it doesn't matter which build it came from.
+async function kept(file, olders) {
+  if (!PRINTS[file]) return null;
+  for (const older of olders) {
+    const answer = await older.match(file);
+    if (answer && await isRight(file, answer)) return answer;
+  }
+  return null;
+}
+
+async function fetched(file) {
+  // 'no-cache' asks again, since the browser's own cache may hold older files.
+  const answer = await fetch(new Request(file, { cache: 'no-cache' }));
+  if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
+  if (!PRINTS[file] || await isRight(file, answer)) return answer;
+  // Just after publishing, a server on the way may still give the older one.
+  // Whatever comes the second time is taken, so nobody is ever left behind.
+  const again = await fetch(new Request(`${file}?${BUILD}`, { cache: 'reload' })).catch(() => null);
+  return again?.ok ? again : answer;
+}
+
+async function each(list, act) {
+  const queue = [...list];
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (queue.length) await act(queue.shift()); }));
+}
+
+async function saveBuild() {
+  const cache = await caches.open(CACHE);
+  const names = (await caches.keys()).filter((name) => name.startsWith(PREFIX) && name !== CACHE).reverse();
+  // Its own comes first: it may have been interrupted halfway.
+  const olders = [cache, ...await Promise.all(names.map((name) => caches.open(name)))];
+  const missing = [];
+  await each([...new Set([...FILES, ...Object.keys(PRINTS)])], async (file) => {
+    const answer = await kept(file, olders);
+    if (answer) await cache.put(file, answer);
+    else if (FILES.includes(file)) missing.push(file);
+  });
+  let done = 0;
+  await each(missing, async (file) => {
+    await cache.put(file, await fetched(file));
+    done++;
+    // The loading screen shows how far it is.
+    if (missing.length < 60 || done % 6 === 0) self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((tabs) => tabs.forEach((tab) => tab.postMessage({ fetched: done / missing.length })));
+  });
+}
+self.addEventListener('install', (event) => { event.waitUntil(saveBuild()); });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys()

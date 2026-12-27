@@ -49,6 +49,7 @@ python3 -m http.server 4173
 npm test                # regulile, textele, publicarea
 npm ci && npx playwright install chromium
 npm run test:browser    # pagina adevărată, la zece mărimi de ecran, și câte o partidă întreagă
+npm run test:update     # trecerea de la o versiune la alta, descărcând doar ce s-a schimbat
 ```
 
 Cărțile din `images/cards` se fac din planșele din `art/` cu `python3 tools/prepare_cards.py`, iar celelalte imagini cu `python3 tools/prepare_pictures.py` și apoi `python3 tools/prepare_props.py`.

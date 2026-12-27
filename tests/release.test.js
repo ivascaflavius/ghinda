@@ -52,7 +52,8 @@ test('every picture the game asks for exists and works offline', () => {
 test('publishing copies everything, and stamps the build', () => {
   assert.deepEqual([...listed, 'sw.js'].map((f) => f.split('/')[0]).filter((f) => f !== '.' && !copied.includes(f)), []);
   assert.match(sw, /const BUILD = 'dev';/);
-  assert.ok(workflow.includes("s/const BUILD = 'dev'/"));
+  assert.match(sw, /const PRINTS = \{\};/);
+  assert.ok(workflow.includes('node tools/stamp.mjs _site "$GITHUB_SHA"'));
 });
 
 test('the picture shown when the link is shared exists and gets published', () => {

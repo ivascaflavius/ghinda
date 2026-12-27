@@ -1,13 +1,14 @@
 {
   "name": "ghinda",
-  "version": "1.26.1",
+  "version": "1.26.2",
   "private": true,
   "license": "MIT",
   "description": "Jocuri de cărți din Ardeal și Banat.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:update": "node tests/update.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"
