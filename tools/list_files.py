@@ -20,7 +20,7 @@ sw = ROOT / 'sw.js'
 
 # What's fetched before the cover is shown, and what follows while somebody is
 # already looking round.
-SOON = ('images/muzeu/', 'images/obiceiuri/', 'images/calendar/', 'images/afara/', 'images/harta/', 'images/despre/', 'images/raboj/', 'images/places/', 'images/wedding')
+SOON = ('images/muzeu/', 'images/obiceiuri/', 'images/calendar/', 'images/afara/', 'images/harta/', 'images/despre/', 'images/raboj/', 'images/places/', 'images/targ/')
 pictures = [f for f in files if f.startswith('images/') and f not in LATER]
 rows = lambda some: ''.join(f"  '{f.removeprefix('images/')}',\n" for f in some)
 (ROOT / 'js' / 'pictures.js').write_text(f'''// pictures.js

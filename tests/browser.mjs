@@ -211,7 +211,7 @@ for (const [name, options] of [['Șeptic american', ['doi']], ['Douăzeci și un
   } catch (err) { problems.push(`a whole game of ${name}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 }
 
-// With everything won: another back, a table outdoors, and the whole wedding.
+// With everything won: another back, a table outdoors, and the whole fair.
 try {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'patru', place: 'ileana', back: 'aron', level: 'usor' });
   await page.evaluate(() => localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3, vasile: 3, patru: 3, ileana: 4, hans: 3, aron: 3 })));
@@ -219,25 +219,26 @@ try {
   await press(page, 'No, dă!');
   await press(page, 'Harta');
   await look('map-won');
-  await press(page, 'Nunta');
-  await look('wedding');
-  await press(page, 'Hai la nuntă!');
+  await press(page, 'Târgul');
+  await look('fair');
+  if (await page.locator('.stalls li').count() !== 7) problems.push('not seven stalls at the fair');
+  await press(page, 'Hai la prima masă');
   for (let i = 0; i < 7; i++) {
     await wait(page);
     if (i === 0) { await look('placed'); await page.setViewportSize({ width: 1366, height: 700 }); await look('placed-wide'); await page.setViewportSize({ width: 390, height: 844 }); }
     if (i === 2) {
       await page.goBack();
       await press(page, 'La ladă');
-      await press(page, 'Nunta: jocul 3 din 7');
-      await press(page, 'Mai departe');
+      await press(page, 'Târgul: masa 3 din 7');
+      await press(page, 'Hai la masă');
     }
     await playOn(page, 'end');
-    if (i === 0 || i === 6) await look(`wedding-${i + 1}`);
-    if (i < 6) await press(page, 'Mai departe');
+    if (i === 0 || i === 6) await look(`fair-${i + 1}`);
+    if (i < 6) { await press(page, 'Hai la masă'); await look(`stalls-${i + 1}`); await press(page, 'Hai la masă'); }
   }
   await press(page, 'La hartă');
   await context.close();
-} catch (err) { problems.push(`the wedding: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+} catch (err) { problems.push(`the fair: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
 
 // The game of the day, begun from a link, finished and sent. Then again from the drawer.
 try {

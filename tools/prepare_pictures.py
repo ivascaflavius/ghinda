@@ -345,10 +345,31 @@ def places():
         x, y = (img.width - wide) // 2, img.height - tall
         img = img.crop((x, y, x + wide, y + tall))
         save(img.resize((420, 220), Image.LANCZOS), f'places/{who}-mic', 72)
-    img = Image.open(ART / 'wedding.jpg')
-    w, h = img.size
-    img = img.crop((round(.018 * w), round(.026 * h), round(.982 * w), round(.974 * h)))
-    save(img, 'wedding', 68)
+
+
+def fair():
+    """The fair behind the paper, what's seen of it from the table, and its prize."""
+    wide = Image.open(ART / 'fair-wide.jpg').convert('RGB')
+    save(wide.resize((1920, 1080), Image.LANCZOS), 'targ/pe-lat', 66)
+    save(Image.open(ART / 'fair-tall.jpg').convert('RGB').resize((1080, 1920), Image.LANCZOS), 'targ/in-picioare', 66)
+    w, h = wide.size
+    tall = round(w * 559 / 1200)
+    save(wide.crop((0, round(.2 * h), w, round(.2 * h) + tall)).resize((1200, 559), Image.LANCZOS), 'targ/priveliste', 60)
+    # The two acorns stand side by side on white.
+    img = np.array(Image.open(ART / 'golden-acorn.jpg').convert('RGB'))
+    paper, _ = ndimage.label(img.min(axis=2) > 238)
+    outside = np.isin(paper, np.unique(np.concatenate([paper[0], paper[-1], paper[:, 0], paper[:, -1]]))[1:])
+    alpha = ndimage.gaussian_filter((~ndimage.binary_dilation(outside, iterations=2)).astype(float), 1)
+    clear = Image.fromarray(np.dstack([img, (alpha * 255).astype(np.uint8)]))
+    half = clear.width // 2
+    for name, x in (('ghinda-aur', 0), ('ghinda-aur-panglica', half)):
+        one = clear.crop((x, 0, x + half, clear.height))
+        one = one.crop(one.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox())
+        one.thumbnail((300, 400), Image.LANCZOS)
+        save(one, f'targ/{name}', 86)
+        if x == 0:
+            one.thumbnail((120, 120), Image.LANCZOS)
+            save(one, 'raboj/nunta', 82)  # the notch had this name when the fair was a wedding
 
 
 def font(name, size):

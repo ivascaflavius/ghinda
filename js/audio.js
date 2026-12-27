@@ -17,8 +17,8 @@ export const EFFECTS = {
   cotcodac: 2, gagait: 2, latrat: 2, talanga: 2, copite: 1, clampanit: 1, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
-// Each brings the music of their own place; the wedding has its polka.
-export const TUNES = { florea: 'crisana', vasile: 'ardeal', patru: 'banat', ileana: 'maramures', hans: 'sibiu', aron: 'harghita', nunta: 'polca' };
+// Each brings the music of their own place; the fair has a polka.
+export const TUNES = { florea: 'crisana', vasile: 'ardeal', patru: 'banat', ileana: 'maramures', hans: 'sibiu', aron: 'harghita', targ: 'polca' };
 
 // How loud each layer is. When it's tense the music steps back, and what's
 // left is the stove and the clock on the wall.

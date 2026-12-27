@@ -16,7 +16,7 @@ export default {
   packets: ({ options }) => (options.players === 3 ? [4, 4] : [3, 3]), // how many cards at a time
   main: ['players', 'target'],
   house: ['bidAfter', 'maxBid', 'mustBeat', 'callOn', 'leadByTwo'],
-  short: { players: 4, target: 5 }, // at the wedding
+  short: { players: 4, target: 5 }, // at the fair
   seats: ({ players = 4 }) => players,
   sort: sortCards,
   fat: (card) => pointsOf(card) >= 10,

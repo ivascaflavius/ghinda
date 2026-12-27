@@ -305,14 +305,14 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 - Lampa, văzută de sus, stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.
 - Viteza: Tihnit, Normal, Iute.
 
-## 6. Harta și nunta
+## 6. Harta și târgul
 
 Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni.
 
 - Câștigi trei partide cu fiecare, din orice joc, ca să primești **verso-ul locului** și **masa locului** (peisajul se vede pe fereastra din spatele mesei, cu pervaz de lemn). Victoria se socotește celui ales înainte de joc.
 - Fiecare pornește cu verso-ul locului de unde a spus că este.
-- După toate șase vine **nunta**: un turneu cu câte o partidă scurtă din fiecare dintre cele șapte jocuri, cu toată lumea. Cât de scurtă, spune `short` din `js/kinds/`. Nunta se poate întrerupe și relua.
-- După prima nuntă se deschide **șezătoarea** (`js/evening.js`): în fiecare săptămână, de luni, trei jocuri scurte, Cruce și alte două, cu aceleași cărți și aceiași oameni pentru toți, pe Mediu. Se socotește prima dată.
+- După toate șase vine **târgul**: șapte mese, câte o partidă scurtă din fiecare joc (cât de scurtă, spune `short` din `js/kinds/`). Fiecare gazdă are masa ei și te primește cu o vorbă, iar la a șaptea stă cel pe care l-ai bătut cel mai des și vrea revanșa. Între mese se văd tarabele, cu ce ai luat și ce ai pierdut, iar de la masă se vede târgul. Patru mese aduc **Ghinda de aur**, care rămâne pe ladă, iar toate șapte îi pun și panglică. Se poate întrerupe și relua. Până la 1.27 a fost nuntă, de aceea unele nume păstrate pe dispozitiv sunt `nunta` și `wedding`.
+- După primul târg se deschide **șezătoarea** (`js/evening.js`): în fiecare săptămână, de luni, trei jocuri scurte, Cruce și alte două, cu aceleași cărți și aceiași oameni pentru toți, pe Mediu. Se socotește prima dată.
 - **Acasă la gazdă** (`js/hosts.js`): opțiune, oprită implicit. Cruce și Șeptic american se joacă după regulile celui ales la masă. Sunt alese după firea personajului, nu ca reguli ale zonei. **[de confirmat]** cu oameni de acolo, dacă vrem să le numim așa.
 - Recorduri: partide câștigate pe joc și nivel, cea mai mare licitație reușită, cele mai multe minciuni crezute.
 - Se poate salva și încărca progresul dintr-un fișier.
@@ -345,7 +345,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 | `places/<id>-mic`, `<id>-<anotimp>` | peisaje | mic pentru „De unde ești?” și hartă, iar în spatele mesei cel din anotimpul de azi; acestea se aduc la nevoie și rămân salvate |
 | `afara/<cine>` | animale și căruțe | trec pe la fereastră, merg spre dreapta |
 | `calendar/<id>` | obiecte de sărbătoare | pe masă și în calendar |
-| `wedding` | nunta | - |
+| `targ/` | târgul, văzut pe lat, în picioare și de la masă, și Ghinda de aur | - |
 | `ghinda` | ghinda împodobită de lângă titlu | conturul crem scos |
 | `setari/`, `harta/`, `despre/` | icoanele setărilor, desenele de pe hartă și de la Despre | tăiate din planșe |
 | `cover-tall`, `cover-wide` | patru personaje la masă, câte o imagine pentru ecrane înalte și late | - |
@@ -451,7 +451,7 @@ images/  icons/  fonts/  tests/  tools/  art/
 
 ## 11. Mai târziu, dacă place
 
-Toate cele șapte jocuri, harta și nunta sunt gata. Idei rămase: engleza. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
+Toate cele șapte jocuri, harta și târgul sunt gata. Idei rămase: engleza. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
 
 ## 12. De încercat și de confirmat
 

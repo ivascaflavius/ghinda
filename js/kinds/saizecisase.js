@@ -17,7 +17,7 @@ export default {
   packets: [3, 3], // how many cards at a time
   main: ['target'],
   house: [],
-  short: { target: 3 }, // at the wedding
+  short: { target: 3 }, // at the fair
   seats: () => 2,
   sort: sortCards,
   fat: (card) => pointsOf(card) >= 10,

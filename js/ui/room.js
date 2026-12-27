@@ -26,7 +26,8 @@ const left = () => { const saved = load('palinca.v1'); return saved?.day === tod
 let sung = false; // the carol singers come once each time the game is opened
 
 // onNotch(ids): something was cut on the tally stick.
-export function createRoom({ onNotch }) {
+// prize: the picture of what was won at the fair, or null.
+export function createRoom({ onNotch, prize = null }) {
   const timers = [];
   const later = (ms, then) => { timers.push(setTimeout(then, ms)); };
   const notch = (id) => { const fresh = carve(id); if (fresh.length) onNotch(fresh); };
@@ -99,6 +100,10 @@ export function createRoom({ onNotch }) {
     food.src = LOOKS[eaten];
     playSound(LOOKS[0].includes('primavara') ? 'ou' : 'musca');
   };
+
+  // The golden acorn, once it's been won.
+  const cup = prize && h('span', { class: 'stands trofeu' }, h('img', { class: 'prop', src: prize, alt: '', width: 300, height: 400, draggable: 'false' }));
+  if (cup) cup.onclick = () => { again(cup, 'nudged'); playSound('good'); whisper(T.room.prize); };
 
   // The jug: wine, a mouthful at a time. Empty, it can be lifted.
   const SIPS = 3;
@@ -184,5 +189,5 @@ export function createRoom({ onNotch }) {
     });
   }
 
-  return { wall, things: { cat, bottle, glass, jug, bowl }, leave: () => timers.forEach(clearTimeout) };
+  return { wall, things: { cat, prize: cup, bottle, glass, jug, bowl }, leave: () => timers.forEach(clearTimeout) };
 }
