@@ -429,7 +429,7 @@ images/  icons/  fonts/  tests/  tools/  art/
 
 ## 11. Mai târziu, dacă place
 
-Toate cele șapte jocuri, harta și nunta sunt gata. Idei rămase: engleza, Filcău, replici înregistrate. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
+Toate cele șapte jocuri, harta și nunta sunt gata. Idei rămase: engleza, replici înregistrate. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
 
 ## 12. De încercat și de confirmat
 
