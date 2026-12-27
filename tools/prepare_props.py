@@ -320,19 +320,24 @@ def from_grid(name, columns, rows, gaps=True):
         yield one.crop(one.getbbox())
 
 
-def title_acorn():
-    """The decorated acorn beside the title."""
-    one, = on_white('title-acorn', 1)
-    # Without the pale line around it, which makes it look like a sticker.
-    pixels = np.array(one).astype(float)
-    solid = pixels[:, :, 3] > 128
-    pale = (pixels[:, :, :3].min(-1) > 200) | ~ndimage.binary_erosion(solid, iterations=6)
+def title_plate():
+    """The plate with the acorn and its towel, beside the title. It's cut out of
+    the wooden wall by being pale: what's inside its outline comes along."""
+    one = Image.open(ART / 'title-plate.jpg').convert('RGB')
+    pale = ndimage.binary_closing(np.array(one).min(-1) > 112, iterations=9)
     names, _ = ndimage.label(pale)
-    alpha = np.clip(ndimage.gaussian_filter((names != names[0, 0]).astype(float), .9) * 2 - .6, 0, 1) * 255
-    pixels[:, :, 3] = np.minimum(pixels[:, :, 3], alpha)
-    one = Image.fromarray(pixels.astype(np.uint8), 'RGBA')
+    pale = names == np.bincount(names.ravel())[1:].argmax() + 1
+    names, count = ndimage.label(ndimage.binary_fill_holes(pale) & ~pale)
+    for i, (y, x) in enumerate(ndimage.center_of_mass(names > 0, names, range(1, count + 1)), 1):
+        # The wall is seen between the knot and the plate.
+        if not (900 < x < 1150 and y < 420):
+            pale |= names == i
+    # The dark outline, and no steps where the embroidery reaches the edge.
+    whole = ndimage.binary_dilation(ndimage.binary_opening(pale, iterations=5), iterations=8)
+    alpha = np.clip(ndimage.gaussian_filter(whole.astype(float), 7) * 6 - 2.5, 0, 1) * 255
+    one.putalpha(Image.fromarray(alpha.astype(np.uint8)))
     one = one.crop(one.getbbox())
-    one.thumbnail((420, 420), Image.LANCZOS)
+    one.thumbnail((460, 460), Image.LANCZOS)
     save(one, 'ghinda', 86)
 
 
@@ -478,7 +483,7 @@ if __name__ == '__main__':
     drinks()
     cat()
     wall()
-    title_acorn()
+    title_plate()
     surprises()
     settings()
     map_and_about()
