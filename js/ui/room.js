@@ -6,6 +6,7 @@
 import { T } from '../text.js';
 import { h, prop } from '../dom.js';
 import { portrait } from '../speech.js';
+import { hushReplies, notice } from './notice.js';
 import { playSound } from '../audio.js';
 import { isOut, touchLamp } from '../lamp.js';
 import { load, save } from '../settings.js';
@@ -28,7 +29,7 @@ let sung = false; // the carol singers come once each time the game is opened
 
 // onNotch(ids): something was cut on the tally stick.
 // prize: the picture of what was won at the fair, or null.
-export function createRoom({ onNotch, prize = null }) {
+export function createRoom({ onNotch, say, prize = null }) {
   const timers = [];
   const later = (ms, then) => { timers.push(setTimeout(then, ms)); };
   const notch = (id) => { const fresh = carve(id); if (fresh.length) onNotch(fresh); };
@@ -36,14 +37,7 @@ export function createRoom({ onNotch, prize = null }) {
   const screen = () => wall.closest('.screen');
 
   // Somebody puts in a word.
-  let word = null;
-  function whisper([id, text], { onclick = null, ms = 4200 } = {}) {
-    word?.remove();
-    const el = h('button', { type: 'button', class: 'whisper', onclick: () => { el.remove(); onclick?.(); } }, h('img', { src: portrait(id, 'vesel'), alt: '', width: 300, height: 300 }), h('span', {}, h('b', {}, T.people[id].name), text));
-    word = el;
-    screen()?.append(el);
-    later(ms, () => el.remove());
-  }
+  const whisper = ([id, text], { onclick = null, ms = 4200 } = {}) => notice({ picture: portrait(id, 'vesel'), face: true, title: T.people[id].name, text, ms, onclick, reply: true, say });
 
   // The bottle and the glass.
   let rest = left();
@@ -179,7 +173,7 @@ export function createRoom({ onNotch, prize = null }) {
   // Between Christmas and Epiphany somebody knocks.
   if (seasonOf(new Date()).carols && !sung) {
     later(2200, () => {
-      if (!wall.isConnected || document.querySelector('.sheet')) return;
+      if (!wall.isConnected || document.querySelector('#overlay .sheet')) return;
       sung = true;
       playSound('knuckles');
       whisper(T.room.carols, { ms: 14000, onclick: () => {
@@ -191,5 +185,5 @@ export function createRoom({ onNotch, prize = null }) {
     });
   }
 
-  return { wall, things: { cat, prize: cup, bottle, glass, jug, bowl }, leave: () => timers.forEach(clearTimeout) };
+  return { wall, things: { cat, prize: cup, bottle, glass, jug, bowl }, leave: () => { timers.forEach(clearTimeout); hushReplies(); } };
 }

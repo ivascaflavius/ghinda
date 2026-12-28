@@ -52,6 +52,9 @@ export function saveSettings(change) {
   save('settings.v1', settings);
 }
 
+const SPEED = { tihnit: 1.6, normal: 1, iute: 0.5 };
+export const pace = (ms) => ms * SPEED[settings.speed];
+
 // At a real table nobody counts aloud, so on the hardest level neither do we.
 export const showsPoints = (level) => settings.points ?? level !== 'greu';
 

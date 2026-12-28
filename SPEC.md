@@ -290,6 +290,8 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 ### Masa
 
 - Tu jos, ceilalți în jur. Portretele au 64 până la 96 px pe telefon, cu numele, numărul de cărți și boabele sau scorul.
+- **Cărțile se mișcă, nu sar** (`js/ui/motion.js`): vin în mână în ordinea împărțită, apoi ies puțin și alunecă la locul lor, după culoare și mărime. Cartea dată pleacă din locul ei din mână, iar restul se strâng lin; cartea trasă vine din pachet; una care nu se poate da tremură scurt. Când echipa ta ia mâna, „+16” zboară spre punctele rundei, dacă ele se arată. Toate urmează Viteza din Setări și lipsesc când telefonul cere mai puțină mișcare.
+- **Scândura și bula:** ce spune jocul (crestături, sărbători, vorbele din odaie, sfatul din spate) vine pe o singură scândură, sus (`js/ui/notice.js`), care se închide la atingere. Răspunsul la o atingere apare imediat, restul își așteaptă rândul. Ce zice cineva de la masă stă în bula albă de lângă portret.
 - În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
 - O atingere dă cartea. Din Setări se poate cere ca prima atingere doar să o ridice, iar a doua să o joace.
 - Cine a dat primul are lângă portret semnul culorii cerute (la Șeptic, valoarea), până se ia mâna. Când ești la rând scrie și în cuvinte: „badea Vasile cere verde” sau „N-ai verde, tai cu tromf”.

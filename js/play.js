@@ -3,7 +3,7 @@
 // what. The rules are in games/, and what each game shows is in kinds/.
 
 import { T } from './text.js';
-import { getSettings, saveSettings, showsPoints } from './settings.js';
+import { getSettings, pace, saveSettings, showsPoints } from './settings.js';
 import { createRandom, mixSeed } from './random.js';
 import { KINDS } from './kinds.js';
 import { IDS, profile } from './ai/characters.js';
@@ -14,12 +14,12 @@ import { createTable } from './ui/table.js';
 import { playSound, setTension } from './audio.js';
 import * as Lesson from './lesson.js';
 
-const SPEED = { tihnit: 1.6, normal: 1, iute: 0.5 };
 const THINK = 750;
 const LOOK = 1300; // how long a finished trick stays
 const COLLECT = 380;
 const HURRY = 22000;
 const PACKET = 130; // between one packet of cards and the next
+const PICKED_UP = 260; // the cards are in the hand as they came, and are looked at before they're put in order
 const LANDS = 260; // how long a slammed card is in the air
 const CAT = 0.14; // how likely the cat is to try, with each new deal
 const NEAR = 0.6; // of the way to the target, from where every blow counts
@@ -48,7 +48,8 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   const table = createTable({
     kind, people, target: state.options.target, onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
     onAsk: advise, onHurry: hurryOn,
-    onRefused: (why) => { if (hurryOn()) return; table.tell(why); say(why); playSound('no'); },
+    // Whether it was a refusal: the same tap may only be in a hurry.
+    onRefused: (why) => { if (hurryOn()) return false; table.tell(why); say(why); playSound('no'); return true; },
     onToast: () => toast(),
     onLast,
     onEaten: (id) => { speak(people.indexOf(id), 'gustare'); onEaten(id); },
@@ -98,7 +99,6 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     onAdvice(watcher, T.chibit.says[watcher](T.chibit.would(state.game, best, view)));
   }
 
-  const pace = (ms) => ms * SPEED[getSettings().speed];
   const taps = () => (kind.quick ? 'one' : tapsNow());
   const later = (ms, then) => { clearTimeout(timer); timer = setTimeout(then, pace(ms)); };
   const seen = () => Rules.view(state, 0);
@@ -260,9 +260,9 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
       const landed = packets[at - 2];
       if (landed) counts[landed.seat] += landed.n;
       if (at >= packets.length + 2 || !packets.length) {
-        dealing = false;
         table.deck(null);
-        carryOn();
+        drawDealing(counts);
+        later(PICKED_UP, () => { dealing = false; carryOn(); });
         return;
       }
       drawDealing(counts);
@@ -279,10 +279,11 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
 
   function finishTrick() {
     if (looking.laid) { layDown(looking); return; }
-    const { to, ms, moment } = looking;
+    const { to, ms, moment, gain } = looking;
     if (moment) { speak(moment.seat, moment.moment); looking.moment = null; }
     const go = () => {
       hurried = null;
+      if (gain > 0 && showsPoints(level)) table.gain(gain);
       table.collect(to);
       playSound('collect');
       later(COLLECT, () => { looking = null; table.cleared(); carryOn(); });
@@ -423,7 +424,7 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
       else table.render({ ...then, turn: -1, claimer: before.claimer, claim: before.claim ?? step.rank }, { plays: show.plays, busy: true, showPoints: showsPoints(level) });
     } else if (state.tricks?.length > before.tricks?.length && state.dealNo === before.dealNo) {
       const last = state.tricks.at(-1);
-      looking = { to: last.winner, ms: LOOK };
+      looking = { to: last.winner, ms: LOOK, gain: kind.solo || Rules.teamOf(last.winner, people.length) ? 0 : state.points[0] - before.points[0] };
       reactToTrick(last);
       // Points and new cards arrive when the trick is taken, not before.
       const still = Rules.view(before, 0);

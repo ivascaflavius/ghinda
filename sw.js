@@ -398,6 +398,8 @@ const FILES = [
   'js/text.js',
   'js/text/ro.js',
   'js/ui/lockboard.js',
+  'js/ui/motion.js',
+  'js/ui/notice.js',
   'js/ui/outside.js',
   'js/ui/props.js',
   'js/ui/region.js',

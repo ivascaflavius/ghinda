@@ -8,7 +8,8 @@ import { backImage, button, cardBack, cardFace, cardName, corn, h, suitImage } f
 import { portrait } from '../speech.js';
 import { rareWords } from '../lexicon.js';
 import { currentBack } from '../progress.js';
-import { getSettings } from '../settings.js';
+import { getSettings, pace } from '../settings.js';
+import { away, glide, middleIn, shake, still } from './motion.js';
 import { createProps } from './props.js';
 
 // A hand doing what the button says, over the words.
@@ -80,6 +81,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   el.addEventListener('click', (e) => { if (!e.target.closest('button, .prop')) onHurry(); });
 
   let lifted = null;
+  let released = null; // { card, box }: where a thrown card left the finger
   let most = 1; // cards in the hand so far, by which it keeps its room
 
   function showScore(view, showPoints) {
@@ -181,6 +183,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       item.style.setProperty('--tilt', `${((i * 37 + card.length * 23 + seat * 41) % 17) - 8}deg`);
       item.style.setProperty('--lap', Math.floor(i / people.length)); // a later round lies a little further
       trick.append(item);
+      if (seat === 0) leaves(item, card);
     });
     laid?.forEach(({ seat, cards }) => cards.forEach((card, i) => {
       if (trick.querySelector(`[data-card="${card}"]`)) return;
@@ -190,6 +193,19 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     }));
     const best = !laid && plays.length > 1 && kind.best(plays, trump, people.length);
     [...trick.children].forEach((c) => c.classList.toggle('best', c.dataset.card === best));
+  }
+
+  // The player's card goes from its place in the hand, not from below the table.
+  function leaves(item, card) {
+    const held = hand.querySelector(`[data-card="${card}"]`);
+    if (!held?.offsetWidth) return;
+    const [x, y] = middleIn(trick, released?.card === card ? released.box : held.getBoundingClientRect());
+    released = null;
+    item.classList.add('mine');
+    item.style.setProperty('--fx', `${x - item.offsetWidth / 2}px`);
+    item.style.setProperty('--fy', `${y - item.offsetHeight / 2}px`);
+    item.style.setProperty('--fr', `${Number(held.style.getPropertyValue('--off')) * 1.6}deg`);
+    item.style.setProperty('--fs', held.offsetWidth / item.offsetWidth);
   }
 
   // Thrown up the table with a finger instead of tapped, for those who switch
@@ -218,6 +234,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       const moved = Math.hypot(e.clientX - from.x, up) >= 8;
       const time = Math.max(8, e.timeStamp - (last[0]?.at ?? 0));
       const speed = last.length > 1 ? (last[0].y - e.clientY) / time : 0; // pixels in a millisecond
+      released = { card, box: item.getBoundingClientRect() };
       drop();
       if (!moved) return; // a tap, which the click sees to
       item.dataset.moved = '1';
@@ -226,8 +243,13 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     };
   }
 
-  function showHand(view, { taps, busy }) {
-    const cards = kind.sort(view.hand);
+  // loose: as they came from the pack, before they're put in order.
+  // packAt: where the pack is, if cards may have been drawn from it.
+  function showHand(view, { taps, busy, loose, packAt }) {
+    const cards = loose ? [...view.hand] : kind.sort(view.hand);
+    const were = [...hand.children].map((c) => c.dataset.card);
+    const changed = hand.offsetWidth > 0 && were.join() !== cards.join();
+    const places = changed && new Map([...hand.children].map((c) => { const [x, y] = away(c); return [c, [c.offsetLeft + x, c.offsetTop + y]]; }));
     most = Math.max(most, Math.min(cards.length, 7));
     el.style.setProperty('--most', most);
     // On two rows once they'd leave too little of each for a finger.
@@ -239,6 +261,10 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     const old = new Map([...hand.children].map((c) => [c.dataset.card, c]));
     old.forEach((c, card) => { if (!cards.includes(card)) c.remove(); });
     const mid = (cards.length - 1) / 2;
+    const stay = cards.filter((card) => old.has(card));
+    const sorting = were.filter((card) => stay.includes(card)).join() !== stay.join();
+    // A card moved among the others would rise into the hand once more.
+    if (sorting) old.forEach((c) => c.classList.remove('fresh'));
     cards.forEach((card, i) => {
       let item = old.get(card);
       if (!item) {
@@ -258,7 +284,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       throwable(item, card, ok, (hard) => { lifted = null; onMove({ type: 'card', card }, { hard }); });
       item.onclick = () => {
         if (item.dataset.moved) return;
-        if (!ok) { onRefused(turn ? kind.why(view, card) : T.table.wait); return; }
+        if (!ok) { if (onRefused(turn ? kind.why(view, card) : T.table.wait) && turn) shake(item); return; }
         if (taps === 'two' && lifted !== card) {
           lifted = card;
           hand.querySelectorAll('.lifted').forEach((c) => c.classList.remove('lifted'));
@@ -273,6 +299,19 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       if (hand.children[i] !== item) hand.insertBefore(item, hand.children[i] ?? null);
     });
     hand.style.setProperty('--gaps', Math.max(1, cards.length - 1));
+    if (changed) [...hand.children].forEach((item, i) => {
+      const was = places.get(item);
+      if (was) {
+        const [x, y] = [was[0] - item.offsetLeft, was[1] - item.offsetTop];
+        if (Math.abs(x) < 1 && Math.abs(y) < 1) return;
+        const moved = sorting && were.indexOf(item.dataset.card) !== i;
+        glide(item, [x, y], moved ? { ms: pace(560), delay: pace(28) * i, lift: item.offsetHeight * 0.22 } : { ms: pace(sorting ? 560 : 220) });
+      } else if (packAt && stay.length && !loose) {
+        const [x, y] = middleIn(hand, packAt);
+        item.classList.remove('fresh');
+        glide(item, [x - item.offsetLeft - item.offsetWidth / 2, y - item.offsetTop - item.offsetHeight / 2], { ms: pace(380) });
+      }
+    });
   }
 
   function showPanel(view, busy) {
@@ -303,9 +342,10 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     if (dealing) boxes.replaceChildren();
     last.hidden = dealing || !kind.led || !view.tricks?.length || !['play', 'summary'].includes(view.phase);
     showSeats(view);
+    const packAt = !stock.hidden && !pile.classList.contains('empty') && pile.offsetWidth ? pile.getBoundingClientRect() : null;
     showStock(view, busy, dealing);
     showTrick(plays, view.trump, slam, laid);
-    showHand(view, { taps, busy });
+    showHand(view, { taps, busy, loose: dealing, packAt });
     showPanel(view, busy);
     showStrip(view);
     const leadSuit = showLed(plays);
@@ -316,6 +356,17 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       status.textContent = view.turn === 0 ? kind.status(view, names) : T.table.thinking(names[view.turn]);
       if (view.turn === 0 && plays.length && kind.led && leadSuit) status.prepend(suitImage(leadSuit));
     }
+  }
+
+  // What a trick was worth, on its way to the count.
+  function gain(points) {
+    if (still() || !line.offsetWidth) return;
+    const note = h('b', { class: 'gain', 'aria-hidden': 'true' }, `+${points}`);
+    el.append(note);
+    const [from, to] = [trick, line].map((one) => middleIn(el, one.getBoundingClientRect()));
+    const at = ([x, y]) => `calc(${x}px - 50%) calc(${y}px - 50%)`;
+    note.animate([{ translate: at(from), scale: 0.6, opacity: 0 }, { translate: at(from), scale: 1.25, opacity: 1, offset: 0.25 }, { translate: at(from), scale: 1.1, opacity: 1, offset: 0.45 }, { translate: at(to), scale: 0.55, opacity: 0.9 }], { duration: pace(900), easing: 'ease-in-out' })
+      .onfinish = () => note.remove();
   }
 
   const collect = (winner) => trick.classList.add(`to-${places[winner]}`);
@@ -427,7 +478,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     props.destroy();
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, steal: props.steal, render, collect, cleared, speak, quiet, look, pass, deck, ask, advise, thump, countdown, announce, tell, destroy };
+  return { el, names, sides, steal: props.steal, render, collect, gain, cleared, speak, quiet, look, pass, deck, ask, advise, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.

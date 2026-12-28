@@ -24,6 +24,7 @@ import * as Updates from './updates.js';
 import { boot } from './boot.js';
 import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
+import { notice } from './ui/notice.js';
 import { dayBefore, dayOf, finishDay, gameOf, isDay, NO_DAYS, streakOn } from './daily.js';
 import { FEASTS, feastOf, seasonOf } from './holidays.js';
 import { applyLight, setLight } from './lamp.js';
@@ -149,22 +150,9 @@ async function sendDaily() {
   render();
 }
 
-// Told in a corner that covers nothing for long.
-let cornerTimer = null;
-function corner(picture, title, text, ms) {
-  const el = document.getElementById('notch');
-  el.replaceChildren(h('img', { src: picture, alt: '' }), h('span', {}, h('b', {}, title), text));
-  el.classList.remove('show');
-  el.style.setProperty('--ms', `${ms}ms`);
-  void el.offsetWidth;
-  el.classList.add('show');
-  clearTimeout(cornerTimer);
-  cornerTimer = setTimeout(() => el.classList.remove('show'), ms);
-  say(`${title}: ${text}`);
-}
 // Cut on the tally stick.
 function notched(ids) {
-  if (ids.length) corner(`images/raboj/${ids[0]}.webp`, T.raboj.fresh, ids.map((id) => T.raboj.notches[id]).join('. '), 4600);
+  if (ids.length) notice({ picture: `images/raboj/${ids[0]}.webp`, title: T.raboj.fresh, text: ids.map((id) => T.raboj.notches[id]).join('. '), ms: 4600, say });
 }
 
 // Somebody who's playing against you, and hasn't since another day.
@@ -262,9 +250,9 @@ function startTable() {
     onLast() { open('last'); },
     onEaten(id) { notched(Raboj.tasted(id)); },
     onStolen() { notched(Raboj.carve('furt')); },
-    onFeast(id) { corner(`images/calendar/${id}.webp`, T.calendar.feasts[id][0], T.calendar.feasts[id][2], 7000); },
+    onFeast(id) { notice({ picture: `images/calendar/${id}.webp`, title: T.calendar.feasts[id][0], text: T.calendar.feasts[id][2], ms: 7000, reply: true, say }); },
     onSaid(id, line) { if (Lexicon.hear(id, line) && Lexicon.countHeard() >= Lexicon.MANY) notched(Raboj.carve('vorbe')); },
-    onAdvice(id, line) { corner(portrait(id), T.chibit.title(T.people[id].name), line, 4200); },
+    onAdvice(id, line) { notice({ picture: portrait(id), face: true, title: T.chibit.title(T.people[id].name), text: line, reply: true, say }); },
     remembers,
     onRound(state) {
       const [us, ...others] = state.summary.change;
@@ -492,7 +480,7 @@ const screens = {
     part('row foot', button(T.origin.other, () => { settle('other'); go('chest'); }, 'plaque'))),
 
   chest: () => [
-    (room?.leave(), room = createRoom({ onNotch: notched, prize: Progress.getBest().wedding >= PRIZE ? trophy(Progress.getBest().wedding) : null })).wall,
+    (room?.leave(), room = createRoom({ onNotch: notched, say, prize: Progress.getBest().wedding >= PRIZE ? trophy(Progress.getBest().wedding) : null })).wall,
     h('button', { type: 'button', class: 'home', 'aria-label': T.chest.cover, title: T.chest.cover, onclick: () => go('cover') }, h('img', { src: 'images/icons/usa.webp', alt: '', width: 105, height: 132 })),
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
@@ -1143,6 +1131,17 @@ function dress() {
 // always there and only its text changes, or it wouldn't be read out.
 function say(text) { document.getElementById('said').textContent = text; }
 
+// A dialog that was closed fades away, out of everybody's reach.
+function letGo(overlay) {
+  const old = overlay.firstElementChild;
+  const parting = document.getElementById('parting');
+  if (!old) return;
+  const at = old.querySelector('.scroll').scrollTop;
+  parting.replaceChildren(old);
+  old.querySelector('.scroll').scrollTop = at; // moving it takes it back to the top
+  parting.addEventListener('animationend', () => { if (parting.firstElementChild === old) parting.replaceChildren(); }, { once: true });
+}
+
 // fresh: something else is shown in the same place, so start at its top.
 function render(fresh = false) {
   const app = document.getElementById('app');
@@ -1166,12 +1165,13 @@ function render(fresh = false) {
     // The same dialog drawn again, after a choice: stay where the reader was.
     const place = dialog === shown && !fresh ? overlay.querySelector('.scroll').scrollTop : 0;
     const { title, top, body = [], end = [button(T.close, () => open(null), 'red')] } = dialogs[dialog]();
+    document.getElementById('parting').replaceChildren();
     overlay.replaceChildren(h('div', { class: 'backdrop' }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}${TALL.includes(dialog) ? ' tall' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('h2', {}, title), top, h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
     overlay.querySelector('.scroll').scrollTop = place;
     const open_ = overlay.querySelector(".many [aria-pressed='true']");
     if (open_) open_.parentNode.scrollLeft = open_.offsetLeft - (open_.parentNode.clientWidth - open_.offsetWidth) / 2;
-  } else overlay.replaceChildren();
+  } else letGo(overlay);
   makeRoom();
   const closed = shown && !dialog;
   const same = screen === seen;

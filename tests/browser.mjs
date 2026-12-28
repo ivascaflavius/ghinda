@@ -118,7 +118,7 @@ async function wait(page) {
   for (let i = 0; i < 200; i++) {
     const now = await page.evaluate(() => {
       if (document.querySelector('.broken')) return 'broken';
-      if (document.querySelector('.sheet')) return [...document.querySelector('.sheet').classList].at(-1);
+      if (document.querySelector('#overlay .sheet')) return [...document.querySelector('#overlay .sheet').classList].at(-1);
       if (document.querySelector('.screen.end')) return 'end';
       if (document.querySelector('.of-popa') && document.querySelector('.held.can')) return 'card';
       if (document.querySelector('.panel:not([hidden]) .btn:enabled') && !(document.querySelector('.of-popa') && document.querySelector('.panel .big'))) return 'bid';
@@ -137,7 +137,7 @@ async function playOn(page, until = 'end', look = null) {
     if (look && !looked.has(now)) { looked.add(now); await look(now); }
     if (now === until) return;
     if (now === 'hint') await press(page, 'Am înțeles');
-    else if (now === 'round') await page.locator('.sheet .foot button').click();
+    else if (now === 'round') await page.locator('#overlay .sheet .foot button').click();
     else if (now === 'bid') {
       const next = page.locator('.panel .red:not(.big)');
       if (until === 'round' && await next.count() && await page.locator('.panel .btn').count() === 1) return;
@@ -179,7 +179,7 @@ async function begin(page, name, look = null, options = []) {
   // The one that's chosen already has a tick before its name.
   for (const option of options) { const el = page.locator('.setup .choice').filter({ hasText: new RegExp(`^${option}$`) }).first(); if (await el.getAttribute('aria-pressed') === 'false') await el.click(); }
   if (look) await look(`${name}-setup`);
-  await page.locator('.foot .red').click();
+  await page.locator('#app .foot .red').click();
 }
 
 for (const [width, height, touch] of SIZES) {
@@ -201,7 +201,7 @@ for (const [width, height, touch] of SIZES) {
       await press(page, 'La ladă');
     }
     await look('chest-going');
-    await press(page, 'Recorduri'); await look('records'); await page.locator('.sheet').getByText('Răbojul').click(); await look('tally'); await press(page, 'Închide'); await press(page, 'Închide');
+    await press(page, 'Recorduri'); await look('records'); await page.locator('#overlay .sheet').getByText('Răbojul').click(); await look('tally'); await press(page, 'Închide'); await press(page, 'Închide');
     await press(page, 'Harta');
     await look('map');
     await page.locator('.spot').nth(2).click();
@@ -222,7 +222,7 @@ for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
     await press(page, `Continuă partida: ${name}`);
     await wait(page);
     if (await page.locator('.chalk').textContent() !== score) problems.push(`${name}: the score changed after a reload`);
-    await page.locator('.sheet .foot button').click();
+    await page.locator('#overlay .sheet .foot button').click();
     await wait(page);
     await page.setViewportSize({ width: 844, height: 390 });
     await look(`${name}-turned`);
@@ -293,7 +293,7 @@ job('the game of the day', async () => {
   if (page.url().includes('zi=')) problems.push('the day stays in the address');
   await press(page, 'Închide');
   await press(page, 'Partida zilei');
-  await page.locator('.sheet .foot .red').click();
+  await page.locator('#overlay .sheet .foot .red').click();
   await playOn(page, 'end');
   await look('daily-end');
   await press(page, 'La ladă');
@@ -318,7 +318,7 @@ job('the game of the day', async () => {
   await playOn(page, 'card');
   // Somebody may take everything at once, so the round can be over early.
   for (let i = 0; i < 40; i++) {
-    if (await page.locator('.sheet.round').count()) { await page.locator('.sheet.round .foot .red').click(); await playOn(page, 'card'); }
+    if (await page.locator('#overlay .sheet.round').count()) { await page.locator('#overlay .sheet.round .foot .red').click(); await playOn(page, 'card'); }
     if (await page.locator('.taken:visible').count()) break;
     await page.locator('.held.can').first().click({ position: { x: 14, y: 40 }, force: true });
     await page.clock.runFor(60);
@@ -341,7 +341,7 @@ job('the evening', async () => {
   await page.locator('.at-host').scrollIntoViewIfNeeded();
   await look('at-host');
   if (await page.locator('.setup details').count()) problems.push('the rules can be changed at a host');
-  await page.locator('.foot .red').click();
+  await page.locator('#app .foot .red').click();
   await playOn(page, 'card');
   if (await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ghinda.game.v1')).state.options).join()) !== '4,11,3,6,false,lead,false') problems.push('not the rules of the host');
   await press(page, 'Ce-ai da tu?');
@@ -422,6 +422,28 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
   });
 }
 
+// Cards are put in order after they're dealt, a wrong one says no, and what was
+// closed or tapped away is gone.
+job('small things', async () => {
+  const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea', chatter: 'tace' });
+  await page.evaluate(() => { window.moves = []; const { animate } = Element.prototype; Element.prototype.animate = function noted(steps, how) { if (this.matches('.held')) window.moves.push(how.duration); return animate.call(this, steps, how); }; });
+  await press(page, 'No, dă!');
+  await page.locator('.stands.pisica').click({ clickCount: 1 });
+  for (let i = 0; i < 4; i++) await page.locator('.stands.pisica').click();
+  await page.locator('#notch.show button').click(); // what was said about the cat
+  if (!/răboj/.test(await page.locator('#notch.show').textContent())) problems.push('the notch did not wait for its turn');
+  await page.locator('#notch.show button').click();
+  if (await page.locator('#notch.show').count()) problems.push('a tap leaves the board up');
+  await begin(page, 'Cruce');
+  await playOn(page, 'card');
+  const moves = await page.evaluate(() => window.moves);
+  if (!moves.some((ms) => ms > 500)) problems.push(`the hand was not put in order: ${moves}`);
+  await page.getByRole('button', { name: 'Pauză', exact: true }).click();
+  await press(page, 'Continuă');
+  await page.waitForFunction(() => !document.querySelector('#parting').firstElementChild);
+  await context.close();
+});
+
 // Over the whole screen, where the clock and the battery are the game's to show
 // and nothing may be under them.
 for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1133, 744]]) {
@@ -487,7 +509,7 @@ for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
     await press(page, 'Hai la masă');
     let given = 0;
     let bid = false;
-    for (let i = 0; i < 300 && !await page.locator('.sheet.round').count(); i++) {
+    for (let i = 0; i < 300 && !await page.locator('#overlay .sheet.round').count(); i++) {
       const plank = page.locator('.panel:not([hidden]) .btn').getByText('2', { exact: true });
       if (await plank.count() && !bid) { await look('lesson-bid'); await plank.click(); bid = true; }
       const card = page.locator('.held.advised');
