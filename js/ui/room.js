@@ -76,6 +76,7 @@ export function createRoom({ onNotch, say, prize = null, stool = true }) {
     const pack = screen()?.querySelector('.stool');
     if (!pack) return;
     const other = pack.cloneNode(true);
+    other.querySelector('.pisica')?.remove();
     other.classList.add('ghost');
     other.setAttribute('aria-hidden', 'true');
     other.tabIndex = -1;

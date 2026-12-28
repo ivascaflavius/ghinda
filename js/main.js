@@ -50,7 +50,7 @@ const REPOSITORY = `${PROFILE}/ghinda`;
 let screen = 'cover'; // cover | origin | chest | setup | play | end | map | targ | sezatoare | locks
 let toured = 'toate'; // what's shown in Locuri și oameni: a place, all of them, or the year
 let group = 'oameni'; // of the words in the lexicon
-let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | region | lexicon | review | lesson | taught | story | locklist | given | news
+let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | lexicon | review | lesson | taught | story | locklist | given | news
 let under = []; // dialogs waiting beneath the one that's open
 let shown = null; // the dialog on screen, which only slides in once
 let seen = null; // the screen that was drawn last
@@ -757,6 +757,14 @@ const aboutSign = (name, folder = 'despre') => h('img', { class: 'sign-of', src:
 const tabs = (label, signs, names, now, pick) => h('div', { class: `tabs${Object.keys(signs).length > 3 ? ' many' : ''}`, role: 'group', 'aria-label': label }, Object.entries(signs).map(([id, src]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(id === now), onclick: () => { pick(id); render(true); } },
   h('img', { src: `images/${src}.webp`, alt: '', draggable: 'false' }), h('span', {}, names[id]))));
 
+// What a leaf is divided into: words in one row, the open one underlined. When
+// there are many, they go sideways, with a mark on the side where there's more.
+const shelf = (label, names, now, pick) => part('shelf-of', h('div', { class: 'shelf', role: 'group', 'aria-label': label, onscroll: (e) => sidesOf(e.target) }, Object.entries(names).map(([id, name]) => h('button', { type: 'button', 'aria-pressed': String(id === now), onclick: () => pick(id) }, name))));
+function sidesOf(row) {
+  row.parentNode.classList.toggle('before', row.scrollLeft > 4);
+  row.parentNode.classList.toggle('after', row.scrollWidth - row.clientWidth - row.scrollLeft > 4);
+}
+
 // One place, as in a small museum.
 const tour = (id) => part('tour',
   h('section', { class: 'telling' }, h('img', { src: `images/obiceiuri/${id}.webp`, alt: T.region.scenes[id], width: 460, height: 440 }), h('h3', {}, T.people[id].place), h('p', {}, T.region.places[id])),
@@ -773,7 +781,7 @@ const year = () => {
 };
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
-const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'region', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist'];
+const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist'];
 
 const afterLesson = () => [button(T.lesson.again, () => startLesson(game.lesson), 'quiet'), button(T.lesson.play, () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')];
 
@@ -820,7 +828,7 @@ const results = {
     return {
       title: T.habits.title,
       body: [
-        games.length > 1 && planks({ toate: T.habits.every, ...Object.fromEntries(games.map((id) => [id, T.games[id].name])) }, looked.game, (id) => { looked = { ...looked, game: id, at: null }; render(); }),
+        games.length > 1 && shelf(T.habits.which, { toate: T.habits.every, ...Object.fromEntries(games.map((id) => [id, T.games[id].name])) }, looked.game, (id) => { looked = { ...looked, game: id, at: null }; render(true); }),
         !bids && !mates.length && !rounds && !games.length && h('p', {}, T.habits.none),
         games.length > 0 && overTime(every ? null : looked.game, own),
         own && bids && h('section', { class: 'habit' }, h('h3', {}, T.habits.bids), h('table', {}, h('tbody', {}, [[T.habits.said, one(bids.said)], [T.habits.made, one(bids.made)], [T.habits.kept, T.habits.of(bids.kept, bids.n)]].map(([label, value]) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, value))))), h('p', {}, T.habits.verdict[bids.verdict])),
@@ -927,7 +935,7 @@ const dialogs = {
         h('p', {}, text),
       ]), h('p', { class: 'soft' }, T.helpWords)),
       part('ways', screen !== 'play' && button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => { learning = helped; over('lesson'); }, 'plaque'),
-        button([signOf('vorba'), h('span', {}, T.words.title)], () => over('lexicon'), 'plaque'),
+        button([signOf('vorba'), h('span', {}, T.words.title)], () => readIn('lexicon'), 'plaque'),
         hasKeys() && button([signOf('atingere'), h('span', {}, T.keys.title)], () => over('keys'), 'plaque')),
     ],
   }),
@@ -938,8 +946,7 @@ const dialogs = {
   // Over the chest, so it's there at once and so is the chest when it's put away.
   map: () => {
     const top = tabs(T.map.title, { map: 'icons/harta', region: 'harta/biserica', lexicon: 'setari/vorba' }, T.map.leaves, atlas, (id) => { atlas = id; });
-    // The other two have leaves of their own, which are a row of planks here.
-    if (atlas !== 'map') { const { leaves: [, , names, now, pick], body } = dialogs[atlas](); return { title: T.map.leaves[atlas], top, body: [planks(names, now, (id) => { pick(id); render(true); }), body] }; }
+    if (atlas !== 'map') { const { leaves: [label, , names, now, pick], body } = dialogs[atlas](); return { title: T.map.leaves[atlas], top, body: [shelf(label, names, now, (id) => { pick(id); render(true); }), body] }; }
     const left = Progress.placesLeft();
     const party = Progress.getFair();
     const on = party && party.at < ORDER.length;
@@ -1085,16 +1092,16 @@ const dialogs = {
       ],
     };
   },
+  // Only as a leaf of the map.
   region: () => ({
     title: T.region.title,
-    leaves: [T.region.pick, { toate: 'harta/biserica', ...Object.fromEntries(IDS.map((id) => [id, `places/${id}-mic`])), an: 'raboj/zi' }, { toate: T.region.all, ...Object.fromEntries(IDS.map((id) => [id, T.people[id].short ?? T.people[id].place])), an: T.region.year }, toured, (id) => { toured = id; }],
+    leaves: [T.region.pick, null, { toate: T.region.all, ...Object.fromEntries(IDS.map((id) => [id, T.people[id].short ?? T.people[id].place])), an: T.region.year }, toured, (id) => { toured = id; }],
     body: toured === 'an' ? year() : [
       toured === 'toate' ? [
         T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
         h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
         h('section', { class: 'telling' }, h('h3', {}, T.region.cards), part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('p', {}, T.region.aboutCards)),
       ] : tour(toured),
-      dialog === 'region' && button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque'),
     ],
   }),
   lexicon: () => {
@@ -1126,7 +1133,7 @@ const dialogs = {
       body: [
         part(`sight${seasonOf(new Date()).snow ? ' snowing' : ''}`, h('img', { src: `images/places/${id}-mic.webp`, alt: '', width: 420, height: 220 }), h('img', { class: 'host', src: portrait(id), alt: '', width: 300, height: 300 }), h('img', { class: 'verso', src: backImage(id), alt: '', width: 320, height: 520 })),
         h('p', {}, T.region.places[id]),
-        button(signed('carte', T.region.more), () => { toured = id; over('region'); }, 'plaque'),
+        button(signed('carte', T.region.more), () => { toured = id; readIn('region'); }, 'plaque'),
         h('p', {}, h('b', {}, name), `. ${about}`),
         h('p', { class: 'soft' }, Progress.hasPlace(id) ? T.map.yours : [Progress.hasBack(id) && `${T.map.onlyBack} `, T.map.locked(Progress.NEEDED - wins, name)].filter(Boolean).join('')),
         Progress.hasPlace(id) && button(signed('carte', T.stories.of(name)), () => over('story'), 'plaque'),
@@ -1149,7 +1156,7 @@ const dialogs = {
     title: T.about,
     body: [
       h('p', {}, T.author),
-      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => over('region'), 'plaque small'), button([aboutSign('vorba', 'setari'), T.words.title], () => over('lexicon'), 'plaque small'), button([aboutSign('noroc', 'icons'), T.note.title], () => over('note'), 'plaque small'), button([aboutSign('indicii', 'setari'), T.news.title], () => over('news'), 'plaque small'),
+      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => readIn('region'), 'plaque small'), button([aboutSign('vorba', 'setari'), T.words.title], () => readIn('lexicon'), 'plaque small'), button([aboutSign('noroc', 'icons'), T.note.title], () => over('note'), 'plaque small'), button([aboutSign('indicii', 'setari'), T.news.title], () => over('news'), 'plaque small'),
         [['indicator', T.profile, PROFILE], ['scule', T.source, REPOSITORY], ['litere-plumb', T.oldFontLink, 'https://www.dafont.com/arhaic-romanesc.font']].map(([sign, label, href]) => h('a', { class: 'btn plaque small', href, target: '_blank', rel: 'noopener' }, aboutSign(sign), label))),
       h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       part('fact', aboutSign('lacat'), h('p', {}, T.privacy)),
@@ -1387,8 +1394,11 @@ function render(fresh = false) {
     overlay.querySelector('.scroll').scrollTop = place;
     if (was) slideOver(overlay, was);
     if (fresh) overlay.querySelector('.scroll').classList.add('turned');
-    const open_ = overlay.querySelector(".many [aria-pressed='true']");
-    if (open_) open_.parentNode.scrollLeft = open_.offsetLeft - (open_.parentNode.clientWidth - open_.offsetWidth) / 2;
+    overlay.querySelectorAll(".many > [aria-pressed='true'], .shelf > [aria-pressed='true']").forEach((one) => {
+      const row = one.parentNode;
+      row.scrollLeft = one.offsetLeft - (row.clientWidth - one.offsetWidth) / 2;
+      if (row.matches('.shelf')) sidesOf(row);
+    });
     if (from) ribbon(overlay.querySelector('.tab[aria-pressed="true"]'), from);
   } else letGo(overlay);
   makeRoom();
@@ -1485,6 +1495,17 @@ function open(next) {
 }
 function closeAll() { under = []; dialog = null; render(); play?.free(); }
 function over(next) { under.push(dialog); dialog = next; render(); }
+// Places and words are leaves of the map, wherever they're opened from. Only
+// during a game are the words by themselves.
+function readIn(leaf) {
+  if (screen === 'play') { over(leaf); return; }
+  atlas = leaf;
+  const at = under.indexOf('map');
+  if (dialog !== 'map' && at < 0) { over('map'); return; }
+  if (at >= 0) under.length = at;
+  dialog = 'map';
+  render(true);
+}
 function pause() {
   shared = null;
   if (screen !== 'play' || dialog === 'pause' || (dialog && dialog !== 'round')) return;

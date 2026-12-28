@@ -438,7 +438,20 @@ details .choices { margin-bottom: 12px; }
 .many .tab { flex: 1 0 92px; font-size: .9375rem; }
 .many .tab img { width: 58px; height: 31px; max-width: none; object-fit: cover; object-position: 50% 8%; border-radius: 3px; }
 .many .tab img[src*='/cards/'], .many .tab img[src*='/raboj/'], .many .tab img[src*='/harta/'] { object-fit: contain; }
-@media (min-width: 760px) and (min-height: 481px) { .frame.for-help, .frame.for-region { max-width: 740px; } .many .tab { flex-basis: 78px; } }
+@media (min-width: 760px) and (min-height: 481px) { .frame.for-help { max-width: 740px; } .many .tab { flex-basis: 78px; } }
+/* The second level: only words, so it isn't taken for more tabs or for buttons. */
+.shelf { display: flex; flex: none; justify-content: safe center; width: 100%; margin: 0 0 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; box-shadow: inset 0 -1px var(--line); }
+.shelf::-webkit-scrollbar { display: none; }
+.shelf button { flex: none; min-height: 46px; padding: 8px 13px 6px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.shelf button[aria-pressed='true'] { border-bottom-color: var(--red); color: var(--red); }
+.shelf { position: relative; }
+.shelf-of { position: relative; width: 100%; }
+.shelf-of::before, .shelf-of::after { position: absolute; z-index: 1; top: 0; height: 45px; width: 22px; display: grid; place-items: center; color: var(--red); font: 700 1.5rem/1 var(--title); pointer-events: none; }
+.shelf-of.before::before { content: '‹'; content: '‹' / ''; left: -7px; }
+.shelf-of.after::after { content: '›'; content: '›' / ''; right: -7px; }
+.before > .shelf { -webkit-mask: linear-gradient(90deg, transparent 12px, #000 34px); mask: linear-gradient(90deg, transparent 12px, #000 34px); }
+.after > .shelf { -webkit-mask: linear-gradient(270deg, transparent 12px, #000 34px); mask: linear-gradient(270deg, transparent 12px, #000 34px); }
+.before.after > .shelf { -webkit-mask: linear-gradient(90deg, transparent 12px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 12px)); mask: linear-gradient(90deg, transparent 12px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 12px)); }
 .tab:active span, .picture:active { transform: translateY(2px); }
 .setting { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 4px 12px; width: 100%; padding: 0 0 12px; text-align: left; border-bottom: 1px solid var(--line); }
 /* A taste of them, switched on or not. */
@@ -473,6 +486,7 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .sheet.note > .foot > .btn:only-child { min-width: 176px; }
 .fact.note { align-items: flex-start; margin-bottom: 14px; }
 .fact.note h3 { margin: 0 0 2px; text-align: left; }
+.fact.note > :is(.sign-of, .sign-for) { width: 46px; height: 46px; object-fit: contain; object-position: 50% 0; flex: none; }
 .fact .sign-of { width: 42px; height: 42px; object-fit: contain; flex: none; }
 .about h3 { font-size: 1.25rem; color: var(--red); }
 .credits { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; text-align: left; line-height: 1.25; }
@@ -619,7 +633,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .wordlist li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .wordlist p { flex: 1; min-width: 0; }
 .wordlist b { display: block; color: var(--red); font-size: 1.1875rem; line-height: 1.2; }
-.wordlist small, .lexicon q { display: block; font-size: 1rem; line-height: 1.3; margin-top: 2px; }
+.wordlist small, .wordlist q { display: block; font-size: 1rem; line-height: 1.3; margin-top: 2px; }
 .wordlist small { color: var(--soft); }
 .wordlist q { font-style: italic; quotes: '„' '”'; }
 /* Until it's heard, whoever might say it is only a shadow. */
@@ -1257,6 +1271,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   /* Light falls on the wood. It stays where it is and isn't drawn again, or its grain would seem to move. */
   :is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut):hover:not(:disabled)::before { opacity: 1; }
   .btn.quiet:hover:not(:active) { background-color: color-mix(in srgb, currentcolor 10%, transparent); }
+  .shelf button:hover { color: var(--red); }
   .btn.choice:hover { filter: brightness(1.07) drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
   .home:hover span { text-decoration: underline; text-underline-offset: 4px; }
   .person:hover { border-color: var(--red); }
@@ -1316,11 +1331,10 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .tall .tab[aria-pressed='true'] { border-left: 5px solid var(--red); background: #fbf3da; }
   /* The buttons by the title, here too. What's chosen before a game goes in
      two columns. */
-  :is(.setup > .paper, .sheet.map) { max-width: 900px; height: 100%; display: grid; grid-template: 'head foot' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
-  :is(.setup > .paper, .sheet.map) > h2 { grid-area: head; text-align: left; }
-  :is(.setup > .paper, .sheet.map) > .foot { grid-area: foot; flex-wrap: nowrap; }
-  :is(.setup > .paper, .sheet.map) > .foot .btn { min-height: 44px; }
-  .sheet.map > .scroll { grid-area: body; align-self: stretch; margin: 0; }
+  .setup > .paper { max-width: 900px; height: 100%; display: grid; grid-template: 'head foot' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+  .setup > .paper > h2 { grid-area: head; text-align: left; }
+  .setup > .paper > .foot { grid-area: foot; flex-wrap: nowrap; }
+  .setup > .paper > .foot .btn { min-height: 44px; }
   .setup > .paper > .scroll { grid-area: body; align-self: stretch; margin: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 10px 22px; align-items: start; }
   .setup .people { gap: 6px; }
   .setup .person { padding: 4px 2px; column-gap: 4px; }
@@ -1591,6 +1605,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   /* With three they sit higher, by the slate, so it's said past the cards. */
   .three .left .bubble { left: calc(var(--face) * 1.95 / var(--z)); top: calc(var(--face) * .4 / var(--z)); max-width: 190px; }
   .right .bubble { right: calc(var(--face) / var(--z) + 10px); top: calc(var(--face) * -.08 / var(--z)); }
+  .three .right .bubble { right: calc(var(--face) * 1.95 / var(--z)); top: calc(var(--face) * .4 / var(--z)); max-width: 190px; }
   .lamplit .table .grip { filter: brightness(.72) drop-shadow(1px 3px 4px rgb(0 0 0 / .55)); }
   /* Each side's own pile. The small one in the middle isn't needed then. */
   .table .taken { display: none; }
@@ -1622,15 +1637,15 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .table:has(.panel.wide:not([hidden])) .strip { display: none; }
 
   /* Two pages. */
-  .frame.for-settings, .frame.for-records, .frame.for-help, .frame.for-region, .frame.for-lexicon { max-width: 860px; }
-  :is(.settings, .records, .help, .region, .lexicon).sheet { display: grid; grid-template: 'leaves head' auto 'leaves body' minmax(0, 1fr) 'foot foot' auto / auto minmax(0, 1fr); gap: 4px 22px; }
-  :is(.settings, .records, .help, .region, .lexicon).sheet > h2 { grid-area: head; }
-  :is(.settings, .records, .help, .region, .lexicon).sheet > .scroll { grid-area: body; margin: 0; }
-  :is(.settings, .records, .help, .region, .lexicon).sheet > .foot { grid-area: foot; }
-  :is(.settings, .records, .help, .region, .lexicon).sheet > :is(.tabs, .tabs.many) { grid-area: leaves; flex-direction: column; gap: 6px; width: 172px; margin: 0; padding: 4px 0; overflow: visible auto; -webkit-mask: none; mask: none; }
-  :is(.settings, .records, .help, .region, .lexicon).sheet > .tabs::before, :is(.settings, .records, .help, .region, .lexicon).sheet > .tabs::after { display: none; }
-  :is(.settings, .records, .help, .region, .lexicon).sheet > .tabs > .tab { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; width: 100%; min-height: 52px; margin: 0; padding: 5px 10px; text-align: left; border: 2px solid var(--edge); border-radius: 10px; }
-  :is(.settings, .records, .help, .region, .lexicon).sheet > .tabs > .tab[aria-pressed='true'] { border-left: 5px solid var(--red); background: #fbf3da; }
+  .frame.for-settings, .frame.for-records, .frame.for-help, .frame.for-lexicon { max-width: 860px; }
+  :is(.settings, .records, .help, .lexicon).sheet { display: grid; grid-template: 'leaves head' auto 'leaves body' minmax(0, 1fr) 'foot foot' auto / auto minmax(0, 1fr); gap: 4px 22px; }
+  :is(.settings, .records, .help, .lexicon).sheet > h2 { grid-area: head; }
+  :is(.settings, .records, .help, .lexicon).sheet > .scroll { grid-area: body; margin: 0; }
+  :is(.settings, .records, .help, .lexicon).sheet > .foot { grid-area: foot; }
+  :is(.settings, .records, .help, .lexicon).sheet > :is(.tabs, .tabs.many) { grid-area: leaves; flex-direction: column; gap: 6px; width: 172px; margin: 0; padding: 4px 0; overflow: visible auto; -webkit-mask: none; mask: none; }
+  :is(.settings, .records, .help, .lexicon).sheet > .tabs::before, :is(.settings, .records, .help, .lexicon).sheet > .tabs::after { display: none; }
+  :is(.settings, .records, .help, .lexicon).sheet > .tabs > .tab { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; width: 100%; min-height: 52px; margin: 0; padding: 5px 10px; text-align: left; border: 2px solid var(--edge); border-radius: 10px; }
+  :is(.settings, .records, .help, .lexicon).sheet > .tabs > .tab[aria-pressed='true'] { border-left: 5px solid var(--red); background: #fbf3da; }
   .sheet > .tabs .ribbon { display: none; }
   .sheet > .tabs .tab img { width: 42px; height: 34px; object-fit: contain; flex: none; }
   /* The map, with the place that was chosen on the page beside it. */
@@ -1643,7 +1658,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .beside > h3 { color: var(--red); font-size: 1.4rem; }
   .sheet.map .beside { grid-column: 2; grid-row: 1 / span 3; }
   /* The museum as an open book. */
-  .sheet.map .tour, .sheet.region .tour, .sheet.map .year { display: block; columns: 2; column-gap: 44px; column-rule: 1px solid var(--line); }
+  .sheet.map .tour, .sheet.map .year { display: block; columns: 2; column-gap: 44px; column-rule: 1px solid var(--line); }
   :is(.tour, .year) > * { break-inside: avoid; margin-bottom: 16px; }
   .tour .exhibit { border-top: 0; padding-top: 0; }
   /* The score, and what it came from. */
