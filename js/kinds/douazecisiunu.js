@@ -13,6 +13,7 @@ const sign = (n) => (n > 0 ? `+${n}` : String(n).replace('-', '−'));
 
 export default {
   id: 'douazecisiunu',
+  room: 5,
   Rules,
   chooseMove,
   solo: true,

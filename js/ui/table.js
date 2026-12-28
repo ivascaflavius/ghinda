@@ -4,7 +4,7 @@
 // decides nothing about the game.
 
 import { T } from '../text.js';
-import { backImage, button, cardBack, cardFace, cardName, corn, h, suitImage } from '../dom.js';
+import { backImage, button, cardBack, cardFace, cardName, corn, h, minus, suitImage } from '../dom.js';
 import { portrait } from '../speech.js';
 import { rareWords } from '../lexicon.js';
 import { currentBack } from '../progress.js';
@@ -13,12 +13,15 @@ import { away, glide, middleIn, shake, still } from './motion.js';
 import { createProps } from './props.js';
 import { same } from '../lesson.js';
 
+// A word that's filled in letter by letter.
+const spelt = ({ word, got }) => h('b', { class: 'spelt', role: 'img', 'aria-label': word.slice(0, got) || '0' }, [...word].map((letter, i) => h('i', { class: i < got ? 'got' : '' }, letter)));
+
 // A hand doing what the button says, over the words.
 const handed = (sign, label) => [h('img', { class: 'hand-of', src: `images/${sign.includes('/') ? sign : `maini/${sign}`}.webp`, alt: '', draggable: 'false' }), h('span', {}, label)];
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onLast, onAsk, onHurry }) {
+export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onLast, onAsk, onHurry }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   // On the planks at the top there's room for "Vasile", not for "badea Vasile".
   const calls = names.map((name) => name.split(' ').at(-1));
@@ -84,13 +87,15 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
 
   let lifted = null;
   let released = null; // { card, box }: where a thrown card left the finger
-  let most = 1; // cards in the hand so far, by which it keeps its room
+  let most = Math.min(kind.room ?? size, 7); // cards in the hand so far, by which it keeps its room
+  el.style.setProperty('--most', most);
+  el.style.setProperty('--dealt', size); // as many as the others hold, so nobody moves as theirs grow fewer
 
   function showScore(view, showPoints) {
     if (own) {
-      score.replaceChildren(h('span', {}, T.you), kind.corn ? corn() : '', h('b', {}, kind.purse(view, 0)));
+      score.replaceChildren(h('span', {}, T.you), kind.corn ? corn() : '', kind.letters ? spelt(kind.letters(view, 0)) : h('b', {}, kind.purse(view, 0)));
     } else {
-      score.replaceChildren(...sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(view.score[i]))]));
+      score.replaceChildren(...sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, minus(view.score[i]))]));
       score.setAttribute('aria-label', T.table.scoreSpoken(sides[0], view.score[0], sides[1], view.score[1]));
     }
     line.textContent = (showPoints && kind.line(view)) || T.table.upTo(target);
@@ -110,7 +115,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       if (!seat) return;
       seat.el.classList.toggle('turn', view.turn === i && ['bid', 'play'].includes(view.phase));
       seat.el.querySelector('.dealer').hidden = view.dealer !== i;
-      seat.purse?.replaceChildren(kind.corn ? corn() : '', h('b', {}, kind.purse(view, i)));
+      seat.purse?.replaceChildren(kind.corn ? corn() : '', kind.letters ? spelt(kind.letters(view, i)) : h('b', {}, kind.purse(view, i)));
       const cards = kind.open?.(view, i);
       if (cards) { showOpen(seat, cards); return; }
       if (seat.backs.dataset.now) { seat.backs.replaceChildren(); seat.backs.dataset.now = ''; }
@@ -403,6 +408,8 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     s.timer = setTimeout(() => quiet(seat), ms);
   }
 
+  const hush = () => seats.forEach((s, i) => { if (s && !s.bubble.hidden) quiet(i); });
+
   // Only the look on somebody's face.
   function look(seat, face, ms = 2200) {
     const s = seats[seat];
@@ -487,7 +494,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     props.destroy();
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, steal: props.steal, render, collect, gain, cleared, speak, quiet, look, pass, deck, ask, advise, point, thump, countdown, announce, tell, destroy };
+  return { el, names, sides, steal: props.steal, render, collect, gain, cleared, speak, quiet, hush, look, pass, deck, ask, advise, point, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.

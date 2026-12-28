@@ -14,7 +14,7 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parent.parent
 ART, OUT, ICONS = ROOT / 'art', ROOT / 'images', ROOT / 'icons'
 # The centre of each face and how much to show around it, on the 2048 px originals.
-FACES = {'florea': (1030, 590), 'vasile': (1030, 560), 'patru': (1030, 540), 'ileana': (1010, 560), 'hans': (1010, 520), 'aron': (1030, 600)}
+FACES = {'florea': (1030, 590), 'vasile': (1030, 560), 'ileana': (1010, 560), 'hans': (1010, 520), 'aron': (1030, 600)}
 FACE = 1130
 
 
@@ -25,7 +25,47 @@ def save(img, name, quality=80):
     print(f'{name:28} {img.width}x{img.height} {path.stat().st_size // 1024} KB')
 
 
+def off_magenta(name, solid=.12):
+    """A sheet on flat magenta. What glass lets through goes with it; solid is
+    how much magenta is still taken for paint."""
+    img = np.array(Image.open(ART / f'{name}.jpg').convert('RGB')).astype(np.float32)
+    behind = np.clip((np.minimum(img[:, :, 0], img[:, :, 2]) - img[:, :, 1]) / 235, 0, 1)
+    behind = np.where(behind < solid, 0, behind)
+    alpha = 1 - behind
+    front = (img - behind[..., None] * np.array([255, 0, 255])) / np.maximum(alpha, .03)[..., None]
+    alpha[alpha < .07] = 0
+    # The rim keeps a little of the sheet's pink.
+    rim = ndimage.binary_dilation(alpha < .98, iterations=2)
+    pink = np.clip(np.minimum(front[:, :, 0], front[:, :, 2]) - front[:, :, 1], 0, None) * rim
+    front[:, :, 0] -= pink
+    front[:, :, 2] -= pink
+    return np.dstack([np.clip(front, 0, 255), alpha * 255]).astype(np.uint8)
+
+
+def each_on(pixels, count, row=500):
+    """The separate things on it, row by row."""
+    labels, _ = ndimage.label(ndimage.binary_dilation(pixels[:, :, 3] > 40, iterations=4))
+    spots = sorted(ndimage.find_objects(labels), key=lambda s: -(s[0].stop - s[0].start) * (s[1].stop - s[1].start))[:count]
+    out = []
+    for spot in sorted(spots, key=lambda s: ((s[0].start + s[0].stop) // 2 // row, s[1].start)):
+        one = pixels[spot].copy()
+        mine = labels[spot]
+        one[mine != np.bincount(mine[mine > 0]).argmax()] = 0
+        out.append(Image.fromarray(one, 'RGBA'))
+    return out
+
+
+def as_big(img, size):
+    return img.resize(size, Image.LANCZOS)
+
+
 def people():
+    # uica Pătru has a sheet of his own, all five faces in a row.
+    for face, one in zip(('normal', 'vesel', 'ingrijorat', 'banuitor', 'siret'), each_on(off_magenta('patru'), 5, 5000)):
+        x = one.width // 2
+        tile = Image.new('RGBA', (540, 540), (0, 0, 0, 0))
+        tile.paste(one, (270 - x, 26))
+        save(as_big(tile, (300, 300)), f'people/patru-{face}')
     for path in sorted((ART / 'people').glob('*.webp')):
         img = Image.open(path).convert('RGBA')
         x, y = FACES[path.stem.split('-')[0]]
@@ -119,8 +159,42 @@ def food():
     found.sort(key=lambda f: (round(f[0] / 420), f[1]))
     names = ['slanina', 'paine', 'ceapa', 'rosii', 'branza', 'muraturi', 'nuci', 'sare', 'tava', 'pahar-gol', 'ulcior', 'lampa-sus']
     for name, (_, _, one) in zip(names, found):
-        one.thumbnail((120, 120) if name == 'pahar-gol' else (300, 300), Image.LANCZOS)
+        if name in ('tava', 'pahar-gol', 'ulcior', 'muraturi'):
+            continue  # on newer sheets, below
+        one.thumbnail((300, 300), Image.LANCZOS)
         save(one, f'table/{name}', 80)
+
+
+def drinks():
+    """How they look full, on the way, and with nothing left."""
+    glass = off_magenta('sticla-pahar', .02).astype(float)
+    # What's seen through is grey, not the pink of the sheet.
+    r, g, b, a = [glass[:, :, i] for i in range(4)]
+    pink = np.clip((np.minimum(r, b) - g) / 14, 0, 1)[..., None]
+    grey = (r * .3 + g * .59 + b * .11)[..., None] * np.array([1, .99, .95])
+    glass[:, :, :3] = glass[:, :, :3] * (1 - pink) + grey * pink
+    # A hole in the middle of something clear is still glass.
+    bottle, no_bottle, shot, no_shot = each_on(np.clip(glass, 0, 255).astype(np.uint8), 4, 5000)
+    for one, other, name, size in ((bottle, no_bottle, 'sticla', (160, 396)), (shot, no_shot, 'pahar', (150, 194))):
+        save(as_big(one, size), 'things/sticla' if name == 'sticla' else 'things/pahar-plin', 84)
+        save(as_big(other, size), f"things/{name}-{'goala' if name == 'sticla' else 'gol'}", 84)
+    full, half, empty, above, drained = each_on(off_magenta('cana'), 5, 5000)
+    for one, name in ((full, 'cana'), (half, 'cana-1'), (empty, 'cana-2')):
+        save(as_big(one, (300, 313)), f'things/{name}', 82)
+    for one, name in ((above, 'ulcior'), (drained, 'ulcior-gol')):
+        save(as_big(one, (320, round(320 * above.height / above.width))), f'table/{name}', 82)
+    for sheet in ('tava', 'muraturi'):
+        for i, one in enumerate(each_on(off_magenta(sheet), 4, 1000)):
+            save(as_big(one, (360, 360) if sheet == 'tava' else (300, 300)), f"table/{sheet}{f'-{i}' if i else ''}", 82)
+
+
+def fans():
+    """The hand each of them holds their cards in."""
+    for who, one in zip(FACES_ON_SHEET, each_on(off_magenta('maini-evantai'), 6, 740)):
+        save(as_big(one, (round(260 * one.width / one.height), 260)), f'maini/tine-{who}', 82)
+
+
+FACES_ON_SHEET = ('florea', 'vasile', 'patru', 'ileana', 'hans', 'aron')
 
 
 def icons_drawn():
@@ -273,13 +347,58 @@ def laid(front, card, x, y, high, turn):
     front.alpha_composite(edge, at)
 
 
+def bare_panel(fronts):
+    """The blue wood with nothing on it: wherever one of the six shows it, and
+    along the grain where none does."""
+    every = np.stack([np.array(front.convert('RGB')) for front in fronts]).astype(float)
+    r, g, b = every[..., 0], every[..., 1], every[..., 2]
+    blue = (b > r + 18) & (np.abs(g - b) < 26) & (b < 130) & (b > 60)
+    blue = np.stack([ndimage.binary_erosion(one, iterations=4) for one in blue])
+    left, top, right, bottom = 198, 96, 566, 440
+    spot = (slice(None), slice(top, bottom), slice(left, right))
+    shown, seen = every[spot], blue[spot]
+    count = seen.sum(0)
+    mean = (shown * seen[..., None]).sum(0) / np.maximum(count, 1)[..., None]
+    out = mean.copy()
+    good = count > 0
+    near = ndimage.distance_transform_edt(~good, sampling=(3, 1), return_distances=False, return_indices=True)
+    fill = mean[near[0], near[1]]
+    fill = np.stack([ndimage.gaussian_filter(fill[:, :, c], (1.2, 9)) for c in range(3)], -1)
+    grain = ndimage.gaussian_filter(np.random.default_rng(7).standard_normal(good.shape), (.7, 14)) * 32
+    soft = ndimage.gaussian_filter((~ndimage.binary_erosion(good, iterations=3)).astype(float), 3)[..., None]
+    out = out * (1 - soft) + (fill + grain[..., None]) * soft
+    h, w = good.shape
+    y, x = np.mgrid[:h, :w]
+    edge = np.clip(np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / 10, 0, 1)
+    whole = np.zeros((620, 752, 4), np.uint8)
+    whole[top:bottom, left:right, :3] = np.clip(out, 0, 255)
+    whole[top:bottom, left:right, 3] = edge * 255
+    return Image.fromarray(whole, 'RGBA')
+
+
 def drawers():
     found = cut_out('drawers', 100000)
     assert len(found) == 6, len(found)
     found.sort(key=lambda f: (round(f[0] / 600), f[1]))
-    plate = found[0][2].resize((752, 620), Image.LANCZOS).crop((207, 446, 546, 516))
-    for i, (_, _, front) in enumerate(found):
-        front = front.resize((752, 620), Image.LANCZOS)
+    plate = np.array(each_on(off_magenta('placuta'), 1)[0])
+    h, w = plate.shape[:2]
+    for x in (round(w * .044), round(w * .956)):  # its nails would stand among the letters
+        r = round(w * .019)
+        y0, y1 = h // 2 - r, h // 2 + r
+        hole = np.mgrid[y0:y1, x - r:x + r]
+        soft = np.clip((r - np.hypot(hole[0] - h // 2, hole[1] - x)) / 6, 0, 1)[..., None]
+        plate[y0:y1, x - r:x + r] = plate[y0:y1, x - r:x + r] * (1 - soft) + plate[y0 + 2 * r:y1 + 2 * r, x - r:x + r] * soft
+    plate = Image.fromarray(plate, 'RGBA')
+    fronts = [front.resize((752, 620), Image.LANCZOS) for _, _, front in found]
+    bare = bare_panel(fronts)
+    for i, front in enumerate(fronts):
+        if i in (2, 5):  # who's on them wasn't from here, or isn't in the pack
+            front.alpha_composite(bare)
+            someone = each_on(off_magenta('sertare-oameni'), 3, 5000)
+            someone = [one for one in someone if one.width > 300][0 if i == 2 else 1]
+            high = 262 if i == 2 else 306
+            someone = someone.resize((round(high * someone.width / someone.height), high), Image.LANCZOS)
+            front.alpha_composite(someone, ((752 - someone.width) // 2, 440 - high))
         if i == 1:  # it had ten hearts
             laid(front, 'rosu-7', 376, 262, 322, 0)
         if i == 4:  # and these had nothing on them; the corn goes back on top
@@ -292,30 +411,11 @@ def drawers():
             gold = ndimage.binary_fill_holes(ndimage.binary_opening(gold, iterations=3))
             pixels[:, :, 3] = ndimage.gaussian_filter(ndimage.binary_dilation(gold, iterations=2).astype(float), .8) * 255
             front.alpha_composite(Image.fromarray(pixels.astype(np.uint8), 'RGBA'), (356, 298))
-        # The plate is made bigger, its corners as they were.
-        wide, high, c = 590, 116, 30
-        big = Image.new('RGBA', (wide, high))
-        w, h = plate.size
-        xs, ys = [(0, c, 0, c), (c, w - c, c, wide - c), (w - c, w, wide - c, wide)], [(0, c, 0, c), (c, h - c, c, high - c), (h - c, h, high - c, high)]
-        for x0, x1, X0, X1 in xs:
-            for y0, y1, Y0, Y1 in ys:
-                big.paste(plate.crop((x0, y0, x1, y1)).resize((X1 - X0, Y1 - Y0), Image.LANCZOS), (X0, Y0))
-        # What shows at its cut corners is the drawer, not the plate's own corner.
-        seen = Image.new('L', (wide * 4, high * 4), 0)
-        pen = ImageDraw.Draw(seen)
-        pen.rectangle((0, 0, wide * 4, high * 4), fill=255)
-        for X in (0, wide * 4):
-            for Y in (0, high * 4):
-                pen.ellipse((X - 68, Y - 68, X + 68, Y + 68), fill=0)
-        seen = seen.resize((wide, high), Image.LANCZOS)
-        around = Image.new('L', front.size, 0)
-        around.paste(seen, ((752 - wide) // 2, 436))
-        front.paste((30, 20, 12), (0, 0), around.filter(ImageFilter.MaxFilter(7)))
-        front.paste(big, ((752 - wide) // 2, 436), seen)
+        wide, high = 590, 128
+        big = plate.resize((wide, high), Image.LANCZOS)
+        front.alpha_composite(big, ((752 - wide) // 2, 430))
         if i == 0:  # and one by itself, for the stool
-            alone = big.convert('RGB')
-            alone.putalpha(seen)
-            save(alone.resize((393, 77), Image.LANCZOS), 'chest/placuta', 80)
+            save(big.resize((393, 85), Image.LANCZOS), 'chest/placuta', 80)
         save(front.resize((500, 400), Image.LANCZOS), f'chest/sertar-{i + 1}', 80)
 
 
@@ -407,6 +507,8 @@ if __name__ == '__main__':
     more_things()
     hats()
     food()
+    drinks()
+    fans()
     icons_drawn()
     wood_and_paper()
     room()

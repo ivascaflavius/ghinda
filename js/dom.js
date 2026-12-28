@@ -41,4 +41,7 @@ export const stands = (name, onclick) => { const img = prop(name); img.onclick =
 // A little picture before the words on a button.
 export const signed = (name, label) => [h('img', { class: 'sign-of', src: `images/icons/${name}.webp`, alt: '', draggable: 'false' }), label];
 
+// A minus as wide as the plus.
+export const minus = (n) => String(n).replace('-', '−');
+
 export const corn = () => h('img', { class: 'corn', src: 'images/things/bob.webp', alt: T.corn, draggable: 'false' });

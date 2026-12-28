@@ -129,26 +129,6 @@ def food():
     for i, gone in enumerate((prunes, prunes | halves, food_on)):
         keep(refill_plate(img, gone, food_on, (150, 150), 142), f'table/nuci-{i + 1}')
 
-    img = load('table/muraturi')
-    y, x = np.mgrid[:img.shape[0], :img.shape[1]]
-    bowl = np.hypot(x - 149, y - 150)
-    size = img.shape[:2]
-    slices = shape(size, circles=[(118, 84, 37), (136, 122, 34), (75, 147, 35), (103, 212, 38)], grow=2)
-    small = shape(size, [[(140, 56), (180, 50), (240, 88), (244, 118), (222, 126), (150, 92)], [(128, 190), (165, 122), (196, 120), (198, 144), (166, 206), (136, 214)]], grow=4)
-    everything = (bowl < 117)
-    # The brine is what's darkest between the cucumbers.
-    base = np.array([112, 104, 42.])
-    ring = np.clip((117 - bowl) / 26, 0, 1)[..., None]
-    brine = base * (.55 + .45 * ring) + (ndimage.gaussian_filter(rng.standard_normal(size), 7) * 150)[..., None]
-    shine = np.exp(-(((x - 112) / 34) ** 2 + ((y - 98) / 11) ** 2))[..., None]
-    brine = brine + shine * 46
-    for i, gone in enumerate((slices, slices | small, everything)):
-        gone = gone & everything
-        soft = ndimage.gaussian_filter(gone.astype(float), 1)[..., None]
-        out = img.copy()
-        out[:, :, :3] = img[:, :, :3] * (1 - soft) + brine * soft
-        keep(out, f'table/muraturi-{i + 1}')
-
     img = load('table/slanina')
     size = img.shape[:2]
     first = shape(size, [[(100, 206), (170, 146), (214, 128), (222, 146), (216, 160), (132, 216), (112, 214)]], grow=2)
@@ -200,48 +180,6 @@ def food():
     keep(bitten(img, [(282, 118, 42), (243, 162, 34)]), 'table/paine-1')
     keep(bitten(img, [(282, 118, 70), (228, 170, 58), (196, 76, 34), (160, 220, 30)]), 'table/paine-2')
     keep(bitten(img, [(230, 130, 128), (120, 40, 66), (95, 190, 26)]), 'table/paine-3')
-
-    img = load('table/ulcior')
-    y, x = np.mgrid[:img.shape[0], :img.shape[1]]
-    r = np.hypot(x - 117, y - 118)
-    wine = np.clip((92 - r) / 3, 0, 1)[..., None]
-    depth = np.clip(r / 92, 0, 1)[..., None]
-    clay = np.array([96, 48, 26.]) * (.45 + .75 * depth ** 2)
-    clay = clay * (1 + .1 * np.sin(r * .9))[..., None] + (ndimage.gaussian_filter(rng.standard_normal(r.shape), 1) * 12)[..., None]
-    drop = np.exp(-(((x - 126) / 30) ** 2 + ((y - 130) / 24) ** 2) * 2)[..., None]
-    clay = clay * (1 - drop * .35)
-    out = img.copy()
-    out[:, :, :3] = img[:, :, :3] * (1 - wine) + clay * wine
-    keep(out, 'table/ulcior-gol')
-
-
-def without_drink(img, top):
-    """Glass with nothing in it: the amber turns to pale grey glass."""
-    out = img.copy()
-    r, g, b, a = [img[:, :, c] for c in range(4)]
-    y = np.mgrid[:img.shape[0], :img.shape[1]][0]
-    amber = np.clip((r - b - 26) / 40, 0, 1) * (a > 30) * (y > top)
-    amber = ndimage.gaussian_filter(amber, .7)
-    grey = r * .3 + g * .59 + b * .11
-    glass = np.stack([grey * .42 + 128, grey * .44 + 126, grey * .42 + 118], -1)
-    out[:, :, :3] = img[:, :, :3] * (1 - amber[..., None]) + glass * amber[..., None]
-    out[:, :, 3] = a * (1 - amber * .28)
-    return out
-
-
-def drinks():
-    img = load('things/sticla')
-    keep(without_drink(img, img.shape[0] * .26), 'things/sticla-goala')
-    img = load('things/pahare')
-    names, _ = ndimage.label(img[:, :, 3] > 60)
-    spots = sorted(ndimage.find_objects(names), key=lambda s: -(s[0].stop - s[0].start) * (s[1].stop - s[1].start))
-    if len(spots) > 1 and spots[1][0].stop - spots[1][0].start > 60:
-        one = img[min(spots[:2], key=lambda s: s[1].start)]
-    else:
-        one = img[:, :img.shape[1] // 2]
-    one = one[:round(one.shape[0])]
-    keep(one, 'things/pahar-plin')
-    keep(without_drink(one, 0), 'things/pahar-gol')
 
 
 def cat():
@@ -570,7 +508,6 @@ def customs():
 
 if __name__ == '__main__':
     food()
-    drinks()
     cat()
     wall()
     title_plate()

@@ -54,7 +54,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   const whose = (step) => step.seat ?? state.turn;
 
   const table = createTable({
-    kind, people, target: state.options.target, onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
+    kind, people, target: state.options.target, size: Math.max(...state.hands.map((hand) => hand.length)), onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
     onAsk: advise, onHurry: hurryOn,
     // Whether it was a refusal: the same tap may only be in a hurry.
     onRefused: (why) => { if (hurryOn()) return false; table.tell(why); say(why); playSound('no'); return true; },
@@ -167,7 +167,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     if (state.phase === 'over') return;
     if (state.phase === 'summary') {
       // The new games tell the result at the table; the others in a dialog.
-      if (!kind.solo) later(500, () => onRound(state));
+      if (!kind.solo) later(500, () => { table.hush(); onRound(state); });
       return;
     }
     if (lesson) {

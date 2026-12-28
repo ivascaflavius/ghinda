@@ -46,7 +46,7 @@ export function createRoom({ onNotch, say, prize = null }) {
   const bottle = h('span', { class: 'stands sticla' }, prop('sticla-goala'), prop('sticla', 'level'));
   const glass = h('span', { class: 'stands pahar' }, prop('pahar-gol'), prop('pahar-plin', 'level'));
   const show = () => {
-    bottle.style.setProperty('--gone', rest === FULL ? '0%' : `${54 + (1 - rest / FULL) * 42}%`);
+    bottle.style.setProperty('--gone', rest === FULL ? '0%' : `${38 + (1 - rest / FULL) * 58}%`);
     glass.classList.toggle('full', full);
   };
   bottle.onclick = () => {
@@ -105,6 +105,8 @@ export function createRoom({ onNotch, say, prize = null }) {
   const poured = load('cana.v1');
   let sips = poured?.day === today() && poured.sips >= 0 && poured.sips <= SIPS ? poured.sips : 0;
   const jug = h('span', { class: 'stands cana' }, prop('bob'), prop('cana'));
+  const wine = () => { jug.lastChild.src = `images/things/cana${sips === SIPS ? '-2' : sips ? '-1' : ''}.webp`; };
+  wine();
   jug.onclick = () => {
     if (sips === SIPS) {
       if (jug.classList.contains('lifted')) return;
@@ -118,6 +120,7 @@ export function createRoom({ onNotch, say, prize = null }) {
     save('cana.v1', { day: today(), sips });
     playSound('sorbi');
     again(jug, 'drunk');
+    later(450, wine);
     if (sips === SIPS) { jug.classList.remove('nudged'); whisper(T.room.jug); }
   };
 

@@ -11,7 +11,7 @@ import { feastOf, seasonOf } from '../holidays.js';
 // What each of them has brought to eat.
 const SNACKS = { florea: 'slanina', vasile: 'branza', patru: 'rosii', ileana: 'muraturi', hans: 'nuci', aron: 'sare' };
 const TEMPTING = ['slanina', 'branza', 'cozonac']; // to a cat
-const EMPTY = 3; // glasses that can be left standing about
+const TRAYS = ['tava', 'tava-1', 'tava-2', 'tava-3']; // as it's drunk
 const SIPS = 3;
 
 // Most are eaten in three bites, what's only for the holidays in two.
@@ -32,10 +32,14 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
 
   const tray = onTable('tava');
   const el = h('div', { class: `props${packed ? ' packed' : ''}`, 'aria-hidden': 'true' }, tray);
-  let empty = 0;
+  TRAYS.slice(1).forEach((look) => { new Image().src = `images/table/${look}.webp`; });
+  let drunk = 0;
   tray.onclick = () => {
+    again(tray);
+    if (drunk === TRAYS.length - 1) { playSound('clink'); return; }
     if (!onToast()) return;
-    if (empty < EMPTY) { empty++; el.append(onTable('pahar-gol', `gol-${empty}`)); }
+    drunk++;
+    show(tray, TRAYS[drunk]);
   };
 
   // Eaten a bite at a time.

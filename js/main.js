@@ -6,7 +6,7 @@ import { T, language } from './text.js';
 import { everything, addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { backImage, button, cardBack, cardFace, corn, h, link, prop, signed, suitImage } from './dom.js';
+import { backImage, button, cardBack, cardFace, corn, h, link, minus, prop, signed, suitImage } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
@@ -389,7 +389,7 @@ const choices = (label, options, chosen, pick) => h('div', { class: 'choices lat
 const signOf = (name) => h('img', { class: 'sign-for', src: `images/${name.includes('/') ? name : `setari/${name}`}.webp`, alt: '', draggable: 'false' });
 const shortName = (name) => name.split(' ').at(-1); // Vasile, not badea Vasile
 // How the game went, and how a round did, on a slate.
-const standing = (names, row) => names.map((name, i) => `${name} ${String(row[i]).replace('-', '−')}`).join(', ');
+const standing = (names, row) => names.map((name, i) => `${name} ${minus(row[i])}`).join(', ');
 function pathSlate(path) {
   const { points, names, game: id, target, turn, tale, team, fresh } = path;
   path.fresh = false; // not drawn anew each time something else on the paper changes
@@ -854,7 +854,7 @@ const dialogs = {
   round: () => {
     const { state } = game;
     const { title, intro, rows, change, note } = play.kind.summary(state, play.names);
-    const sign = (n) => (n > 0 ? `+${n}` : String(n).replace('-', '−'));
+    const sign = (n) => (n > 0 ? `+${n}` : minus(n));
     const line = (label, values, cls) => h('tr', { class: cls }, h('th', { scope: 'row' }, label), values.map((v) => h('td', {}, String(v))));
     const last = state.winner !== null;
     return {
@@ -867,7 +867,7 @@ const dialogs = {
           h('tbody', {},
             rows.filter(Boolean).map(([label, values]) => line(label, values)),
             line(T.round.score, change.map(sign), 'strong'),
-            line(T.round.after, state.score, 'chalk'))),
+            line(T.round.after, state.score.map(minus), 'chalk'))),
         costly(state),
         h('p', { class: 'soft' }, note),
         // The others begin halfway, so there's no whole round to look at.
@@ -1243,7 +1243,7 @@ const LEFT = { about: ['palarie-neagra', 'pipa'], tally: ['raboj', 'pisica-spate
 // These come over the edge too: a brim, a tail, a towel.
 const OVER = { 'palarie-paie': 'palarie-paie-fata', 'palarie-neagra': 'palarie-neagra-fata', 'pisica-spate': 'pisica-spate', stergar: 'stergar' };
 // At the table it's the hat of somebody who's playing.
-const HATS = { vasile: 'palarie-paie', patru: 'palarie-neagra', aron: 'palarie-neagra' };
+const HATS = { vasile: 'palarie-paie', aron: 'palarie-neagra' };
 const leftOn = (id) => (['pause', 'round'].includes(id) ? [HATS[game.people.find((person) => HATS[person])]].filter(Boolean) : LEFT[id] ?? []);
 function framed(cls, what, paper) {
   const names = leftOn(what);

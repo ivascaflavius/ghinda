@@ -32,6 +32,7 @@ export default {
   slam: () => 0,
 
   purse: (v, seat) => letters(v.score[seat]) || '–',
+  letters: (v, seat) => ({ word: WORD.slice(0, v.options.target), got: v.score[seat] }),
   open: (v, seat) => v.shown?.[seat],
   boxes: () => [],
   line: (v) => W.word(letters(v.options.target)),

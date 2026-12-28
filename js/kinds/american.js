@@ -27,6 +27,7 @@ function told(before, after, seat, names) {
 
 export default {
   id: 'american',
+  room: 7, // the hand grows
   Rules,
   chooseMove,
   solo: true,
