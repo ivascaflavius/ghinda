@@ -444,7 +444,7 @@ function gathering(id) {
       host && part('quote', h('img', { src: portrait(host, on.at === 6 ? 'siret' : 'vesel'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[host].name), h('span', {}, (on.at === 6 ? words.again7 : words.welcome)[host]))),
       h('p', { class: 'label' }, words.next(T.games[games[on?.at ?? 0]].name)),
       typeof best() === 'number' && best() >= least && h('p', { class: 'soft' }, words.best(best()))),
-    part('row foot', button(T.back, () => go('map'), 'quiet'), button(on?.at > 0 ? words.go : words.start, start, 'red')));
+    part('row foot', button(T.back, () => go('map'), 'quiet away'), button(on?.at > 0 ? words.go : words.start, start, 'red')));
 }
 
 // What's different at somebody's house, to be read and not changed.
@@ -570,7 +570,7 @@ const screens = {
           kind.house.map(rule),
           changed.length > 0 && button(T.setup.usual, () => { saveOptions(chosen, Object.fromEntries(kind.house.map((name) => [name, kind.Rules.DEFAULTS[name]]))); render(); }, 'quiet')),
         button(T.help, () => openHelp(chosen), 'plaque'))),
-      part('row foot', button(T.back, () => go('chest'), 'quiet'),
+      part('row foot', button(T.back, () => go('chest'), 'quiet away'),
         game && button(T.resumeGame, startTable, 'plaque'),
         button(game ? T.newGame : T.setup.start, newGame, 'red')));
   },
@@ -795,7 +795,7 @@ const dialogs = {
         }),
         part('row', button(signed('carte', T.region.title), () => over('region'), 'plaque'), button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque')),
       ],
-      end: [button(T.close, () => open(null), 'quiet'), fair, Progress.eveningOpen() && button(((at) => (at ? T.map.eveningOn(at + 1) : T.map.evening))(eveningNow().at), () => go('sezatoare'), 'red')],
+      end: [button(T.close, () => open(null), 'quiet away'), fair, Progress.eveningOpen() && button(((at) => (at ? T.map.eveningOn(at + 1) : T.map.evening))(eveningNow().at), () => go('sezatoare'), 'red')],
     };
   },
   // Before sitting down with badea Vasile.
@@ -806,7 +806,7 @@ const dialogs = {
       part('samples signs', T.lesson.of[learning].cards.map((card) => part('card', cardFace(card)))),
       T.lesson.of[learning].before.map((text) => h('p', {}, text)),
     ],
-    end: [button(T.close, () => open(null), 'quiet'), button(T.lesson.start, () => startLesson(learning), 'red')],
+    end: [button(T.close, () => open(null), 'quiet away'), button(T.lesson.start, () => startLesson(learning), 'red')],
   }),
   story: () => ({
     title: T.stories[visited].title,
@@ -939,7 +939,7 @@ const dialogs = {
         shared && h('p', { class: 'sent', role: 'status' }, shared),
       ],
       end: [
-        button(T.close, () => open(null), 'quiet'),
+        button(T.close, () => open(null), 'quiet away'),
         done && button(T.daily.share, sendDaily, 'plaque'),
         button(done ? T.daily.again : T.daily.play, () => playDaily(dailyDay), 'red'),
       ],
@@ -1004,7 +1004,7 @@ const dialogs = {
         Progress.hasBack(id) && button(T.map.back + used(Progress.currentBack() === id), () => set({ back: id }), 'plaque'),
         Progress.hasPlace(id) && (Progress.currentPlace() === id ? button(T.map.inside, () => set({ place: null }), 'plaque') : button(T.map.table, () => set({ place: id }), 'plaque')),
       ],
-      end: [button(T.close, () => open(null), 'quiet'), button(T.map.playHere, () => { saveSettings({ partner: id }); go('chest'); }, 'red')],
+      end: [button(T.close, () => open(null), 'quiet away'), button(T.map.playHere, () => { saveSettings({ partner: id }); go('chest'); }, 'red')],
     };
   },
   records: () => {
@@ -1032,7 +1032,7 @@ const dialogs = {
   replace: () => ({
     title: T.records.load,
     body: [h('p', {}, T.records.sure)],
-    end: [button(T.close, () => open(null), 'quiet'), button(T.records.replace, () => { Progress.restore(unpacked); location.reload(); }, 'red')],
+    end: [button(T.close, () => open(null), 'quiet away'), button(T.records.replace, () => { Progress.restore(unpacked); location.reload(); }, 'red')],
   }),
   about: () => ({
     title: T.about,
@@ -1054,7 +1054,7 @@ const dialogs = {
       T.note.parts.map(([sign, title, text]) => part('fact note', aboutSign(sign, 'harta'), h('div', {}, h('h3', {}, title), h('p', {}, text)))),
       h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       h('p', {}, T.note.mistake),
-      part('row', h('a', { class: 'btn plaque small', href: `${REPOSITORY}/issues`, target: '_blank', rel: 'noopener' }, aboutSign('indicator'), T.note.write)),
+      part('row', h('a', { class: 'btn plaque write', href: `${REPOSITORY}/issues`, target: '_blank', rel: 'noopener' }, aboutSign('indicator'), T.note.write)),
     ],
   }),
   install: () => ({ title: T.install, body: [h('p', {}, T.installApple)] }),

@@ -42,7 +42,8 @@ const check = (touch) => {
     const box = el.getBoundingClientRect();
     if (!box.width || el.closest('[aria-hidden="true"]') || el.closest('.scroll, .many')?.contains(el) || getComputedStyle(el).visibility === 'hidden') continue;
     const name = `"${(el.getAttribute('aria-label') || el.textContent).slice(0, 30)}"`;
-    const held = el.classList.contains('held'); // the hand may dip below the edge a little
+    const held = el.classList.contains('held'); // tilted, so its corner may dip below the edge a little
+    if (held && innerWidth > innerHeight && !el.classList.contains('off') && box.bottom > innerHeight + 4) bad.push(`${name} is cut off by ${Math.round(box.bottom - innerHeight)} px`);
     if (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || (!held && box.bottom > innerHeight + 1)) bad.push(`${name} is outside`);
     if (touch && el.matches('button, a') && !held && (box.width < 43 || box.height < 43)) bad.push(`${name} is ${Math.round(box.width)}x${Math.round(box.height)}`);
     if (el.matches('button:not(.held), a')) {

@@ -37,7 +37,9 @@
 #battery i::after { content: ''; position: absolute; left: calc(100% + 2.5px); top: 3px; bottom: 3px; width: 2px; border-radius: 0 2px 2px 0; background: currentcolor; }
 #battery.low i::before { background: #ff6a4d; }
 #battery.filling i::before { background: #9ccb5a; }
-@media (min-aspect-ratio: 1/1) { :root { --cw: min(11.6vw, 20dvh); --sw: min(13vw, 16dvh); --tw: var(--sw); --face: min(11vw, 14dvh); --wide: 66vw; } }
+@media (min-aspect-ratio: 1/1) { :root { --cw: min(11.6vw, 19dvh); --sw: min(13vw, 16dvh); --tw: var(--sw); --face: min(11vw, 14dvh); --wide: 66vw; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { :root { --cw: min(11.6vw, 17.6dvh); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 385px) { :root { --cw: min(11.6vw, 16.4dvh); } }
 @media (max-aspect-ratio: 1/1) and (min-width: 700px) { :root { --z: 1.25; } }
 @media (max-aspect-ratio: 1/1) and (min-width: 1000px) { :root { --z: 1.45; --zp: 1.25; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (min-height: 620px) { :root { --z: 1.2; } }
@@ -112,7 +114,7 @@ button { font: inherit; color: inherit; }
 .keys dt { display: flex; gap: 4px; justify-content: flex-end; }
 .keys dd { margin: 0; line-height: 1.25; }
 kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: linear-gradient(#fdf5dc, #e6d3a3); box-shadow: 0 0 0 1.5px #8a6a3c, 0 3px 0 .5px #8a6a3c; font: 700 1rem/1.2 'Alegreya Sans', system-ui, sans-serif; text-align: center; }
-.scroll { scrollbar-width: thin; scrollbar-color: #a98a5a transparent; }
+.scroll { scrollbar-width: thin; scrollbar-color: #a98a5a transparent; scrollbar-gutter: stable both-edges; /* or what's in it is off the middle */ }
 .person[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red); font-weight: 700; }
 .btn:disabled { opacity: .42; cursor: default; }
 .btn:active:not(:disabled) { transform: translateY(2px); }
@@ -455,6 +457,8 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .links .sign-of { width: 36px; height: 36px; object-fit: contain; flex: none; }
 .divider { display: block; width: min(78%, 330px); height: auto; margin: 0 auto; }
 .fact { display: flex; align-items: center; gap: 12px; text-align: left; }
+.write { min-width: 176px; }
+.sheet.note > .foot > .btn:only-child { min-width: 176px; }
 .fact.note { align-items: flex-start; margin-bottom: 14px; }
 .fact.note h3 { margin: 0 0 2px; text-align: left; }
 .fact .sign-of { width: 42px; height: 42px; object-fit: contain; flex: none; }
@@ -729,10 +733,10 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   /* Beside the hand and what's right next to it, never under them. */
   .props { --room: calc(50% - var(--half) - 72px * var(--z)); }
   .props :is(.tava, .snack, .ulcior, .lampa-sus) { max-width: calc(var(--room) - 3.4vw); object-fit: contain; object-position: 50% 100%; }
-  .props .tava { height: 34dvh; right: 1vw; bottom: -2dvh; }
+  .props .tava { height: 33dvh; right: 1vw; bottom: 1.5dvh; }
   .props .feast { height: 20dvh; right: auto; left: 25vw; top: calc(var(--sky, 60px) + 6px); }
   .three .props .feast { right: auto; translate: none; }
-  .props .snack, .props.packed .snack { display: block; height: 32dvh; left: 1.5vw; bottom: -2dvh; }
+  .props .snack, .props.packed .snack { display: block; height: 32dvh; left: 1.5vw; bottom: 1.5dvh; }
   .props .pahar-gol { --g: 11dvh; right: 2vw; bottom: 33dvh; }
   .props .gol-2 { right: calc(4vw + var(--g)); bottom: 32dvh; }
   .props .gol-3 { right: calc(1.5vw + 33dvh); bottom: 22dvh; }
@@ -1131,6 +1135,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .words .dealer { position: relative; margin: 0 6px 0 8px; }
 .status { min-height: 1.5em; color: var(--cream); font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .hand { display: flex; justify-content: center; }
+@media (min-aspect-ratio: 1/1) { .hand { margin-bottom: 1.6dvh; } }
 .held { width: var(--cw); flex: none; cursor: pointer; transform: translateY(calc(var(--off) * var(--off) * 1.2px)) rotate(calc(var(--off) * 1.6deg)); transform-origin: 50% 120%; transition: transform .14s, filter .14s; }
 .held + .held { margin-left: calc(min((var(--wide) - 14px - var(--cw) * 1.26) / var(--gaps), var(--cw) * .88) - var(--cw)); }
 /* Still easy to read, only paler and a little lower than what can be given. */
@@ -1175,7 +1180,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
   .status { font-size: 1rem; min-height: 1.35em; margin-bottom: 4px; }
-  .hand { margin-bottom: -14px; }
+  .hand { margin-bottom: 6px; } /* the outer cards hang a little lower */
+  .of-minti .hand { margin-bottom: -6px; } /* one card alone, under the most planks */
   .btn.big { font-size: 1.3rem; }
   .person { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 8px; }
   .person img { width: 58px; }
@@ -1187,8 +1193,9 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .many .tab img { width: 40px; height: 25px; flex: none; }
   .tab img { height: 26px; }
   /* The planks side by side, so the links under them still fit. */
-  .menu { flex-flow: row wrap; gap: 6px 8px; max-width: 350px; }
-  .menu > .row { width: 100%; justify-content: flex-start; }
+  .menu { display: grid; grid-template-columns: auto auto; gap: 6px 8px; align-self: flex-start; align-items: stretch; }
+  .menu > .red, .menu > .row, .menu > .btn:nth-child(2):nth-last-child(2) { grid-column: 1 / -1; }
+  .menu > .row { margin: 0; justify-content: space-between; }
   .left .bubble, .right .bubble { top: -20px; padding: 4px 10px; font-size: 1rem; }
   .three .left .bubble, .three .right .bubble { top: 2px; }
   .paper, .frame, .frame.for-end { max-width: 660px; }
@@ -1271,9 +1278,10 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .tall > .sheet > .scroll { grid-area: body; align-self: stretch; margin: 0; }
   .tall > .sheet > .foot { grid-area: foot; flex-wrap: nowrap; }
   .tall > .sheet > .foot .btn { min-height: 44px; font-size: 1rem; }
-  /* By itself it only closes, which a cross says as well. */
-  .tall > .sheet > .foot > .btn:only-child { width: 44px; min-width: 44px; padding: 0; font-size: 0; border-width: 3px 3px 4px; border-image: url('images/wood/rosu-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
-  .tall > .sheet > .foot > .btn:only-child::after { content: '✕'; content: '✕' / ''; font: 700 1.25rem/1 sans-serif; }
+  /* What puts a paper away is always a cross in the same corner, after whatever
+     else there is. */
+  :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away, .tall > .sheet > .foot > .btn:only-child { order: 9; flex: none; width: 44px; min-width: 44px; min-height: 44px; border-radius: 5px; background: #93352a border-box; color: #fff6e0; border: solid transparent; width: 44px; min-width: 44px; padding: 0; font-size: 0; border-width: 3px 3px 4px; border-image: url('images/wood/rosu-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
+  :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away::after, .tall > .sheet > .foot > .btn:only-child::after { content: '✕'; content: '✕' / ''; font: 700 1.25rem/1 sans-serif; }
   .tall .tabs, .tall .tabs.many { grid-area: leaves; align-self: stretch; flex-direction: column; gap: 5px; width: 158px; margin: 0; padding: 2px 0; overflow: hidden auto; scrollbar-width: none; -webkit-mask: none; mask: none; }
   .tall .tabs::before, .tall .tabs::after { display: none; }
   .tall .tab, .tall .many .tab { flex: none; width: 100%; min-height: 46px; margin: 0; padding: 4px 8px; justify-content: flex-start; text-align: left; border: 2px solid var(--edge); border-radius: 10px; font-size: 1rem; }
@@ -1325,6 +1333,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .btn > .face-of { margin-right: 6px; }
 .ways .btn > .face-of { margin: 0; }
 @media (max-width: 359px) { .ways { grid-template-columns: 1fr; } }
+@media (min-aspect-ratio: 1/1) and (max-width: 779px) { .setup .ways { grid-template-columns: 1fr; } }
 
 /* badea Vasile, teaching: under his face, over the whole width. */
 .lesson .seat.top { z-index: 6; }
