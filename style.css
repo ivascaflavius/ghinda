@@ -410,7 +410,7 @@ details .choices { margin-bottom: 12px; }
 .frame .tablita { height: 98px; right: 18px; top: -66px; }
 .frame .pisica-spate { height: 104px; right: 16px; top: -84px; }
 .frame .sticla { height: 94px; right: 96px; top: -82px; }
-.frame .cana { height: 60px; right: 22px; top: -48px; }
+.frame .cana { height: 50px; right: 22px; top: -38px; }
 .frame .pahare { height: 62px; right: 18px; top: -50px; }
 .frame .stergar { height: 84px; left: 16px; top: -9px; }
 /* A layer of their own all the time. Otherwise they got one whenever a button
@@ -549,7 +549,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 @keyframes breathe { 50% { transform: scale(1.02, 1.045); } }
 .pours > .sticla { height: calc(var(--dw) * .38); }
 .pours > .pahar { height: calc(var(--dw) * .16); }
-.on-lid > .cana { height: calc(var(--dw) * .24); }
+.on-lid > .cana { height: calc(var(--dw) * .2); }
 .on-lid > .blid { height: calc(var(--dw) * .32); }
 .on-lid > .trofeu { height: calc(var(--dw) * .3); }
 /* What's in them: the full one lies over the empty one, cut off at the top. */

@@ -387,7 +387,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 | `table-tall`, `table-wide` | cele două mese fără lampă | - |
 | `table-wide-mare`, `cover-wide-mare` | aceleași, la mărimea întreagă | numai peste 2100 px; se aduc la nevoie și rămân salvate |
 | `chest/sertar-1` până la `-6` | `art/drawers.webp`, `placuta.jpg`, `sertare-oameni.jpg` | plăcuța nouă, cărțile greșite înlocuite cu ale noastre, iar la Șaizeci și șase și la Minți! oamenii de pe planșa lor |
-| `things/cana*`, `sticla*`, `pahar-*`, `table/tava*`, `ulcior*`, `muraturi*`, `people/patru-*`, `maini/tine-*` | planșele pe magenta: `cana`, `sticla-pahar`, `tava`, `muraturi`, `patru`, `maini-evantai` | `off_magenta` scoate fondul, și prin sticlă |
+| `things/cana*`, `sticla*`, `pahar-*`, `table/tava*`, `ulcior*`, `muraturi*`, `people/patru-*`, `maini/tine-*` | planșele pe magenta: `cana`, `cana-lada`, `sticla-pahar`, `tava`, `muraturi`, `patru`, `maini-evantai` | `off_magenta` scoate fondul, și prin sticlă |
 | `chest/capac`, `picioare`, `lemn` | lada veche | decupate, vopseaua dusă spre albastru |
 | `places/<id>-mic`, `<id>-<anotimp>` | peisaje | mic pentru „De unde ești?” și hartă, iar în spatele mesei cel din anotimpul de azi; acestea se aduc la nevoie și rămân salvate |
 | `afara/<cine>` | animale și căruțe | trec pe la fereastră, merg spre dreapta |

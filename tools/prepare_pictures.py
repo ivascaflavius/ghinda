@@ -192,14 +192,29 @@ def drinks():
     for one, other, name, size in ((bottle, no_bottle, 'sticla', (160, 396)), (shot, no_shot, 'pahar', (150, 194))):
         save(as_big(one, size), 'things/sticla' if name == 'sticla' else 'things/pahar-plin', 84)
         save(as_big(other, size), f"things/{name}-{'goala' if name == 'sticla' else 'gol'}", 84)
-    full, half, empty, above, drained = each_on(off_magenta('cana'), 5, 5000)
-    for one, name in ((full, 'cana'), (half, 'cana-1'), (empty, 'cana-2')):
-        save(as_big(one, (300, 313)), f'things/{name}', 82)
+    *_, above, drained = each_on(off_magenta('cana'), 5, 5000)
+    # On the chest it's seen from as low as the glass and the bowl.
+    for one, name in zip(each_on(off_magenta('cana-lada'), 3, 5000), ('cana', 'cana-1', 'cana-2')):
+        save(as_big(lower(one), (300, 248)), f'things/{name}', 82)
     for one, name in ((above, 'ulcior'), (drained, 'ulcior-gol')):
         save(as_big(one, (320, round(320 * above.height / above.width))), f'table/{name}', 82)
     for sheet in ('tava', 'muraturi'):
         for i, one in enumerate(each_on(off_magenta(sheet), 4, 1000)):
             save(as_big(one, (360, 360) if sheet == 'tava' else (300, 300)), f"table/{sheet}{f'-{i}' if i else ''}", 82)
+
+
+def lower(img, mouth=0.29, foot=0.1):
+    """Something round as if seen from lower down: its mouth and its foot, the
+    parts of its height that show how round it is, are pressed flatter."""
+    a = np.array(img)
+    at = np.linspace(0, 1, a.shape[0])
+    scale = np.interp(at, [0, mouth * 0.8, mouth * 1.25, 1 - foot, 1], [0.56, 0.56, 1, 1, 0.6])
+    rows = np.cumsum(scale)
+    height = round(rows[-1])
+    back = np.interp(np.arange(height), rows - rows[0], np.arange(a.shape[0]))
+    low = np.floor(back).astype(int)
+    part = (back - low)[:, None, None]
+    return Image.fromarray((a[low] * (1 - part) + a[np.minimum(low + 1, a.shape[0] - 1)] * part).round().astype(np.uint8))
 
 
 def marks():
