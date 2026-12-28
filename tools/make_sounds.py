@@ -844,12 +844,65 @@ def clampanit():
     return x
 
 
+def slid(at, pitch):
+    """An acorn along its groove, and what it comes up against."""
+    x = silence(0.24)
+    put(x, rub(at, 500, 2600, 70, 0.75), 0, 0.2)
+    put(x, modes([(near(620 * pitch, 0.02), 1.0, 0.045), (1090 * pitch, 0.6, 0.03), (1800 * pitch, 0.3, 0.018)], 0.12, 0.02), at, 0.5)
+    put(x, tick(0.003, 900, 4200), at, 0.12)
+    return x
+
+
+def pornit():
+    return slid(0.075, 1.22)
+
+
+def oprit():
+    return slid(0.075, 0.86)
+
+
+def bob():
+    """One kernel, set down on a plank."""
+    x = silence(0.18)
+    put(x, modes([(1480, 0.5, 0.03), (2260, 0.4, 0.022), (3350, 0.2, 0.014)], 0.08, 0.1), 0, 0.3)
+    put(x, wood(0.2, 1.2, 0.15), 0)
+    put(x, modes([(1520, 0.5, 0.02), (2300, 0.3, 0.014)], 0.05, 0.1), 0.055, 0.1)
+    return x
+
+
+def fila():
+    """One leaf among others, pushed aside. Shorter than a page."""
+    x = silence(0.2)
+    put(x, rub(near(0.1, 0.15), 1500, 7500, 150, 0.35), 0, 0.3)
+    put(x, slap(0.2, 0.006), 0.085, 0.12)
+    return x
+
+
+def treapta():
+    """A peg going over a notch."""
+    x = silence(0.06)
+    put(x, modes([(near(980, 0.04), 1.0, 0.016), (1720, 0.5, 0.01)], 0.04, 0.03), 0, 0.5)
+    put(x, tick(0.002, 900, 4000), 0, 0.1)
+    return x
+
+
+def degete():
+    """Fingers on the table, one after another, from somebody who's waiting."""
+    x = silence(1.3)
+    for start in (0, 0.52):
+        for i in range(4):
+            put(x, wood(0.32 + i * 0.05, 1.4, 0.2), start + near(i * 0.082 + 0.01, 0.06))
+            put(x, tick(0.002, 700, 3000), start + i * 0.082 + 0.01, 0.05)
+    return x
+
+
 # How loud each is, and how many different ones there are.
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
     knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), door: (0.17, 2), tap: (0.2, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
     musca: (0.3, 2), toarna: (0.24, 1), sorbi: (0.3, 2), blid: (0.26, 1), ou: (0.3, 2), fitil: (0.2, 1), colinda: (0.6, 1),
     cotcodac: (0.24, 2), gagait: (0.2, 2), latrat: (0.26, 2), talanga: (0.22, 2), copite: (0.24, 1), clampanit: (0.24, 1),
+    pornit: (0.2, 2), oprit: (0.18, 2), bob: (0.17, 3), fila: (0.1, 3), treapta: (0.09, 2), degete: (0.2, 2),
 }
 STRUMS = {
     'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),

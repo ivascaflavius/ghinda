@@ -25,6 +25,7 @@ import * as Updates from './updates.js';
 import { boot } from './boot.js';
 import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
+import { still } from './ui/motion.js';
 import { hushHere, notice } from './ui/notice.js';
 import { dayBefore, dayOf, finishDay, gameOf, isDay, NO_DAYS, streakOn } from './daily.js';
 import { FEASTS, feastOf, seasonOf } from './holidays.js';
@@ -1182,6 +1183,29 @@ function letGo(overlay) {
   parting.addEventListener('animationend', () => { if (parting.firstElementChild === old) parting.replaceChildren(); }, { once: true });
 }
 
+// A dialog is drawn anew after each choice, and an acorn would be on the other
+// side at once, so it's slid over from where it was.
+const switches = (el) => new Map([...el.querySelectorAll('.acorn')].map((one) => [one.textContent, one.getAttribute('aria-checked')]));
+function slideOver(el, was) {
+  el.querySelectorAll('.acorn').forEach((one) => {
+    const now = one.getAttribute('aria-checked');
+    if ((was.get(one.textContent) ?? now) === now || still()) return;
+    const ends = [{ translate: '0 0' }, { translate: '54px 0' }];
+    one.querySelector('i').animate(now === 'true' ? ends : ends.reverse(), { duration: 180, easing: 'ease-out', pseudoElement: '::before' });
+  });
+}
+// The red ribbon goes over from the leaf that was open.
+function ribbon(tab, from) {
+  const to = tab?.getBoundingClientRect();
+  if (!to || still() || Math.abs(to.top - from.top) > 12) return;
+  const zoom = to.width / tab.offsetWidth || 1;
+  const red = h('i', { class: 'ribbon', 'aria-hidden': 'true' });
+  tab.append(red);
+  tab.classList.add('ribboned');
+  red.animate([{ translate: `${(from.left - to.left) / zoom}px 0`, width: `${from.width / zoom}px` }, { translate: '0 0', width: `${to.width / zoom}px` }], { duration: 200, easing: 'ease-out' })
+    .onfinish = () => { red.remove(); tab.classList.remove('ribboned'); };
+}
+
 // fresh: something else is shown in the same place, so start at its top.
 function render(fresh = false) {
   const app = document.getElementById('app');
@@ -1212,12 +1236,17 @@ function render(fresh = false) {
     const place = dialog === shown && !fresh ? overlay.querySelector('.scroll').scrollTop : 0;
     const { title, top, body = [], end = [button(T.close, () => open(null), 'red')] } = dialogs[dialog]();
     document.getElementById('parting').replaceChildren();
-    overlay.replaceChildren(h('div', { class: 'backdrop' }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}${TALL.includes(dialog) ? ' tall' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    const was = dialog === shown ? switches(overlay) : null;
+    const from = dialog === shown && fresh ? overlay.querySelector('.tab[aria-pressed="true"]')?.getBoundingClientRect() : null;
+    overlay.replaceChildren(h('div', { class: `backdrop${shown ? '' : ' falling'}` }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}${TALL.includes(dialog) ? ' tall' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('h2', {}, title), top, h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
     comeIn(overlay);
     overlay.querySelector('.scroll').scrollTop = place;
+    if (was) slideOver(overlay, was);
+    if (fresh) overlay.querySelector('.scroll').classList.add('turned');
     const open_ = overlay.querySelector(".many [aria-pressed='true']");
     if (open_) open_.parentNode.scrollLeft = open_.offsetLeft - (open_.parentNode.clientWidth - open_.offsetWidth) / 2;
+    if (from) ribbon(overlay.querySelector('.tab[aria-pressed="true"]'), from);
   } else letGo(overlay);
   makeRoom();
   const closed = shown && !dialog;
@@ -1263,7 +1292,7 @@ function rustle(fresh) {
   if (dialog !== shown) {
     if (dialog === 'round') return;
     if (shown !== 'round' || dialog) playSound(dialog ? 'page' : 'leaf');
-  } else if (fresh) playSound('page');
+  } else if (fresh) playSound('fila');
   else if (screen !== seen) {
     if (PAGES.includes(screen)) playSound('page');
     else if (screen === 'chest' && seen === 'cover' || screen === 'cover' && seen === 'chest') playSound('door');

@@ -24,12 +24,21 @@ sw = ROOT / 'sw.js'
 SOON = ('images/muzeu/', 'images/obiceiuri/', 'images/calendar/', 'images/afara/', 'images/harta/', 'images/despre/', 'images/raboj/', 'images/places/', 'images/targ/')
 pictures = [f for f in files if f.startswith('images/') and f not in LATER]
 rows = lambda some: ''.join(f"  '{f.removeprefix('images/')}',\n" for f in some)
+# Only what the cover is made of is waited for. Every other screen waits for
+# its own (arrive in js/main.js), and the rest comes in the order it's likely
+# to be needed.
+COVER = ('images/cover-', 'images/ghinda.webp', 'images/wood/', 'images/things/calendar.webp', 'images/icons/talanga.webp')
+FACES = [f for f in pictures if f.startswith('images/people/') and not f.endswith('-normal.webp')]
+BITES = [f for f in pictures if f.startswith(('images/table/', 'images/blid/', 'images/things/')) and re.search(r'-(\d|gol|goala)\.webp$', f)]
+last = lambda f: f.startswith(SOON) or f in FACES or f in BITES
+order = ('images/chest/', 'images/room-', 'images/grinda', 'images/hartie', 'images/icons/', 'images/blid/', 'images/things/', 'images/table-', 'images/cards/', 'images/people/')
+rank = lambda f: next((i for i, start in enumerate(order) if f.startswith(start)), len(order))
 (ROOT / 'js' / 'pictures.js').write_text(f'''// pictures.js
 // Made by tools/list_files.py. Don't edit by hand.
 
 export const FIRST = [
-{rows(f for f in pictures if not f.startswith(SOON))}];
+{rows(f for f in pictures if f.startswith(COVER))}];
 export const REST = [
-{rows(f for f in pictures if f.startswith(SOON))}];
+{rows(sorted((f for f in pictures if not f.startswith(COVER)), key=lambda f: (last(f), rank(f))))}];
 ''')
 sw.write_text(re.sub(r'FILES = \[[^\]]*\]', lambda _: f'FILES = [\n{lines}]', sw.read_text()))

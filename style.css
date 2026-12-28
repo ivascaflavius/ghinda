@@ -381,7 +381,16 @@ details .choices { margin-bottom: 12px; }
 .problem { color: var(--red); font-weight: 700; }
 
 .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: rgb(20 10 4 / .55); }
-.frame { position: relative; width: 100%; max-width: 500px; max-height: 100%; min-height: 0; display: flex; flex-direction: column; animation: rise .2s ease-out; }
+.frame { position: relative; width: 100%; max-width: 500px; max-height: 100%; min-height: 0; display: flex; flex-direction: column; animation: laid .26s cubic-bezier(.2, .8, .3, 1); }
+.falling { animation: dim .22s ease-out; }
+@keyframes dim { from { background-color: transparent; } }
+@keyframes laid { from { transform: translateY(16px) rotate(1.5deg); opacity: 0; } }
+@keyframes put-away { to { transform: translateY(10px); opacity: 0; } }
+/* Another leaf of the same paper. */
+.turned > * { animation: come .14s ease-out; }
+.tab { position: relative; }
+.ribbon { position: absolute; left: -2px; top: -5px; height: 5px; border-radius: 9px 9px 0 0; background: var(--red); }
+.tab.ribboned { border-top-color: transparent; }
 .frame.for-hint, .frame.for-round { max-width: 430px; }
 .frame.for-end { max-width: 560px; }
 .frame.steady, .frame.for-end { animation: none; }
@@ -447,7 +456,7 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 /* An acorn in a groove: to the right it's on. */
 .acorn { border-width: 0 0 1px; border-style: solid; background: none; min-height: 56px; cursor: pointer; }
 .acorn i { position: relative; display: block; width: 86px; height: 44px; background: url('images/wood/nuc-simplu.webp') center / 100% 24px no-repeat; font-style: normal; font-weight: 700; font-size: .9375rem; }
-.acorn i::before { content: ''; position: absolute; left: 0; top: 0; width: 32px; height: 44px; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; filter: grayscale(.75) brightness(.8) drop-shadow(0 2px 2px rgb(20 10 4 / .6)); transition: translate .18s ease-out, filter .18s; }
+.acorn i::before { content: ''; position: absolute; left: 0; top: 0; width: 32px; height: 44px; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; filter: grayscale(.75) brightness(.8) drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
 .acorn i::after { content: attr(data-word); position: absolute; top: 12px; line-height: 20px; right: 16px; color: var(--cream); opacity: .8; text-shadow: 0 1px 2px #1a0d04; }
 .acorn[aria-checked='true'] i::before { translate: 54px 0; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
 .acorn[aria-checked='true'] i::after { right: auto; left: 16px; opacity: 1; color: var(--gold); }
@@ -599,8 +608,9 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .here { animation: come .28s ease-out; }
 /* A dialog that has just been closed. */
 #parting { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
-#parting:not(:empty) { animation: parting .17s ease-in both; }
+#parting:not(:empty) { animation: parting .18s ease-in both; }
 #parting * { animation: none !important; }
+#parting .frame { animation: put-away .18s ease-in both !important; }
 @keyframes parting { to { opacity: 0; } }
 .wordlist { list-style: none; text-align: left; }
 .wordlist li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }

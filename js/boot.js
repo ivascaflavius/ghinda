@@ -1,6 +1,7 @@
 // boot.js
-// The loading screen: moves to a newer version if there is one, and fetches the
-// pictures, so nothing is seen coming in piece by piece later. index.html has
+// The loading screen: moves to a newer version if there is one, and fetches
+// what the cover is made of. The rest follows behind it, and every screen waits
+// for its own pictures, so nothing is seen coming in piece by piece. index.html has
 // it already, so it's there before any of this is.
 
 import { T } from './text.js';
@@ -64,7 +65,7 @@ export async function boot(onChange) {
   el.classList.add('gone');
   setTimeout(() => el.remove(), 500);
 
-  const rest = [...REST, ...FIRST.filter((name) => name.includes(turned))];
+  const rest = [...REST.filter((name) => !name.includes(turned)), ...[...FIRST, ...REST].filter((name) => name.includes(turned))];
   const next = async () => { while (rest.length) await fetchPicture(rest.shift()); };
   for (let i = 0; i < 4; i++) next();
 }

@@ -14,7 +14,7 @@ const REPEAT = 0.05; // the same effect again sooner than this only adds loudnes
 export const EFFECTS = {
   card: 4, slam: 3, pound: 3, draw: 4, collect: 2, shuffle: 2, cut: 2, knuckles: 3, corn: 3,
   chalk: 2, drawer: 2, door: 2, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, musca: 2, toarna: 1, sorbi: 2, blid: 1, ou: 2, fitil: 1, colinda: 1,
-  cotcodac: 2, gagait: 2, latrat: 2, talanga: 2, copite: 1, clampanit: 1, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
+  cotcodac: 2, gagait: 2, latrat: 2, talanga: 2, copite: 1, clampanit: 1, pornit: 2, oprit: 2, bob: 3, fila: 3, treapta: 2, degete: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
 // Each brings the music of their own place; the fair has a polka.
@@ -194,6 +194,15 @@ export function setMusic(name) {
   updateSound();
 }
 
+function answer(el) {
+  // By now it has been switched, though perhaps drawn anew: then it's the old
+  // one that was pressed, still showing what it was.
+  if (el.matches('.acorn')) playSound((el.getAttribute('aria-checked') === 'true') === el.isConnected ? 'pornit' : 'oprit');
+  else if (el.matches('.choice, .picture, .person')) playSound('bob');
+  else if (el.matches('.red')) playSound('tap', 0, 0.8 + Math.random() * 0.05); // a thicker plank
+  else playSound('tap');
+}
+
 export function startAudio() {
   ['pointerup', 'keydown'].forEach((type) => document.addEventListener(type, () => {
     if (touched) return;
@@ -201,11 +210,12 @@ export function startAudio() {
     updateSound();
     if (!getSettings().muted && start()) { Object.keys(EFFECTS).flatMap(takes).forEach(fetched); sleepSoon(); }
   }, { capture: true }));
-  // Everything that can be pressed answers with a soft knock on wood, unless
-  // pressing it already made another sound.
+  // Everything that can be pressed answers with the sound of what it's made
+  // of, unless pressing it already made another.
   let before = 0;
   let pressed = null;
   document.addEventListener('click', (e) => { before = played; pressed = e.target.closest?.('button, a, summary'); }, { capture: true });
-  window.addEventListener('click', () => { if (pressed && played === before) playSound('tap'); });
+  window.addEventListener('click', () => { if (pressed && played === before) answer(pressed); });
+  document.addEventListener('input', (e) => { if (e.target.type === 'range') playSound('treapta'); });
   document.addEventListener('visibilitychange', updateSound);
 }
