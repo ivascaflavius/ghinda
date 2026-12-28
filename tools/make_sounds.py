@@ -706,18 +706,63 @@ def fitil():
     return x
 
 
+# Our own tune, in the manner of the lads who go carolling with a drum in Bihor
+# and Hunedoara: short lines sung together, one note to a syllable, most of them
+# short-long-short, with the raised fourth, the lowered seventh and the last
+# line, which comes twice, falling to the end.
+COLINDA = """
+D D5:.5 E5:.5 F#5:.5 F#5:.5 | D G#5:.5 A5:1 F#5:.5 | D A5:.5 A5:.5 G#5:.5 F#5:.5 | D E5:.5 F#5:1.5
+G B5:.5 B5:.5 A5:.5 G5:.5 | D F#5:.5 A5:1 F#5:.5 | C G5:.5 E5:.5 D5:.5 C5:.5 | D D5:.5 D5:1.5
+G B5:.5 B5:.5 A5:.5 G5:.5 | D F#5:.5 A5:1 F#5:.5 | C G5:.5 E5:.5 D5:.5 C5:.5 | D D5:.5 D5:1.5
+"""
+
+
+def sung(loud, wide):
+    """A man's throat on a vowel, by where the mouth rings: (hz, how much)."""
+    def partials(k, f):
+        return sum(g * near_peak(f, c, wide) for c, g in loud) / k ** 0.5 + 0.05 / k
+    return partials
+
+
+HELD['cor-a'] = (sung([(680, 1.0), (1120, 0.6), (2600, 0.28)], 0.26), 0.05, 5.0, 0.003, (1500, 5000, 0.012))
+HELD['cor-o'] = (sung([(470, 1.0), (860, 0.55), (2500, 0.2)], 0.26), 0.05, 5.0, 0.003, (1500, 5000, 0.01))
+
+
+def bells(force=1.0):
+    """Zurgalai: a strap of small round bells given one shake, none of them alike."""
+    x = silence(0.4)
+    for _ in range(9):
+        pitch = rng.uniform(2700, 5200)
+        ring = modes([(pitch, 1.0, 0.16), (pitch * 1.52, 0.55, 0.1), (pitch * 2.17, 0.3, 0.06)], 0.3, 0.01)
+        for d in rng.uniform(0, 0.055, 2):  # the pellet knocks more than once
+            put(x, ring, d, rng.uniform(0.3, 1) * force)
+    return x
+
+
 def colinda():
-    """A few bars for the carol singers: our own tune, plucked, with a small bell."""
-    x = silence(9.2)
-    beat = 0.4
-    tune_ = [('D4', 1), ('F4', 1), ('G4', 1), ('A4', 2), ('G4', 1), ('F4', 1), ('G4', 1), ('E4', 1), ('D4', 3), ('A4', 1), ('C5', 1), ('A4', 1), ('G4', 2), ('F4', 1), ('E4', 1), ('F4', 1), ('E4', 1), ('D4', 3)]
-    at = 0.05
-    for i, (note, long) in enumerate(tune_):
-        put(x, pluck(hz(note), 1.7, 'chitara', near(0.75, 0.08)), at, 0.8)
-        put(x, pluck(hz(note) / 2, 1.7, 'chitara', 0.5), at, 0.35)
-        at += long * beat
-    for k in range(0, 24, 3):
-        put(x, modes([(2093, 0.5, 0.7), (4300, 0.25, 0.4), (6900, 0.1, 0.2)], 0.8, 0.002), 0.05 + k * beat, 0.05)
+    """Carol singers at the door: bells, a drum, five lads and a flute with them."""
+    beat = 60 / 112
+    melody = list(bars(COLINDA))
+    lead_in = 4 * beat
+    x = silence(lead_in + (len(melody) * 2 + 1) * beat + 1.0)
+    for i in range((len(melody) * 2 + 4) * 2):  # eighths
+        at, strong = 0.03 + i * beat / 2, i % 2 == 0
+        put(x, bells(1.0 if strong else 0.55), at + max(0, rng.normal(0.004, 0.004)), 0.075 * min(1, 0.4 + i / 10))
+        # tum, ta-ta: a stroke on the first beat and two quick ones on the second
+        if i >= 4 and i % 4 != 1:
+            put(x, drum(near(1.0 if i % 4 == 0 else 0.55, 0.08)), at, 0.55)
+            put(x, band(noise(0.06), 1200, 4200) * np.exp(-np.arange(int(0.06 * SR)) / 420), at, 0.05)
+    before = None
+    for i, (_, notes) in enumerate(melody):
+        at = 0.03 + lead_in + i * 2 * beat
+        for j, (note, long, _) in enumerate(notes):
+            f, d = hz(note), long * beat
+            put(x, hold(f, d - 0.02, 'fluier', 0.8, before), at, 0.17)
+            for _ in range(5):  # each a little off the others, in time and in tune
+                put(x, hold(f / 2 * 2 ** (rng.normal(0, 9) / 1200), d - 0.05, 'cor-a' if (i + j) % 3 else 'cor-o', near(0.8, 0.15), before and before / 2), at + abs(rng.normal(0, 0.014)), 0.15)
+            put(x, hold(f / 4, d - 0.05, 'cor-o', 0.8), at, 0.12)
+            before = f
+            at += d
     return x
 
 
@@ -803,7 +848,7 @@ def clampanit():
 EFFECTS = {
     card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
     knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), door: (0.17, 2), tap: (0.2, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
-    musca: (0.3, 2), toarna: (0.24, 1), sorbi: (0.3, 2), blid: (0.26, 1), ou: (0.3, 2), fitil: (0.2, 1), colinda: (0.42, 1),
+    musca: (0.3, 2), toarna: (0.24, 1), sorbi: (0.3, 2), blid: (0.26, 1), ou: (0.3, 2), fitil: (0.2, 1), colinda: (0.6, 1),
     cotcodac: (0.24, 2), gagait: (0.2, 2), latrat: (0.26, 2), talanga: (0.22, 2), copite: (0.24, 1), clampanit: (0.24, 1),
 }
 STRUMS = {

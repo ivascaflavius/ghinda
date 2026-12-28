@@ -370,6 +370,9 @@ details .choices { margin-bottom: 12px; }
 .frame .cana { height: 60px; right: 22px; top: -48px; }
 .frame .pahare { height: 62px; right: 18px; top: -50px; }
 .frame .stergar { height: 84px; left: 16px; top: -9px; }
+/* A layer of their own all the time. Otherwise they got one whenever a button
+   under the mouse moved, and were drawn again, which could be seen. */
+.frame .prop { will-change: transform; }
 .frame.feast h2 { padding: 0 48px; }
 .frame.bare .prop { display: none; }
 /* With room beside it, the corner goes into the hat like a head. */
@@ -523,7 +526,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .hangs { display: none; pointer-events: auto; cursor: pointer; left: 45%; top: 21%; height: 11%; transform-origin: 50% 0; }
 .swings { animation: swing 1.8s ease-out; }
 @keyframes swing { 15% { rotate: 9deg; } 35% { rotate: -7deg; } 55% { rotate: 5deg; } 75% { rotate: -2deg; } }
-.room > .carried { height: min(150px, 24dvh); top: 58px; animation: carried 9s linear both; }
+.room > .carried { height: min(150px, 24dvh); top: 58px; animation: carried 16s linear both; }
 @keyframes carried { 0% { left: -20%; rotate: -4deg; } 20% { rotate: 4deg; } 40% { rotate: -4deg; } 60% { rotate: 4deg; } 80% { rotate: -4deg; } 100% { left: 112%; rotate: 4deg; } }
 @media (min-width: 640px) { .hangs { display: block; } }
 @media (min-aspect-ratio: 1/1) {

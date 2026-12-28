@@ -275,7 +275,7 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 - **La fereastră** (`js/ui/outside.js`): peisajul urmează anotimpul, iar din când în când trece ceva potrivit cu locul și luna: găini, gâște, oi, căruța cu fân, barza la Sibiu (aprilie până în august), ursul în Harghita (iarna doarme), sania, iepurele, boul împodobit de Rusalii. Atinse, scot un sunet și fug. Nu apar cu mișcare redusă.
 - **Obiectul de sărbătoare:** la fiecare din cele 12 momente din calendar apare ceva pe masă; atins, spune ce e. La Crăciun și la Paști se schimbă gustarea.
 - **Strigături:** la sfârșit, cine câștigă strigă două versuri. Tu alegi din două. Versurile sunt ale noastre. Uica Pătru se laudă în proză, că în Banat nu se strigă la joc, Hans nu prinde rima, Áron zice „Hopp!”. Pe „Tace” nu strigă nimeni.
-- **După calendar** (`js/holidays.js`): ninsoare afară din decembrie până în februarie; colindători la ușă și cozonac pe masă între 20 decembrie și 7 ianuarie; ouă roșii de Paști, și la cel ortodox, și la cel catolic și protestant.
+- **După calendar** (`js/holidays.js`): ninsoare afară din decembrie până în februarie; colindători la ușă, cu zurgălăi, dobă, voci și fluier pe o melodie a noastră, după felul dubașilor din Bihor și Hunedoara, și cozonac pe masă între 20 decembrie și 7 ianuarie; ouă roșii de Paști, și la cel ortodox, și la cel catolic și protestant.
 - **Ursul lui Áron** trece uneori prin fața porții, după o victorie pe Greu cu Áron la masă.
 - Sunt numai de decor: nu acoperă cărțile, nu dau nicio informație, nu schimbă jocul și dispar când nu e loc de ele.
 

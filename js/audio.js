@@ -113,7 +113,9 @@ export async function playSound(name, wait = 0, rate = 0) {
   const from = Math.max(at, ctx.currentTime);
   source.start(from);
   sounding.add(source);
-  source.onended = () => sounding.delete(source);
+  source.onended = () => { sounding.delete(source); if (name === 'colinda') balance(); };
+  // Two tunes at once are none: the other waits until this one is over.
+  if (name === 'colinda' && layers.tune) glide(layers.tune.gain.gain, 0, 0.8);
   until = Math.max(until, from + buffer.duration / source.playbackRate.value);
   sleepSoon();
 }
