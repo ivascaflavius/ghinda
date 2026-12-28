@@ -4,11 +4,11 @@
 
 const HOSTS = {
   florea: { cruce: { bidAfter: 3, maxBid: 6 }, american: { sameRank: true } },
-  vasile: { cruce: { callOn: 'any' }, american: { sameRank: true, twosDraw: false } },
+  vasile: { cruce: { callOn: 'any', mustBeat: false }, american: { sameRank: true, twosDraw: false } },
   patru: { cruce: { maxBid: 6, leadByTwo: true }, american: { sameRank: true, sayLast: true } },
-  ileana: { cruce: { mustBeat: true }, american: { sayLast: true } },
-  hans: { cruce: { mustBeat: true, leadByTwo: true }, american: { sayLast: true, drawUntil: false } },
-  aron: { cruce: { callOn: 'any', mustBeat: true }, american: { twosDraw: false } },
+  ileana: { cruce: { double: true }, american: { sayLast: true } },
+  hans: { cruce: { leadByTwo: true }, american: { sayLast: true, drawUntil: false } },
+  aron: { cruce: { callOn: 'any' }, american: { twosDraw: false } },
 };
 
 /** Which rules differ from the usual ones at somebody's house. */

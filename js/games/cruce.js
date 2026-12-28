@@ -14,14 +14,16 @@ export const OPTIONS = {
   target: [11, 5, 15, 21],
   bidAfter: [6, 3], // how many cards are seen before the bidding
   maxBid: [4, 6],
-  mustBeat: [false, true],
+  mustBeat: [false, true], // "la iber": a higher card of the suit has to be played, if there is one
   callOn: ['lead', 'any'], // 'any': also when the pair's first card is played later in a trick
   leadByTwo: [false, true],
   onSnow: [false, true], // the trump may be one of the cards that weren't seen yet
   double: [false, true], // a hopeless hand may ask for a new deal, at twice the stake
   gathered: [false, true], // the pack is only gathered up between rounds
 };
-export const DEFAULTS = Object.fromEntries(Object.entries(OPTIONS).map(([name, values]) => [name, values[0]]));
+// The first of each, except that around Bihor it's played "la iber". The order
+// above stays as it is, since games sent by link count on it.
+export const DEFAULTS = { ...Object.fromEntries(Object.entries(OPTIONS).map(([name, values]) => [name, values[0]])), mustBeat: true };
 
 export const teamOf = (seat, players = 4) => (players === 4 ? seat % 2 : seat);
 const sizeOf = ({ options }) => options.players ?? 4; // games saved before there was a choice

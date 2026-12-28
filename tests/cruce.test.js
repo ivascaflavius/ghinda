@@ -201,3 +201,11 @@ test('a poor hand can ask for another deal, worth twice as much', () => {
   assert.deepEqual(Cruce.scoreDeal({ points: [70, 50], bidder: 0, bid: 2, stake: 2 }).change, [4, 2]);
   assert.deepEqual(Cruce.scoreDeal({ points: [50, 70], bidder: 0, bid: 2, stake: 2 }).change, [-4, 4]);
 });
+
+test('it is played "la iber" unless the house says otherwise', () => {
+  assert.equal(Cruce.DEFAULTS.mustBeat, true);
+  const on = (hand, ...cards) => Cruce.playable(hand, cards.map((card, seat) => ({ seat, card })), 'rosu', true);
+  assert.deepEqual(on(['duba-2', 'duba-10', 'verde-as'], 'duba-3'), ['duba-10'], 'a higher one of the suit');
+  assert.deepEqual(on(['duba-2', 'duba-9'], 'duba-3'), ['duba-2', 'duba-9'], 'without one, any of the suit');
+  assert.deepEqual(on(['duba-2', 'duba-as'], 'duba-3', 'rosu-9'), ['duba-2', 'duba-as'], 'after a trump, any of the suit');
+});

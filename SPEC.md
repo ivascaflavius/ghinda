@@ -82,7 +82,7 @@ Vedeta colecției. Patru jucători, două echipe față în față, 24 de cărț
 | Până la | 11 | 15, 21 |
 | Când licitezi | după toate cele 6 cărți | după primele 3 |
 | Licitația maximă | 4 | 6 |
-| Musai să bați, dacă poți | nu | da |
+| La iber: musai să bați, dacă poți | da (de la 2.0.6) | nu |
 | Anunțul | când începi mâna | la prima carte din perechea jucată |
 | Avans de 2 puncte la final | nu | da |
 

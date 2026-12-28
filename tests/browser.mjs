@@ -355,7 +355,7 @@ job('the evening', async () => {
   if (await page.locator('.setup details').count()) problems.push('the rules can be changed at a host');
   await page.locator('#app .foot .red').click();
   await playOn(page, 'card');
-  if (await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ghinda.game.v1')).state.options).join()) !== '4,11,3,6,false,lead,false,false,false,false') problems.push('not the rules of the host');
+  if (await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ghinda.game.v1')).state.options).join()) !== '4,11,3,6,true,lead,false,false,false,false') problems.push('not the rules of the host');
   await press(page, 'Ce-ai da tu?');
   await look('advice');
   if (!await page.locator('.held.advised').count() && !await page.locator('.panel:not([hidden])').count()) problems.push('no card is shown by whoever looks on');
