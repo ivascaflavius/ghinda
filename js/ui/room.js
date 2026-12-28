@@ -148,8 +148,9 @@ export function createRoom({ onNotch, say, prize = null, stool = true }) {
   // The cat: purrs, opens an eye, and at last sits with its back to everybody.
   const sleeping = prop('pisica');
   const cat = h('span', { class: 'stands pisica' }, sleeping, h('span', { class: 'eyes' }));
-  // Some days it sleeps on the stool, over the cards, until it's asked to go.
-  let away = stool && Math.random() < 0.16;
+  // Some days it sleeps on the stool, over the cards, until it's asked to go. Not
+  // on a phone, where the stool is before the chest and it would hide a drawer.
+  let away = stool && matchMedia('(min-width: 640px), (min-aspect-ratio: 1/1)').matches && Math.random() < 0.16;
   let bothered = 0;
   cat.onclick = () => {
     if (away) { away = false; playSound('purr'); screen()?.querySelector('.on-lid')?.prepend(cat); again(sleeping, 'stirs'); return; }
