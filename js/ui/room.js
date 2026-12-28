@@ -6,7 +6,7 @@
 import { T } from '../text.js';
 import { h, prop } from '../dom.js';
 import { portrait } from '../speech.js';
-import { hushReplies, notice } from './notice.js';
+import { hushHere, notice } from './notice.js';
 import { playSound } from '../audio.js';
 import { isOut, touchLamp } from '../lamp.js';
 import { load, save } from '../settings.js';
@@ -37,7 +37,7 @@ export function createRoom({ onNotch, say, prize = null }) {
   const screen = () => wall.closest('.screen');
 
   // Somebody puts in a word.
-  const whisper = ([id, text], { onclick = null, ms = 4200 } = {}) => notice({ picture: portrait(id, 'vesel'), face: true, title: T.people[id].name, text, ms, onclick, reply: true, say });
+  const whisper = ([id, text], { onclick = null, ms = 4200, reply = true } = {}) => notice({ picture: portrait(id, 'vesel'), face: true, title: T.people[id].name, text, ms, onclick, reply, here: true, say });
 
   // The bottle and the glass.
   let rest = left();
@@ -176,7 +176,8 @@ export function createRoom({ onNotch, say, prize = null }) {
       if (!wall.isConnected || document.querySelector('#overlay .sheet')) return;
       sung = true;
       playSound('knuckles');
-      whisper(T.room.carols, { ms: 14000, onclick: () => {
+      whisper(T.room.carols, { ms: 14000, reply: false, // they came by themselves, so they wait
+        onclick: () => {
         playSound('colinda');
         const star = prop('steaua', 'carried');
         wall.append(star);
@@ -185,5 +186,5 @@ export function createRoom({ onNotch, say, prize = null }) {
     });
   }
 
-  return { wall, things: { cat, prize: cup, bottle, glass, jug, bowl }, leave: () => { timers.forEach(clearTimeout); hushReplies(); } };
+  return { wall, things: { cat, prize: cup, bottle, glass, jug, bowl }, leave: () => { timers.forEach(clearTimeout); hushHere(); } };
 }

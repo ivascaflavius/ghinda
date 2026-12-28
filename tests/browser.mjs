@@ -430,13 +430,14 @@ job('small things', async () => {
   await press(page, 'No, dă!');
   await page.locator('.stands.pisica').click({ clickCount: 1 });
   for (let i = 0; i < 4; i++) await page.locator('.stands.pisica').click();
-  await page.locator('#notch.show button').click(); // what was said about the cat
-  if (!/răboj/.test(await page.locator('#notch.show').textContent())) problems.push('the notch did not wait for its turn');
-  await page.locator('#notch.show button').click();
-  // In winter the carol singers may knock in the meantime, with a board of their own.
-  const left = await page.evaluate(() => document.querySelector('#notch.show')?.textContent ?? '');
-  if (/răboj/.test(left)) problems.push(`a tap leaves the board up: ${left}`);
-  else if (left) console.log(`  after the notch: ${left}`);
+  // What was said about the cat, then the notch, each until it's tapped away. In
+  // winter the carol singers may knock as well, with a board of their own.
+  const boards = [];
+  for (let i = 0; i < 6 && await page.locator('#notch.show').count(); i++) {
+    boards.push(await page.locator('#notch').textContent());
+    await page.locator('#notch.show button').click();
+  }
+  if (boards.filter((text) => /răboj/.test(text)).length !== 1 || await page.locator('#notch.show').count()) problems.push(`the boards were: ${boards.join(' | ')}`);
   await begin(page, 'Cruce');
   await playOn(page, 'card');
   const moves = await page.evaluate(() => window.moves);
