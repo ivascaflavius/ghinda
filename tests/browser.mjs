@@ -413,6 +413,45 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
   });
 }
 
+// Over the whole screen, where the clock and the battery are the game's to show
+// and nothing may be under them.
+for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1133, 744]]) {
+  job(`${w}x${h} the whole screen`, async () => {
+    const { page, context, look } = await open(w, h, 1, { hints: false, from: 'florea' });
+    const clear = async (name) => {
+      await look(`full-${name}`);
+      const under = await page.evaluate(() => {
+        const line = document.getElementById('topline').getBoundingClientRect();
+        if (!line.height) return ['the clock is not there'];
+        return [...document.querySelectorAll('button, .slate, .box, .seat.top .name')].filter((el) => !el.closest('[inert], .scroll') && el.getClientRects().length && el.getBoundingClientRect().top + 1 < line.bottom).map((el) => `${el.textContent || el.ariaLabel} is under the clock`);
+      });
+      under.forEach((one) => problems.push(`${w}x${h} full-${name}: ${one}`));
+    };
+    await press(page, 'Setări');
+    await page.getByRole('button', { name: 'Înfățișare' }).click();
+    await page.getByRole('switch', { name: 'Pe tot ecranul' }).click();
+    await page.waitForFunction(() => document.fullscreenElement && document.documentElement.classList.contains('full'));
+    await page.setViewportSize({ width: w, height: h });
+    if (!/^\d\d:\d\d$/.test(await page.locator('#clock').textContent())) problems.push('the clock is wrong');
+    await clear('settings');
+    await press(page, 'Închide');
+    await clear('cover');
+    await press(page, 'No, dă!');
+    await clear('chest');
+    await begin(page, 'Cruce');
+    await wait(page);
+    await clear('table');
+    await page.evaluate(() => document.exitFullscreen());
+    await page.waitForFunction(() => !document.documentElement.classList.contains('full'));
+    // The next time it's asked for at the first touch.
+    await page.reload();
+    await page.locator('#app h1, #app .menu').first().waitFor();
+    await page.mouse.click(5, 5);
+    await page.waitForFunction(() => document.fullscreenElement);
+    await context.close();
+  });
+}
+
 // The first round with badea Vasile, a lock, a story and how you play.
 for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
   job(`${w}x${h} the lesson`, async () => {

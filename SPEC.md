@@ -305,6 +305,7 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 - Cărțile care nu se pot da sunt mai palide și puțin mai jos, dar ușor de citit.
 - **Mărimea** crește cu ecranul: cărțile, portretele și masa după înălțime, iar scândurile și hârtiile din treaptă în treaptă (`--z` și `--zp` în `style.css`). Pe ecranele foarte late, oamenii rămân aproape de mijloc.
 - **Lumina** e cea de la ora de acum, după anotimp (`js/light.js`): dimineața rece, ziua albă, spre seară caldă, noaptea închisă la margini. Umbrele cad dinspre lampă unde e una pe masă și dinspre lumina de sus în rest.
+- **Pe tot ecranul** (`js/fullscreen.js`): jocul instalat pe Android se deschide așa din manifest. În browser se pornește din Setări > Înfățișare și revine la prima atingere din fiecare vizită. Ceasul și bateria le arată jocul, sus; bateria numai unde o spune browserul (Chrome). Pe iPhone nu se poate, iar bara lui rămâne.
 - Masa verticală pe ecrane înalte, cea orizontală pe ecrane late. Ștergarul rămâne vizibil la orice proporție.
 - Lampa, văzută de sus, stă doar unde e loc, cu o pâlpâire lentă, oprită la „mișcare redusă”.
 - Viteza: Tihnit, Normal, Iute.

@@ -133,6 +133,7 @@ export const FIRST = [
   'setari/carti-purtate.webp',
   'setari/carti-vechi.webp',
   'setari/casa.webp',
+  'setari/ecran.webp',
   'setari/efecte.webp',
   'setari/fara.webp',
   'setari/indicii.webp',

@@ -2,6 +2,8 @@
 // Installing the app, and moving to a newer version without
 // ever interrupting anyone.
 
+import { opensFull } from './fullscreen.js';
+
 let registration = null;
 let switching = false;
 let installEvent = null;
@@ -13,7 +15,7 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 // is always what you see. Add ?sw to the address to try it anyway.
 const isPublished = () => location.port === '' || new URLSearchParams(location.search).has('sw');
 
-export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+export const isInstalled = () => opensFull || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 // Every browser on an iPhone or iPad adds to the home screen by hand.
 export const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 export const canInstall = () => !isInstalled() && (!!installEvent || isApple());

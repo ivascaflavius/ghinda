@@ -13,6 +13,7 @@ const DEFAULTS = {
   hosts: false, // the house rules of whoever is asked to the table
   points: null, // of the round: null is decided by the level
   hints: true, seen: [],
+  full: false, // over the whole screen, where that can be chosen
   from: null, // whose place the player is from, or 'other'
   cards: 'purtate', // how old they look
   back: null, place: null, // what the cards and the table look like, once won

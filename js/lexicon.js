@@ -20,11 +20,18 @@ export const saidBy = (word) => Object.entries(T.people).flatMap(([id, { lines }
   return line ? [[id, line]] : [];
 });
 
-export const heard = () => load('vorbe.v1') ?? {};
+const entriesIn = (text) => [...new Set(wordsIn(text).map((form) => forms.get(form).word))];
+/** word: [who, the line]. Found again from the lines that were kept, so a word
+ *  always comes with a line it's in, also when the entries have changed since. */
+export function heard() {
+  const all = {};
+  for (const [id, text] of Object.values(load('vorbe.v1') ?? {})) for (const word of entriesIn(text)) all[word] ??= [id, text];
+  return all;
+}
 /** Somebody said a line. Returns how many of the words in it are new. */
 export function hear(id, text) {
   const all = heard();
-  const fresh = [...new Set(wordsIn(text).map((form) => forms.get(form).word))].filter((word) => !Object.hasOwn(all, word));
+  const fresh = entriesIn(text).filter((word) => !Object.hasOwn(all, word));
   if (fresh.length) save('vorbe.v1', { ...all, ...Object.fromEntries(fresh.map((word) => [word, [id, text]])) });
   return fresh.length;
 }

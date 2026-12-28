@@ -38,6 +38,11 @@ def tables():
     save(Image.open(ART / 'table-tall.jpg').resize((900, 1600), Image.LANCZOS), 'table-tall', 68)
     save(Image.open(ART / 'table-wide.jpg').resize((1920, 1080), Image.LANCZOS), 'table-wide', 66)
     save(Image.open(ART / 'table-wide.jpg'), 'table-wide-mare', 62)  # for screens over 2100 px
+    whole = Image.open(ART / 'cover-wide.jpg').convert('RGB').resize((520, 292), Image.LANCZOS)  # the sign of the whole screen
+    corners = Image.new('L', whole.size, 0)
+    ImageDraw.Draw(corners).rounded_rectangle((0, 0, 519, 291), 34, fill=255)
+    whole.putalpha(corners)
+    save(whole.resize((130, 73), Image.LANCZOS), 'setari/ecran', 82)
 
 
 def cover():

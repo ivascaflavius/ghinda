@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXTS } from '../js/text.js';
 import { createSpeech } from '../js/speech.js';
-import { MANY, countHeard, hear, rareWords, saidBy } from '../js/lexicon.js';
+import { MANY, countHeard, hear, heard, rareWords, saidBy } from '../js/lexicon.js';
 import { DRAWERS, KINDS } from '../js/kinds.js';
 import { IDS } from '../js/ai/characters.js';
 import { NOTCHES } from '../js/raboj.js';
@@ -96,6 +96,14 @@ test('every word of the lexicon is said by somebody, and no form belongs to two'
   for (const id of IDS) {
     for (const what of ['places', 'scenes', 'speech', 'port', 'bucate', 'obiecte']) assert.ok(ro.region[what][id]?.length > 20, `${what} ${id}`);
   }
+});
+
+test('a word comes with a line it is in, also when it was kept under another entry', () => {
+  const kept = new Map([['ghinda.vorbe.v1', JSON.stringify({ câne: ['florea', 'No, hai pe mâne.'], șe: ['patru', 'Șe fași, măi?'] })]]);
+  const before = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); } };
+  assert.deepEqual(heard(), { mâne: ['florea', 'No, hai pe mâne.'], șe: ['patru', 'Șe fași, măi?'], fași: ['patru', 'Șe fași, măi?'] });
+  globalThis.localStorage = before;
 });
 
 test('a word counts once, for whoever said it first', () => {

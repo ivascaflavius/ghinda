@@ -12,6 +12,7 @@ import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
 import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
+import { canGoFull, isFull, setFull, startFullscreen } from './fullscreen.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
 import { retell } from './review.js';
 import * as Lexicon from './lexicon.js';
@@ -729,6 +730,7 @@ const dialogs = {
           acorn('casa', T.setting.hosts, s.hosts, (on) => set({ hosts: on }), T.setting.hostsNote),
         ],
         vedere: () => [
+          canGoFull() && acorn('ecran', T.setting.full, isFull(), setFull, T.setting.fullNote),
           acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
           acorn('litere', [T.setting.old, ' ', h('b', { class: 'old-letters' }, T.setting.oldWord)], s.old, (on) => set({ old: on })),
           pictures('icons/carti', T.setting.cards, Object.entries(T.setting.ages).map(([id, text]) => ({ id, text, src: `images/setari/carti-${id}.webp` })), s.cards, (id) => set({ cards: id })),
@@ -1239,6 +1241,7 @@ document.documentElement.dataset.version = APP_VERSION; // for errors.js
 window.addEventListener('app-broken', () => { play?.stop(); keepAwake(0); setMusic(null); });
 preventAccidents();
 watchTouches();
+startFullscreen(() => { if (dialog === 'settings') render(); });
 startAudio();
 // Not on 'blur', which also fires for a select, the developer tools or a
 // click on another window.
