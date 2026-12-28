@@ -33,6 +33,11 @@ export function save(name, value) {
   } catch (err) { /* full or blocked: it still works, it just isn't saved */ }
 }
 
+/** All that's saved, or something new each time if it can't be read. */
+export function everything() {
+  try { return Object.entries(localStorage).filter(([name]) => name.startsWith(PREFIX)).sort(); } catch (err) { return Math.random(); }
+}
+
 const saved = load('settings.v1');
 let settings = { ...DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {}) };
 // Until version 1 the music started switched off, so a zero from then was

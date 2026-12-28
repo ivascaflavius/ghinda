@@ -503,7 +503,7 @@ for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1133, 744]]) {
       const under = await page.evaluate(() => {
         const line = document.getElementById('topline').getBoundingClientRect();
         if (!line.height) return ['the clock is not there'];
-        return [...document.querySelectorAll('button, .slate, .box, .seat.top .name')].filter((el) => !el.closest('[inert], .scroll') && el.getClientRects().length && el.getBoundingClientRect().top + 1 < line.bottom).map((el) => `${el.textContent || el.ariaLabel} is under the clock`);
+        return [...document.querySelectorAll('button, .slate, .box, .seat.top .name')].filter((el) => !el.closest('[inert], .scroll, #notch:not(.show)') && el.getClientRects().length && el.getBoundingClientRect().top + 1 < line.bottom).map((el) => `${el.textContent || el.ariaLabel} is under the clock`);
       });
       under.forEach((one) => problems.push(`${w}x${h} full-${name}: ${one}`));
     };
@@ -602,8 +602,11 @@ for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
     await press(page, 'Povestea lui Florea');
     await look('story');
     await press(page, 'Închide');
+    // The chest under a dialog is still the same one, not made anew.
+    await page.evaluate(() => { document.querySelector('.chest .drawers').dataset.same = '1'; });
     await press(page, 'Închide');
-    await press(page, 'Înapoi');
+    await press(page, 'Închide');
+    if (!await page.evaluate(() => document.querySelector('.chest .drawers').dataset.same)) problems.push('the chest was made anew under the map');
     await press(page, 'Recorduri');
     await press(page, 'Cum joci tu');
     await look('habits');

@@ -73,10 +73,11 @@ button { font: inherit; color: inherit; }
    in a row at the table are plain planks. The colour under the wood hides the
    hairlines some screens show between the parts of a border image. */
 .btn { min-height: 48px; min-width: 48px; border: 0; background: none; font-weight: 700; font-size: 1.125rem; line-height: 1.15; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: transform .08s, filter .12s, background-color .12s; }
-.btn.plaque, .btn.red, .btn.pass, .btn.walnut { border: solid transparent; border-width: 3px 20px 4px; border-image: url('images/wood/stejar.webp') 12 88 14 fill / 3px 20px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 2px 6px; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .5)); }
+.btn.plaque, .btn.red, .btn.pass, .btn.walnut { position: relative; border: solid transparent; border-width: 3px 20px 4px; border-image: url('images/wood/stejar.webp') 12 88 14 fill / 3px 20px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 2px 6px; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .5)); }
+:is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut)::before { content: ''; position: absolute; inset: -3px calc(var(--end, 20px) * -1) -4px; border-radius: 5px; z-index: -1; /* on the wood, under the words */ background: rgb(255 238 190 / .24); opacity: 0; transition: opacity .12s; pointer-events: none; }
 .btn.red { border-image-source: url('images/wood/rosu.webp'); background-color: #93352a; color: #fff6e0; text-shadow: 0 1px 2px rgb(40 8 4 / .7); }
 .btn.walnut { border-image-source: url('images/wood/nuc.webp'); background-color: #5f3a22; color: var(--cream); text-shadow: 0 1px 2px #1a0d04; }
-.btn.small, .panel .btn, .btn.walnut.plain { border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
+.btn.small, .panel .btn, .btn.walnut.plain { --end: 3px; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
 .panel .btn.red { border-image-source: url('images/wood/rosu-simplu.webp'); }
 .btn.walnut.plain { border-image-source: url('images/wood/nuc-simplu.webp'); }
 .btn > .sign-of { height: 30px; width: auto; margin-right: 8px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
@@ -173,10 +174,19 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
   .menu { align-items: flex-start; }
   .menu .row { margin-left: -12px; }
 }
+/* With room for it, one column of planks alike, as wide as the links under
+   them, and not pushed into the corner. */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (min-height: 520px) {
+  .cover { padding-left: max(3.2vw, 34px); padding-bottom: 5.5dvh; padding-top: max(3dvh, var(--top)); }
+  .menu { align-self: flex-start; align-items: stretch; min-width: 316px; }
+  .menu .btn.red.big { padding: 6px 12px; }
+  .menu .row { margin: 4px 0 0; justify-content: space-between; }
+  .menu .row .btn { padding: 8px 4px; }
+}
 
 /* Paper: set-up, the end, and every dialog. The title and the last buttons
    stay put; what's between them scrolls. */
-.setup, .end, .origin, .map, .sezatoare { background: url('images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.setup, .end, .origin, .sezatoare { background: url('images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 .paper, .sheet { --edge: 24px; width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: var(--edge) solid transparent; position: relative; isolation: isolate; }
 /* The paper and its shadow lie under everything. With the filter on the sheet
    itself the shadow was drawn again with every button under the mouse. */
@@ -274,12 +284,14 @@ details .choices { margin-bottom: 12px; }
 @media (min-width: 640px), (min-aspect-ratio: 1/1) { .stool { --w: clamp(56px, calc((100vw - var(--dw) * var(--columns, 2) - 60px) / 2 - 24px), 170px); right: calc(100% + 18px); bottom: 0; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) { .stool { right: calc(100% + 8px); } }
 
-.home { position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(6px, var(--top)); width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; }
+.home { position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(6px, var(--top)); min-width: 48px; height: 48px; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 7px; border: 0; background: none; cursor: pointer; z-index: 3; color: var(--cream); font-weight: 700; font-size: 1.125rem; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
 .home img { height: 42px; width: auto; filter: drop-shadow(0 2px 3px #000); }
 .home:active { transform: scale(.93); }
+/* On a phone the title is beside it, so the word goes under. */
+@media (max-width: 479px) { .home { flex-direction: column; justify-content: center; gap: 3px; padding: 0 4px; font-size: .8125rem; line-height: 1; } .home img { height: 31px; } }
 
 /* The map */
-@media (min-width: 640px) { .old-map .scroll > .soft { padding: 0 84px; } }
+@media (min-width: 640px) { .sheet.map .scroll > .soft { padding: 0 84px; } }
 .paper.wide { max-width: 760px; }
 /* Drawn as old maps were: ink, and a wash of colour that's darker at the edge. */
 .region-map { position: relative; flex: none; width: min(100% + 24px, max(440px, (100dvh / var(--zp) - 232px) * 1.115)); margin: 14px -12px 0; align-self: center; }
@@ -446,9 +458,10 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .compass span { position: absolute; font: 400 clamp(.75rem, 2.6vmin, 1.15rem)/1 var(--title); color: var(--ink); transform: translate(-50%, -50%); }
 .compass span:nth-of-type(1) { left: 50%; top: -9%; } .compass span:nth-of-type(2) { left: 109%; top: 50%; } .compass span:nth-of-type(3) { left: 50%; top: 110%; } .compass span:nth-of-type(4) { left: -8%; top: 50%; }
 .small-one { position: absolute; height: auto; transform: translate(-50%, -50%); pointer-events: none; }
-.old-map { position: relative; }
-.old-map > h2::before, .old-map > h2::after { content: ''; position: absolute; top: 4px; left: 2px; width: min(15%, 118px); aspect-ratio: 1; background: url('images/harta/colt.webp') 0 0 / contain no-repeat; pointer-events: none; }
-.old-map > h2::after { left: auto; right: 2px; transform: scaleX(-1); }
+.frame.for-map { max-width: 760px; }
+.sheet.map > h2::before, .sheet.map > h2::after { content: ''; position: absolute; top: 4px; left: 2px; width: min(15%, 118px); aspect-ratio: 1; background: url('images/harta/colt.webp') 0 0 / contain no-repeat; pointer-events: none; }
+.sheet.map > h2::after { left: auto; right: 2px; transform: scaleX(-1); }
+@media (max-height: 480px) { .sheet.map > h2::before, .sheet.map > h2::after { display: none; } }
 .pictures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .picture { position: relative; min-width: 0; min-height: 44px; padding: 0 0 5px; border: 2px solid #a98a5a; border-radius: 6px; background: linear-gradient(#fbf3da, #ecdcb2); color: var(--ink); cursor: pointer; line-height: 1.15; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
 .picture img { width: 100%; height: 54px; object-fit: cover; margin-bottom: 4px; }
@@ -567,6 +580,9 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 #notch b { display: block; }
 /* The button in the corner stays within reach. */
 @media (max-width: 560px) { #app:has(> :is(.chest, .play)) ~ #notch { left: calc(50% + 27px); top: max(3px, var(--top)); max-width: calc(100vw - 64px); } }
+/* Pictures that weren't here yet when their dialog opened. */
+.late { opacity: 0; }
+.here { animation: come .28s ease-out; }
 /* A dialog that has just been closed. */
 #parting { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
 #parting:not(:empty) { animation: parting .17s ease-in both; }
@@ -828,8 +844,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .out body::after { background: rgb(12 6 2 / .34); }
 .lamplit body:has(.backdrop, .screen:not(.play, .chest))::after { opacity: 1; }
 /* What a paper lies on is darker still. The shadow goes over the picture, and under what's on it. */
-.lamplit :is(.setup, .end, .origin, .map, .sezatoare) { box-shadow: inset 0 0 0 100vmax rgb(16 7 1 / .45); }
-.out :is(.setup, .end, .origin, .map, .sezatoare, .targ, .locks) { box-shadow: inset 0 0 0 100vmax rgb(9 6 8 / .66); }
+.lamplit :is(.setup, .end, .origin, .sezatoare) { box-shadow: inset 0 0 0 100vmax rgb(16 7 1 / .45); }
+.out :is(.setup, .end, .origin, .sezatoare, .targ, .locks) { box-shadow: inset 0 0 0 100vmax rgb(9 6 8 / .66); }
 .out .chest > :is(h2, .places-to-go, .home) { filter: brightness(.7) saturate(.8); }
 .lamplit { --air: rgb(70 32 6 / .26); }
 
@@ -850,11 +866,11 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 
 /* The table */
 .play { background: url('images/table-tall.webp') center / 100% 100%; }
-@media (min-aspect-ratio: 1/1) { .play, .setup, .end, .origin, .map { background-image: url('images/table-wide.webp'); } }
+@media (min-aspect-ratio: 1/1) { .play, .setup, .end, .origin { background-image: url('images/table-wide.webp'); } }
 /* Larger ones for large screens. They're fetched only there, and the ordinary
    one stays underneath, for when there's no connection. */
 @media (min-aspect-ratio: 1/1) and (min-width: 2100px) {
-  .play, .setup, .end, .origin, .map { background-image: url('images/table-wide-mare.webp'), url('images/table-wide.webp'); }
+  .play, .setup, .end, .origin { background-image: url('images/table-wide-mare.webp'), url('images/table-wide.webp'); }
   .cover { background-image: url('images/cover-wide-mare.webp'), url('images/cover-wide.webp'); }
 }
 .table { position: relative; height: 100%; overflow: clip; display: grid; grid-template: 'bar bar bar' auto 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding: max(6px, var(--top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
@@ -1191,9 +1207,11 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .drawer:hover:not(:disabled, :active) { transform: translateY(2px) scale(1.015); filter: brightness(1.12); }
   .sit:hover:not(:active) { transform: scale(1.04); filter: brightness(1.12); }
   .spot:hover .face-of { filter: brightness(1.08); }
-  .btn.plaque:hover:not(:disabled, :active), .btn.red:hover:not(:disabled, :active), .btn.pass:hover:not(:active) { filter: brightness(1.08) drop-shadow(0 3px 2px rgb(20 10 4 / .5)); transform: translateY(-1px); }
+  /* Light falls on the wood. It stays where it is and isn't drawn again, or its grain would seem to move. */
+  :is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut):hover:not(:disabled)::before { opacity: 1; }
   .btn.quiet:hover:not(:active) { background-color: color-mix(in srgb, currentcolor 10%, transparent); }
   .btn.choice:hover { filter: brightness(1.07) drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
+  .home:hover span { text-decoration: underline; text-underline-offset: 4px; }
   .person:hover { border-color: var(--red); }
   .held.can:hover { transform: translateY(-20px) rotate(calc(var(--off) * 1.6deg)); z-index: 1; }
 }
@@ -1250,11 +1268,11 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .tall .tab[aria-pressed='true'] { border-left: 5px solid var(--red); background: #fbf3da; }
   /* The buttons by the title, here too. What's chosen before a game goes in
      two columns. */
-  :is(.setup, .map) > .paper { max-width: 900px; height: 100%; display: grid; grid-template: 'head foot' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
-  :is(.setup, .map) > .paper > h2 { grid-area: head; text-align: left; }
-  :is(.setup, .map) > .paper > .foot { grid-area: foot; flex-wrap: nowrap; }
-  :is(.setup, .map) > .paper > .foot .btn { min-height: 44px; }
-  .map > .paper > .scroll { grid-area: body; align-self: stretch; margin: 0; }
+  :is(.setup > .paper, .sheet.map) { max-width: 900px; height: 100%; display: grid; grid-template: 'head foot' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+  :is(.setup > .paper, .sheet.map) > h2 { grid-area: head; text-align: left; }
+  :is(.setup > .paper, .sheet.map) > .foot { grid-area: foot; flex-wrap: nowrap; }
+  :is(.setup > .paper, .sheet.map) > .foot .btn { min-height: 44px; }
+  .sheet.map > .scroll { grid-area: body; align-self: stretch; margin: 0; }
   .setup > .paper > .scroll { grid-area: body; align-self: stretch; margin: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 10px 22px; align-items: start; }
   .setup .people { gap: 6px; }
   .setup .person { padding: 4px 2px; column-gap: 4px; }

@@ -3,7 +3,7 @@
 
 import { APP_MONTH, APP_VERSION } from './version.js';
 import { T, language } from './text.js';
-import { addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
+import { everything, addRecord, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
 import { backImage, button, cardBack, cardFace, corn, h, link, prop, signed, suitImage } from './dom.js';
@@ -25,7 +25,7 @@ import * as Updates from './updates.js';
 import { boot } from './boot.js';
 import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
-import { notice } from './ui/notice.js';
+import { hushHere, notice } from './ui/notice.js';
 import { dayBefore, dayOf, finishDay, gameOf, isDay, NO_DAYS, streakOn } from './daily.js';
 import { FEASTS, feastOf, seasonOf } from './holidays.js';
 import { applyLight, setLight } from './lamp.js';
@@ -482,7 +482,7 @@ const screens = {
 
   chest: () => [
     (room?.leave(), room = createRoom({ onNotch: notched, say, prize: Progress.getBest().wedding >= PRIZE ? trophy(Progress.getBest().wedding) : null })).wall,
-    h('button', { type: 'button', class: 'home', 'aria-label': T.chest.cover, title: T.chest.cover, onclick: () => go('cover') }, h('img', { src: 'images/icons/usa.webp', alt: '', width: 105, height: 132 })),
+    h('button', { type: 'button', class: 'home', 'aria-label': T.chest.cover, title: T.chest.cover, onclick: () => go('cover') }, h('img', { src: 'images/icons/usa.webp', alt: '', width: 105, height: 132 }), h('span', {}, T.back)),
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
       // The cat, the bottle with its glass, the jug and the bowl, at even distances.
@@ -510,23 +510,6 @@ const screens = {
       ['cheie', T.settings, () => open('settings')],
     ].map(([sign, label, act]) => button(signed(sign, label), act, 'walnut plain'))),
   ],
-
-  map: () => part('paper wide old-map',
-    h('h2', {}, T.map.title),
-    part('scroll', h('p', { class: 'soft' }, T.map.note),
-      regionMap(IDS, (id) => {
-        const wins = Progress.winsWith(id);
-        const { place, name } = T.people[id];
-        return { picture: portrait(id), name: T.people[id].short ?? place, wins: Math.min(wins, Progress.NEEDED), of: Progress.NEEDED, won: Progress.hasPlace(id), spoken: `${place}, ${name}, ${T.map.winsSpoken(wins)}`, onclick: () => { visited = id; open('visit'); } };
-      }), part('row', button(signed('carte', T.region.title), () => open('region'), 'plaque'), button([signOf('vorba'), T.words.title], () => open('lexicon'), 'plaque'))),
-    part('row foot', button(T.back, () => go('chest'), 'quiet'), (() => {
-      const left = Progress.placesLeft();
-      const party = Progress.getFair();
-      const on = party && party.at < ORDER.length;
-      const el = button(left ? T.map.fairLocked(left) : on ? T.map.fairOn(party.at + 1) : T.map.fair, () => go('targ'), 'red');
-      el.disabled = left > 0;
-      return el;
-    })(), Progress.eveningOpen() && button(((at) => (at ? T.map.eveningOn(at + 1) : T.map.evening))(eveningNow().at), () => go('sezatoare'), 'red'))),
 
   targ: () => gathering('targ'),
   sezatoare: () => gathering('sezatoare'),
@@ -788,6 +771,27 @@ const dialogs = {
     title: T.keys.title,
     body: T.keys.parts.map(({ title, rows }) => [h('h3', {}, title), h('dl', { class: 'keys' }, rows.map(([names, text]) => [h('dt', {}, names.split(' ').map((name) => h('kbd', {}, name))), h('dd', {}, text)]))]),
   }),
+  // Over the chest, so it's there at once and so is the chest when it's put away.
+  map: () => {
+    const left = Progress.placesLeft();
+    const party = Progress.getFair();
+    const on = party && party.at < ORDER.length;
+    const fair = button(left ? T.map.fairLocked(left) : on ? T.map.fairOn(party.at + 1) : T.map.fair, () => go('targ'), 'red');
+    fair.disabled = left > 0;
+    return {
+      title: T.map.title,
+      body: [
+        h('p', { class: 'soft' }, T.map.note),
+        regionMap(IDS, (id) => {
+          const wins = Progress.winsWith(id);
+          const { place, name } = T.people[id];
+          return { picture: portrait(id), name: T.people[id].short ?? place, wins: Math.min(wins, Progress.NEEDED), of: Progress.NEEDED, won: Progress.hasPlace(id), spoken: `${place}, ${name}, ${T.map.winsSpoken(wins)}`, onclick: () => { visited = id; over('visit'); } };
+        }),
+        part('row', button(signed('carte', T.region.title), () => over('region'), 'plaque'), button([signOf('vorba'), T.words.title], () => over('lexicon'), 'plaque')),
+      ],
+      end: [button(T.close, () => open(null), 'quiet'), fair, Progress.eveningOpen() && button(((at) => (at ? T.map.eveningOn(at + 1) : T.map.evening))(eveningNow().at), () => go('sezatoare'), 'red')],
+    };
+  },
   // Before sitting down with badea Vasile.
   lesson: () => ({
     title: T.lesson.title,
@@ -1137,6 +1141,23 @@ function dress() {
 // always there and only its text changes, or it wouldn't be read out.
 function say(text) { document.getElementById('said').textContent = text; }
 
+// What the screen under a dialog was made from.
+let beneath = '';
+const snapshot = () => `${isFull()} ${JSON.stringify(everything())}`;
+
+// Pictures in a dialog are drawn together with it if they're here, and fade in
+// if they aren't yet.
+function comeIn(el) {
+  el.querySelectorAll('img').forEach((img) => {
+    img.decoding = 'sync';
+    if (img.complete) return;
+    img.classList.add('late');
+    const here = () => img.classList.replace('late', 'here');
+    img.addEventListener('load', here, { once: true });
+    img.addEventListener('error', here, { once: true });
+  });
+}
+
 // A dialog that was closed fades away, out of everybody's reach.
 function letGo(overlay) {
   const old = overlay.firstElementChild;
@@ -1156,7 +1177,13 @@ function render(fresh = false) {
   if (dialog && !shown) opener = focused;
   const kept = app.querySelector('.scroll')?.scrollTop ?? 0;
   // A lock that's on the table stays as it is under a dialog.
-  const still = screen === 'locks' && seen === 'locks';
+  // So does any other, unless something that was saved has changed: making it anew
+  // for every dialog could be seen, one picture after another.
+  const opening = dialog && !shown;
+  const unchanged = screen === seen && (opening || ((dialog || shown) && snapshot() === beneath));
+  const still = (screen === 'locks' && seen === 'locks') || (unchanged && screen !== 'play');
+  if (opening || !still) beneath = snapshot();
+  if (opening) hushHere(); // it would lie over the dialog's title
   if (!still && (screen !== 'play' || seen !== 'play' || !app.contains(play.el))) {
     app.replaceChildren(h('div', { class: `screen ${screen}`, tabindex: -1 }, screens[screen]()));
     dress();
@@ -1174,6 +1201,7 @@ function render(fresh = false) {
     document.getElementById('parting').replaceChildren();
     overlay.replaceChildren(h('div', { class: 'backdrop' }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}${TALL.includes(dialog) ? ' tall' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('h2', {}, title), top, h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
+    comeIn(overlay);
     overlay.querySelector('.scroll').scrollTop = place;
     const open_ = overlay.querySelector(".many [aria-pressed='true']");
     if (open_) open_.parentNode.scrollLeft = open_.offsetLeft - (open_.parentNode.clientWidth - open_.offsetWidth) / 2;
@@ -1217,7 +1245,7 @@ addEventListener('resize', makeRoom);
 
 // Everything on paper sounds like it: a page turned as it opens, or put away.
 // A result has a sound of its own, and so has a drawer.
-const PAGES = ['locks', 'origin', 'map', 'targ', 'sezatoare'];
+const PAGES = ['locks', 'origin', 'targ', 'sezatoare'];
 function rustle(fresh) {
   if (dialog !== shown) {
     if (dialog === 'round') return;
@@ -1254,7 +1282,14 @@ const warmUp = () => warm([
 ]);
 addEventListener('load', fetchFirstSounds);
 
-function go(next) { if (next === 'cover') Updates.lookForUpdate(); screen = next; dialog = null; under = []; render(); }
+// The map lies on the chest, so going to one is going to both.
+function go(next) {
+  if (next === 'cover') Updates.lookForUpdate();
+  screen = next === 'map' ? 'chest' : next;
+  dialog = next === 'map' ? 'map' : null;
+  under = [];
+  render();
+}
 // Closing goes back to the dialog beneath, if there was one.
 function open(next) {
   dialog = next ?? under.pop() ?? null;

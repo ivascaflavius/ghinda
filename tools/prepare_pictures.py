@@ -49,11 +49,6 @@ def cover():
     save(Image.open(ART / 'cover-tall.jpg').resize((1180, 2098), Image.LANCZOS), 'cover-tall', 72)
     save(Image.open(ART / 'cover-wide.jpg').resize((2100, 1181), Image.LANCZOS), 'cover-wide', 72)
     save(Image.open(ART / 'cover-wide.jpg'), 'cover-wide-mare', 66)
-    # The ace being slammed is for shared links.
-    img = Image.open(ART / 'cover.jpg')
-    w, h = img.size
-    img = img.crop((round(.018 * w), round(.026 * h), round(.982 * w), round(.974 * h)))
-    return img
 
 
 KERNEL = (.22, .73, .43, 1)  # where one corn kernel lies by itself
@@ -399,20 +394,6 @@ def words(draw, at, text, name, size, fill):
         x += f.getlength(letter)
 
 
-def share(img):
-    """The picture shown when somebody shares the link."""
-    w, h = img.size
-    tall = round(w / 2)
-    img = img.crop((0, (h - tall) // 2 - 40, w, (h - tall) // 2 - 40 + tall)).resize((1280, 640), Image.LANCZOS)
-    shade = Image.new('L', (1280, 640), 0)
-    ImageDraw.Draw(shade).ellipse([-420, -330, 700, 420], fill=190)
-    img.paste((24, 15, 8), mask=shade.filter(ImageFilter.GaussianBlur(90)))
-    draw = ImageDraw.Draw(img)
-    words(draw, (52, 150), 'Ghindă', 'abril-fatface-*-400-normal', 118, (250, 238, 212))
-    words(draw, (58, 208), 'Jocuri de cărți din Ardeal și Banat', 'alegreya-sans-*-700-normal', 33, (244, 224, 186))
-    img.save(ART / 'share.jpg', quality=84)
-
-
 def icons():
     ICONS.mkdir(exist_ok=True)
     for size in (180, 192, 512):
@@ -422,7 +403,6 @@ def icons():
 if __name__ == '__main__':
     people()
     tables()
-    share(cover())
     things()
     more_things()
     hats()
@@ -434,4 +414,5 @@ if __name__ == '__main__':
     chest()
     places()
     fair()
+    cover()
     icons()
