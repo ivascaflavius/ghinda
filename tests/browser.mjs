@@ -452,6 +452,12 @@ job('small things', async () => {
   for (let i = 0; i < 2; i++) { await lamp.click(); looks.push(await lamp.getAttribute('src')); }
   if (looks.map((src) => src.includes('stinsa')).join() !== 'false,true,false') problems.push(`the lamp looks like ${looks}`);
   await page.getByRole('button', { name: 'Pauză', exact: true }).click();
+  for (const [w, h] of [[844, 390], [1366, 650], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    const [plank, sound] = await page.evaluate(() => ['.btn.plaque', '.setting'].map((one) => document.querySelector(`#overlay .pause ${one}`).getBoundingClientRect().width));
+    if (Math.abs(plank - sound) > 2) problems.push(`${w}x${h} the sound is ${sound} wide under planks of ${plank}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${OUT}${w}-pause.png` });
+  }
   await press(page, 'Continuă');
   await page.waitForFunction(() => !document.querySelector('#parting').firstElementChild);
   await context.close();

@@ -1315,6 +1315,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 /* One by itself is as wide as its words where there's room to spare. */
 .ways > :only-child { grid-column: 1 / -1; }
 @media (min-width: 640px), (min-aspect-ratio: 1/1) { .scroll > .btn.plaque, .how-hard > .btn.plaque, .ways > :only-child { align-self: center; justify-self: center; min-width: min(100%, 280px); } }
+/* In the pause menu the sound is one more in the column of planks. */
+@media (min-width: 640px), (min-aspect-ratio: 1/1) { .sheet.pause .scroll > .setting { align-self: center; width: min(100%, 280px); border-bottom: 0; } }
 .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ways .btn { padding: 4px 0; font-size: 1.0625rem; min-height: 58px; gap: 8px; }
 .ways .btn small { display: block; font-weight: 400; font-size: .9375rem; }
