@@ -376,6 +376,7 @@ const FILES = [
   'js/kinds/popa.js',
   'js/kinds/saizecisase.js',
   'js/kinds/septic.js',
+  'js/lamp.js',
   'js/lesson.js',
   'js/lexicon.js',
   'js/light.js',

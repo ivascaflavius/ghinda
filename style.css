@@ -537,14 +537,14 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
   .room > .carried { height: 44dvh; top: 9dvh; }
 }
 /* With the lamp out, all that shows is the cat. */
-.room::after { content: ''; position: absolute; inset: 0; background: rgb(4 6 16 / .86); opacity: 0; transition: opacity .5s; pointer-events: none; }
-.dark .room::after { opacity: 1; }
+.room::after { content: ''; position: absolute; inset: 0; background: rgb(8 7 14 / .74); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.out .chest .room::after { opacity: 1; }
 .chest > h2, .drawers, .lid, .feet, .places-to-go, .home, .stool, .stands .prop { transition: filter .5s; }
-.dark > h2, .dark > .home, .dark > .places-to-go, .dark .drawers, .dark .lid, .dark .feet, .dark .stool, .dark .stands .prop { filter: brightness(.34) saturate(.6); }
-.dark .pisica .prop { filter: brightness(.16); }
+.out .chest > h2, .out .chest > .home, .out .chest > .places-to-go, .out .chest .drawers, .out .chest .lid, .out .chest .feet, .out .chest .stool, .out .chest .stands .prop { filter: brightness(.5) saturate(.7); }
+.out .chest .pisica .prop { filter: brightness(.16); }
 .eyes { display: none; }
-.dark .eyes { display: block; position: absolute; left: 65%; top: 57%; width: 19%; height: 13%; background: radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 0 0 / 38% 100% no-repeat, radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 100% 60% / 38% 100% no-repeat; filter: drop-shadow(0 0 5px #ffd84a); animation: blink 4s infinite; }
-.dark .offended .eyes { display: none; }
+.out .chest .eyes { display: block; position: absolute; left: 65%; top: 57%; width: 19%; height: 13%; background: radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 0 0 / 38% 100% no-repeat, radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 100% 60% / 38% 100% no-repeat; filter: drop-shadow(0 0 5px #ffd84a); animation: blink 4s infinite; }
+.out .chest .offended .eyes { display: none; }
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
 
 /* Somebody puts in a word, up on the beam, where there's nothing to touch. */
@@ -669,8 +669,8 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 50px * var(--z)); }
 .props .prop { pointer-events: auto; cursor: pointer; transition: filter .5s; }
 .props::before { content: ''; position: fixed; inset: 0; opacity: 0; transition: opacity .5s; background: rgb(8 7 18 / .5); }
-.props.dim::before { opacity: 1; }
-.props.dim .lampa-sus { animation: none; filter: brightness(.45) saturate(.6); }
+.out .props::before { opacity: 1; }
+.out .props .lampa-sus { animation: none; filter: brightness(.45) saturate(.6); }
 .props .laba { height: 10dvh; top: 0; left: calc(var(--reach) - 27dvh); translate: 0 -50%; pointer-events: none; animation: snatch 2s ease-in-out both; }
 @keyframes snatch { 0% { transform: translateX(-34dvh); } 34%, 46% { transform: translateX(0); } 40% { transform: translateX(-1.5dvh); } 52% { transform: translateX(1dvh); } 100% { transform: translateX(-36dvh); } }
 .props .tava { height: 14.5dvh; right: -4vw; bottom: calc(var(--up) + 2px); }
@@ -741,11 +741,11 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .table .thrown:not(.best), .table .pile .up { box-shadow: 0 0 0 .5px rgb(42 28 16 / .5), var(--sx) var(--sy) 7px var(--shade); }
 .table .prop { filter: drop-shadow(var(--sx) var(--sy) 5px var(--shade)); }
 @media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
-  .table:not(:has(.props.dim)) { --sx: -5px; --sy: -4px; }
-  .table:not(:has(.props.dim)) :is(.snack, .paine) { --sx: -8px; --sy: 1px; }
-  .table:not(:has(.props.dim)) :is(.seat.right, .ulcior) { --sx: -1px; --sy: -7px; }
+  html:not(.out) .table { --sx: -5px; --sy: -4px; }
+  html:not(.out) .table :is(.snack, .paine) { --sx: -8px; --sy: 1px; }
+  html:not(.out) .table :is(.seat.right, .ulcior) { --sx: -1px; --sy: -7px; }
   .table .props .lampa-sus { filter: drop-shadow(0 0 34px rgb(255 190 80 / .65)); }
-  .table .props.dim .lampa-sus { filter: brightness(.45) saturate(.6); }
+  .out .table .props .lampa-sus { filter: brightness(.45) saturate(.6); }
 }
 
 /* On a squarer screen, such as a tablet's, there's no room beside the hand: what
@@ -759,7 +759,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .props .gol-3 { left: calc(1.4vw + 22.5dvh); }
   .props.packed :is(.pahar-gol, .gol-2, .gol-3) { left: auto; right: calc(1.4vw + 16dvh); }
   .props.packed .gol-3 { right: calc(1.4vw + 22.5dvh); }
-  .table:not(:has(.props.dim)) { --sx: 3px; --sy: 5px; } /* no lamp, so the light is the one from above */
+  html:not(.out) .table { --sx: 3px; --sy: 5px; } /* no lamp, so the light is the one from above */
 }
 
 /* By the light of the lamp alone, for who chose it: the cards are lit, the rest
@@ -768,11 +768,11 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .lamplit .props::after { background:
   radial-gradient(circle at var(--lx) var(--ly), rgb(255 200 100 / .5), rgb(255 160 60 / .2) var(--glow), transparent calc(var(--glow) * 2.4)),
   radial-gradient(ellipse 75% 60% at 50% 52%, rgb(22 10 2 / .5), rgb(12 5 1 / .86)); animation: flicker-light 5s ease-in-out infinite; }
-.lamplit .props.dim::after { background: rgb(8 5 8 / .7); animation: none; }
+.out .props::after { background: rgb(8 5 8 / .7); animation: none; }
 @keyframes flicker-light { 0%, 100% { opacity: 1; } 22% { opacity: .95; } 41% { opacity: 1; } 58% { opacity: .93; } 76% { opacity: .98; } }
 .lamplit .props .prop:not(.lampa-sus) { filter: brightness(.62) drop-shadow(var(--sx) var(--sy) 5px var(--shade)); }
 .lamplit .props .lampa-sus { display: block; height: 13dvh; left: calc(var(--lx) - 6.5dvh); top: calc(var(--ly) - 6.5dvh); right: auto; bottom: auto; filter: drop-shadow(0 0 24px rgb(255 190 80 / .8)); animation: flicker 5s ease-in-out infinite; }
-.lamplit .props.dim .lampa-sus { filter: brightness(.45) saturate(.6); animation: none; }
+.out .props .lampa-sus { filter: brightness(.45) saturate(.6); animation: none; }
 .lamplit .table .face { transition: filter .4s; }
 .lamplit .table .seat:not(.turn) .face { filter: brightness(.68) sepia(.2); }
 .lamplit .table :is(.slate, .box, .bar .btn, .bar button) { filter: brightness(.85); }
@@ -801,6 +801,19 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .lamplit .props .lampa-sus { height: 16dvh; max-width: none; right: 2vw; bottom: calc(var(--cw) * 1.625 + 6dvh); }
   .lamplit .props .ulcior, .lamplit .props .snack, .lamplit .props.packed .snack, .lamplit .props.packed :is(.tava, .pahar-gol) { display: none; }
 }
+
+/* Everywhere else the same light falls over the whole page. It's one veil on top:
+   what's written stays as clear against its paper, and nothing under it has to
+   be drawn differently. The room has its own, and at the table the cards stay lit. */
+body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-events: none; opacity: 0; transition: opacity .4s; background: rgb(12 6 2 / .34); }
+.lamplit body::after { background: radial-gradient(ellipse 80% 75% at 50% 50%, rgb(70 30 0 / .06) 35%, rgb(20 8 0 / .4)); }
+.out body::after { background: rgb(12 6 2 / .34); }
+.lamplit body:has(.backdrop, .screen:not(.play, .chest))::after { opacity: 1; }
+/* What a paper lies on is darker still. The shadow goes over the picture, and under what's on it. */
+.lamplit :is(.setup, .end, .origin, .map, .sezatoare) { box-shadow: inset 0 0 0 100vmax rgb(16 7 1 / .45); }
+.out :is(.setup, .end, .origin, .map, .sezatoare, .targ, .locks) { box-shadow: inset 0 0 0 100vmax rgb(9 6 8 / .66); }
+.out .chest > :is(h2, .places-to-go, .home) { filter: brightness(.7) saturate(.8); }
+.lamplit { --air: rgb(70 32 6 / .26); }
 
 /* A card */
 .card { position: relative; container-type: inline-size; aspect-ratio: 320 / 520; border-radius: 6.5%; overflow: hidden; background: var(--paper); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 4px 8px rgb(0 0 0 / .28); padding: 0; border: 0; border-radius: 6% / 3.7%; }

@@ -24,6 +24,7 @@ import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
 import { dayBefore, dayOf, finishDay, gameOf, isDay, NO_DAYS, streakOn } from './daily.js';
 import { FEASTS, feastOf, seasonOf } from './holidays.js';
+import { applyLight, setLight } from './lamp.js';
 import { lightOf } from './light.js';
 import { lookOutside } from './ui/outside.js';
 import { share } from './share.js';
@@ -739,7 +740,7 @@ const dialogs = {
         ],
         vedere: () => [
           canGoFull() && acorn('ecran', T.setting.full, isFull(), setFull, T.setting.fullNote),
-          acorn('table/lampa-sus', T.setting.lamp, s.lamp, (on) => set({ lamp: on }), T.setting.lampNote),
+          some('table/lampa-sus', T.setting.light, T.setting.lights, s.light, (id) => { setLight(id); render(); }),
           acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
           acorn('litere', [T.setting.old, ' ', h('b', { class: 'old-letters' }, T.setting.oldWord)], s.old, (on) => set({ old: on })),
           pictures('icons/carti', T.setting.cards, Object.entries(T.setting.ages).map(([id, text]) => ({ id, text, src: `images/setari/carti-${id}.webp` })), s.cards, (id) => set({ cards: id })),
@@ -1132,7 +1133,7 @@ function render(fresh = false) {
     if (seen === screen && app.querySelector('.scroll')) app.querySelector('.scroll').scrollTop = kept;
   }
   document.documentElement.classList.toggle('old', getSettings().old);
-  document.documentElement.classList.toggle('lamplit', getSettings().lamp);
+  applyLight();
   document.documentElement.dataset.cards = getSettings().cards;
   document.documentElement.dataset.light = lightOf(new Date());
   app.inert = !!dialog;

@@ -184,7 +184,7 @@ async function begin(page, name, look = null, options = []) {
 
 for (const [width, height, touch] of SIZES) {
   job(`${width}x${height}`, async () => {
-    const { page, context, look } = await open(width, height, touch, { chatter: 'slobod', lamp: SIZES.findIndex(([w]) => w === width) % 2 === 0 }); // every other one by the light of the lamp
+    const { page, context, look } = await open(width, height, touch, { chatter: 'slobod', light: ['zi', 'aprinsa', 'stinsa'][SIZES.findIndex(([w]) => w === width) % 3] });
     await look('cover');
     for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); if (name === 'Setări') for (const part of ['Înfățișare', 'Sunet și vorbă', 'La masă']) { await press(page, part); await look(part); } await press(page, 'Închide'); }
     await press(page, 'Partida zilei'); await look('daily'); await press(page, 'Închide');
@@ -309,6 +309,7 @@ job('the game of the day', async () => {
   await look('room-dark');
   await poke('.lamp');
   const cut = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ghinda.raboj.v1')).done));
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem('ghinda.settings.v1')).light) !== 'zi') problems.push('the lamp does not come back on');
   for (const id of ['sticla', 'pisica', 'blide', 'lampa', 'zi']) if (!cut.includes(id)) problems.push(`no notch for ${id}`);
   await begin(page, 'Cruce', null, ['patru, pe echipe']);
   await playOn(page, 'card');

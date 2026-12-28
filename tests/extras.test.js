@@ -155,3 +155,13 @@ test('the bowl on the chest holds what the season has', () => {
   assert.deepEqual([[2026, 0, 10], [2026, 2, 20], [2026, 3, 4], [2026, 4, 9], [2026, 6, 1], [2026, 9, 1], [2026, 11, 27]].map((d) => bowlOf(new Date(...d))), ['iarna', 'iarna', 'primavara', 'primavara', 'vara', 'toamna', 'iarna']);
   for (const name of [...SEASONS.flatMap((one) => [one, `${one}-1`]), 'gol']) assert.ok(existsSync(new URL(`../images/blid/${name}.webp`, import.meta.url)), name);
 });
+
+test('a lamp that was lit in 1.30 is still lit', async () => {
+  const kept = new Map([['ghinda.settings.v1', JSON.stringify({ v: 3, lamp: true })]]);
+  const before = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); }, removeItem: () => {} };
+  const { getSettings } = await import('../js/settings.js?lamp');
+  assert.equal(getSettings().light, 'aprinsa');
+  assert.ok(!('lamp' in getSettings()));
+  globalThis.localStorage = before;
+});

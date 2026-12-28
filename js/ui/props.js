@@ -5,6 +5,7 @@
 
 import { h, prop } from '../dom.js';
 import { playSound } from '../audio.js';
+import { touchLamp } from '../lamp.js';
 import { feastOf, seasonOf } from '../holidays.js';
 
 // What each of them has brought to eat.
@@ -68,7 +69,7 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
     if (sips === SIPS) show(wine, 'ulcior-gol');
   };
   const lamp = onTable('lampa-sus');
-  lamp.onclick = () => { playSound('fitil'); el.classList.toggle('dim'); };
+  lamp.onclick = () => { playSound('fitil'); touchLamp(); };
   el.append(food, bread, wine, lamp);
 
   // What the time of the year puts on the table. Tapped, it says what it is.

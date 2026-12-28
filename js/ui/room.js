@@ -7,6 +7,7 @@ import { T } from '../text.js';
 import { h, prop } from '../dom.js';
 import { portrait } from '../speech.js';
 import { playSound } from '../audio.js';
+import { isOut, touchLamp } from '../lamp.js';
 import { load, save } from '../settings.js';
 import { dayOf } from '../daily.js';
 import { bowlOf, seasonOf } from '../holidays.js';
@@ -167,7 +168,8 @@ export function createRoom({ onNotch, prize = null }) {
   const lamp = h('span', { class: 'lamp' });
   lamp.onclick = () => {
     playSound('fitil');
-    if (screen().classList.toggle('dark')) { whisper(T.room.dark, { ms: 2600 }); notch('lampa'); }
+    touchLamp();
+    if (isOut()) { whisper(T.room.dark, { ms: 2600 }); notch('lampa'); }
   };
   const peppers = prop('ardei', 'hangs');
   peppers.onclick = () => { again(peppers, 'swings'); playSound('leaf'); whisper(T.room.peppers); };
