@@ -30,6 +30,7 @@ export default {
   Rules,
   chooseMove,
   solo: true,
+  corn: true,
   deck: DECK_32,
   packets: [3, 2], // how many cards at a time
   main: ['players', 'target'],

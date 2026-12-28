@@ -16,6 +16,7 @@ export default {
   chooseMove,
   solo: true,
   corn: true,
+  staked: true, // kernels are put at stake, not gathered up to a number
   still: true,
   deck: DECK_32,
   main: ['players'],

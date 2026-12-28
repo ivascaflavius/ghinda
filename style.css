@@ -1210,6 +1210,13 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .of-minti > .left .bubble { left: calc(var(--face) + 6px); top: 0; bottom: auto; }
   .of-minti > .right .bubble { right: calc(var(--face) + 6px); top: 0; bottom: auto; }
 }
+/* On the smallest screens the result would lie over the cards shown at the sides. */
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) {
+  .table:has(.panel:not([hidden]) .red) { --aside: 52px; }
+  .of-popa:has(.panel:not([hidden]) .red) { --aside: 24px; }
+  .table > :is(.left, .right):has(.backs.open) { translate: 0 calc(var(--aside, 0px) * -1); }
+  .table > :is(.left, .right):has(.backs.open) .bubble { translate: 0 var(--aside, 0px); } /* or it would be over the cards at the top */
+}
 @media (max-aspect-ratio: 1/1) and (max-height: 580px) { .of-minti .hand { min-height: 0; } .of-minti .held { width: calc(var(--cw) * .68); } }
 
 /* On its side a phone has little height: the leaves go down the left, the title

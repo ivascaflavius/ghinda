@@ -134,7 +134,7 @@ function playDaily(day) {
 }
 function noteDaily({ people, daily, state }, won, own) {
   const { score } = state;
-  const how = own ? (KINDS[state.game].corn ? T.daily.corn : T.daily.points)(score[0]) : T.daily.score(score[0], score[1]);
+  const how = own ? T.daily.corn(score[0]) : T.daily.score(score[0], score[1]);
   const text = `${won ? T.daily.won : T.daily.lost} ${people.length === 3 && !KINDS[state.game].solo ? '' : how}`.trim();
   const days = Progress.getDays() ?? NO_DAYS;
   // Only the first one counts, and only on its day.
@@ -329,7 +329,7 @@ function finish() {
   let title = won ? T.end.won(!two && !own) : T.end.lost(two || own ? names[winner] : null);
   if (kind.title && !(won && kind.won && state.loser === 0)) title = kind.title(state, names);
   ending = {
-    path: game.path?.points.length >= LEAST ? { points: game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(game.path.points, winner), tale: kind.corn ? null : taleOf(game.path.points, won), team: !own && people.length === 4, fresh: true } : null,
+    path: game.path?.points.length >= LEAST ? { points: game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(game.path.points, winner), tale: kind.staked ? null : taleOf(game.path.points, won), team: !own && people.length === 4, fresh: true } : null,
     won, level, earned, title, party, bear, daily: game.daily ?? null, sides: own ? null : sides, score,
     standing: own ? names.map((name, i) => ({ name, value: kind.purse({ ...state, score }, i), points: score[i] })).sort((a, b) => (kind.live ? a.points - b.points : b.points - a.points)) : null,
     corn: !!kind.corn, count: !kind.corn && !kind.live, letters: !!kind.live,
@@ -390,7 +390,7 @@ function pathSlate(path) {
   path.fresh = false; // not drawn anew each time something else on the paper changes
   return part('gone', createSlate({
     title: T.path.title, points, names, fresh, marked: true, told: (i) => `${T.path.step(id, i)}: ${standing(names, points[i])}`,
-    goal: target && !KINDS[id].corn ? { value: target, label: T.path.target(target) } : null,
+    goal: target && !KINDS[id].staked ? { value: target, label: T.path.target(target) } : null,
   }), tale && h('p', { class: 'soft' }, 'back' in tale ? T.path.back(T.path.step(id, tale.back), tale.value, team) : T.path.fell(T.path.step(id, tale.fell), tale.by, team)),
   turn && h('p', { class: 'soft' }, T.path.turn(T.path.step(id, turn))));
 }

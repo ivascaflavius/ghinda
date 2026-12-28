@@ -100,7 +100,6 @@ export const ro = {
     lost: 'am pierdut',
     score: (ours, theirs) => `${ours} la ${theirs}`,
     corn: (n) => `și am rămas cu ${count(n, 'un bob', 'boabe')}`,
-    points: (n) => `și am făcut ${count(n, 'un punct', 'puncte')}`,
     message: (day, name, text) => `Partida zilei la Ghindă, ${dayName(day)}. ${name}: ${text}. Tu cum o joci?`,
   },
   // Scurt, că jocul e lucrul principal. Fiecare loc, cu un obicei.
