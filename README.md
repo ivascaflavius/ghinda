@@ -49,7 +49,8 @@ python3 -m http.server 4173
 ```bash
 npm test                # regulile, textele, publicarea
 npm ci && npx playwright install chromium
-npm run test:browser    # pagina adevărată, la zece mărimi de ecran, și câte o partidă întreagă
+npm run test:balance    # nivelul greu chiar bate nivelul ușor (după schimbări în js/ai sau js/games)
+npm run test:browser    # pagina adevărată, la unsprezece mărimi de ecran, și câte o partidă întreagă
 npm run test:update     # trecerea de la o versiune la alta, descărcând doar ce s-a schimbat
 ```
 

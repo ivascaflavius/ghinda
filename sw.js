@@ -376,6 +376,7 @@ const FILES = [
   'js/kinds/septic.js',
   'js/lesson.js',
   'js/lexicon.js',
+  'js/light.js',
   'js/locks.js',
   'js/main.js',
   'js/map.js',
@@ -556,8 +557,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(caches.open(CACHE)
     .then((cache) => cache.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true }))
     .then((saved) => saved || fetch(request).then((answer) => {
-      // The seasons are many and large: each is kept once it has been seen.
-      if (answer.ok && new URL(request.url).pathname.includes('/images/places/')) { const copy = answer.clone(); event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy))); }
+      // The seasons are many and large, and so are the pictures for large screens:
+      // each is kept once it has been seen.
+      if (answer.ok && /\/images\/places\/|-mare\.webp$/.test(new URL(request.url).pathname)) { const copy = answer.clone(); event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy))); }
       return answer;
     })));
 });

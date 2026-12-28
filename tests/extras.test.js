@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { GAMES, NO_DAYS, dayBefore, finishDay, gameOf, isDay, streakOn } from '../js/daily.js';
 import { FEASTS, SEASONS, bowlOf, easters, feastOf, seasonOf } from '../js/holidays.js';
+import { lightOf, sunOf } from '../js/light.js';
 import { whoGoesBy } from '../js/ui/outside.js';
 import { T } from '../js/text.js';
 import { earnedBy, earnedNow, falseAces } from '../js/raboj.js';
@@ -137,6 +138,16 @@ test('Cruce: the rest is laid down at once only when nobody can take any of it',
     }
   }
   assert.ok(offered > 20, String(offered));
+});
+
+test('the light follows the hour, and the sun the time of the year', () => {
+  const at = (month, hour) => lightOf(new Date(2026, month - 1, 15, hour));
+  assert.deepEqual([3, 9, 13, 16, 20].map((hour) => at(12, hour)), ['noapte', 'dimineata', 'zi', 'amurg', 'noapte']);
+  assert.deepEqual([3, 7, 16, 20, 23].map((hour) => at(6, hour)), ['noapte', 'dimineata', 'zi', 'amurg', 'noapte']);
+  // About when it is in Timișoara: just before eight to half past four, and half past five to half past nine.
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.6, `${a} and ${b}`);
+  const [winter, summer] = [sunOf(new Date(2026, 11, 21)), sunOf(new Date(2026, 5, 21))];
+  near(winter.rise, 7.9); near(winter.set, 16.4); near(summer.rise, 5.5); near(summer.set, 21.5);
 });
 
 test('the bowl on the chest holds what the season has', () => {

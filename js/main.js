@@ -23,6 +23,7 @@ import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
 import { dayBefore, dayOf, finishDay, gameOf, isDay, NO_DAYS, streakOn } from './daily.js';
 import { FEASTS, feastOf, seasonOf } from './holidays.js';
+import { lightOf } from './light.js';
 import { lookOutside } from './ui/outside.js';
 import { share } from './share.js';
 import { GAMES, gamesOf, weekOf } from './evening.js';
@@ -76,6 +77,7 @@ function loadGame(id, from = placeOf(id)) {
 
 function choose(id) {
   chosen = id;
+  choosing = false;
   saveSettings({ last: id });
   game = loadGame(id);
 }
@@ -302,7 +304,7 @@ function noteRound(state) {
   if (game.noted === state.dealNo) return;
   game = { ...game, noted: state.dealNo };
   if (game.slot) save(game.slot, game);
-  if (bidder === 0) Habits.noteBid({ bid, made: made[0], kept });
+  if (bidder === 0) Habits.noteBid({ bid, made: made[0], kept }, today());
   if (bidder === 0 && kept) Progress.noteBest('bid', bid);
   // Hans has a look at it in any case, once the result has been read.
   setTimeout(() => think(state), 1200);
@@ -317,6 +319,7 @@ function finish() {
   const own = kind.solo || people.length === 3; // everybody for themselves
   const guest = game.guest ?? people[2] ?? people[1];
   addRecord(chosen, level, won);
+  Habits.noteGame(chosen, won, today());
   Progress.noteResult(won);
   if (people.length === 4 && !kind.solo) Habits.noteMate(people[2], won);
   Object.entries(kind.records?.(state) ?? {}).forEach(([name, value]) => Progress.noteBest(name, value));
@@ -380,7 +383,7 @@ const toggle = (label, on, change) => {
   el.setAttribute('aria-pressed', String(on));
   return el;
 };
-const choices = (label, options, chosen, pick) => h('div', { class: 'choices', role: 'group', 'aria-label': label },
+const choices = (label, options, chosen, pick) => h('div', { class: 'choices later', role: 'group', 'aria-label': label },
   h('p', { class: 'label' }, label),
   part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(chosen), () => pick(id)))));
 
@@ -528,13 +531,18 @@ const screens = {
       return setting(RULE_SIGNS[name], label, planks(values, options[name], (id) => keep(kind.Rules.OPTIONS[name].find((v) => String(v) === id))), note);
     };
     const changed = kind.house.filter((name) => options[name] !== kind.Rules.DEFAULTS[name]);
+    // What was chosen, in a line.
+    const brief = [...kind.main.filter((name) => name !== 'target').map((name) => words.rules[name].values[options[name]]), T.setup.levels[level],
+      kind.main.includes('target') && `${words.rules.target.label.toLowerCase()}: ${words.rules.target.values[options.target]}`.replace('până la:', 'până la'), changed.length > 0 && !hosts && T.setup.changed(changed.length)].filter(Boolean).join(' · ');
     const who = two ? T.setup.against : (kind.solo || seats === 3 ? T.setup.guest : T.setup.partner);
     return part('paper',
       h('h2', {}, words.name),
       part('scroll',
+        h('button', { type: 'button', class: 'brief', 'aria-expanded': String(choosing), 'aria-label': `${T.setup.change}: ${T.people[partner].name}, ${brief}`, onclick: () => { choosing = !choosing; render(); } },
+          h('img', { src: portrait(partner), alt: '', width: 300, height: 300 }), h('span', {}, h('b', {}, T.people[partner].name), h('small', {}, brief))),
         part('about-it', h('p', { class: 'soft' }, words.about),
         kind.main.includes('players') && row('players'),
-        h('div', { class: 'choices', role: 'group', 'aria-label': who },
+        h('div', { class: 'choices later', role: 'group', 'aria-label': who },
           h('p', { class: 'label' }, who),
           part('people', IDS.map((id) => h('button', { type: 'button', class: 'person', 'aria-pressed': String(id === partner), onclick: () => set({ partner: id }) },
             h('img', { src: portrait(id), alt: '', width: 300, height: 300 }),
@@ -544,10 +552,10 @@ const screens = {
         chosen === 'cruce' && part('ways',
           button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => open('lesson'), 'plaque'),
           button([aboutSign('lacat'), h('span', {}, T.locks.title, h('small', {}, T.locks.count(Progress.getLocks().done.length, LOCKS.length)))], () => { lockAt = Progress.getLocks().at; go('locks'); }, 'plaque')),
-        setting('raboj/greu', T.setup.level, planks(T.setup.levels, level, (id) => set({ level: id }))),
-        kind.main.filter((name) => name !== 'players').map(rule),
+        part('later rules', setting('raboj/greu', T.setup.level, planks(T.setup.levels, level, (id) => set({ level: id }))),
+          kind.main.filter((name) => name !== 'players').map(rule)),
         hosts && kind.house.length > 0 && atHost(partner, kind, words),
-        !hosts && kind.house.length > 0 && h('details', { open: houseOpen, ontoggle: (e) => { houseOpen = e.target.open; } }, h('summary', {}, signOf('casa'), h('span', {}, T.setup.house, changed.length > 0 && h('small', {}, T.setup.changed(changed.length)))),
+        !hosts && kind.house.length > 0 && h('details', { class: 'later', open: houseOpen, ontoggle: (e) => { houseOpen = e.target.open; } }, h('summary', {}, signOf('casa'), h('span', {}, T.setup.house, changed.length > 0 && h('small', {}, T.setup.changed(changed.length)))),
           h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
           h('p', { class: 'soft' }, T.setup.houseNote),
           kind.house.map(rule),
@@ -637,6 +645,7 @@ let lockAt = 0;
 let lockEnd = null; // how the lock on the table came out
 let board = null;
 let houseOpen = false;
+let choosing = false; // on a phone, whether the choices before a game are out
 let helped = 'cruce'; // the game that the help is about
 
 const links = () => part('row',
@@ -780,13 +789,19 @@ const dialogs = {
   habits: () => {
     const { bids, mates, seen: rounds, clean, slip } = Habits.habits();
     const one = (n) => T.habits.number(n);
+    const games = ORDER.filter((id) => Habits.gamesPlayed().includes(id));
+    if (!games.includes(looked.game)) looked.game = 'toate';
+    const every = looked.game === 'toate';
+    const own = every || looked.game === 'cruce'; // what's only known about Cruce
     return {
       title: T.habits.title,
+      top: games.length > 1 && tabs(T.habits.which, { toate: 'icons/carti', ...Object.fromEntries(games.map((id) => [id, id === 'popa' ? 'cards/popa' : `chest/sertar-${DRAWERS.indexOf(id) + 1}`])) }, { toate: T.habits.every, ...Object.fromEntries(games.map((id) => [id, T.games[id].name])) }, looked.game, (id) => { looked = { ...looked, game: id, at: null }; }),
       body: [
-        !bids && !mates.length && !rounds && h('p', {}, T.habits.none),
-        bids && h('section', { class: 'habit' }, h('h3', {}, T.habits.bids), h('table', {}, h('tbody', {}, [[T.habits.said, one(bids.said)], [T.habits.made, one(bids.made)], [T.habits.kept, T.habits.of(bids.kept, bids.n)]].map(([label, value]) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, value))))), h('p', {}, T.habits.verdict[bids.verdict])),
-        mates.length > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.mates), h('ul', { class: 'said' }, mates.map(({ id, won, played }) => h('li', {}, h('img', { src: portrait(id), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[id].name), h('span', {}, T.habits.won(won, played))))))),
-        rounds > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.hans), part('quote', h('img', { src: portrait('hans', slip ? 'banuitor' : 'normal'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.hans.name), h('span', {}, `${T.habits.seen(rounds, clean)} ${slip ? T.habits.slips[slip] : rounds < Habits.ENOUGH ? T.habits.more : T.habits.mixed}`)))),
+        !bids && !mates.length && !rounds && !games.length && h('p', {}, T.habits.none),
+        games.length > 0 && overTime(every ? null : looked.game, own),
+        own && bids && h('section', { class: 'habit' }, h('h3', {}, T.habits.bids), h('table', {}, h('tbody', {}, [[T.habits.said, one(bids.said)], [T.habits.made, one(bids.made)], [T.habits.kept, T.habits.of(bids.kept, bids.n)]].map(([label, value]) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, value))))), h('p', {}, T.habits.verdict[bids.verdict])),
+        every && mates.length > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.mates), h('ul', { class: 'said' }, mates.map(({ id, won, played }) => h('li', {}, h('img', { src: portrait(id), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[id].name), h('span', {}, T.habits.won(won, played))))))),
+        own && rounds > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.hans), part('quote', h('img', { src: portrait('hans', slip ? 'banuitor' : 'normal'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.hans.name), h('span', {}, `${T.habits.seen(rounds, clean)} ${slip ? T.habits.slips[slip] : rounds < Habits.ENOUGH ? T.habits.more : T.habits.mixed}`)))),
         h('p', { class: 'soft' }, T.habits.note),
       ],
     };
@@ -1011,7 +1026,7 @@ function think(state) {
   thought = mine;
   turningPoint(state).then((found) => {
     Object.assign(mine, { found, done: true });
-    if (state.game === 'cruce' && !game?.lesson) Habits.noteSlip(key, found && slipOf(found));
+    if (state.game === 'cruce' && !game?.lesson) Habits.noteSlip(key, found && slipOf(found), today());
     if (thought === mine && dialog === 'review') render();
   });
   return true;
@@ -1032,6 +1047,28 @@ function costly(state) {
   const worst = lost.reduce((a, b) => (!a || sum(b) > sum(a) ? b : a), null);
   if (!worst || sum(worst) < 10) return null;
   return part('costly', h('p', {}, T.round.costly(sum(worst))), part('samples signs', worst.cards.map(({ card }) => part('card', cardFace(card)))));
+}
+
+// What's looked at in "Cum joci tu": which game, weeks or months, and one of them.
+let looked = { game: 'toate', by: 'weeks', at: null };
+function overTime(game, own) {
+  const words = T.habits.time;
+  const { columns, trends } = Habits.history(today(), looked.by, game);
+  const most = Math.max(4, ...columns.map(({ played }) => played));
+  const at = columns.find(({ from }) => from === looked.at) ?? columns.findLast(({ played }) => played) ?? columns.at(-1);
+  const told = ({ from, won, played }) => `${words[looked.by === 'months' ? 'month' : 'week'](from)}: ${played ? words.won(won, played) : words.nothing}`;
+  const bar = (cls, n) => n > 0 && h('i', { class: cls, style: `--part: ${(n / most) * 96}` });
+  const rows = Object.entries(trends).filter(([what, trend]) => trend && (what === 'games' || own));
+  const part100 = (n) => `${Math.round(n * 100)}%`;
+  return h('section', { class: 'habit' },
+    h('h3', {}, words.title),
+    planks(words.by, looked.by, (by) => { looked = { ...looked, by, at: null }; render(); }),
+    h('ul', { class: 'weeks' }, columns.map((one) => h('li', {}, h('button', { type: 'button', 'aria-pressed': String(one === at), 'aria-label': told(one), title: told(one), onclick: () => { looked = { ...looked, at: one.from }; render(); } }, bar('lost', one.played - one.won), bar('won', one.won))))),
+    h('p', { class: 'label', role: 'status' }, told(at)),
+    h('p', { class: 'key', 'aria-hidden': 'true' }, h('span', {}, words.green), h('span', { class: 'rest' }, words.rest)),
+    rows.length > 0 ? h('table', { class: 'trend' },
+      h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, words.then), h('th', { scope: 'col' }, words.now[looked.by]))),
+      h('tbody', {}, rows.map(([what, { then, now }]) => h('tr', {}, h('th', { scope: 'row' }, words.rows[what]), h('td', {}, part100(then)), h('td', {}, part100(now)))))) : h('p', { class: 'soft' }, words.soon));
 }
 
 function saveFile() {
@@ -1085,6 +1122,7 @@ function render(fresh = false) {
   }
   document.documentElement.classList.toggle('old', getSettings().old);
   document.documentElement.dataset.cards = getSettings().cards;
+  document.documentElement.dataset.light = lightOf(new Date());
   app.inert = !!dialog;
   if (dialog) {
     // The same dialog drawn again, after a choice: stay where the reader was.

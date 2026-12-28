@@ -45,7 +45,7 @@ test('every picture the game asks for exists and works offline', () => {
   const css = [...read('style.css').matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
   for (const f of [...people, ...faces, ...css, 'images/cards/popa.webp', ...Object.keys(ro.region.parts).flatMap((what) => Object.keys(ro.region[what]).map((id) => `images/muzeu/${what}-${id}.webp`)), ...ANIMALS.map((id) => `images/afara/${id}.webp`), 'images/things/urs.webp', ...Object.keys(FEASTS).filter((id) => !['pasti', 'craciun'].includes(id)).map((id) => `images/calendar/${id}.webp`), ...NOTCHES.map((id) => `images/raboj/${id}.webp`), ...[...read('js/main.js').matchAll(/(?:acorn|some|pictures)\('([a-z]+)'|volumes\(\['([a-z]+)', '([a-z]+)'/g)].flatMap((m) => m.slice(1).filter(Boolean)).map((name) => `images/setari/${name}.webp`), ...DECK_32.map((card) => `images/cards/${card}.webp`)]) {
     assert.ok(exists(f), f);
-    assert.ok(listed.includes(f), `${f} is missing from sw.js`);
+    assert.equal(listed.includes(f), !f.endsWith('-mare.webp'), `${f} in sw.js`); // those are only for large screens
   }
 });
 

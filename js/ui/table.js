@@ -54,15 +54,15 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       part('who', h('p', { class: 'name' }, names[seat]), !own && !two && seat === 2 && h('small', { class: 'mate' }, T.table.mate), purse, backs), bubble);
     return { el, face, backs, tag, purse, bubble, timer: null };
   });
-  const myPack = h('span', { class: 'dealer mine', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack());
+  const myPack = h('span', { class: 'dealer', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack());
   const deckEl = h('div', { class: 'deck', hidden: true, 'aria-hidden': 'true' }, h('div', { class: 'card half low' }, cardBack()), h('div', { class: 'card half high' }, cardBack()));
-  const mine = h('span', { class: 'tag mine' });
+  const mine = h('span', { class: 'tag' });
   // Somebody looking on, who may be asked what they would do.
   const asker = h('button', { type: 'button', class: 'asker', 'aria-label': T.chibit.ask, title: T.chibit.ask, hidden: true, onclick: () => onAsk() }, h('img', { src: 'images/setari/vorba.webp', alt: '', draggable: 'false' }));
   let advised = null;
 
   const leds = people.map((id, seat) => {
-    const led = h('span', { class: `led${id ? '' : ' mine'}`, role: 'img', hidden: true });
+    const led = h('span', { class: 'led', role: 'img', hidden: true });
     seats[seat]?.el.querySelector('.portrait').append(led);
     return led;
   });
@@ -72,7 +72,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       part('slate', score, line), boxes),
     seats.map((s) => s?.el),
     part('middle', trick, deckEl, !two && stock, last, banner), two && stock,
-    part('mine-side', panel, strip, status, hand, mine, myPack, asker, leds[0]));
+    part('mine-side', panel, strip, part('words', part('by-left', myPack, leds[0]), status, part('by-right', mine, asker)), hand));
 
   const props = createProps({ people, packed, onToast, onEaten, onStolen, onFeast });
   el.prepend(props.el);
@@ -80,6 +80,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   el.addEventListener('click', (e) => { if (!e.target.closest('button, .prop')) onHurry(); });
 
   let lifted = null;
+  let most = 1; // cards in the hand so far, by which it keeps its room
 
   function showScore(view, showPoints) {
     if (own) {
@@ -227,6 +228,8 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
 
   function showHand(view, { taps, busy }) {
     const cards = kind.sort(view.hand);
+    most = Math.max(most, Math.min(cards.length, 7));
+    el.style.setProperty('--most', most);
     // On two rows once they'd leave too little of each for a finger.
     hand.classList.toggle('many', cards.length > (innerWidth < 350 ? 6 : 7));
     hand.style.setProperty('--cols', Math.ceil(cards.length / 2));

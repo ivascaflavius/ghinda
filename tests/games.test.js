@@ -7,7 +7,6 @@ import { createRandom } from '../js/random.js';
 import * as Septic from '../js/games/septic.js';
 import * as Sase from '../js/games/saizecisase.js';
 import { chooseMove as playSeptic } from '../js/ai/septic.js';
-import { chooseMove as playSase } from '../js/ai/saizecisase.js';
 import { profile } from '../js/ai/characters.js';
 
 const some = (list, random) => list[Math.floor(random() * list.length)];
@@ -127,20 +126,6 @@ test('66: one, two or three points, and a closing that fails', () => {
 });
 
 // ---- the computer
-for (const [name, Rules, choose, options, games] of [['Șeptic', Septic, playSeptic, { target: 3 }, 60], ['Șeptic in four', Septic, playSeptic, { players: 4, target: 1 }, 60], ['66', Sase, playSase, { target: 7 }, 60]]) {
-  test(`${name}: the hard level wins more often than the easy one`, () => {
-    let won = 0;
-    for (let seed = 0; seed < games; seed++) {
-      const random = createRandom(seed + 5);
-      const strong = seed % 2;
-      const players = [profile('ileana', 'greu'), profile('vasile', 'usor')];
-      const end = run(Rules, options, seed >> 1, (s, seat) => choose(Rules.view(s, seat), players[seat % 2 === strong ? 0 : 1], random));
-      if (end.winner === strong) won++;
-    }
-    assert.ok(won / games > 0.55, `${won} of ${games}`);
-  });
-}
-
 test('a cut only changes who gets what, and a knock changes nothing', () => {
   for (const { Rules, deck } of Object.values(KINDS)) {
     for (let seed = 1; seed < 40; seed++) {

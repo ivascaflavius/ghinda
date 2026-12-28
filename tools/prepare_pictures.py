@@ -37,11 +37,13 @@ def people():
 def tables():
     save(Image.open(ART / 'table-tall.jpg').resize((900, 1600), Image.LANCZOS), 'table-tall', 68)
     save(Image.open(ART / 'table-wide.jpg').resize((1920, 1080), Image.LANCZOS), 'table-wide', 66)
+    save(Image.open(ART / 'table-wide.jpg'), 'table-wide-mare', 62)  # for screens over 2100 px
 
 
 def cover():
     save(Image.open(ART / 'cover-tall.jpg').resize((1180, 2098), Image.LANCZOS), 'cover-tall', 72)
     save(Image.open(ART / 'cover-wide.jpg').resize((2100, 1181), Image.LANCZOS), 'cover-wide', 72)
+    save(Image.open(ART / 'cover-wide.jpg'), 'cover-wide-mare', 66)
     # The ace being slammed is for shared links.
     img = Image.open(ART / 'cover.jpg')
     w, h = img.size

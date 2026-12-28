@@ -25,9 +25,37 @@ jobs:
           node-version: 26
       - run: npm test
 
+  # The levels play each other, which takes a while and only matters when how
+  # they play has changed. When that can't be told, it's run.
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: changed
+        run: |
+          if [ -n "$BEFORE" ] && git fetch -q --depth=1 origin "$BEFORE" && git diff --quiet "$BEFORE" HEAD -- js/ai js/games js/kinds js/kinds.js js/deck.js js/random.js tests/balance; then
+            echo "play=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "play=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.play == 'yes'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - if: steps.changed.outputs.play == 'yes'
+        run: npm run test:balance
+
+  # In three parts, each on a machine of its own.
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -35,19 +63,20 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
-      - run: npm run test:update
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser -- --shard=${{ matrix.part }}/3
+      - if: matrix.part == 1
+        run: npm run test:update
       # A picture of every screen that failed.
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: failed-screens
+          name: failed-screens-${{ matrix.part }}
           path: tests/out
           if-no-files-found: ignore
 
   publish:
-    needs: [test, browser]
+    needs: [test, balance, browser]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -96,6 +96,29 @@ test('what is noted about the player', async () => {
   delete globalThis.localStorage;
 });
 
+test('what is noted week by week: columns up to today, and how it goes against before', async () => {
+  const kept = new Map([['ghinda.joc.v1', JSON.stringify({ bids: [2, 5, 4, 1], mates: {}, slips: {}, seen: 2, clean: 1, last: 'x' })]]); // from before 1.29
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
+  const Habits = await import('../js/habits.js');
+  assert.equal(Habits.history('2026-12-28').columns.reduce((n, one) => n + one.played, 0), 0);
+  for (let i = 0; i < 6; i++) { Habits.noteGame('cruce', i < 2, '2026-11-04'); Habits.noteGame('septic', i < 5, '2026-12-27'); }
+  Habits.noteGame('cruce', true, '2026-12-28'); // a Monday, so a new week
+  Habits.noteBid({ bid: 2, made: 2, kept: true }, '2026-12-28');
+  const { columns, trends } = Habits.history('2026-12-30');
+  assert.equal(columns.length, Habits.COLUMNS);
+  assert.deepEqual(columns.slice(-2), [{ from: '2026-12-21', won: 5, played: 6 }, { from: '2026-12-28', won: 1, played: 1 }]);
+  assert.deepEqual(trends.games, { then: 2 / 6, now: 6 / 7 });
+  assert.equal(trends.bids, null, 'too few to say anything');
+  const months = Habits.history('2027-01-05', 'months', 'cruce').columns;
+  assert.deepEqual(months.slice(-3), [{ from: '2026-11', won: 2, played: 6 }, { from: '2026-12', won: 1, played: 1 }, { from: '2027-01', won: 0, played: 0 }]);
+  assert.deepEqual(Habits.gamesPlayed().sort(), ['cruce', 'septic']);
+  assert.equal(Habits.habits().bids.n, 3);
+  // No more than about a year is kept.
+  for (let i = 0; i < 90; i++) Habits.noteGame('popa', true, new Date(Date.UTC(2027, 0, 4 + i * 7)).toISOString().slice(0, 10));
+  assert.equal(Object.keys(JSON.parse(kept.get('ghinda.joc.v1')).weeks).length, 60);
+  delete globalThis.localStorage;
+});
+
 test('every host has a story', () => {
   for (const id of IDS) {
     const { title, text } = T.stories[id];

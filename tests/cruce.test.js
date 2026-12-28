@@ -146,21 +146,6 @@ test('the computer plays whole games by the rules, whatever the options', () => 
   }
 });
 
-test('the hard level wins more often than the easy one', () => {
-  let won = 0;
-  const games = 60;
-  for (let seed = 0; seed < games; seed++) {
-    const random = createRandom(seed + 77);
-    const hard = player('greu', 'ileana', random);
-    const easy = player('usor', 'vasile', random);
-    // Swapping sides evens out who is dealt what.
-    const strong = seed % 2;
-    const end = play({}, seed >> 1, (s, seat) => (seat % 2 === strong ? hard : easy)(s, seat));
-    if (end.winner === strong) won++;
-  }
-  assert.ok(won / games > 0.6, `${won} of ${games}`);
-});
-
 // ---- two or three, each for themselves
 test('in two: draw after each trick, the winner first, and any card goes while there is a pack', () => {
   const s = { ...Cruce.create({ players: 2 }), phase: 'play', seen: 6, turn: 0, bidder: 0, bid: 1, trump: 'rosu', hands: [['verde-9'], ['verde-as', 'duba-9']], stock: ['ghinda-as', 'ghinda-9'] };
@@ -176,20 +161,15 @@ test('in three: eight cards each, and everybody scores alone', () => {
   assert.deepEqual([s.hands.map((h) => h.length), s.points, s.stock], [[8, 8, 8], [0, 0, 0], []]);
   assert.deepEqual(Cruce.scoreDeal({ points: [30, 70, 40], bidder: 2, bid: 2 }).change, [0, 2, -2]);
 });
-test('in two and three the computer sees only its own cards, plays by the rules, and the hard level is better', () => {
+test('in two and three the computer sees only its own cards, and plays by the rules', () => {
   for (const players of [2, 3]) {
     const start = Cruce.create({ players }, 9);
     const text = JSON.stringify(Cruce.view(start, 0));
     [...start.hands.slice(1).flat(), ...start.stock].forEach((card) => assert.ok(!text.includes(`"${card}"`)));
-    let won = 0;
-    const games = 24;
-    for (let seed = 0; seed < games; seed++) {
+    for (let seed = 0; seed < 3; seed++) {
       const random = createRandom(seed + 7);
-      const strong = seed % players;
-      const [hard, easy] = [player('greu', 'ileana', random), player('usor', 'vasile', random)];
-      const end = play({ players, bidAfter: seed % 4 ? 6 : 3 }, Math.floor(seed / players), (s, seat) => (seat === strong ? hard : easy)(s, seat));
-      if (end.winner === strong) won++;
+      const one = player('usor', 'vasile', random);
+      play({ players, bidAfter: seed ? 6 : 3 }, seed, one);
     }
-    assert.ok(won / games > 1.2 / players, `${players}: ${won} of ${games}`);
   }
 });

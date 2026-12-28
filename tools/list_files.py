@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # Fetched when they're needed, and kept from then on (see fetch in sw.js).
 LATER = {f'images/places/{who}-{season}.webp' for who in ('florea', 'vasile', 'patru', 'ileana', 'hans', 'aron') for season in ('primavara', 'vara', 'toamna', 'iarna')}
+LATER |= {'images/table-wide-mare.webp', 'images/cover-wide-mare.webp'}  # only on large screens
 
 (ROOT / 'js' / 'pictures.js').touch()
 files = ['./', 'index.html', 'style.css', 'manifest.webmanifest']

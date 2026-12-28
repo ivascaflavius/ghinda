@@ -1,7 +1,13 @@
 // Opens the real page at many sizes, checks that nothing is cut off, and plays
 // a whole game by tapping. Pictures of what failed go to tests/out.
+//
+//     node tests/browser.mjs                 all of it, several at once
+//     node tests/browser.mjs --shard=1/3     a third of it, as the workflow does
+//     node tests/browser.mjs --only=fair     only what has this in its name
+//     SHOTS=1 node tests/browser.mjs         a picture of every screen
 import { createServer } from 'node:http';
 import { mkdirSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { chromium } from 'playwright';
@@ -19,8 +25,11 @@ const ADDRESS = `http://localhost:${server.address().port}/`;
 const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
-const SIZES = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [780, 360, 1], [744, 1133, 1], [1133, 744, 1], [1366, 650, 0], [1920, 960, 0], [2560, 1080, 0]];
+const SIZES = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [780, 360, 1], [744, 1133, 1], [1133, 744, 1], [1366, 650, 0], [1920, 960, 0], [2560, 1080, 0], [3440, 1440, 0]];
 const problems = [];
+const jobs = []; // each has pages of its own, so they can run side by side
+const job = (name, run) => jobs.push({ name, run });
+const failed = (name, err) => problems.push(`${name}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`);
 const browser = await chromium.launch();
 
 // Every button has to be inside the window, uncovered and big enough.
@@ -38,9 +47,18 @@ const check = (touch) => {
     if (touch && el.matches('button, a') && !held && (box.width < 43 || box.height < 43)) bad.push(`${name} is ${Math.round(box.width)}x${Math.round(box.height)}`);
     if (el.matches('button:not(.held), a')) {
       const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      if (el.matches('.bubble') && hit?.closest('.panel')) continue; // a question goes before talk
       if (!el.contains(hit) && !hit?.contains(el)) bad.push(`${name} is covered by ${hit?.className || hit?.tagName}`);
     }
   }
+  // What people need to see: nothing at the table lies over it.
+  const over = (a, b) => { const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()]; return p.width && q.width && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3; };
+  const said = (el) => `.${[...el.classList].join('.')}`;
+  const seen = [...top.querySelectorAll('.strip li, .backs.open .card, .status:not(:empty), .slate, .box, .words .tag, .words .led')];
+  const lying = [...top.querySelectorAll('.asker, .panel, .bubble, .words .dealer, .taken')].filter((el) => getComputedStyle(el).visibility !== 'hidden');
+  seen.forEach((el) => lying.forEach((on) => { if (!on.contains(el) && !el.closest('.seat')?.contains(on) && over(el, on) || (on.matches('.bubble') && el.closest('.seat')?.contains(on) && over(el, on))) bad.push(`${said(el)} is under ${said(on)}`); }));
+  // On its side a table has room for the food beside the hand.
+  if (innerWidth > innerHeight) [...top.querySelectorAll('.props .prop:not(.laba)')].forEach((el) => [...top.querySelectorAll('.held, .asker, .words .dealer')].forEach((on) => { if (over(el, on)) bad.push(`${said(el)} is under ${said(on)}`); }));
   // What can be seen of each card has to be wide enough for a finger.
   const hand = [...top.querySelectorAll('.held')];
   hand.slice(1).forEach((card, i) => {
@@ -49,6 +67,23 @@ const check = (touch) => {
     if (sameRow && seen < (hand.length > 7 ? 32 : 40)) bad.push(`only ${Math.round(seen)} px of a card shows`);
   });
   return bad;
+};
+
+// Styles move by the real clock: whatever has an end is taken there, instead of
+// waiting for it. Twice, since the end of one may begin another.
+const settle = async () => {
+  for (let i = 0; i < 2; i++) {
+    document.getAnimations().forEach((one) => { if (Number.isFinite(one.effect?.getComputedTiming().endTime)) one.finish(); });
+    await new Promise((done) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = done; port2.postMessage(0); });
+  }
+};
+
+// The same chances every time, so what fails here fails again when it's looked
+// into. SEED=2 is another run altogether.
+const SEED = Number(process.env.SEED ?? 1);
+const chances = (seed) => {
+  let a = seed * 7919;
+  Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 };
 
 async function open(width, height, touch, settings = {}) {
@@ -60,13 +95,15 @@ async function open(width, height, touch, settings = {}) {
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${where}: ${m.text()}`); });
   // A clock we move ourselves, so a game takes seconds.
   await page.clock.install();
+  await page.addInitScript(chances, SEED * 100 + (width % 97));
   await page.addInitScript((s) => { if (!localStorage.getItem('ghinda.settings.v1')) localStorage.setItem('ghinda.settings.v1', JSON.stringify(s)); }, settings);
   await page.goto(ADDRESS);
   await page.locator('.screen').waitFor(); // the loading screen comes first
   await page.evaluate(() => document.fonts.ready);
   const look = async (name) => {
     await page.clock.runFor(700);
-    await new Promise((done) => { setTimeout(done, 350); }); // styles move by the real clock
+    await page.locator('.screen.coming').waitFor({ state: 'detached' }); // its pictures are still on the way
+    await page.evaluate(settle);
     const bad = await page.evaluate(check, !!touch);
     if (bad.length || process.env.SHOTS) await page.screenshot({ path: `${OUT}${where}-${name}.png` });
     bad.forEach((b) => problems.push(`${where} ${name}: ${b}`));
@@ -135,6 +172,10 @@ async function playOn(page, until = 'end', look = null) {
 async function begin(page, name, look = null, options = []) {
   if (name === 'Popa') await page.locator('.stool:not(.ghost)').click();
   else await page.locator('.drawer .plate').getByText(name, { exact: true }).click();
+  // On a phone the choices are folded away.
+  const brief = page.locator(".brief[aria-expanded='false']");
+  if (look) await look(`${name}-brief`);
+  if ((options.length || look) && await brief.isVisible()) await brief.click();
   // The one that's chosen already has a tick before its name.
   for (const option of options) { const el = page.locator('.setup .choice').filter({ hasText: new RegExp(`^${option}$`) }).first(); if (await el.getAttribute('aria-pressed') === 'false') await el.click(); }
   if (look) await look(`${name}-setup`);
@@ -142,7 +183,7 @@ async function begin(page, name, look = null, options = []) {
 }
 
 for (const [width, height, touch] of SIZES) {
-  try {
+  job(`${width}x${height}`, async () => {
     const { page, context, look } = await open(width, height, touch, { chatter: 'slobod' });
     await look('cover');
     for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); if (name === 'Setări') for (const part of ['Înfățișare', 'Sunet și vorbă', 'La masă']) { await press(page, part); await look(part); } await press(page, 'Închide'); }
@@ -166,12 +207,12 @@ for (const [width, height, touch] of SIZES) {
     await page.locator('.spot').nth(2).click();
     await look('visit');
     await context.close();
-  } catch (err) { problems.push(`${width}x${height}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+  });
 }
 
 // Whole games on a phone, turned, reloaded and left halfway.
 for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
-  try {
+  job(`a whole game of ${name}`, async () => {
     const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'other', partner: 'aron' });
     await press(page, 'No, dă!');
     await begin(page, name);
@@ -196,23 +237,23 @@ for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
     await press(page, 'Încă una');
     await wait(page);
     await context.close();
-  } catch (err) { problems.push(`a whole game of ${name}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+  });
 }
 
 // The new games to their end, on a phone.
 for (const [name, options] of [['Șeptic american', ['doi']], ['Douăzeci și unu', ['patru', 'una']], ['Minți!', ['trei']], ['Popa', ['P O']], ['Popa', ['tihnit, fără ceas', 'P O']]]) {
-  try {
+  job(`a whole game of ${name}`, async () => {
     const { page, context, look } = await open(360, 740, 1, { speed: 'iute', hints: false, from: 'hans', chatter: 'slobod' });
     await press(page, 'No, dă!');
     await begin(page, name, null, options);
     await playOn(page, 'end');
     await look(`${name}-${options.at(-1)}-end`.replaceAll(' ', '_'));
     await context.close();
-  } catch (err) { problems.push(`a whole game of ${name}: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+  });
 }
 
 // With everything won: another back, a table outdoors, and the whole fair.
-try {
+job('the fair', async () => {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'patru', place: 'ileana', back: 'aron', level: 'usor' });
   await page.evaluate(() => localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3, vasile: 3, patru: 3, ileana: 4, hans: 3, aron: 3 })));
   await page.reload();
@@ -238,10 +279,10 @@ try {
   }
   await press(page, 'La hartă');
   await context.close();
-} catch (err) { problems.push(`the fair: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+});
 
 // The game of the day, begun from a link, finished and sent. Then again from the drawer.
-try {
+job('the game of the day', async () => {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });
   await page.goto(`${ADDRESS}?zi=2026-12-20`);
   await page.locator('.screen').waitFor();
@@ -284,10 +325,10 @@ try {
   await look('last-trick');
   await press(page, 'Închide');
   await context.close();
-} catch (err) { problems.push(`the game of the day: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+});
 
 // Thrown cards, whoever looks on, the rules of a host and the evening of the week.
-try {
+job('the evening', async () => {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'patru', throws: true, hosts: true, partner: 'florea' });
   await page.evaluate(() => { localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3, vasile: 3, patru: 3, ileana: 3, hans: 3, aron: 3 })); localStorage.setItem('ghinda.best.v1', JSON.stringify({ wedding: 2 })); });
   await page.reload();
@@ -337,12 +378,12 @@ try {
   await press(page, 'Încă o dată');
   await look('evening-again');
   await context.close();
-} catch (err) { problems.push(`the evening: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+});
 
 // The name beside the acorn in both kinds of letters, and what's on the chest
 // at even distances.
-for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 800]]) {
-  try {
+for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 800], [2560, 1440]]) {
+  job(`${w}x${h} the chest`, async () => {
     const { page, context } = await open(w, h, 1, { hints: false, from: 'florea' });
     for (const old of [true, false]) {
       const beside = await page.evaluate((on) => {
@@ -369,16 +410,22 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
     }
     if (h > 480 && (gaps.length !== 3 || Math.min(...gaps) < 4 || Math.max(...gaps) - Math.min(...gaps) > 2)) problems.push(`${w}x${h} the things on the chest are not evenly set: ${gaps}`);
     await context.close();
-  } catch (err) { problems.push(`${w}x${h} the chest: ${err.message.split('\n').slice(0, 4).join(' | ')}`); }
+  });
 }
 
 // The first round with badea Vasile, a lock, a story and how you play.
 for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
-  try {
+  job(`${w}x${h} the lesson`, async () => {
     const { page, context, look } = await open(w, h, 1, { speed: 'iute', hints: false, from: 'florea' });
     await page.evaluate(() => {
       localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3 }));
       localStorage.setItem('ghinda.records.v1', JSON.stringify({ cruce: { mediu: [3, 5] } }));
+      const weeks = Object.fromEntries(Array.from({ length: 30 }, (_, i) => {
+        const day = new Date(Date.now() - i * 7 * 864e5);
+        day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+        return [day.toISOString().slice(0, 10), { cruce: [(i * 7) % 5, 4 + ((i * 7) % 5)], septic: [i % 3, 3], bids: [2, 3 + (i % 3)], rounds: [3, 5] }];
+      }));
+      localStorage.setItem('ghinda.joc.v1', JSON.stringify({ weeks }));
     });
     await page.reload();
     await press(page, 'No, dă!');
@@ -437,11 +484,26 @@ for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
     await press(page, 'Recorduri');
     await press(page, 'Cum joci tu');
     await look('habits');
+    await press(page, 'pe luni');
+    await look('habits-months');
     await context.close();
-  } catch (err) { problems.push(`${w}x${h} the lesson: ${err.message.split('\n').slice(0, 4).join(' | ')} ${err.stack.match(/browser.mjs:\d+/g)}`); }
+  });
 }
-
+// The long ones first, or the last of them would run by itself at the end.
+const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
+const [part, parts] = (arg('shard') ?? '1/1').split('/').map(Number);
+const mine = jobs.filter(({ name }) => !arg('only') || name.includes(arg('only'))).filter((_, i) => i % parts === part - 1);
+if (!mine.length) problems.push('there is nothing to run');
+const count = mine.length;
+await Promise.all(Array.from({ length: Math.max(2, availableParallelism()) }, async () => {
+  while (mine.length) {
+    const { name, run } = mine.shift();
+    const start = performance.now();
+    await run().catch((err) => failed(name, err));
+    console.log(`${((performance.now() - start) / 1000).toFixed(1).padStart(5)} s  ${name}`);
+  }
+}));
 await browser.close();
 server.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }
-console.log(`Fine at ${SIZES.length} sizes, and a whole game of each played.`);
+console.log(`All ${count} fine.`);

@@ -16,9 +16,21 @@
   --title: 'Abril Fatface', Georgia, serif; /* also the signs on the cards and the scores */
   --heads: var(--title);
   /* The size of a card in the hand, on the table, and of a face. */
-  --cw: min(23.5vw, 17dvh, 150px); --sw: min(21vw, 14dvh, 128px); --tw: min(27vw, 16.5dvh, 168px); --face: min(17vw, 11dvh, 104px);
+  --cw: min(23.5vw, 17dvh, 190px); --sw: min(21vw, 14dvh, 150px); --tw: min(27vw, 16.5dvh, 210px); --face: min(17vw, 11dvh, 128px);
+  --wide: min(100vw, 1000px); /* the most a hand may take */
+  /* How much larger than on a phone: what's at the table, and what's on paper.
+     Without a unit, so it goes into zoom, and takes sizes of the screen back out. */
+  --z: 1; --zp: 1;
 }
-@media (min-aspect-ratio: 1/1) { :root { --cw: min(15vw, 20dvh, 170px); --sw: min(13vw, 16dvh, 140px); --tw: var(--sw); --face: min(11vw, 15dvh, 118px); } }
+@media (min-aspect-ratio: 1/1) { :root { --cw: min(11.6vw, 20dvh); --sw: min(13vw, 16dvh); --tw: var(--sw); --face: min(11vw, 14dvh); --wide: 66vw; } }
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) { :root { --z: 1.25; } }
+@media (max-aspect-ratio: 1/1) and (min-width: 1000px) { :root { --z: 1.45; --zp: 1.25; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (min-height: 620px) { :root { --z: 1.2; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1600px) and (min-height: 940px) { :root { --z: 1.4; --zp: 1.15; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1900px) and (min-height: 1250px) { :root { --z: 1.8; --zp: 1.5; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 2800px) and (min-height: 1800px) { :root { --z: 2.6; --zp: 2.2; } }
+.bar, .panel, .strip, .words, .who, .bubble, .actions, .taken, .portrait > :not(.face), .banner { zoom: var(--z); }
+.screen > .paper, .frame, .menu, .edition, .title p, .places-to-go, .screen.chest > h2, .home, .lock-head, .lock-foot, .lock-status, #notch, .whisper { zoom: var(--zp); }
 
 * { box-sizing: border-box; }
 html, body { position: fixed; inset: 0; height: 100dvh; margin: 0; overflow: hidden; overscroll-behavior: none; }
@@ -132,7 +144,7 @@ button { font: inherit; color: inherit; }
 @media (min-aspect-ratio: 1/1) {
   .cover { background-image: url('images/cover-wide.webp'); background-position: 100% 55%; }
   .cover::before { background: linear-gradient(90deg, rgb(24 14 6 / .82), rgb(24 14 6 / .5) 26%, transparent 48%), linear-gradient(rgb(24 14 6 / .55), transparent 34%); }
-  .title h1 { font-size: clamp(3.2rem, 17dvh, 9rem); }
+  .title h1 { font-size: clamp(3.2rem, 17dvh, 16rem); }
   .title p { font-size: clamp(1.1rem, 4dvh, 2rem); }
   .menu { align-items: flex-start; }
   .menu .row { margin-left: -12px; }
@@ -181,8 +193,8 @@ details .choices { margin-bottom: 12px; }
 
 /* The chest. The room behind it is as dark as in the picture. */
 /* The chest stands in the room, its feet on the floor and the menu before it. */
-.screen.chest { --dw: min(43.5vw, (100dvh - 254px) / 3.13, 290px); background: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-tall.webp') 50% 100% / auto max(104dvh, 216vw) no-repeat #3b2a19; color: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 0 max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-.screen.chest > h2 { flex: none; align-self: stretch; margin: 0 -8px; min-height: 54px; padding: max(6px, env(safe-area-inset-top)) 56px 8px; display: grid; place-items: center; font-size: 1.8rem; text-shadow: 0 2px 3px #000; background: url('images/grinda.webp') center / 100% 100%; box-shadow: 0 6px 12px rgb(20 10 2 / .6); }
+.screen.chest { --dw: min(43.5vw, (100dvh - 254px) / 3.13, 290px); background: linear-gradient(var(--air, transparent), var(--air, transparent)), linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-tall.webp') 50% 100% / auto max(104dvh, 216vw) no-repeat #3b2a19; color: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 0 max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.screen.chest > h2 { flex: none; align-self: stretch; margin: 0 calc(-8px / var(--zp)); min-height: 54px; padding: max(6px, env(safe-area-inset-top)) 56px 8px; display: grid; place-items: center; font-size: 1.8rem; text-shadow: 0 2px 3px #000; background: url('images/grinda.webp') center / 100% 100%; box-shadow: 0 6px 12px rgb(20 10 2 / .6); }
 .screen.chest > .furniture { margin-top: auto; margin-bottom: 32px; flex: none; filter: drop-shadow(0 6px 8px rgb(20 10 2 / .55)); }
 .places-to-go { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(100%, 372px); flex: none; }
 .places-to-go .btn { padding: 0 2px; }
@@ -211,7 +223,7 @@ details .choices { margin-bottom: 12px; }
 .going .front { translate: 0 8.6cqw; scale: 1.02 .93; }
 .going .plate { translate: 0 8.2cqw; }
 .going .front { position: relative; filter: drop-shadow(0 -1.4cqw 1cqw rgb(0 0 0 / .65)) drop-shadow(0 2.4cqw 1.6cqw rgb(0 0 0 / .7)); }
-@media (min-aspect-ratio: 1/1) { .screen.chest { background-image: linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-wide.webp'); background-size: auto, auto max(104dvh, 54vw); --dw: min(28.5vw, (100dvh - 156px) / 2.36, 400px); } .screen.chest > .furniture { margin-bottom: 0; } .furniture { --columns: 3; } .drawers { grid-template-columns: repeat(3, var(--dw)); } }
+@media (min-aspect-ratio: 1/1) { .screen.chest { background-image: linear-gradient(var(--air, transparent), var(--air, transparent)), linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('images/room-wide.webp'); background-size: auto, auto, auto max(104dvh, 54vw); --dw: min(28.5vw, (100dvh - 156px * var(--zp)) / 2.36, 760px); } .screen.chest > .furniture { margin-bottom: 0; } .furniture { --columns: 3; } .drawers { grid-template-columns: repeat(3, var(--dw)); } }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) { .screen.chest { gap: 4px; padding-top: 6px; padding-bottom: 4px; --dw: min((100vw - 170px) / 3, (100dvh - 92px) / 2 * 1.25); } .screen.chest > h2, .lid, .feet { display: none; } }
 
 /* The stool with the cards for Popa: before the chest where that's as wide as
@@ -242,9 +254,10 @@ details .choices { margin-bottom: 12px; }
 .home:active { transform: scale(.93); }
 
 /* The map */
+@media (min-width: 640px) { .old-map .scroll > .soft { padding: 0 84px; } }
 .paper.wide { max-width: 760px; }
 /* Drawn as old maps were: ink, and a wash of colour that's darker at the edge. */
-.region-map { position: relative; flex: none; width: min(100% + 24px, max(440px, (100dvh - 232px) * 1.115)); margin: 14px -12px 0; align-self: center; }
+.region-map { position: relative; flex: none; width: min(100% + 24px, max(440px, (100dvh / var(--zp) - 232px) * 1.115)); margin: 14px -12px 0; align-self: center; }
 .region-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .region-map path { fill: none; stroke: #3b2716; stroke-linecap: round; stroke-linejoin: round; }
 .region { --wash: #c98a2b; }
@@ -371,7 +384,8 @@ details .choices { margin-bottom: 12px; }
 .setting > .row { flex-wrap: nowrap; gap: 8px; }
 .setting > .row > .btn { flex: 1 1 auto; min-width: 0; padding: 4px 6px; }
 .setting .label small { display: block; margin-top: 2px; font-weight: 400; font-size: .9375rem; line-height: 1.25; color: var(--soft); }
-.setup .how-hard > .setting:nth-last-child(3) { border: 0; }
+.rules { display: flex; flex-direction: column; gap: 14px; }
+.setup .rules > .setting:last-child { padding-bottom: 12px; }
 details .divider { margin: 2px auto 6px; }
 details > .setting { margin-top: 12px; }
 details > .btn { margin: 4px auto 0; display: flex; }
@@ -610,7 +624,7 @@ blockquote.cry cite { display: block; font-size: 1rem; font-style: normal; color
 .table:has(.panel:not([hidden])) .taken { visibility: hidden; }
 .taken:active { transform: scale(.93); }
 .of-septic.two .taken { left: auto; right: 4px; margin: 0; }
-@media (min-aspect-ratio: 1/1) { .taken { left: auto; right: 4%; bottom: 4px; margin: 0; } }
+@media (min-aspect-ratio: 1/1) { .taken { left: calc(50% + min(var(--tw) * 1.45, 24vw)); bottom: 4px; margin: 0; } }
 
 /* Straight to the table, from the corner of a drawer. */
 .slot { position: relative; }
@@ -631,27 +645,30 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .play.snowing::after { bottom: auto; height: calc(var(--sky) - var(--sill)); }
 @keyframes snow { to { background-position: 40px 150px; } }
 
-.props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 46px); }
+.props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 50px * var(--z)); }
 .props .prop { pointer-events: auto; cursor: pointer; transition: filter .5s; }
 .props::before { content: ''; position: fixed; inset: 0; opacity: 0; transition: opacity .5s; background: rgb(8 7 18 / .5); }
 .props.dim::before { opacity: 1; }
 .props.dim .lampa-sus { animation: none; filter: brightness(.45) saturate(.6); }
 .props .laba { height: 10dvh; top: 0; left: calc(var(--reach) - 27dvh); translate: 0 -50%; pointer-events: none; animation: snatch 2s ease-in-out both; }
 @keyframes snatch { 0% { transform: translateX(-34dvh); } 34%, 46% { transform: translateX(0); } 40% { transform: translateX(-1.5dvh); } 52% { transform: translateX(1dvh); } 100% { transform: translateX(-36dvh); } }
-.props .tava { height: 17.5dvh; right: -5vw; bottom: calc(var(--up) - 3.5dvh); }
-.props .snack { height: 16.5dvh; left: -4vw; bottom: calc(var(--up) - 2dvh); }
+.props .tava { height: 14.5dvh; right: -4vw; bottom: calc(var(--up) + 2px); }
+.props .snack { height: 14dvh; left: -4vw; bottom: calc(var(--up) + 2px); }
 .props .paine, .props .ulcior, .props .lampa-sus, .props.packed .snack { display: none; }
 /* For a feast: in the corner across, under the bar or the window. */
 .props .feast { height: 11.5dvh; right: 2.5vw; top: calc(var(--sky, 66px) + 14px); }
 .three .props .feast { right: 50%; translate: 50% 0; }
 .props .pahar-gol { --g: 5.4dvh; height: var(--g); right: 9vw; bottom: calc(var(--up) + 14.5dvh); animation: set-down .3s ease-out; }
-.props .gol-2 { right: calc(-5vw + 17dvh); bottom: calc(var(--up) + 10dvh); }
-.props .gol-3 { right: calc(-4vw + 18dvh); bottom: calc(var(--up) + 3.5dvh); }
+.props .gol-2 { right: calc(-4vw + 14.5dvh); bottom: calc(var(--up) + 10dvh); }
+.props .gol-3 { right: calc(-3vw + 15.5dvh); bottom: calc(var(--up) + 4dvh); }
 @keyframes set-down { from { transform: scale(1.7); opacity: 0; } }
 .middle, .mine-side { pointer-events: none; }
 .panel, .held { pointer-events: auto; }
 .middle > .stock { pointer-events: auto; }
 @media (min-aspect-ratio: 1/1) {
+  /* Beside the hand and what's right next to it, never under them. */
+  .props { --room: calc(50% - var(--half) - 72px * var(--z)); }
+  .props :is(.tava, .snack, .ulcior, .lampa-sus) { max-width: calc(var(--room) - 3.4vw); object-fit: contain; object-position: 50% 100%; }
   .props .tava { height: 34dvh; right: 1vw; bottom: -2dvh; }
   .props .feast { height: 20dvh; right: auto; left: 25vw; top: calc(var(--sky, 60px) + 6px); }
   .three .props .feast { right: auto; translate: none; }
@@ -661,12 +678,11 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .props .gol-3 { right: calc(1.5vw + 33dvh); bottom: 22dvh; }
 }
 
-.props .cozonac, .props.packed .cozonac { height: 13.5dvh; }
+.props .cozonac, .props.packed .cozonac { height: 12dvh; }
 @media (min-aspect-ratio: 1/1) { .props .cozonac, .props.packed .cozonac { height: 25dvh; bottom: 1dvh; } }
 @media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) { .props .cozonac, .props.packed .cozonac { height: 19dvh; bottom: 2dvh; left: .5vw; } }
 @media (min-aspect-ratio: 1/1) and (max-width: 700px) { .props .prop { display: none !important; } }
 @media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
-  .mine-side .dealer.mine { left: 14vw; }
   .props .snack, .props.packed .snack { height: 28dvh; left: 1.4vw; bottom: -1dvh; }
   .props .tava { height: 25dvh; right: auto; left: 1vw; bottom: 25dvh; }
   .props .pahar-gol { --g: 7.5dvh; right: auto; left: calc(1.4vw + 25dvh); bottom: 28dvh; }
@@ -675,13 +691,55 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .props .lampa-sus { display: block; height: 22dvh; right: 2.4vw; bottom: 3dvh; filter: drop-shadow(0 0 34px rgb(255 190 80 / .65)); animation: flicker 5s ease-in-out infinite; }
   .props .ulcior { display: block; height: 18dvh; right: 3vw; bottom: 27dvh; }
   /* The pack lies on the left, so the tray goes where the wine was. */
-  .props.packed .tava { left: auto; right: 1vw; bottom: 26dvh; }
+  .props.packed .tava { left: auto; right: 1.6vw; bottom: 26dvh; height: 17dvh; }
   .props.packed .ulcior { display: none; }
   .props.packed .pahar-gol { left: auto; right: calc(1.4vw + 25dvh); }
   .props.packed .gol-2 { right: calc(1.8vw + 25dvh); }
   .props.packed .gol-3 { right: calc(.4vw + 23dvh); }
 }
-@media (min-width: 1500px) and (min-height: 620px) and (min-aspect-ratio: 1/1) { .props .paine { display: block; height: 20dvh; left: calc(1.4vw + 28dvh); bottom: -4dvh; } }
+@media (min-width: 1500px) and (min-height: 620px) and (min-aspect-ratio: 23/10) { .props .paine { display: block; height: 17dvh; max-width: calc(var(--room) - 2.4vw - 31dvh); object-fit: contain; object-position: 0 100%; left: calc(1.4vw + 30dvh); bottom: -2dvh; } }
+
+/* The light of the hour, on the wood and on the room: js/light.js. */
+.props { isolation: isolate; }
+.props::after { content: ''; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: var(--light, none); }
+[data-light='dimineata'] { --light: linear-gradient(115deg, rgb(178 208 236 / .3), rgb(150 180 210 / .12) 45%, transparent 75%); --air: rgb(150 185 215 / .16); }
+[data-light='zi'] { --light: linear-gradient(115deg, rgb(255 246 220 / .16), transparent 60%); --air: rgb(255 244 214 / .1); }
+[data-light='amurg'] { --light: linear-gradient(115deg, rgb(255 150 60 / .2), rgb(190 80 30 / .12) 55%, rgb(50 20 30 / .22)); --air: rgb(230 120 40 / .14); }
+[data-light='noapte'] { --light: radial-gradient(ellipse at 50% 55%, transparent 35%, rgb(12 10 28 / .42)); --air: rgb(12 10 32 / .2); }
+
+/* Shadows fall away from the light: down and to the right of what comes in at
+   the top, and away from the lamp wherever one burns on the table. */
+/* From the middle of the hand to its edge, by how many cards there have been in
+   it, which the table says. */
+.table { --most: 1; --half: min(var(--cw) * (.44 * var(--most) + .16), var(--wide) / 2); }
+/* There the row of what's left is wider than the one card. */
+.table.of-minti { --half: max(175px * var(--z), var(--cw) * .5); }
+.table { --sx: 3px; --sy: 5px; --shade: rgb(18 9 2 / .5); }
+.table .portrait { box-shadow: 0 0 0 3px #5b3b1e, calc(var(--sx) * 1.6) calc(var(--sy) * 1.3) 9px 2px var(--shade); }
+.table .turn .portrait { box-shadow: 0 0 0 4px var(--gold), 0 0 18px var(--gold), calc(var(--sx) * 1.6) calc(var(--sy) * 1.3) 9px 2px var(--shade); }
+.table .thrown:not(.best), .table .pile .up { box-shadow: 0 0 0 .5px rgb(42 28 16 / .5), var(--sx) var(--sy) 7px var(--shade); }
+.table .prop { filter: drop-shadow(var(--sx) var(--sy) 5px var(--shade)); }
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
+  .table:not(:has(.props.dim)) { --sx: -5px; --sy: -4px; }
+  .table:not(:has(.props.dim)) :is(.snack, .paine) { --sx: -8px; --sy: 1px; }
+  .table:not(:has(.props.dim)) :is(.seat.right, .ulcior) { --sx: -1px; --sy: -7px; }
+  .table .props .lampa-sus { filter: drop-shadow(0 0 34px rgb(255 190 80 / .65)); }
+  .table .props.dim .lampa-sus { filter: brightness(.45) saturate(.6); }
+}
+
+/* On a squarer screen, such as a tablet's, there's no room beside the hand: what
+   there is lies above it, and the rest stays in the pantry. */
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 31/20) {
+  .props .snack, .props.packed .snack, .props .lampa-sus { display: none; }
+  .props .tava, .props.packed .tava { height: 16dvh; max-width: none; bottom: calc(var(--cw) * 1.625 + 6px); }
+  .props .ulcior { height: 13dvh; max-width: none; bottom: calc(var(--cw) * 1.625 + 12px); }
+  .props .pahar-gol, .props .gol-2, .props .gol-3 { --g: 6dvh; bottom: calc(var(--cw) * 1.625 + 2dvh); left: calc(1.4vw + 16dvh); right: auto; }
+  .props .gol-2 { bottom: calc(var(--cw) * 1.625 + 9dvh); }
+  .props .gol-3 { left: calc(1.4vw + 22.5dvh); }
+  .props.packed :is(.pahar-gol, .gol-2, .gol-3) { left: auto; right: calc(1.4vw + 16dvh); }
+  .props.packed .gol-3 { right: calc(1.4vw + 22.5dvh); }
+  .table:not(:has(.props.dim)) { --sx: 3px; --sy: 5px; } /* no lamp, so the light is the one from above */
+}
 
 /* A card */
 .card { position: relative; container-type: inline-size; aspect-ratio: 320 / 520; border-radius: 6.5%; overflow: hidden; background: var(--paper); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 4px 8px rgb(0 0 0 / .28); padding: 0; border: 0; border-radius: 6% / 3.7%; }
@@ -700,8 +758,14 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 
 /* The table */
 .play { background: url('images/table-tall.webp') center / 100% 100%; }
-@media (min-aspect-ratio: 1/1) { .map, .play, .setup, .end, .origin, .map { background-image: url('images/table-wide.webp'); } }
-.table { position: relative; height: 100%; max-width: 1500px; margin: 0 auto; overflow: clip; display: grid; grid-template: 'bar bar bar' auto 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+@media (min-aspect-ratio: 1/1) { .play, .setup, .end, .origin, .map { background-image: url('images/table-wide.webp'); } }
+/* Larger ones for large screens. They're fetched only there, and the ordinary
+   one stays underneath, for when there's no connection. */
+@media (min-aspect-ratio: 1/1) and (min-width: 2100px) {
+  .play, .setup, .end, .origin, .map { background-image: url('images/table-wide-mare.webp'), url('images/table-wide.webp'); }
+  .cover { background-image: url('images/cover-wide-mare.webp'), url('images/cover-wide.webp'); }
+}
+.table { position: relative; height: 100%; overflow: clip; display: grid; grid-template: 'bar bar bar' auto 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
 .bar { grid-area: bar; display: flex; align-items: stretch; gap: 6px; z-index: 4; }
 /* Planks too, like the menu: walnut, and oak where a suit has to stand out. */
 .icon, .slate, .box { border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/nuc-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #5f3a22 border-box; border-radius: 5px; color: var(--chalk); text-shadow: 0 1px 2px #1a0d04; filter: drop-shadow(0 2px 3px rgb(20 10 4 / .6)); }
@@ -723,6 +787,8 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .box.known { border-image-source: url('images/wood/stejar-simplu.webp'); background-color: #c08f50; color: var(--ink); text-shadow: none; }
 
 .seat { position: relative; display: flex; flex-direction: column; align-items: center; z-index: 2; }
+/* Whoever talks does it over the pack and the others, but not over a question. */
+.seat:has(.bubble:not([hidden])) { z-index: 3; }
 .seat.top { grid-area: top; flex-direction: row; justify-self: center; gap: 6px; margin-top: 12px; }
 .seat.left { grid-area: left; align-self: center; }
 .seat.right { grid-area: right; align-self: center; }
@@ -741,7 +807,6 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .dealer[hidden] { display: none; }
 .dealer .back { position: absolute; inset: 0; width: 100%; height: auto; margin: 0; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--cream), 0 0 0 2.5px var(--ink), 0 2px 4px rgb(0 0 0 / .5); }
 .dealer .back + .back { margin: 0; transform: translate(4px, -2px) rotate(9deg); }
-.dealer.mine { left: 10px; top: -10px; bottom: auto; z-index: 4; }
 /* The pack while it's shuffled, cut and dealt */
 .deck { --dw: calc(var(--sw) * .72); --dx: 0px; --dy: 0px; position: absolute; z-index: 1; width: var(--dw); height: calc(var(--dw) * 1.625); transform: translate(var(--dx), var(--dy)); transition: transform .32s ease-out; }
 .deck[hidden] { display: none; }
@@ -761,13 +826,12 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .led { position: absolute; right: -11px; bottom: -6px; z-index: 2; min-width: 36px; height: 36px; padding: 0 4px; display: grid; place-items: center; border-radius: 18px; background: var(--cream); color: var(--ink); font: 400 1.3rem/1 var(--title); box-shadow: 0 0 0 3px var(--gold), 0 0 0 4px #5b3b1e, 0 3px 6px rgb(20 10 4 / .6); animation: pop .2s ease-out; }
 .led[hidden] { display: none; }
 .led .suit { height: 27px; }
-.led.mine { right: 10px; bottom: auto; top: -8px; }
 .status .suit { height: 1.35em; margin: -.2em .35em -.2em 0; display: inline-block; vertical-align: middle; }
 .tag.high { background: var(--red); }
-.bubble { position: absolute; z-index: 6; width: max-content; max-width: min(56vw, 250px); min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 16px; background: var(--cream); font-size: 1.0625rem; line-height: 1.2; text-align: left; cursor: pointer; animation: pop .16s ease-out; box-shadow: 0 3px 8px rgb(0 0 0 / .4); }
+.bubble { position: absolute; z-index: 6; width: max-content; max-width: min(56vw / var(--z), 250px); min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 16px; background: var(--cream); font-size: 1.0625rem; line-height: 1.2; text-align: left; cursor: pointer; animation: pop .16s ease-out; box-shadow: 0 3px 8px rgb(0 0 0 / .4); }
 .bubble small { display: block; margin-top: 4px; color: var(--red); font-size: .9375rem; }
 .bubble u { text-decoration-style: dotted; text-underline-offset: 3px; }
-.top .bubble { max-width: min(calc(50vw - 26px), 250px); left: calc(var(--face) + 6px); top: 0; border-bottom-left-radius: 3px; }
+.top .bubble { max-width: min(calc(50vw / var(--z) - 26px), 250px); left: calc(var(--face) / var(--z) + 6px); top: 0; border-bottom-left-radius: 3px; }
 .left .bubble { left: 4px; bottom: calc(100% + 8px); border-bottom-left-radius: 3px; }
 .right .bubble { right: 4px; bottom: calc(100% + 8px); border-bottom-right-radius: 3px; }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } }
@@ -840,8 +904,10 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .purse { display: flex; align-items: center; gap: 5px; padding: 0 9px; border-radius: 10px; background: var(--walnut); color: var(--chalk); font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .score .corn { align-self: center; }
 .three .right, .three .left { margin-top: -6dvh; }
+@media (min-aspect-ratio: 1/1) { .three .right, .three .left { margin-top: 4dvh; } }
 .backs.open { display: flex; justify-content: center; max-width: 34vw; }
-.backs.open .card { width: calc(var(--face) * .46); flex: none; }
+/* On a large screen they grow less than the words around them. */
+.backs.open .card { width: calc(var(--face) * .46 * (.6 + .4 * var(--z)) / var(--z)); flex: none; }
 .backs.open .card + .card { margin-left: calc(var(--face) * -.14); }
 .backs.open .back { width: 100%; height: 100%; margin: 0; }
 .backs.open .sign { display: flex; min-width: 62cqw; padding: 4cqw 5cqw 7cqw; }
@@ -859,7 +925,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .of-minti .held { width: calc(var(--cw) * .82); height: max-content; }
 .of-minti .hand { align-items: flex-start; }
 .held.still { cursor: default; }
-.hand.many { --step: min((min(100vw, 1000px) - 14px - var(--cw)) / max(1, var(--cols) - 1), var(--cw) * .88); display: grid; grid-template-columns: repeat(var(--cols), var(--step)); grid-auto-rows: calc(var(--cw) * .78); justify-content: center; padding-right: calc(var(--cw) - var(--step)); min-height: calc(var(--cw) * 1.9); }
+.hand.many { --step: min((var(--wide) - 14px - var(--cw)) / max(1, var(--cols) - 1), var(--cw) * .88); display: grid; grid-template-columns: repeat(var(--cols), var(--step)); grid-auto-rows: calc(var(--cw) * .78); justify-content: center; padding-right: calc(var(--cw) - var(--step)); min-height: calc(var(--cw) * 1.9); }
 .hand.many .held { margin: 0; transform: none; }
 .hand.many .held.can { transform: translateY(-5px); }
 .hand.many .held.lifted { transform: translateY(-18px); }
@@ -897,6 +963,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .panel .true .note { position: absolute; right: -3px; top: -7px; padding: 1px 7px 2px; border-radius: 9px; background: var(--red); color: var(--cream); font-weight: 700; white-space: nowrap; }
 @media (max-height: 620px) { .panel .aside { display: none; } .tile .bit { height: 32px; } .tile .suit { height: 30px; } }
 @media (max-height: 480px) { .panel.wide .row { grid-template-columns: repeat(8, 1fr); } .tile .bit { width: 50px; height: 40px; } .panel.wide .tile { font-size: 1rem; } }
+@media (max-height: 340px) and (min-aspect-ratio: 1/1) { .panel.wide .tile .bit { height: 25px; } .panel.wide .note { top: -4px; } }
 .panel p { max-width: 430px; margin: 0 auto 4px; }
 .panel .red.big { font-size: 1.5rem; padding: 0 22px; }
 
@@ -904,7 +971,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .left .portrait .tag.word { right: auto; left: -4px; transform: none; }
 /* On the far side of the face, clear of the name and of the bar above. */
 .top .portrait .tag:not(.word) { right: auto; left: -10px; }
-.top .portrait .tag.word { top: -9px; }
+.top .portrait .tag.word { top: -9px; right: 10px; transform: none; }
 /* On its side a phone has no room above the panel, so what it would cover moves. */
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
   .top .portrait .tag.word { top: 0; right: calc(100% - 14px); transform: none; }
@@ -912,7 +979,6 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .of-minti .hand:empty, .of-douazecisiunu .hand:empty { min-height: 34px; }
   .three .left, .three .right { margin-top: 44px; }
   .deck.by-me { --dx: 15vw; --dy: 0px; }
-  .dealer.mine { top: auto; bottom: 26px; }
   .sight { width: 56%; margin: 0 auto; }
 }
 
@@ -934,44 +1000,54 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 @keyframes banner { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6) rotate(-4deg); } 10%, 82% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg); } }
 
 .mine-side { grid-area: mine; position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; }
-.status { min-height: 1.5em; color: var(--cream); font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; margin-bottom: 8px; }
+/* Over the hand: who deals on the left, what's to be done in the middle, and on
+   the right who looks on. Each has its own place, so nothing lies on another. */
+.words { display: grid; grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr); align-items: center; gap: 4px; width: 100%; min-height: 40px; padding: 0 2px; margin-bottom: 4px; }
+.by-left, .by-right { position: relative; z-index: 5; display: flex; align-items: center; gap: 8px; } /* over a card that is lifted */
+.by-left { justify-content: flex-start; }
+.by-right { justify-content: flex-end; }
+.words :is(.dealer, .led, .tag) { position: static; flex: none; }
+.words .dealer { position: relative; margin: 0 6px 0 8px; }
+.status { min-height: 1.5em; color: var(--cream); font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .hand { display: flex; justify-content: center; }
 .held { width: var(--cw); flex: none; cursor: pointer; transform: translateY(calc(var(--off) * var(--off) * 1.2px)) rotate(calc(var(--off) * 1.6deg)); transform-origin: 50% 120%; transition: transform .14s, filter .14s; }
-.held + .held { margin-left: calc(min((min(100vw, 1000px) - 14px - var(--cw) * 1.26) / var(--gaps), var(--cw) * .88) - var(--cw)); }
-.held.off { filter: brightness(.62) saturate(.7); }
+.held + .held { margin-left: calc(min((var(--wide) - 14px - var(--cw) * 1.26) / var(--gaps), var(--cw) * .88) - var(--cw)); }
+/* Still easy to read, only paler and a little lower than what can be given. */
+.held.off { filter: brightness(.84) saturate(.5); translate: 0 min(9px, 1.4dvh); }
 .held.can { transform: translateY(calc(var(--off) * var(--off) * 1.2px - 6px)) rotate(calc(var(--off) * 1.6deg)); }
 /* What whoever looks on would give. */
 .held.advised { transform: translateY(-24px); z-index: 2; box-shadow: 0 0 0 3px #7d9a3c, 0 8px 16px rgb(0 0 0 / .5); }
 .held.dragged { z-index: 8; transition: none; box-shadow: 0 14px 24px rgb(0 0 0 / .55); }
 .throws .held { touch-action: none; }
-.asker { position: absolute; z-index: 5; right: 6px; top: -14px; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 2px solid #5b3b1e; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px rgb(20 10 4 / .6); cursor: pointer; pointer-events: auto; }
+.asker { flex: none; margin: -4px 0; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 2px solid #5b3b1e; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px rgb(20 10 4 / .6); cursor: pointer; pointer-events: auto; }
 .asker img { width: 34px; height: auto; }
 .asker:active { scale: .93; }
-/* Below what's written over the hand, where there's no hand to speak of. */
-.of-minti .asker, .of-douazecisiunu .asker { top: auto; bottom: 8px; }
-/* The words and one's own signs keep clear of it. */
-.table:has(.asker:not([hidden])) .status { padding: 0 54px; }
-.table:has(.asker:not([hidden])) :is(.led.mine, .tag.mine) { right: 60px; }
 .held.lifted { transform: translateY(-24px); z-index: 2; box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgb(0 0 0 / .5); }
 .held.pair::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--gold); border-radius: inherit; }
-.panel { position: absolute; z-index: 7; bottom: calc(100% + 2px); padding: 2px 12px 6px; border-radius: 14px; background: rgb(28 17 8 / .8); color: var(--cream); text-align: center; font-weight: 700; width: max-content; max-width: calc(100vw - 16px); }
+.panel { position: absolute; z-index: 7; bottom: calc(100% + 2px); padding: 2px 12px 6px; border-radius: 14px; background: rgb(28 17 8 / .8); color: var(--cream); text-align: center; font-weight: 700; width: max-content; max-width: calc(100vw / var(--z) - 16px); }
 .panel .row { gap: 4px; flex-wrap: nowrap; }
 .panel .btn { min-width: 50px; min-height: 52px; font-size: 1.25rem; padding: 0 9px; }
 .panel .pass { padding: 0 8px; }
-.tag.mine { right: 8px; top: -8px; }
 
 @media (min-aspect-ratio: 1/1) {
-  .table { grid-template: 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding-left: max(3.5vw, env(safe-area-inset-left)); padding-right: max(3.5vw, env(safe-area-inset-right)); }
-  .bar { position: absolute; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); pointer-events: none; }
+  .table { grid-template: 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding-left: max(3.5vw, env(safe-area-inset-left), 50vw - 92dvh); padding-right: max(3.5vw, env(safe-area-inset-right), 50vw - 92dvh); /* on a very wide one they'd sit too far apart */ }
+  .bar { position: absolute; left: max(12px, env(safe-area-inset-left), 50vw / var(--z) - 92dvh / var(--z)); right: max(12px, env(safe-area-inset-right), 50vw / var(--z) - 92dvh / var(--z)); top: max(10px, env(safe-area-inset-top)); pointer-events: none; }
   .icon { pointer-events: auto; }
   .boxes { justify-content: flex-end; }
   .box:last-child { margin-left: 0; }
   .seat.top { margin-top: 2px; }
-  .top .bubble { max-width: min(25vw, 250px); }
+  /* After everything that's by the face, and lower than the bar, so it covers
+     nothing. */
+  .top .bubble { left: calc(100% + 8px); top: 62px; max-width: min(23vw / var(--z), 250px); }
   /* Beside the face, where there's room, and clear of the bar on top. */
-  .left .bubble { left: calc(var(--face) + 14px); top: 0; bottom: auto; max-width: min(24vw, 250px); }
-  .right .bubble { right: calc(var(--face) + 14px); top: 0; bottom: auto; max-width: min(24vw, 250px); }
+  .left .bubble { left: calc(var(--face) / var(--z) + 14px); top: 0; bottom: auto; max-width: min(24vw / var(--z), 250px); }
+  .right .bubble { right: calc(var(--face) / var(--z) + 14px); top: 0; bottom: auto; max-width: min(24vw / var(--z), 250px); }
+  /* On its side there's room beside the hand instead, right by the cards. */
+  .words { display: contents; }
   .status { margin-bottom: 6px; }
+  .by-left, .by-right { position: absolute; bottom: 14px; flex-direction: column-reverse; }
+  .by-left { right: calc(50% + var(--half) / var(--z) + 10px); }
+  .by-right { left: calc(50% + var(--half) / var(--z) + 10px); }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
   .status { font-size: 1rem; min-height: 1.35em; margin-bottom: 4px; }
@@ -990,6 +1066,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .menu { flex-flow: row wrap; gap: 6px 8px; max-width: 350px; }
   .menu > .row { width: 100%; justify-content: flex-start; }
   .left .bubble, .right .bubble { top: -20px; padding: 4px 10px; font-size: 1rem; }
+  .three .left .bubble, .three .right .bubble { top: 2px; }
   .paper, .frame, .frame.for-end { max-width: 660px; }
   .paper, .sheet { --edge: 18px; gap: 6px; }
   .paper h2, .sheet h2 { font-size: 1.35rem; }
@@ -1003,9 +1080,10 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .panel .btn.handed { flex-direction: row; gap: 6px; }
 }
 @media (min-width: 1000px) and (min-height: 620px) {
-  .bar { left: 34px; right: 34px; top: 26px; }
+  .bar { left: max(30px, 50vw / var(--z) - 92dvh / var(--z)); right: max(30px, 50vw / var(--z) - 92dvh / var(--z)); top: 22px; }
   .slate, .box { padding: 8px 16px; }
   .seat.top { margin-top: 14px; }
+  .top .bubble { top: 70px; }
 }
 @keyframes flicker { 0%, 100% { filter: drop-shadow(0 0 34px rgb(255 190 80 / .65)); } 40% { filter: drop-shadow(0 0 25px rgb(255 180 70 / .5)); } 55% { filter: drop-shadow(0 0 38px rgb(255 195 90 / .7)); } }
 
@@ -1029,6 +1107,16 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
    of the question. */
 @media (max-aspect-ratio: 1/1) {
   .of-minti > .left, .of-minti > .right { align-self: start; margin-top: 0; }
+  /* Whoever sits across says it under their cards and what they've won. */
+  .top:has(.backs.open, .purse) .bubble { left: 50%; top: calc(100% + 6px); translate: -50% 0; width: max-content; max-width: min(62vw / var(--z), 280px); border-radius: 16px; border-top-left-radius: 3px; }
+}
+/* What the round came to is said lower down than their cards. */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  :is(.of-douazecisiunu, .of-popa) > :is(.left, .right) { align-self: start; margin-top: 0; }
+  .of-douazecisiunu .panel .btn.handed { flex-direction: row; gap: 6px; }
+  /* And they speak towards the middle, since right above them is somebody else. */
+  :is(.of-douazecisiunu, .of-popa) > .left .bubble { left: calc(var(--face) + 22px); top: 0; bottom: auto; max-width: 52vw; }
+  :is(.of-douazecisiunu, .of-popa) > .right .bubble { right: calc(var(--face) + 22px); top: 0; bottom: auto; max-width: 52vw; }
 }
 /* On a small one there's only room for all three in one row. */
 @media (max-aspect-ratio: 1/1) and (max-height: 640px) {
@@ -1036,12 +1124,56 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .of-minti > .top { margin-top: 21px; align-self: start; }
   .of-minti > .left { justify-self: start; }
   .of-minti > .right { justify-self: end; }
-  /* Whoever talks does it over the one beside them, for a moment. */
-  .of-minti > .seat:has(.bubble:not([hidden])) { z-index: 5; }
   .of-minti > .left .bubble { left: calc(var(--face) + 6px); top: 0; bottom: auto; }
   .of-minti > .right .bubble { right: calc(var(--face) + 6px); top: 0; bottom: auto; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 580px) { .of-minti .hand { min-height: 0; } .of-minti .held { width: calc(var(--cw) * .68); } }
+
+/* On its side a phone has little height: the leaves go down the left, the title
+   and what closes it share a line, and the rest is all for reading. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .frame.tall { max-width: 760px; height: 100%; }
+  .tall > .sheet { display: grid; grid-template: 'leaves head foot' auto 'leaves body body' minmax(0, 1fr) / auto minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; }
+  .tall > .sheet > h2 { grid-area: head; text-align: left; }
+  .tall > .sheet > .scroll { grid-area: body; align-self: stretch; margin: 0; }
+  .tall > .sheet > .foot { grid-area: foot; flex-wrap: nowrap; }
+  .tall > .sheet > .foot .btn { min-height: 44px; font-size: 1rem; }
+  /* By itself it only closes, which a cross says as well. */
+  .tall > .sheet > .foot > .btn:only-child { width: 44px; min-width: 44px; padding: 0; font-size: 0; border-width: 3px 3px 4px; border-image: url('images/wood/rosu-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
+  .tall > .sheet > .foot > .btn:only-child::after { content: '✕'; content: '✕' / ''; font: 700 1.25rem/1 sans-serif; }
+  .tall .tabs, .tall .tabs.many { grid-area: leaves; align-self: stretch; flex-direction: column; gap: 5px; width: 158px; margin: 0; padding: 2px 0; overflow: hidden auto; scrollbar-width: none; -webkit-mask: none; mask: none; }
+  .tall .tabs::before, .tall .tabs::after { display: none; }
+  .tall .tab, .tall .many .tab { flex: none; width: 100%; min-height: 46px; margin: 0; padding: 4px 8px; justify-content: flex-start; text-align: left; border: 2px solid var(--edge); border-radius: 10px; font-size: 1rem; }
+  .tall .tab[aria-pressed='true'] { border-left: 5px solid var(--red); background: #fbf3da; }
+  /* The buttons by the title, here too. What's chosen before a game goes in
+     two columns. */
+  :is(.setup, .map) > .paper { max-width: 900px; height: 100%; display: grid; grid-template: 'head foot' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+  :is(.setup, .map) > .paper > h2 { grid-area: head; text-align: left; }
+  :is(.setup, .map) > .paper > .foot { grid-area: foot; flex-wrap: nowrap; }
+  :is(.setup, .map) > .paper > .foot .btn { min-height: 44px; }
+  .map > .paper > .scroll { grid-area: body; align-self: stretch; margin: 0; }
+  .setup > .paper > .scroll { grid-area: body; align-self: stretch; margin: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 10px 22px; align-items: start; }
+  .setup .people { gap: 6px; }
+  .setup .person { padding: 4px 2px; column-gap: 4px; }
+  .setup .person img { width: 44px; }
+  .setup .person b { font-size: 1rem; }
+  .setup .person small { font-size: .875rem; }
+}
+
+/* Upright on a phone, what was chosen the last time is one line, and the rest
+   only comes out when it's touched. */
+.brief { display: none; }
+@media (max-width: 639px) and (max-aspect-ratio: 1/1) {
+  .brief { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 12px 6px 8px; border: 2px solid #a98a5a; border-radius: 8px; background: linear-gradient(#fbf3da, #ecdcb2); color: var(--ink); text-align: left; line-height: 1.25; cursor: pointer; }
+  .brief img { width: 62px; height: 62px; flex: none; }
+  .brief span { flex: 1; }
+  .brief b, .brief small { display: block; }
+  .brief b { font-size: 1.1875rem; }
+  .brief small { font-size: 1rem; color: var(--soft); }
+  .brief::after { content: '▾'; color: var(--red); font-size: 1.25rem; }
+  .brief[aria-expanded='true']::after { content: '▴'; }
+  .brief[aria-expanded='false'] ~ * .later, .brief[aria-expanded='false'] ~ .later { display: none; }
+}
 
 /* The settings, a few at a time. */
 .group-of { font-size: 1.2rem; color: var(--red); text-align: left; margin: 4px 0 -4px; }
@@ -1066,11 +1198,26 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .lesson .trick { translate: 0 max(0px, min(18vw, 640px - 100dvh)); }
 @media (min-aspect-ratio: 1/1) {
   .lesson .trick { translate: none; }
-  .lesson .top .bubble { left: calc(50% + 11vw); top: 64%; translate: none; width: min(25vw, 340px); }
+  .lesson .taken { left: calc(50% - min(var(--tw) * 1.45, 24vw) - 46px); }
+  .lesson .top .bubble { left: calc(50% + 11vw / var(--z)); top: max(64%, 72px); translate: none; width: min(25vw / var(--z), 340px); }
   .lesson:has(.panel:not([hidden])) .top .bubble { left: 50%; top: calc(100% + 6px); translate: -50% 0; width: min(90vw, 430px); }
 }
 
 .habit { display: grid; gap: 8px; }
+/* Week by week: what was played, and in green what was won of it. */
+.weeks { list-style: none; margin: 0; padding: 0 0 4px; display: grid; grid-template-columns: repeat(12, 1fr); height: 132px; border-bottom: 2px solid #a98a5a; }
+.weeks li { display: grid; }
+.weeks button { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; padding: 0; border: 0; border-radius: 4px 4px 0 0; background: none; cursor: pointer; }
+.weeks button[aria-pressed='true'] { background: rgb(169 138 90 / .28); }
+.weeks i { width: min(62%, 22px); height: calc(var(--part) * 1%); flex: none; }
+.weeks .lost { border: 1.5px solid #8f6f3c; border-bottom: 0; border-radius: 4px 4px 0 0; background: #dcc791; }
+.weeks .won { background: var(--green); }
+.weeks .won:first-child { border-radius: 4px 4px 0 0; }
+.weeks i + i { margin-top: 2px; }
+.key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; color: var(--soft); }
+.key span::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; background: var(--green); }
+.key .rest::before { background: #dcc791; box-shadow: inset 0 0 0 1.5px #8f6f3c; }
+.trend td:last-child { font-weight: 700; }
 .habit h3 { color: var(--red); }
 
 /* The locks: four hands face up, as large as fits. */

@@ -39,6 +39,7 @@ export const ro = {
   they: 'Ei',
 
   setup: {
+    change: 'Schimbă',
     partner: 'Cu cine joci?',
     guest: 'Pe cine vrei la masă?',
     against: 'Cu cine te joci?',
@@ -340,7 +341,23 @@ export const ro = {
   },
   habits: {
     title: 'Cum joci tu',
-    none: 'Joacă întâi câteva runde de Cruce.',
+    none: 'Joacă întâi câteva partide.',
+    which: 'Despre care joc',
+    every: 'Toate',
+    time: {
+      title: 'De-a lungul timpului',
+      by: { weeks: 'pe săptămâni', months: 'pe luni' },
+      week: (monday) => `Săptămâna din ${dayName(monday)}`,
+      month: (month) => { const name = MONTHS[Number(month.slice(5, 7)) - 1]; return `${name[0].toUpperCase()}${name.slice(1)} ${month.slice(0, 4)}`; },
+      won: (won, all) => `ai câștigat ${won} din ${count(all, 'o partidă', 'partide')}`,
+      nothing: 'nicio partidă',
+      green: 'câștigate',
+      rest: 'pierdute',
+      then: 'Înainte',
+      now: { weeks: 'Ultimele 4 săptămâni', months: 'Ultimele 4 luni' },
+      rows: { games: 'Partide câștigate', bids: 'Licitații ținute', rounds: 'Runde fără greșeală' },
+      soon: 'Mai joacă și îți arăt aici cum stai față de înainte. Se socotește de la versiunea 1.29.',
+    },
     bids: 'La licitație',
     said: 'Zici, în medie',
     made: 'Faceți, în medie',
@@ -366,7 +383,7 @@ export const ro = {
       greu: 'Cel mai des dai cărți cu multe puncte când ajungea una mică.',
       mic: 'Cel mai des dai o carte mică în mâini care meritau una cu puncte.',
     },
-    note: 'Se numără numai rundele de Cruce. Partenerii se socotesc și la Șeptic în patru. Totul rămâne pe dispozitivul tău.',
+    note: 'Licitația și ce vede Hans sunt numai de la Cruce. Partenerii se socotesc și la Șeptic în patru. Totul rămâne pe dispozitivul tău.',
   },
   // Câte o întâmplare de la fiecare gazdă, născocită de noi.
   stories: {
