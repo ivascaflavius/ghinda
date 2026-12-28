@@ -2,7 +2,7 @@
 // What the table shows and says for Sixty-six.
 
 import { T } from '../text.js';
-import { DECK_24, pointsOf, sortCards, suitOf } from '../deck.js';
+import { DECK_24, pointsOf, rankOf, sortCards, suitOf } from '../deck.js';
 import * as Rules from '../games/saizecisase.js';
 import { chooseMove } from '../ai/saizecisase.js';
 
@@ -15,10 +15,10 @@ export default {
   chooseMove,
   deck: DECK_24,
   packets: [3, 3], // how many cards at a time
-  main: ['target'],
+  main: ['players', 'target'],
   house: ['gathered'],
   short: { target: 3 }, // at the fair
-  seats: () => 2,
+  seats: ({ players = 2 }) => players,
   sort: sortCards,
   fat: (card) => pointsOf(card) >= 10,
   big: (cards) => cards.some((card) => pointsOf(card) >= 10),
@@ -31,10 +31,16 @@ export default {
     return before.trick.some((p) => pointsOf(p.card) >= 10) ? 2 : 1;
   },
 
-  boxes: (v) => [{ label: T.table.trump, suit: v.trump }],
+  boxes: (v) => [
+    { label: T.table.trump, suit: v.trump },
+    // With four there's no pack to show it on, and everybody has seen it.
+    v.counts.length === 4 && v.phase === 'play' && ![...v.tricks.flatMap((t) => t.cards), ...v.trick].some((p) => p.card === v.up) && { label: W.turned, value: T.ranks[rankOf(v.up)] },
+  ],
   line: (v) => T.table.round(...v.points),
   tag: () => null,
-  pile: (v) => ({ count: v.left, up: v.up, closed: !!v.closed }),
+  purse: (v, seat) => String(v.score[seat]),
+  drawing: (players) => players < 4,
+  pile: (v) => (v.counts.length < 4 ? { count: v.left, up: v.up, closed: !!v.closed } : null),
   // Small ones beside the pack: they can be used on any lead, and mostly aren't.
   actions: (v) => [
     swapping(v) && { label: W.swap, sign: 'schimb', move: { type: 'swap' } },
@@ -46,7 +52,7 @@ export default {
     if (v.trick.length) {
       if (!Rules.strict(v)) return T.table.yourTurn;
       const asked = suitOf(v.trick[0].card);
-      if (v.hand.some((card) => suitOf(card) === asked)) return T.table.asks(names[1], asked);
+      if (v.hand.some((card) => suitOf(card) === asked)) return T.table.asks(names[v.trick[0].seat], asked);
       return v.hand.some((card) => suitOf(card) === v.trump) ? T.table.voidCut(asked) : T.table.voidAny(asked);
     }
     return T.table.yourLead;
@@ -68,17 +74,23 @@ export default {
 
   summary(state, names) {
     const { points, change, winner, how } = state.summary;
-    const calls = [0, 1].map((s) => state.calls.filter((c) => c.seat === s).reduce((sum, c) => sum + c.points, 0) - state.waiting[s]);
+    const players = state.hands.length;
+    const calls = points.map((_, side) => state.calls.filter((c) => Rules.teamOf(c.seat, players) === side).reduce((sum, c) => sum + c.points, 0) - state.waiting[side]);
     return {
-      title: W.title(winner === 0),
-      intro: W.how(how, names[winner], winner === 0),
+      title: W.title(change[0] > 0, players === 4),
+      intro: players === 4 ? W.howTeams(how, winner === 0) : W.how(how, how === 'failed' ? names[state.closed.seat] : names[winner], how === 'failed' ? state.closed.seat !== 0 : winner === 0),
       rows: [
         calls.some(Boolean) && [T.round.calls, calls],
         [T.round.total, points],
       ],
       change,
-      note: W.note,
+      note: W.note(players === 2),
     };
   },
-  mood: (state) => ({ seat: 1, glad: state.summary.winner === 1 }),
+  mood: (state) => {
+    const { change } = state.summary;
+    if (change.length === 3) { const best = change.indexOf(Math.max(...change)); return { seat: best || 1, glad: best > 0 }; }
+    const seat = state.hands.length === 4 ? 2 : 1;
+    return { seat, glad: change[seat % 2] > 0 };
+  },
 };

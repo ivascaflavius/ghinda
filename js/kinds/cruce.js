@@ -15,7 +15,7 @@ export default {
   deck: DECK_24,
   packets: ({ options }) => (options.players === 3 ? [4, 4] : [3, 3]), // how many cards at a time
   main: ['players', 'target'],
-  house: ['bidAfter', 'maxBid', 'mustBeat', 'callOn', 'leadByTwo', 'gathered'],
+  house: ['bidAfter', 'maxBid', 'mustBeat', 'callOn', 'leadByTwo', 'onSnow', 'double', 'gathered'],
   short: { players: 4, target: 5 }, // at the fair
   seats: ({ players = 4 }) => players,
   sort: sortCards, // the trumps at one end, once they're known
@@ -35,6 +35,7 @@ export default {
   drawing: (players) => players === 2,
   pile: (v) => (v.options.players === 2 ? { count: v.left } : null),
   boxes: (v, names) => [
+    v.stake > 1 && { label: W.stake, value: W.times(v.stake) },
     v.bidder !== null && { label: names[v.bidder], value: W.said(v.bid, v.bidder === 0) },
     { label: T.table.trump, suit: v.trump, value: W.noTrump },
   ],
@@ -44,8 +45,11 @@ export default {
   panel(v) {
     if (Rules.takesAll(v, v.hand)) return { title: W.allMine, buttons: [{ label: W.layAll, sign: 'toate', move: { type: 'rest' } }] };
     if (v.phase !== 'bid') return null;
+    // As many are still face down as there are to be seen.
+    if (v.picking) return { title: W.howTrump, buttons: [{ label: W.look, sign: 'toate', move: { type: 'look' } }, ...v.hand.map((_, value) => ({ label: W.snowCard(value), sign: 'cards/verso-hans', move: { type: 'snow', value } }))] };
     const buttons = [{ label: W.pass, sign: 'pas', move: { type: 'bid', value: 0 }, kind: 'pass' }];
     for (let value = 1; value <= v.options.maxBid; value++) buttons.push({ label: String(value), move: { type: 'bid', value }, disabled: value <= v.bid });
+    if (Rules.mayDouble(v, v.hand, 0)) buttons.push({ label: W.double, sign: 'schimb', move: { type: 'double' } });
     return { title: v.counts.length === 4 ? W.yourBid : W.myBidding, buttons };
   },
   led: (card) => ({ suit: suitOf(card) }),
@@ -65,6 +69,7 @@ export default {
     return suitOf(card) === v.trump ? T.table.beat : T.table.cut;
   },
   hint(v) {
+    if (v.picking) return null;
     if (v.phase === 'bid') return v.counts.length === 4 ? 'bid' : 'bidAlone';
     if (!v.trump) return 'trump';
     if (v.trick.length && !Rules.strict(v)) return 'freeCruce';
@@ -75,6 +80,9 @@ export default {
   // What a move that isn't a card sets off.
   react(before, after, seat, move, names) {
     if (move.type === 'rest') return { announce: W.takesAll(names[seat], seat === 0), sound: 'pound', moment: 'ia' };
+    if (move.type === 'double') return { announce: W.doubled(names[seat], seat === 0, after.stake), sound: 'knuckles' };
+    if (move.type === 'look') return { say: W.looked(names[seat]) };
+    if (move.type === 'snow') return { announce: W.snow(names[seat], seat === 0, after.snow.card), sound: 'slam' };
     if (after.dealNo !== before.dealNo) return { announce: W.redealt };
     return { moment: move.value ? 'licitez' : 'pas', sound: 'chalk', say: T.table.bidOf(names[seat], move.value || W.pass) };
   },
@@ -101,7 +109,7 @@ export default {
         calls.some(Boolean) && [T.round.total, points],
       ],
       change,
-      note: W.note,
+      note: state.summary.stake > 1 ? W.noteTimes(state.summary.stake) : W.note,
     };
   },
   // One card of the player's that's worth a word from their partner: what cut

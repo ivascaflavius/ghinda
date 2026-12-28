@@ -107,6 +107,7 @@ Valorile implicite sunt **[de confirmat]** cu cineva care joacă des.
 - Nouarul de tromf se poate schimba cu tromful întors, când ești la rând și ai câștigat cel puțin o mână.
 - Pătrar și treiar de aceeași culoare: 20, sau 40 la tromf, când începi mâna. Se socotesc de la prima mână luată.
 - Poți închide pachetul când ești la rând. Din acel moment, sau când se termină pachetul, trebuie să dai la culoare și să bați dacă poți, altfel dai tromf.
+- Se joacă în doi, în trei (fiecare pentru el, cu 6 cărți și 6 în pachet) sau în patru, pe echipe. În patru se împart toate cărțile, ultima, a celui care împarte, arată tromful, nu se schimbă și nu se închide nimic, iar culoarea e mereu obligatorie. În trei, dacă cel care a închis nu ajunge la 66, iau puncte amândoi ceilalți.
 - Runda se încheie singură când cineva ajunge la 66. Dacă nu ajunge nimeni, ultima mână aduce 10 puncte și câștigă cine are mai mult.
 - Câștigi 1 punct de joc, 2 dacă adversarul are sub 33, 3 dacă n-a luat nicio mână. Dacă ai închis și n-ai ajuns la 66, adversarul ia 2, sau 3 dacă nu avea nicio mână la închidere.
 - Se joacă până la 7.
@@ -295,6 +296,8 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 - Fiecare împarte în felul lui: Florea iute și strâmb, badea Vasile încet, Hans egal, uica Pătru cu o răsucire. Rar de tot, lui Florea îi scapă una cu fața în sus și se împarte din nou.
 - **Împarți tu:** opțiune, oprită implicit. Fiecare atingere a pachetului dă câte un rând.
 - **Cărțile vin cu fața în jos** și se ridică toate deodată la atingere, sau singure după o secundă.
+- **Tromf pe neve:** regulă a casei la Cruce, oprită implicit. Se licitează după jumătate din cărți, iar cine câștigă fie le vede pe toate, fie alege una dintre cele nevăzute, care se arată și face tromful.
+- **Tură dublă:** regulă a casei la Cruce, oprită implicit. Cu sub 15 puncte în mână, cu trei nouari din primele trei cărți sau cu toți patru, jucătorul poate cere la rândul lui să se împartă din nou, iar runda valorează dublu (cel mult de opt ori).
 - **Pachetul nu se amestecă:** regulă a casei la Cruce, Șeptic și 66, oprită implicit. Cărțile rundei dinainte se adună și se taie (`gather` din `js/games/pack.js`).
 - Florea și uica Pătru bat des, Hans taie aproape mereu.
 - Se poate opri din Setări („Pachetul se taie și se împarte”).

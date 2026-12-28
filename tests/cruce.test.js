@@ -173,3 +173,31 @@ test('in two and three the computer sees only its own cards, and plays by the ru
     }
   }
 });
+
+test('the trump from the snow: a card that was not seen, shown to all', () => {
+  let s = Cruce.create({ onSnow: true }, 4);
+  assert.equal(Cruce.view(s, s.turn).hand.length, 3);
+  while (!s.picking) s = Cruce.apply(s, { type: 'bid', value: s.bid ? 0 : 1 });
+  const who = s.turn;
+  const card = s.hands[who][4];
+  const v = Cruce.view(s, who);
+  assert.ok(!JSON.stringify(v).includes(`"${card}"`));
+  const snow = Cruce.apply(s, { type: 'snow', value: 1 });
+  assert.equal(snow.trump, card.split('-')[0]);
+  assert.equal(snow.hands[who].length, 6);
+  assert.equal(snow.turn, who);
+  assert.equal(Cruce.apply(s, { type: 'look' }).trump, null);
+});
+
+test('a poor hand can ask for another deal, worth twice as much', () => {
+  assert.ok(Cruce.hopeless(['duba-9', 'verde-9', 'rosu-9'], 6));
+  assert.ok(Cruce.hopeless(['duba-9', 'verde-9', 'rosu-2', 'rosu-3', 'duba-4', 'duba-2'], 6));
+  assert.ok(!Cruce.hopeless(['duba-9', 'verde-9', 'rosu-10', 'rosu-3', 'duba-4', 'duba-2'], 6));
+  let s = Cruce.create({ double: true }, 4);
+  s = { ...s, hands: s.hands.map((h, i) => (i === s.turn ? ['duba-9', 'verde-9', 'rosu-2', 'rosu-3', 'duba-4', 'duba-2'] : h)) };
+  const again = Cruce.apply(s, { type: 'double' });
+  assert.equal(again.stake, 2);
+  assert.equal(again.dealer, s.dealer);
+  assert.deepEqual(Cruce.scoreDeal({ points: [70, 50], bidder: 0, bid: 2, stake: 2 }).change, [4, 2]);
+  assert.deepEqual(Cruce.scoreDeal({ points: [50, 70], bidder: 0, bid: 2, stake: 2 }).change, [-4, 4]);
+});

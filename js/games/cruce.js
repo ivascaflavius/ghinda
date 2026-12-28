@@ -17,6 +17,8 @@ export const OPTIONS = {
   mustBeat: [false, true],
   callOn: ['lead', 'any'], // 'any': also when the pair's first card is played later in a trick
   leadByTwo: [false, true],
+  onSnow: [false, true], // the trump may be one of the cards that weren't seen yet
+  double: [false, true], // a hopeless hand may ask for a new deal, at twice the stake
   gathered: [false, true], // the pack is only gathered up between rounds
 };
 export const DEFAULTS = Object.fromEntries(Object.entries(OPTIONS).map(([name, values]) => [name, values[0]]));
@@ -27,6 +29,14 @@ const next = (seat, state) => (seat + 1) % sizeOf(state);
 export const handOf = (players) => (players === 3 ? 8 : 6);
 // Whether a suit has to be answered: always, except while two still draw.
 export const strict = ({ stock, left }) => !(left ?? stock?.length);
+
+const halfFirst = ({ bidAfter, onSnow }) => bidAfter === 3 || !!onSnow;
+const NINES = (hand) => hand.filter((card) => rankOf(card) === '9').length;
+/** Whether a hand is so poor that a new deal may be asked for. size: how many
+ *  cards a whole one has. */
+export const hopeless = (hand, size) => (hand.length === size && hand.reduce((sum, card) => sum + pointsOf(card), 0) < 15) || (hand.length === 3 && NINES(hand) === 3) || NINES(hand) === 4;
+const MOST = 8; // times the usual, at most
+export const mayDouble = ({ options, stake = 1, bids }, hand, seat) => !!options.double && stake < MOST && bids[seat] === null && hopeless(hand, handOf(bids.length));
 
 function deal(state) {
   const cards = pack(DECK_24, state);
@@ -41,7 +51,9 @@ function deal(state) {
     phase: 'bid',
     hands,
     stock: cards.slice(players * size),
-    seen: state.options.bidAfter === 3 ? 3 : size,
+    seen: halfFirst(state.options) ? packet : size,
+    picking: false, // whoever won the bidding is choosing how to make the trump
+    snow: null, // { seat, card } or 'look', once that was chosen
     turn: next(state.dealer, state),
     bids: hands.map(() => null),
     bidder: null,
@@ -96,8 +108,10 @@ export function playable(hand, trick, trump, mustBeat = false, must = true) {
 export function legalMoves(state, seat) {
   if (state.phase === 'summary') return [{ type: 'next' }];
   if (state.phase === 'over' || state.turn !== seat) return [];
+  if (state.picking) return [{ type: 'look' }, ...state.hands[seat].slice(state.seen).map((_, value) => ({ type: 'snow', value }))];
   if (state.phase === 'bid') {
     const moves = [{ type: 'bid', value: 0 }];
+    if (mayDouble(state, state.hands[seat].slice(0, state.seen), seat)) moves.push({ type: 'double' });
     for (let value = state.bid + 1; value <= state.options.maxBid; value++) moves.push({ type: 'bid', value });
     return moves;
   }
@@ -141,14 +155,15 @@ function applyBid(state, value) {
   if (seat !== state.dealer) return { ...after, turn: next(seat, state) };
   // The dealer speaks last.
   if (after.bidder === null) return { ...deal({ ...after, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer, state) }), redealt: true };
+  if (state.options.onSnow) return { ...after, picking: true, turn: after.bidder, redealt: false };
   return { ...after, phase: 'play', seen: handOf(sizeOf(state)), turn: after.bidder, redealt: false };
 }
 
-export function scoreDeal({ points, bidder, bid }) {
+export function scoreDeal({ points, bidder, bid, stake = 1 }) {
   const made = points.map((p) => Math.floor(p / LEVEL));
   const team = teamOf(bidder, points.length === 2 ? 4 : points.length);
   const kept = made[team] >= bid;
-  return { points, made, team, bid, kept, change: made.map((m, i) => (i === team && !kept ? -bid : m)) };
+  return { points, made, team, bid, kept, stake, change: made.map((m, i) => (i === team && !kept ? -bid : m) * stake) };
 }
 
 function winnerOf(score, { target, leadByTwo }) {
@@ -205,10 +220,15 @@ export function apply(state, move) {
   const legal = legalMoves(state, state.turn).some((m) => m.type === move.type && m.value === move.value && m.card === move.card);
   if (!legal) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
   if (move.type === 'bid') return applyBid(state, move.value);
+  if (move.type === 'double') return { ...deal({ ...state, dealNo: state.dealNo + 1, cut: null, stake: (state.stake ?? 1) * 2 }), redealt: true };
+  if (move.type === 'look' || move.type === 'snow') {
+    const card = move.type === 'snow' ? state.hands[state.turn][state.seen + move.value] : null;
+    return { ...state, picking: false, phase: 'play', seen: handOf(sizeOf(state)), trump: card && suitOf(card), snow: card ? { seat: state.turn, card } : 'look' };
+  }
   if (move.type === 'card') return applyCard(state, move.card);
   if (move.type === 'rest') return applyRest(state);
   if (state.winner !== null) return { ...state, phase: 'over' };
-  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, heap: state.options.gathered ? gather(DECK_24, state, (seat) => teamOf(seat, sizeOf(state))) : null, dealer: next(state.dealer, state), redealt: false });
+  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, heap: state.options.gathered ? gather(DECK_24, state, (seat) => teamOf(seat, sizeOf(state))) : null, dealer: next(state.dealer, state), redealt: false, stake: 1 });
 }
 
 // Everything somebody sitting at this place can see. The computer players get

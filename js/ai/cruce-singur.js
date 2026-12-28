@@ -38,6 +38,9 @@ function guesser(view, profile, random) {
   view.calls.forEach((c) => {
     if (c.seat !== seat) ['4', '3'].map((rank) => cardOf(c.suit, rank)).filter((card) => !played.has(card)).forEach((card) => holds[c.seat].push(card));
   });
+  // The trump that was made without looking lay there for everybody to see.
+  const { snow } = view;
+  if (snow?.card && snow.seat !== seat && !played.has(snow.card) && !holds[snow.seat].includes(snow.card)) holds[snow.seat].push(snow.card);
   const none = counts.map(() => new Set());
   if (counts.length === 3) {
     [...view.tricks.map((t) => t.cards), view.trick].forEach((cards) => cards.forEach((p) => {

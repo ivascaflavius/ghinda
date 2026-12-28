@@ -6,7 +6,7 @@
 // It only ever receives view(), so it can't look at anybody's cards.
 
 import { DECK_24, SUITS, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
-import { LEVEL, playable, takesAll } from '../games/cruce.js';
+import { LEVEL, mayDouble, playable, takesAll } from '../games/cruce.js';
 import { chooseAlone } from './cruce-singur.js';
 import { careless } from './explore.js';
 import { settle } from './temper.js';
@@ -43,6 +43,9 @@ function recall(view, profile, random) {
     const c = CODE[cardOf(suit, rank)];
     if (seat !== view.seat && !plays.some(({ cards }) => cards.some((p) => CODE[p.card] === c))) holds.push([seat, c]);
   }));
+  // The trump that was made without looking lay there for everybody to see.
+  const seen = view.snow?.card && CODE[view.snow.card];
+  if (seen >= 0 && view.snow.seat !== view.seat && !holds.some(([, c]) => c === seen) && !plays.some(({ cards }) => cards.some((p) => CODE[p.card] === seen))) holds.push([view.snow.seat, seen]);
   return { gone, none, holds };
 }
 
@@ -247,7 +250,18 @@ export function chooseBid(view, profile, random) {
   return bid && last ? view.bid + 1 : bid;
 }
 
+// The bidder, before the rest of the cards are seen: the bold ones take the
+// trump from the snow if what they hold wouldn't make a good one.
+function pick(view, profile, random) {
+  const best = Math.max(...SUITS.map((suit) => view.hand.filter((card) => suitOf(card) === suit).reduce((sum, card) => sum + 1 + pointsOf(card) / 11, 0)));
+  if (best > 2.4 || random() > profile.curaj * 0.6) return { type: 'look' };
+  return { type: 'snow', value: Math.floor(random() * view.hand.length) };
+}
+
 export function chooseMove(view, profile, random) {
+  if (view.picking) return pick(view, profile, random);
+  // A poor hand is worth another try, unless the partner has promised something.
+  if (view.phase === 'bid' && mayDouble(view, view.hand, view.seat) && !(view.counts.length === 4 && view.bidder !== null && team(view.bidder) === team(view.seat)) && random() < 0.55 + profile.curaj * 0.4) return { type: 'double' };
   if (takesAll(view, view.hand)) return { type: 'rest' };
   if (view.counts.length !== 4) return chooseAlone(view, profile, random);
   if (view.phase === 'bid') return { type: 'bid', value: chooseBid(view, profile, random) };

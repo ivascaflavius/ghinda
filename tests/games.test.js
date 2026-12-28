@@ -27,7 +27,7 @@ for (const [name, Rules, deck] of [['Șeptic', Septic, DECK_32], ['66', Sase, DE
       const random = createRandom(seed);
       const options = Object.fromEntries(Object.entries(Rules.OPTIONS).map(([key, values]) => [key, some(values, random)]));
       const end = run(Rules, options, seed, (s, seat) => some(Rules.legalMoves(s, seat), random), (s) => {
-        assert.deepEqual(everyCard(s).sort(), [...(options.players === 3 ? Septic.DECK_30 : deck)].sort());
+        assert.deepEqual(everyCard(s).sort(), [...(options.players === 3 && Rules === Septic ? Septic.DECK_30 : deck)].sort());
         assert.equal(new Set(s.hands.map((h) => h.length)).size <= 2, true);
         if (s.phase === 'summary' && Rules === Septic) assert.equal(s.points.reduce((a, b) => a + b), 8);
       });
@@ -167,4 +167,21 @@ test('a pack that is only gathered up is whole, differs by where it is cut, and 
       state = cut;
     }
   }
+});
+
+test('66 in four: teams, no pack, and the dealer has the card that was turned up', () => {
+  const s = Sase.create({ players: 4 }, 5);
+  assert.deepEqual(s.hands.map((h) => h.length), [6, 6, 6, 6]);
+  assert.ok(s.hands[s.dealer].includes(s.up));
+  assert.equal(s.stock.length, 0);
+  assert.equal(s.points.length, 2);
+  assert.ok(Sase.legalMoves(s, s.turn).every((m) => m.type === 'card'), 'nothing to swap or close');
+});
+
+test('66 in three: when whoever closed fails, both the others gain', () => {
+  let s = Sase.create({ players: 3 }, 2);
+  s = { ...s, turn: 0, trump: 'rosu', closed: { seat: 0, taken: 1 }, points: [20, 10, 12], taken: [1, 1, 1], stock: [], hands: [['duba-9'], ['duba-as'], ['duba-2']] };
+  for (const c of ['duba-9', 'duba-as', 'duba-2']) s = Sase.apply(s, { type: 'card', card: c });
+  assert.deepEqual(s.summary.change, [0, 2, 2]);
+  assert.equal(s.summary.how, 'failed');
 });

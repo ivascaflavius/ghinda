@@ -35,6 +35,7 @@ const GAMES = {
       const out = [];
       let now = again(Cruce, state);
       for (let i = 1; i <= players; i++) now = Cruce.apply(now, { type: 'bid', value: bids[(dealer + i) % players] });
+      if (now.picking) now = Cruce.apply(now, state.snow === 'look' ? { type: 'look' } : { type: 'snow', value: now.hands[now.turn].indexOf(state.snow.card) - now.seen });
       // What's laid down all at once was nobody's choice any more.
       tricks.slice(0, tricks.length - (claimed?.cards.length ?? 0)).forEach(({ cards }, at) => cards.forEach(({ seat, card }) => {
         if (seat === 0) { const view = Cruce.view(now, 0); out.push({ at, card, view, can: Cruce.playable(view.hand, view.trick, view.trump, view.options.mustBeat, Cruce.strict(view)) }); }
