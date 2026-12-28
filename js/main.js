@@ -36,7 +36,7 @@ import { GAMES, gamesOf, weekOf } from './evening.js';
 import { houseAt, rulesAt } from './hosts.js';
 import { choices as ownCards, slipOf, turningPoint } from './hindsight.js';
 import * as Habits from './habits.js';
-import * as Lesson from './lesson.js';
+import { LESSONS } from './lesson.js';
 import { LOCKS } from './data/locks.js';
 import { createBoard, goalOf } from './ui/lockboard.js';
 import { pointsOf } from './deck.js';
@@ -48,7 +48,7 @@ const REPOSITORY = `${PROFILE}/ghinda`;
 let screen = 'cover'; // cover | origin | chest | setup | play | end | map | targ | sezatoare | locks
 let toured = 'toate'; // what's shown in Locuri și oameni: a place, all of them, or the year
 let group = 'oameni'; // of the words in the lexicon
-let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon | review | lesson | habits | story | locklist
+let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | tally | region | lexicon | review | lesson | taught | habits | story | locklist
 let under = []; // dialogs waiting beneath the one that's open
 let shown = null; // the dialog on screen, which only slides in once
 let seen = null; // the screen that was drawn last
@@ -58,6 +58,7 @@ let game = loadGame(chosen);
 let play = null; // the running table
 let hint = null;
 let ending = null;
+let learning = 'cruce'; // the game that badea Vasile teaches
 let visited = null; // the place that's being looked at on the map
 let unpacked = null; // a file waiting for a yes
 let problem = null;
@@ -102,9 +103,10 @@ function begin(id, guest, options, slot) {
   startTable();
 }
 // The first round, with badea Vasile across the table. It isn't kept.
-function startLesson() {
-  chosen = 'cruce';
-  game = { people: Lesson.PEOPLE, guest: 'vasile', level: 'usor', slot: null, lesson: true, state: Lesson.begin() };
+function startLesson(id) {
+  chosen = id;
+  const { people, begin: first } = LESSONS[id];
+  game = { people, guest: 'vasile', level: 'usor', slot: null, lesson: id, state: first() };
   startTable();
 }
 function newGame() {
@@ -229,7 +231,8 @@ const partyNow = () => (atFair() ? 'targ' : atEvening() ? 'sezatoare' : null);
 function leaveTable(to) {
   play?.stop();
   play = null;
-  if (partyNow() || atDaily() || game?.lesson) choose(getSettings().last in KINDS ? getSettings().last : 'cruce');
+  if (game?.lesson && to === 'setup') choose(game.lesson);
+  else if (partyNow() || atDaily() || game?.lesson) choose(getSettings().last in KINDS ? getSettings().last : 'cruce');
   go(to);
 }
 
@@ -259,11 +262,12 @@ function startTable() {
       const [us, ...others] = state.summary.change;
       const them = Math.max(...others);
       playSound(us === them ? 'chalk' : us > them ? 'good' : 'bad');
-      if (game.lesson) { mood = { deal: state.dealNo, id: 'vasile', face: 'vesel', line: T.lesson.end }; open('round'); return; }
+      if (game.lesson) { mood = { deal: state.dealNo, id: 'vasile', face: 'vesel', line: T.lesson.of[game.lesson].end }; open('round'); return; }
       if (!mood || mood.deal !== state.dealNo) mood = { deal: state.dealNo, ...play.afterRound() };
       noteRound(state);
       open('round');
     },
+    onTaught() { open('taught'); },
     onEnd: finish,
     say,
   });
@@ -554,9 +558,9 @@ const screens = {
             h('b', {}, T.people[id].name), h('small', {}, T.people[id].from)))),
           h('p', { class: 'soft' }, [T.people[partner].about, !two && (seats === 3 ? T.setup.otherNote : T.setup.othersNote)].filter(Boolean).join(' ')))),
         part('how-hard',
-        chosen === 'cruce' && part('ways',
-          button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => open('lesson'), 'plaque'),
-          button([aboutSign('lacat'), h('span', {}, T.locks.title, h('small', {}, T.locks.count(Progress.getLocks().done.length, LOCKS.length)))], () => { lockAt = Progress.getLocks().at; go('locks'); }, 'plaque')),
+        part('ways',
+          button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => { learning = chosen; open('lesson'); }, 'plaque'),
+          chosen === 'cruce' && button([aboutSign('lacat'), h('span', {}, T.locks.title, h('small', {}, T.locks.count(Progress.getLocks().done.length, LOCKS.length)))], () => { lockAt = Progress.getLocks().at; go('locks'); }, 'plaque')),
         part('later rules', setting('raboj/greu', T.setup.level, planks(T.setup.levels, level, (id) => set({ level: id }))),
           kind.main.filter((name) => name !== 'players').map(rule)),
         hosts && kind.house.length > 0 && atHost(partner, kind, words),
@@ -664,7 +668,7 @@ function enter() { go(getSettings().from ? 'chest' : 'origin'); }
 // Somebody from the same place is the first to play with.
 function settle(id) { saveSettings({ from: id, ...(IDS.includes(id) ? { partner: id } : {}) }); }
 
-const mute = () => part('row', toggle(T.mute, getSettings().muted, () => { saveSettings({ muted: !getSettings().muted }); updateSound(); render(); }));
+const mute = () => acorn('fara', T.mute, getSettings().muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); });
 const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('label', { class: 'volume' }, signOf(signs[i]), h('span', {}, label), h('input', {
   type: 'range', min: 0, max: 100, step: 5, value: getSettings()[id],
   oninput: (e) => { saveSettings({ [id]: Number(e.target.value) }); updateSound(); },
@@ -695,6 +699,8 @@ const year = () => {
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
 const TALL = ['settings', 'help', 'about', 'note', 'records', 'tally', 'region', 'lexicon', 'visit', 'review', 'lesson', 'habits', 'story', 'locklist'];
+
+const afterLesson = () => [button(T.lesson.again, () => startLesson(game.lesson), 'quiet'), button(T.lesson.play, () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')];
 
 const dialogs = {
   pause: () => ({
@@ -762,7 +768,7 @@ const dialogs = {
         cards && part('samples signs', cards.map((card) => part('card', cardFace(card)))),
         h('p', {}, text),
       ]), h('p', { class: 'soft' }, T.helpWords)),
-      part('ways', helped === 'cruce' && screen !== 'play' && button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => over('lesson'), 'plaque'),
+      part('ways', screen !== 'play' && button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => { learning = helped; over('lesson'); }, 'plaque'),
         button([signOf('vorba'), h('span', {}, T.words.title)], () => over('lexicon'), 'plaque'),
         hasKeys() && button([signOf('atingere'), h('span', {}, T.keys.title)], () => over('keys'), 'plaque')),
     ],
@@ -796,11 +802,11 @@ const dialogs = {
   lesson: () => ({
     title: T.lesson.title,
     body: [
-      part('quote', h('img', { src: portrait('vasile', 'vesel'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.vasile.name), h('span', {}, T.lesson.hello))),
-      part('samples signs', ['verde-as', 'verde-10', 'verde-4', 'verde-3', 'verde-2', 'verde-9'].map((card) => part('card', cardFace(card)))),
-      T.lesson.before.map((text) => h('p', {}, text)),
+      part('quote', h('img', { src: portrait('vasile', 'vesel'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.vasile.name), h('span', {}, T.lesson.of[learning].hello))),
+      part('samples signs', T.lesson.of[learning].cards.map((card) => part('card', cardFace(card)))),
+      T.lesson.of[learning].before.map((text) => h('p', {}, text)),
     ],
-    end: [button(T.close, () => open(null), 'quiet'), button(T.lesson.start, startLesson, 'red')],
+    end: [button(T.close, () => open(null), 'quiet'), button(T.lesson.start, () => startLesson(learning), 'red')],
   }),
   story: () => ({
     title: T.stories[visited].title,
@@ -864,11 +870,18 @@ const dialogs = {
             line(T.round.after, state.score, 'chalk'))),
         costly(state),
         h('p', { class: 'soft' }, note),
-        button(signed('carti', T.review.title), () => over('review'), 'plaque'),
+        // The others begin halfway, so there's no whole round to look at.
+        [undefined, 'cruce'].includes(game.lesson) && button(signed('carti', T.review.title), () => over('review'), 'plaque'),
       ],
-      end: game.lesson ? [button(T.lesson.again, startLesson, 'quiet'), button(T.lesson.play, () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')] : [button(last ? T.round.end : T.round.next, () => { if (last) finish(); else { closeAll(); play.nextDeal(); } }, 'red')],
+      end: game.lesson ? afterLesson() : [button(last ? T.round.end : T.round.next, () => { if (last) finish(); else { closeAll(); play.nextDeal(); } }, 'red')],
     };
   },
+  // The games that show their result at the table have only this left to say.
+  taught: () => ({
+    title: T.lesson.done,
+    body: [part('quote', h('img', { src: portrait('vasile', 'vesel'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.vasile.name), h('span', {}, T.lesson.of[game.lesson].end)))],
+    end: afterLesson(),
+  }),
   // Only from the result, so it tells nothing to whoever is still playing.
   review: () => {
     const { state, people } = game;

@@ -281,14 +281,24 @@ details .choices { margin-bottom: 12px; }
 .sit:active .lying > :nth-child(4) { transform: translate(-50%, -66%) rotateX(44deg) translateX(var(--x)) rotateZ(0deg); }
 .stool .plate, .old .stool .plate { left: -4%; right: -4%; top: 47%; height: 24%; background: url('images/chest/placuta.webp') center / 100% 100%; font-size: 12.5cqw; word-spacing: -.2em; }
 @media (min-width: 640px) and (max-aspect-ratio: 1/1) { .screen.chest { --dw: min(30vw, (100dvh - 254px - var(--more)) / 3.13, 290px); } }
-@media (min-width: 640px), (min-aspect-ratio: 1/1) { .stool { --w: clamp(56px, calc((100vw - var(--dw) * var(--columns, 2) - 60px) / 2 - 24px), 170px); right: calc(100% + 18px); bottom: 0; } }
+@media (min-width: 640px), (min-aspect-ratio: 1/1) { .stool { --w: clamp(56px, calc((100vw - var(--dw) * var(--columns, 2) - 60px) / 2 - 24px), max(170px, var(--dw) * .84)); right: calc(100% + max(18px, var(--dw) * .08)); bottom: 0; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) { .stool { right: calc(100% + 8px); } }
+/* A phone on its side: the planks stand in a column across from the stool, so
+   there's height for the top of the chest and what's on it. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) and (min-width: 700px) {
+  .screen.chest { --sides: calc(env(safe-area-inset-left) + env(safe-area-inset-right)); --dw: min((100vw - var(--sides) - 296px) / 3, (100dvh - 32px - var(--more)) / 2.17); }
+  .screen.chest .lid { display: block; }
+  .stool { --w: clamp(56px, calc((100vw - var(--sides) - var(--dw) * 3 - 60px) / 2 - 16px), var(--dw) * .8); right: calc(100% + 17px); }
+  .places-to-go { position: absolute !important; right: max(8px, env(safe-area-inset-right)); bottom: 8px; display: grid; grid-template-columns: 1fr; gap: 5px; width: 124px; }
+  .places-to-go .btn { padding: 0 1px; font-size: .9375rem; justify-content: flex-start; min-height: 44px; }
+  .places-to-go .sign-of { height: 22px; width: 32px; object-fit: contain; margin-right: 3px; }
+}
 
 .home { position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(6px, var(--top)); min-width: 48px; height: 48px; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 7px; border: 0; background: none; cursor: pointer; z-index: 3; color: var(--cream); font-weight: 700; font-size: 1.125rem; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
 .home img { height: 42px; width: auto; filter: drop-shadow(0 2px 3px #000); }
 .home:active { transform: scale(.93); }
 /* On a phone the title is beside it, so the word goes under. */
-@media (max-width: 479px) { .home { flex-direction: column; justify-content: center; gap: 3px; padding: 0 4px; font-size: .8125rem; line-height: 1; } .home img { height: 31px; } }
+@media (max-width: 479px), (min-aspect-ratio: 1/1) and (max-width: 699px) { .home { flex-direction: column; justify-content: center; gap: 3px; padding: 0 4px; font-size: .8125rem; line-height: 1; } .home img { height: 31px; } }
 
 /* The map */
 @media (min-width: 640px) { .sheet.map .scroll > .soft { padding: 0 84px; } }
@@ -531,7 +541,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 @keyframes sway { 0%, 100% { translate: 0; } 25% { translate: 17px -5px; rotate: 3deg; } 75% { translate: -15px 3px; rotate: -3deg; } }
 .crawls { height: 24px; left: 0; bottom: calc(100% - var(--dw) * .19); animation: crawl 17s linear forwards; }
 @keyframes crawl { from { left: 0; } to { left: calc(100% - 42px); } }
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .on-lid, .furniture > .crawls { display: none; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) and (max-width: 699px) { .on-lid, .furniture > .crawls { display: none; } }
 
 /* The room itself, laid exactly over its picture. */
 .room { position: fixed; inset: 0; overflow: hidden; }
@@ -1126,8 +1136,10 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 /* Still easy to read, only paler and a little lower than what can be given. */
 .held.off { filter: brightness(.84) saturate(.5); translate: 0 min(9px, 1.4dvh); }
 .held.can { transform: translateY(calc(var(--off) * var(--off) * 1.2px - 6px)) rotate(calc(var(--off) * 1.6deg)); }
+/* The button badea Vasile means. */
+.btn.advised { outline: 3px solid #9dbd4e; outline-offset: 2px; }
 /* What whoever looks on would give. */
-.held.advised { transform: translateY(-24px); z-index: 2; box-shadow: 0 0 0 3px #7d9a3c, 0 8px 16px rgb(0 0 0 / .5); }
+.held.advised { transform: translateY(-24px) rotate(calc(var(--off) * 1.6deg)); z-index: 2; box-shadow: 0 0 0 3px #7d9a3c, 0 8px 16px rgb(0 0 0 / .5); }
 .held.dragged { z-index: 8; transition: none; box-shadow: 0 14px 24px rgb(0 0 0 / .55); }
 .throws .held { touch-action: none; }
 .asker { flex: none; margin: -4px 0; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 2px solid #5b3b1e; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px rgb(20 10 4 / .6); cursor: pointer; pointer-events: auto; }
@@ -1299,7 +1311,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 /* The settings, a few at a time. */
 .group-of { font-size: 1.2rem; color: var(--red); text-align: left; margin: 4px 0 -4px; }
 
-/* Two other ways to Cruce: a lesson, and the locks. */
+/* Other ways into a game: a lesson, and at Cruce the locks. */
 /* One by itself is as wide as its words where there's room to spare. */
 .ways > :only-child { grid-column: 1 / -1; }
 @media (min-width: 640px), (min-aspect-ratio: 1/1) { .scroll > .btn.plaque, .how-hard > .btn.plaque, .ways > :only-child { align-self: center; justify-self: center; min-width: min(100%, 280px); } }
@@ -1314,15 +1326,24 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 
 /* badea Vasile, teaching: under his face, over the whole width. */
 .lesson .seat.top { z-index: 6; }
-.lesson .top .bubble { left: 50%; top: calc(100% + 6px); translate: -50% 0; width: min(90vw, 430px); max-width: none; border-radius: 16px; border-top-left-radius: 3px; animation: none; }
+.table.lesson > .seat.top .bubble { left: 50%; top: calc(100% + 6px); translate: -50% 0; width: min(90vw, 430px); max-width: none; border-radius: 16px; border-top-left-radius: 3px; animation: none; }
 .lesson .held.advised { z-index: 5; }
 .lesson .trick { translate: 0 max(0px, min(18vw, 640px - 100dvh)); }
 @media (min-aspect-ratio: 1/1) {
   .lesson .trick { translate: none; }
   .lesson .taken { left: calc(50% - min(var(--tw) * 1.45, 24vw) - 46px); }
-  .lesson .top .bubble { left: calc(50% + 11vw / var(--z)); top: max(64%, 72px); translate: none; width: min(25vw / var(--z), 340px); }
-  .lesson:has(.panel:not([hidden])) .top .bubble { left: 50%; top: calc(100% + 6px); translate: -50% 0; width: min(90vw, 430px); }
+  .table.lesson > .seat.top .bubble { left: calc(50% + 11vw / var(--z)); top: max(64%, 72px); translate: none; width: min(25vw / var(--z), 340px); }
+  .table.lesson:has(.panel:not([hidden])) > .seat.top .bubble { left: 50%; top: calc(100% + 6px); translate: -50% 0; width: min(90vw, 430px); }
 }
+/* The eight planks of Minți! need the place under his face, so there it's over
+   the card, where the rest waits meanwhile. */
+@media (min-aspect-ratio: 1/1), (max-height: 640px) {
+  .table.lesson:has(.panel.wide:not([hidden])) > .seat.top .bubble { position: fixed; left: 50%; top: auto; bottom: calc((var(--cw) * 1.4 + 8px) / var(--z)); }
+  .lesson:has(.panel.wide:not([hidden])) :is(.strip, .status) { visibility: hidden; }
+  .lesson:has(.panel.wide:not([hidden])) .seat.top { z-index: 0; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .lesson .panel.wide { translate: 0 11px; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .lesson .stock { translate: 0 34px; } }
 
 .habit { display: grid; gap: 8px; }
 /* The slate: chalk on a dark board, in a frame of walnut. Sides differ by how

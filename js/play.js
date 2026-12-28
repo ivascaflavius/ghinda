@@ -12,7 +12,7 @@ import { createSpeech, faceFor } from './speech.js';
 import { cardName } from './dom.js';
 import { createTable } from './ui/table.js';
 import { playSound, setTension } from './audio.js';
-import * as Lesson from './lesson.js';
+import { LESSONS, same } from './lesson.js';
 
 const THINK = 750;
 const LOOK = 1300; // how long a finished trick stays
@@ -29,7 +29,7 @@ export const signsOn = () => getSettings().signs ?? smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, onAdvice, remembers, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, onAdvice, remembers, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -44,6 +44,14 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   const knocks = {}; // Popa: who is about to knock
   const talk = createSpeech();
   const profiles = people.map((id) => id && profile(id, level));
+
+  // The lesson that's being taught, how far it has come, and how many of the
+  // player's own choices were in it.
+  const lesson = game.lesson ? LESSONS[game.lesson] : null;
+  const words = lesson && T.lesson.of[game.lesson];
+  let told = 0;
+  let mine = 0;
+  const whose = (step) => step.seat ?? state.turn;
 
   const table = createTable({
     kind, people, target: state.options.target, onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
@@ -68,9 +76,8 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   // The lesson: what has to be done, and badea Vasile saying why. He goes on
   // saying it until it's done.
   function teach() {
-    const next = Lesson.MOVES[Lesson.at(state)];
-    const text = T.lesson.tips[Lesson.step(state)];
-    table.advise(next.card ?? null);
+    const text = words.tips[mine];
+    table.point(lesson.moves[told]);
     table.speak(people.indexOf('vasile'), text, 'normal', 1e8);
     say(text);
   }
@@ -163,8 +170,13 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
       if (!kind.solo) later(500, () => onRound(state));
       return;
     }
+    if (lesson) {
+      const step = lesson.moves[told];
+      if (whose(step) === 0) teach();
+      else later(kind.live ? 700 : THINK, () => move(step, { settled: true }));
+      return;
+    }
     if (kind.live) { live(); return; }
-    if (game.lesson && state.turn === 0) { teach(); return; }
     if (state.turn === 0) {
       if (hint()) return;
       if (state.phase === 'play') say(kind.status(seen(), table.names) || T.table.yourTurn);
@@ -173,7 +185,6 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
     }
     later(THINK * (0.75 + Math.random() * 0.6), () => {
       const { turn } = state;
-      if (game.lesson) { move(Lesson.MOVES[Lesson.at(state)]); return; }
       // A chance of its own for each decision, so a game can be played again.
       const n = state.n !== undefined ? state.n : state.dealNo * 1000 + state.tricks.length * 40 + state.trick.length * 4 + turn + (state.phase === 'bid' ? 500 : 0);
       move(kind.chooseMove(Rules.view(state, turn), profiles[turn], createRandom(mixSeed(state.seed ^ 0x5bd1e995, n))));
@@ -362,19 +373,24 @@ export function startPlay(game, { onChange, onPause, onRound, onEnd, onHint, onL
   }
 
   function proceed() {
+    if (lesson) { onTaught(); return; }
     if (state.winner !== null) onEnd();
     else nextDeal();
   }
 
-  // hard: it was thrown, and fast.
-  function move(step, { hard = false } = {}) {
+  // hard: it was thrown, and fast. settled: it's in the lesson.
+  function move(step, { hard = false, settled = false } = {}) {
     if (paused) return;
-    if (game.lesson && state.turn === 0) {
-      const { type, value, card } = Lesson.MOVES[Lesson.at(state)];
-      if (step.type !== type || step.value !== value || step.card !== card) { table.tell(T.lesson.other); say(T.lesson.other); playSound('no'); return; }
-      table.quiet(people.indexOf('vasile'));
+    if (lesson) {
+      const next = lesson.moves[told];
+      if (!settled) {
+        if (!next || whose(next) !== 0 || !same(step, next)) { table.tell(T.lesson.other); say(T.lesson.other); playSound('no'); return; }
+        mine++;
+        table.quiet(people.indexOf('vasile'));
+      }
+      told++;
     }
-    table.advise(null);
+    table.point(null);
     clearTimeout(timer);
     clearTimeout(hurry);
     const before = state;

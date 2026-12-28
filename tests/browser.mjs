@@ -54,7 +54,7 @@ const check = (touch) => {
   // What people need to see: nothing at the table lies over it.
   const over = (a, b) => { const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()]; return p.width && q.width && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3; };
   const said = (el) => `.${[...el.classList].join('.')}`;
-  const seen = [...top.querySelectorAll('.strip li, .backs.open .card, .status:not(:empty), .slate, .box, .words .tag, .words .led')];
+  const seen = [...top.querySelectorAll('.strip li, .backs.open .card, .status:not(:empty), .slate, .box, .words .tag, .words .led')].filter((el) => getComputedStyle(el).visibility !== 'hidden');
   const lying = [...top.querySelectorAll('.asker, .panel, .bubble, .words .dealer, .taken')].filter((el) => getComputedStyle(el).visibility !== 'hidden');
   seen.forEach((el) => lying.forEach((on) => { if (!on.contains(el) && !el.closest('.seat')?.contains(on) && over(el, on) || (on.matches('.bubble') && el.closest('.seat')?.contains(on) && over(el, on))) bad.push(`${said(el)} is under ${said(on)}`); }));
   // On its side a table has room for the food beside the hand.
@@ -201,6 +201,10 @@ for (const [width, height, touch] of SIZES) {
       await press(page, 'La ladă');
     }
     await look('chest-going');
+    // What's on the chest can be seen everywhere but on the lowest screens, and the stool is no toy beside it.
+    const kept = await page.evaluate(() => { const [cat, stool, drawer] = ['.on-lid .pisica', '.stool', '.drawer'].map((one) => document.querySelector(one).getBoundingClientRect()); return [cat.width, cat.top, stool.width / drawer.width]; });
+    if (!(width > height && width < 700) && (!kept[0] || kept[1] < -4)) problems.push(`${width}x${height} the cat is not on the chest: ${kept}`);
+    if (width >= 1200 && kept[2] < 0.6) problems.push(`${width}x${height} the stool is too small: ${kept}`);
     await press(page, 'Recorduri'); await look('records'); await page.locator('#overlay .sheet').getByText('Răbojul').click(); await look('tally'); await press(page, 'Închide'); await press(page, 'Închide');
     await press(page, 'Harta');
     await look('map');
@@ -452,6 +456,39 @@ job('small things', async () => {
   await page.waitForFunction(() => !document.querySelector('#parting').firstElementChild);
   await context.close();
 });
+
+// What badea Vasile teaches of every other game, step by step.
+for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
+  job(`${w}x${h} every lesson`, async () => {
+    const { page, context, look } = await open(w, h, w < 1000, { hints: false, from: 'florea' });
+    await press(page, 'No, dă!');
+    for (const [name, steps] of [['Șeptic', 6], ['Șaizeci și șase', 5], ['Șeptic american', 8], ['Douăzeci și unu', 3], ['Minți!', 4], ['Popa', 3]]) {
+      if (name === 'Popa') await page.locator('.stool:not(.ghost) .sit').click();
+      else await page.locator('.drawer .plate').getByText(name, { exact: true }).click();
+      await press(page, 'Învață cu badea Vasile');
+      await look(`${name}-lesson`);
+      await press(page, 'Hai la masă');
+      let done = 0;
+      const over = page.locator('#overlay .sheet.round, #overlay .sheet.taught');
+      for (let i = 0; i < 400 && !await over.count(); i++) {
+        const next = page.locator('.held.advised, .btn.advised');
+        if (await next.count()) {
+          await look(`${name}-lesson-${++done}`);
+          if (!await page.locator('.top .bubble').isVisible()) problems.push(`${w}x${h} ${name}: badea Vasile says nothing`);
+          const card = await next.first().evaluate((el) => el.matches('.held'));
+          await next.first().click(card ? { position: { x: 12, y: 30 } } : {});
+        } else if (await page.locator('.panel:not([hidden]) .btn.red:not(.big)').getByText(/Mai departe|Vezi cine/).count()) await page.locator('.panel .btn.red').click();
+        await page.clock.runFor(250);
+      }
+      if (done !== steps) problems.push(`${w}x${h} ${name}: ${done} steps instead of ${steps}`);
+      if (!await over.count()) { problems.push(`${w}x${h} ${name}: the lesson never ends`); break; }
+      await look(`${name}-lesson-end`);
+      await press(page, 'Joacă o partidă');
+      await press(page, 'Înapoi');
+    }
+    await context.close();
+  });
+}
 
 // A round from the cover to its result without a mouse.
 job('by the keyboard', async () => {

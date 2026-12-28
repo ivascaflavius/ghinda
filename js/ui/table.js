@@ -11,6 +11,7 @@ import { currentBack } from '../progress.js';
 import { getSettings, pace } from '../settings.js';
 import { away, glide, middleIn, shake, still } from './motion.js';
 import { createProps } from './props.js';
+import { same } from '../lesson.js';
 
 // A hand doing what the button says, over the words.
 const handed = (sign, label) => [h('img', { class: 'hand-of', src: `images/${sign.includes('/') ? sign : `maini/${sign}`}.webp`, alt: '', draggable: 'false' }), h('span', {}, label)];
@@ -61,6 +62,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
   // Somebody looking on, who may be asked what they would do.
   const asker = h('button', { type: 'button', class: 'asker', 'aria-label': T.chibit.ask, title: T.chibit.ask, hidden: true, onclick: () => onAsk() }, h('img', { src: 'images/setari/vorba.webp', alt: '', draggable: 'false' }));
   let advised = null;
+  const steps = new WeakMap(); // button -> the move it makes
 
   const leds = people.map((id, seat) => {
     const led = h('span', { class: 'led', role: 'img', hidden: true });
@@ -168,7 +170,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     const labels = can.map((a) => a.label).join();
     if (actions.dataset.now === labels) return;
     actions.dataset.now = labels;
-    actions.replaceChildren(...can.map(({ label, move, sign }) => button(handed(sign, label), () => onMove(move), 'plaque small handed')));
+    actions.replaceChildren(...can.map(({ label, move, sign }) => { const b = button(handed(sign, label), () => onMove(move), 'plaque small handed'); steps.set(b, move); return b; }));
   }
 
   // Cards already on the table stay as they are, so only the new one moves.
@@ -331,6 +333,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
       if (worth) b.append(h('small', {}, String(worth), corn()));
       if (note) b.append(h('small', { class: 'note' }, note));
       b.disabled = !!disabled;
+      steps.set(b, move);
       return b;
     }))].filter(Boolean));
   }
@@ -452,6 +455,12 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     hand.querySelectorAll('.held').forEach((c) => c.classList.toggle('advised', c.dataset.card === card));
   }
 
+  // What has to be done in a lesson: a card, or one of the buttons.
+  function point(move) {
+    advise(move?.card ?? null);
+    el.querySelectorAll('.panel .btn, .actions .btn').forEach((b) => b.classList.toggle('advised', !!move && !move.card && same(steps.get(b) ?? {}, move)));
+  }
+
   // How long is left to choose a card.
   function countdown(ms) {
     hand.classList.remove('counting');
@@ -478,7 +487,7 @@ export function createTable({ kind, people, target, onMove, onPause, onRefused, 
     props.destroy();
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, steal: props.steal, render, collect, gain, cleared, speak, quiet, look, pass, deck, ask, advise, thump, countdown, announce, tell, destroy };
+  return { el, names, sides, steal: props.steal, render, collect, gain, cleared, speak, quiet, look, pass, deck, ask, advise, point, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.

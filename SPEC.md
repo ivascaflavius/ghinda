@@ -229,7 +229,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 
 1. **Coperta:** Florea, Ileana, badea Vasile și Hans la masă, aceiași în picioare și pe lat, titlul în stânga sus, „No, dă!” și cel mult încă trei butoane mari. „Instalează” stă jos, lângă „Despre”.
 2. **Prima dată:** „De unde ești?”, cu cele șase locuri și „De altundeva”. Stabilește primul adversar și verso-ul. Se schimbă în Setări.
-3. **Lada:** meniul. Șase sertare, câte un joc, iar pentru Popa prostu' un scăunel cu trei picioare, cu cărțile întinse și Popa deasupra, și cu numele pe o plăcuță ca la sertare. Pe telefonul în picioare stă în fața lăzii, altfel lângă ea. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Setări, Despre. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', cărțile rămân împrăștiate pe scăunel.
+3. **Lada:** meniul. Șase sertare, câte un joc, iar pentru Popa prostu' un scăunel cu trei picioare, cu cărțile întinse și Popa deasupra, și cu numele pe o plăcuță ca la sertare. Pe telefonul în picioare stă în fața lăzii, altfel lângă ea. Ușa din colț duce înapoi la copertă. Jos: Harta, Recorduri, Cum se joacă, Setări; pe telefonul culcat stau în dreapta, una sub alta, ca să încapă și ce e pe ladă. Sertarul unui joc neterminat e lăsat întredeschis, cu cărțile în el. La Popa prostu', cărțile rămân împrăștiate pe scăunel.
 4. **Înainte de joc:** adversarii, nivelul, regulile casei. Pe telefonul în picioare, ce ai ales ultima dată stă pe un singur rând („Florea · patru, pe echipe · Mediu · până la 11”), iar restul se deschide la atingere. Fiecare regulă are o icoană și un rând care o explică; da sau nu se alege cu ghinda, ca în Setări. Lângă titlu scrie câte sunt schimbate, iar un buton le pune ca la început. Ultima alegere rămâne, deci se pornește dintr-o atingere.
 5. **Masa.** Cine a mai jucat un joc are pe sertarul lui un buton care pornește direct, cu ultimele alegeri.
 6. **Rezultatul:** scorul, o replică, „Încă una” și „La ladă”.
@@ -255,7 +255,7 @@ Douăzeci și una de crestături pentru isprăvi, în `js/raboj.js`: jocuri câ�
 
 ### Învață cu badea Vasile
 
-O rundă de Cruce cu cărți pregătite (`js/lesson.js`), din pagina jocului și din „Cum se joacă”. Badea Vasile e partenerul și spune la fiecare pas ce să dai și de ce; altă carte nu se poate da. Nu se salvează și nu se trece nicăieri.
+Câte o rundă scurtă din fiecare joc, cu cărți pregătite (`js/lesson.js`), din pagina jocului și din „Cum se joacă”. Badea Vasile stă în față, la Cruce ca partener, iar la jocurile în doi contra ta, și spune la fiecare pas ce să faci și de ce; cartea sau butonul are chenar verde, iar altceva nu se poate. Șeptic și Minți! încep de pe la mijloc, ca să fie scurte. `tests/lessons.test.js` le joacă pe toate și verifică și ce spune la sfârșit. Nu se salvează și nu se trece nicăieri.
 
 ### Încuietori
 

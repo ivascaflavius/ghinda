@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOCKS } from '../js/data/locks.js';
 import * as Locks from '../js/locks.js';
-import * as Lesson from '../js/lesson.js';
+import { LESSONS, same } from '../js/lesson.js';
 import { KINDS } from '../js/kinds.js';
 import { T } from '../js/text.js';
 import { IDS } from '../js/ai/characters.js';
@@ -35,21 +35,40 @@ test('every lock can be opened, and only by the right first choice', () => {
   }
 });
 
-test('the first round goes as badea Vasile says', () => {
-  assert.equal(T.lesson.tips.length, 7);
-  let state = Lesson.begin();
-  const { Rules } = KINDS.cruce;
-  const steps = [];
-  while (state.phase !== 'summary') {
-    if (state.turn === 0) steps.push(Lesson.step(state));
-    const move = Lesson.MOVES[Lesson.at(state)];
-    assert.ok(move, 'he knows what comes next');
-    const same = Rules.legalMoves(state, state.turn).find((m) => m.type === move.type && m.card === move.card && m.value === move.value);
-    assert.ok(same, JSON.stringify(move));
-    state = Rules.apply(state, same);
+test('every lesson goes as badea Vasile says, and is won', () => {
+  assert.deepEqual(Object.keys(LESSONS).sort(), Object.keys(KINDS).sort());
+  for (const [id, { people, begin, moves }] of Object.entries(LESSONS)) {
+    const { Rules } = KINDS[id];
+    let state = begin();
+    // Every card is somewhere, and only once.
+    const all = [...state.hands.flat(), ...(state.stock ?? []), ...(state.pile ?? []).map((p) => p.card), ...(state.card ? [state.card] : [])];
+    assert.equal(new Set(all).size, all.length, id);
+    assert.ok(all.every((card) => KINDS[id].deck.includes(card)), id);
+    assert.equal(people.length, state.hands.length, id);
+    let mine = 0;
+    for (const move of moves) {
+      const seat = move.seat ?? state.turn;
+      if (seat === 0) mine++;
+      assert.ok(Rules.legalMoves(state, seat).some((m) => same(m, move)), `${id}: ${JSON.stringify(move)}`);
+      state = Rules.apply(state, move);
+    }
+    assert.equal(state.phase, 'summary', id);
+    assert.equal(T.lesson.of[id].tips.length, mine, id);
+    const { change } = state.summary;
+    if (id === 'popa') assert.deepEqual(change, [0, 0, 0, 2]);
+    else assert.ok(change[0] > 0 && change.every((c, i) => !i || c < change[0]), `${id}: ${change}`);
   }
-  assert.deepEqual(steps, [0, 1, 2, 3, 4, 5, 6]);
-  assert.deepEqual([state.bid, state.summary.made[0], state.summary.kept], [2, 4, true]);
+});
+
+test('what badea Vasile says at the end is so', () => {
+  const end = (id) => LESSONS[id].moves.reduce((state, move) => KINDS[id].Rules.apply(state, move), LESSONS[id].begin());
+  const cruce = end('cruce');
+  assert.deepEqual([cruce.bid, cruce.summary.made[0], cruce.summary.kept], [2, 4, true]);
+  assert.deepEqual(end('septic').points, [6, 2]);
+  assert.deepEqual([end('saizecisase').points[0], end('saizecisase').summary.change], [66, [3, 0]]);
+  assert.deepEqual(end('american').summary.change, [3, 0]);
+  assert.deepEqual(end('douazecisiunu').summary.change, [3, -3]);
+  assert.equal(end('minti').purse[0] > end('minti').purse[1], true);
 });
 
 test('Hans sees Șeptic and 66 again as they were', async () => {
