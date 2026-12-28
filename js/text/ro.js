@@ -8,6 +8,8 @@ const dayName = (day) => `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7
 const suits = { ghinda: 'ghindă', verde: 'verde', rosu: 'roșu', duba: 'dubă' };
 const ranks = { as: 'As', 10: 'Zece', 4: 'Pătrar', 3: 'Treiar', 2: 'Doiar', 9: 'Nouar', 8: 'Optar', 7: 'Șeptar' };
 
+// O regulă a casei care e la fel la mai multe jocuri.
+const gathered = { label: 'Pachetul nu se amestecă', note: 'Între runde cărțile doar se adună și se taie, deci ies mâini mai ciudate.', values: { false: 'nu', true: 'da' } };
 const theRanks = { as: 'asul', 10: 'zecele', 4: 'pătrarul', 3: 'treiarul', 2: 'doiarul', 9: 'nouarul', 8: 'optarul', 7: 'șeptarul' };
 const theCard = (card) => { const [suit, rank] = card.split('-'); return `${theRanks[rank]} de ${suits[suit]}`; };
 
@@ -577,6 +579,7 @@ export const ro = {
         mustBeat: { label: 'Musai să bați, dacă poți', note: 'Nu poți da una mică dacă ai una care bate.', values: { false: 'nu', true: 'da' } },
         callOn: { label: 'Anunțul se face', note: 'Pătrarul și treiarul de aceeași culoare: 20 de puncte, sau 40 la tromf.', values: { lead: 'când începi mâna', any: 'oricând dai cartea' } },
         leadByTwo: { label: 'La final, avans de 2 puncte', note: 'De exemplu, la 11 la 10 se mai joacă o rundă.', values: { false: 'nu', true: 'da' } },
+        gathered,
       },
       table: {
         noTrump: 'nu e',
@@ -614,6 +617,7 @@ export const ro = {
       rules: {
         players: { label: 'Câți sunteți', values: { 2: 'doi', 3: 'trei', 4: 'patru, pe echipe' } },
         target: { label: 'Runde câștigate', values: { 1: '1', 3: '3', 5: '5' } },
+        gathered,
       },
       table: {
         goOn: 'Mai dai una?',
@@ -639,7 +643,7 @@ export const ro = {
     saizecisase: {
       name: 'Șaizeci și șase',
       about: 'În doi, cap la cap. Primul care strânge 66 de puncte.',
-      rules: { target: { label: 'Până la', values: { 3: '3', 7: '7', 11: '11' } } },
+      rules: { target: { label: 'Până la', values: { 3: '3', 7: '7', 11: '11' } }, gathered },
       table: {
         swap: 'Ia tromful',
         close: 'Închide',
@@ -836,6 +840,10 @@ export const ro = {
     shuffles: (name, me) => (me ? 'Amesteci cărțile' : `Amestecă ${name}`),
     cuts: (name, me) => (me ? 'Ai tăiat pachetul' : `Taie ${name}`),
     knocks: (name, me) => (me ? 'Ai bătut, pachetul rămâne cum e' : `Bate ${name}`),
+    dealThem: 'Atinge pachetul și împarte',
+    oops: 'Tulai, mi-o scăpat una! O luăm de la capăt.',
+    glimpsed: (card) => `Am zărit ceva la tăiat: ${theCard(card)}. Țin minte.`,
+    spilt: { florea: 'Tulai, pălinca! Mai încet, frace!', vasile: 'No, nu-i bai. Dar mai domol.', patru: 'Măi, io beau din păharu-ăla!', ileana: 'Mă, strici masa! Mai ușor.', hans: 'Un pahar mai puțin. Am notat.', aron: '... Paharul.' },
     dealing: (name, me) => (me ? 'Împarți cărțile' : `Împarte ${name}`),
     pack: (n) => (n ? `În pachet: ${count(n, 'o carte', 'cărți')}` : 'Pachetul s-a terminat'),
     closed: 'închis',
@@ -1018,12 +1026,15 @@ export const ro = {
     old: 'Titluri cu litere',
     oldWord: 'vechi', // scris chiar cu ele
     throws: 'Trântești tu cartea',
+    throwsTip: 'O poți și arunca pe masă, cu degetul. Atinge aici ca să pornești.',
     throwsNote: 'O arunci în sus cu degetul. Dacă o arunci tare, bubuie masa. Merge și din atingere, ca înainte.',
     chibit: '„Ce-ai da tu?”',
     chibitNote: 'Cineva care nu joacă îți spune ce ar da el. Nu și la Partida zilei sau la șezătoare.',
     hosts: 'Acasă la gazdă',
     hostsNote: 'Cruce și Șeptic american se joacă după regulile celui pe care îl alegi la masă.',
     ritual: 'Se taie și se împarte',
+    deals: 'Împarți tu cărțile',
+    dealsNote: 'Când e rândul tău, fiecare atingere a pachetului dă câte un rând. Ținut apăsat, merge singur.',
     chatter: 'Cât vorbesc la masă',
     chatters: { tace: 'Tace', molcom: 'Molcom', slobod: 'Slobod la gură' },
     cards: 'Cât de vechi sunt cărțile',

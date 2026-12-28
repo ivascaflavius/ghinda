@@ -375,6 +375,12 @@ function finish() {
   const fresh = Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0 }), ...(bear ? ['urs'] : []));
   go('end');
   notched(fresh);
+  // Said once, to whoever has played a little and may not have looked for it.
+  const { throws, hints, seen: tips } = getSettings();
+  if (!throws && hints && !tips.includes('throws') && ORDER.reduce((sum, id) => sum + Object.keys(LEVELS).reduce((n, one) => n + getRecord(id, one).played, 0), 0) >= 3) {
+    saveSettings({ seen: [...tips, 'throws'] });
+    notice({ picture: 'images/maini/ultima.webp', title: T.setting.throws, text: T.setting.throwsTip, ms: 7000, say, onclick: () => { saveSettings({ throws: true }); playSound('slam'); } });
+  }
 }
 
 const part = (cls, ...children) => h('div', { class: cls }, ...children);
@@ -422,7 +428,7 @@ const setting = (sign, label, what, note) => h('div', { class: 'setting', role: 
 const acorn = (sign, label, on, change, note) => h('button', { type: 'button', class: 'setting acorn', role: 'switch', 'aria-checked': String(!!on), onclick: () => change(!on) }, signOf(sign), named(label, note), h('i', { 'data-word': on ? T.setting.yes : T.setting.no }));
 const planks = (options, now, pick) => part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(now), () => pick(id))));
 // What stands beside each rule. An ace and a two say it best themselves.
-const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', sayLast: 'vorba', sameRank: 'icons/carti', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2' };
+const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', sayLast: 'vorba', sameRank: 'icons/carti', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2', gathered: 'taiat' };
 
 // Before the next game of a fair, or of an evening.
 function gathering(id) {
@@ -733,6 +739,7 @@ const dialogs = {
           some('atingere', T.setting.tap, T.setting.taps, tapsNow(), (id) => set({ taps: id })),
           acorn('maini/ultima', T.setting.throws, s.throws, (on) => set({ throws: on }), T.setting.throwsNote),
           acorn('taiat', T.setting.ritual, s.ritual, (on) => set({ ritual: on })),
+          s.ritual && acorn('maini/trag', T.setting.deals, s.deals, (on) => set({ deals: on }), T.setting.dealsNote),
           h('h3', { class: 'group-of' }, T.setting.groups.ajutor),
           acorn('vorba', T.setting.chibit, s.chibit, (on) => set({ chibit: on }), T.setting.chibitNote),
           acorn('puncte', T.setting.points, showsPoints(screen === 'play' ? game.level : s.level), (on) => set({ points: on }), T.setting.pointsNote),

@@ -188,6 +188,32 @@ def drinks():
             save(as_big(one, (360, 360) if sheet == 'tava' else (300, 300)), f"table/{sheet}{f'-{i}' if i else ''}", 82)
 
 
+def marks():
+    """What's left on the wood by an evening of cards. White lets the table
+    through; what's solid stays so."""
+    img = np.array(Image.open(ART / 'urme.jpg').convert('RGB')).astype(np.float32)
+    img = np.clip(img / np.array([246, 247, 242]), 0, 1) * 255
+    h, w = img.shape[:2]
+    names = ('cerc', 'vin', 'balta', 'firimituri', 'coji', 'varsat')
+    for i, name in enumerate(names):
+        y0, x0 = i // 2 * h // 3, i % 2 * w // 2
+        one = img[y0:y0 + h // 3, x0:x0 + w // 2]
+        dark = 1 - one.min(-1) / 255
+        alpha = np.clip((dark - .02) * 1.15, 0, 1)
+        front = 255 - (255 - one) / np.maximum(alpha, .04)[..., None]
+        if name in ('firimituri', 'coji', 'varsat'):  # inside its ink line it's solid
+            ink = ndimage.binary_closing(one.max(-1) < 120, iterations=3)
+            whole = ndimage.binary_erosion(ndimage.binary_fill_holes(ink), iterations=2)
+            solid = ndimage.gaussian_filter(whole.astype(float), 1)[..., None]
+            see = .5 if name == 'varsat' else 1
+            front = front * (1 - solid) + one * solid
+            alpha = alpha * (1 - solid[..., 0]) + np.maximum(alpha, see) * solid[..., 0]
+        out = Image.fromarray(np.dstack([np.clip(front, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA')
+        out = out.crop(out.getchannel('A').point(lambda a: 255 * (a > 30)).getbbox())
+        out.thumbnail((260, 260), Image.LANCZOS)
+        save(out, 'table/varsat' if name == 'varsat' else f'table/urma-{name}', 80)
+
+
 def fans():
     """The hand each of them holds their cards in."""
     for who, one in zip(FACES_ON_SHEET, each_on(off_magenta('maini-evantai'), 6, 740)):
@@ -508,6 +534,7 @@ if __name__ == '__main__':
     hats()
     food()
     drinks()
+    marks()
     fans()
     icons_drawn()
     wood_and_paper()

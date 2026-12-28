@@ -16,5 +16,5 @@ export const deckOf = (ranks) => SUITS.flatMap((suit) => ranks.map((rank) => car
 export const DECK_24 = deckOf(RANKS.slice(0, 6));
 export const DECK_32 = deckOf(RANKS);
 
-// In the hand: suits together, strongest first.
-export const sortCards = (cards) => [...cards].sort((a, b) => SUITS.indexOf(suitOf(a)) - SUITS.indexOf(suitOf(b)) || strengthOf(b) - strengthOf(a));
+// In the hand: suits together, strongest first, and the trumps before the rest.
+export const sortCards = (cards, trump) => [...cards].sort((a, b) => (suitOf(b) === trump) - (suitOf(a) === trump) || SUITS.indexOf(suitOf(a)) - SUITS.indexOf(suitOf(b)) || strengthOf(b) - strengthOf(a));

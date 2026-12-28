@@ -15,10 +15,10 @@ export default {
   deck: DECK_24,
   packets: ({ options }) => (options.players === 3 ? [4, 4] : [3, 3]), // how many cards at a time
   main: ['players', 'target'],
-  house: ['bidAfter', 'maxBid', 'mustBeat', 'callOn', 'leadByTwo'],
+  house: ['bidAfter', 'maxBid', 'mustBeat', 'callOn', 'leadByTwo', 'gathered'],
   short: { players: 4, target: 5 }, // at the fair
   seats: ({ players = 4 }) => players,
-  sort: sortCards,
+  sort: sortCards, // the trumps at one end, once they're known
   fat: (card) => pointsOf(card) >= 10,
   big: (cards) => cards.reduce((sum, card) => sum + pointsOf(card), 0) >= 10,
   best: (plays, trump) => Rules.winning(plays, trump).card,

@@ -6,7 +6,7 @@
 
 import { DECK_24, POINTS, SUITS, cardOf, pointsOf, rankOf, strengthOf, suitOf } from '../deck.js';
 import { createRandom } from '../random.js';
-import { pack } from './pack.js';
+import { gather, pack } from './pack.js';
 
 export const LEVEL = 33; // card points for one point of score
 export const OPTIONS = {
@@ -17,6 +17,7 @@ export const OPTIONS = {
   mustBeat: [false, true],
   callOn: ['lead', 'any'], // 'any': also when the pair's first card is played later in a trick
   leadByTwo: [false, true],
+  gathered: [false, true], // the pack is only gathered up between rounds
 };
 export const DEFAULTS = Object.fromEntries(Object.entries(OPTIONS).map(([name, values]) => [name, values[0]]));
 
@@ -207,13 +208,13 @@ export function apply(state, move) {
   if (move.type === 'card') return applyCard(state, move.card);
   if (move.type === 'rest') return applyRest(state);
   if (state.winner !== null) return { ...state, phase: 'over' };
-  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, dealer: next(state.dealer, state), redealt: false });
+  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, heap: state.options.gathered ? gather(DECK_24, state, (seat) => teamOf(seat, sizeOf(state))) : null, dealer: next(state.dealer, state), redealt: false });
 }
 
 // Everything somebody sitting at this place can see. The computer players get
 // this and nothing else.
 export function view(state, seat) {
-  const { hands, seed, seen, stock, ...open } = state;
+  const { hands, seed, seen, stock, heap, ...open } = state;
   return { ...open, seat, seen, left: stock?.length ?? 0, hand: hands[seat].slice(0, seen), counts: hands.map((hand) => Math.min(hand.length, seen)) };
 }
 

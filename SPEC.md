@@ -283,7 +283,12 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 
 - Un pachet mic lângă portret arată cine împarte.
 - La fiecare rundă, cel care împarte amestecă, cel dinaintea lui **taie sau bate**, apoi cărțile pleacă în pachete, ca la masă: câte trei la Cruce și 66, câte două la Șeptic, una câte una la Popa.
-- Când vine rândul tău, te întreabă „Tai sau bați?”. Tăiatul chiar schimbă cărțile: partea de sus trece dedesubt. Dacă bați, pachetul rămâne cum e.
+- Când vine rândul tău, te întreabă „Tai sau bați?”. Pachetul se vede pe muchie și se rupe unde îl atingi; o atingere pe pachetul de pe masă îl bate. Butoanele rămân. Tăiatul chiar schimbă cărțile: partea de sus trece dedesubt. Dacă bați, pachetul rămâne cum e.
+- Uneori se zărește o clipă cartea unde s-a tăiat, iar Ileana poate să o spună.
+- Fiecare împarte în felul lui: Florea iute și strâmb, badea Vasile încet, Hans egal, uica Pătru cu o răsucire. Rar de tot, lui Florea îi scapă una cu fața în sus și se împarte din nou.
+- **Împarți tu:** opțiune, oprită implicit. Fiecare atingere a pachetului dă câte un rând.
+- **Cărțile vin cu fața în jos** și se ridică toate deodată la atingere, sau singure după o secundă.
+- **Pachetul nu se amestecă:** regulă a casei la Cruce, Șeptic și 66, oprită implicit. Cărțile rundei dinainte se adună și se taie (`gather` din `js/games/pack.js`).
 - Florea și uica Pătru bat des, Hans taie aproape mereu.
 - Se poate opri din Setări („Pachetul se taie și se împarte”).
 
@@ -293,11 +298,12 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 - **Fiecare la locul lui:** mărimea lucrurilor de pe masă și locul celorlalți se hotărăsc după câte cărți se împart, înainte de prima carte, și nu se schimbă pe parcurs.
 - **Cărțile se mișcă, nu sar** (`js/ui/motion.js`): vin în mână în ordinea împărțită, apoi ies puțin și alunecă la locul lor, după culoare și mărime. Cartea dată pleacă din locul ei din mână, iar restul se strâng lin; cartea trasă vine din pachet; una care nu se poate da tremură scurt. Când echipa ta ia mâna, „+16” zboară spre punctele rundei, dacă ele se arată. Toate urmează Viteza din Setări și lipsesc când telefonul cere mai puțină mișcare.
 - **Scândura și bula:** ce spune jocul (crestături, sărbători, vorbele din odaie, sfatul din spate) vine pe o singură scândură, sus (`js/ui/notice.js`), care se închide la atingere. Răspunsul la o atingere apare imediat, restul își așteaptă rândul. Ce zice cineva de la masă stă în bula albă de lângă portret.
-- În mână, cărțile se suprapun în evantai. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
+- În mână, cărțile se suprapun în evantai, cu tromful la un capăt după ce se știe. O carte trasă în lateral își schimbă locul până la runda următoare, iar rotița sau două degete strâng evantaiul. Cele care nu se pot juca sunt mai stinse, cu explicație la atingere: „Trebuie să dai verde”.
 - O atingere dă cartea. Din Setări se poate cere ca prima atingere doar să o ridice, iar a doua să o joace.
 - Cine a dat primul are lângă portret semnul culorii cerute (la Șeptic, valoarea), până se ia mâna. Când ești la rând scrie și în cuvinte: „badea Vasile cere verde” sau „N-ai verde, tai cu tromf”.
-- **Trântești tu cartea:** opțiune, oprită implicit. Cartea se aruncă în sus cu degetul; aruncată repede, bubuie masa. Atingerea merge în continuare.
-- O atingere pe masă trece mai repede peste o mână strânsă.
+- **Trântești tu cartea:** opțiune, oprită implicit. Cartea se aruncă în sus cu degetul; aruncată repede, bubuie masa. Atingerea merge în continuare. Cade unde ai aruncat-o, iar prea tare răstoarnă un pahar. După trei partide jocul spune o dată că opțiunea există.
+- O atingere pe masă, sau mâna trasă spre tine, trece mai repede peste o mână strânsă.
+- Când te gândești mult, cineva bate darabana pe masă. Áron nu.
 - La Cruce și Șeptic în patru, partenerul are semnul „cu tine”.
 - Butoanele de la masă au câte o mână desenată deasupra cuvântului (`images/maini/`, din `art/hands.jpg`).
 - **Duci tot (Cruce):** când ești la rând să începi și nimeni nu mai poate lua vreo mână, poți da toate cărțile rămase deodată. Se judecă numai după cărțile văzute de toți, ca butonul să nu dea nimic de gol. Personajele fac la fel. Apoi fiecare, pe rând, își întinde toate cărțile în fața lui, ca să se vadă ce avea; o atingere le arată pe toate, încă una le strânge.

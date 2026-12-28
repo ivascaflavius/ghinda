@@ -22,7 +22,7 @@ const show = (img, name) => { img.src = `images/table/${name}.webp`; };
 
 // onToast() -> whether they drank; onEaten(id), onStolen(id): whose food it was;
 // onFeast(id): what's there for a feast was tapped.
-export function createProps({ people, packed, onToast, onEaten, onStolen, onFeast }) {
+export function createProps({ people, packed, onToast, onEaten, onStolen, onFeast, onSpilt: speakUp }) {
   const others = people.filter(Boolean);
   const host = others[Math.floor(Math.random() * others.length)];
   const season = seasonOf(new Date());
@@ -105,5 +105,15 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
     }, 1000);
     return true;
   }
-  return { el, steal, destroy: () => clearTimeout(timer) };
+  // Thrown too hard, a card takes a glass with it. Once is enough.
+  let spilt = false;
+  function spill() {
+    if (spilt || !tray.offsetWidth) return;
+    spilt = true;
+    const glass = prop('varsat', 'spilt', 'table');
+    el.append(glass);
+    playSound('clink');
+    speakUp?.();
+  }
+  return { el, steal, spill, destroy: () => clearTimeout(timer) };
 }

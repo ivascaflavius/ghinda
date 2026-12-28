@@ -10,6 +10,7 @@ import { IDS, profile } from './ai/characters.js';
 import { leastUseful, reaction } from './ai/popa.js';
 import { createSpeech, faceFor } from './speech.js';
 import { cardName } from './dom.js';
+import { pack } from './games/pack.js';
 import { createTable } from './ui/table.js';
 import { playSound, setTension } from './audio.js';
 import { LESSONS, same } from './lesson.js';
@@ -22,6 +23,12 @@ const PACKET = 130; // between one packet of cards and the next
 const PICKED_UP = 260; // the cards are in the hand as they came, and are looked at before they're put in order
 const LANDS = 260; // how long a slammed card is in the air
 const CAT = 0.14; // how likely the cat is to try, with each new deal
+const LOOKED = 1100; // how long the cards lie face down, unless they're picked up sooner
+const GLIMPSE = 0.3; // how likely it is that the card where the pack was cut is seen
+const OOPS = 0.035; // that Florea turns one over while dealing
+const DRUMS = 13000; // before somebody drums on the table
+// How quickly each of them deals.
+const DEALING = { florea: 0.72, vasile: 1.5, patru: 0.95, ileana: 0.85, hans: 1.3, aron: 1.1 };
 const NEAR = 0.6; // of the way to the target, from where every blow counts
 
 const smallScreen = () => Math.min(innerWidth, innerHeight) < 600;
@@ -39,6 +46,10 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   let paused = false;
   let mixed = -1; // the deal that was last shuffled for
   let dealing = false; // the cards are on their way from the pack
+  let aside = null; // what's said a little later, by the way
+  let picked = null; // picks up the cards that lie face down
+  let handed = null; // the player deals: gives the next packet
+  let oops = -1; // the deal in which one was turned over already
   let hurried = null; // skips the rest of the look at a finished trick
   let looking = null; // { to, ms }: a finished trick, or a card turned over, is still on the table
   const knocks = {}; // Popa: who is about to knock
@@ -55,13 +66,14 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
 
   const table = createTable({
     kind, people, target: state.options.target, size: Math.max(...state.hands.map((hand) => hand.length)), onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
-    onAsk: advise, onHurry: hurryOn,
+    onAsk: advise, onHurry: hurryOn, onPick: () => picked?.(), onHand: () => handed?.(),
     // Whether it was a refusal: the same tap may only be in a hurry.
     onRefused: (why) => { if (hurryOn()) return false; table.tell(why); say(why); playSound('no'); return true; },
     onToast: () => toast(),
     onLast,
     onEaten: (id) => { speak(people.indexOf(id), 'gustare'); onEaten(id); },
     onFeast,
+    onSpilt: () => { const seat = 1 + Math.floor(Math.random() * (people.length - 1)); table.speak(seat, T.table.spilt[people[seat]], 'ingrijorat', 3000); },
     onStolen: (id) => { speak(people.indexOf(id), 'pisica'); onStolen(id); },
   });
 
@@ -180,7 +192,12 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     if (state.turn === 0) {
       if (hint()) return;
       if (state.phase === 'play') say(kind.status(seen(), table.names) || T.table.yourTurn);
-      hurry = setTimeout(() => speak(1 + Math.floor(Math.random() * (people.length - 1)), 'grabeste'), HURRY);
+      hurry = setTimeout(() => {
+        // Áron doesn't mind waiting.
+        const bored = people.map((id, i) => i).filter((i) => people[i] && people[i] !== 'aron');
+        if (bored.length) { playSound('degete'); table.drum(bored[Math.floor(Math.random() * bored.length)]); }
+        hurry = setTimeout(() => speak(1 + Math.floor(Math.random() * (people.length - 1)), 'grabeste'), HURRY - DRUMS);
+      }, DRUMS);
       return;
     }
     later(THINK * (0.75 + Math.random() * 0.6), () => {
@@ -219,7 +236,10 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
         carryOn();
       };
       table.ask(null);
-      table.deck(at ? 'cutting' : 'knocked', cutter);
+      // The card where it was cut may be seen, by whoever is quick.
+      const whole = at && size === kind.deck.length && !kind.live && Math.random() < GLIMPSE ? pack(kind.deck, { ...state, cut: 0 }) : null;
+      table.deck(at ? 'cutting' : 'knocked', cutter, whole?.[at - 1]);
+      if (whole && people.includes('ileana') && Math.random() < 0.6) aside = setTimeout(() => { if (!paused) table.speak(people.indexOf('ileana'), T.table.glimpsed(whole[at - 1]), 'siret', 2600); }, pace(1000));
       tellAll((at ? T.table.cuts : T.table.knocks)(table.names[cutter], cutter === 0));
       playSound(at ? 'cut' : 'knuckles');
       later(at ? 900 : 650, cut);
@@ -239,7 +259,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
         table.tell('');
         say(T.table.cutOrKnock);
         // Anywhere but the very ends, as with a real pack.
-        table.ask({ title: T.table.cutOrKnock, buttons: [
+        table.ask({ title: T.table.cutOrKnock, size, cut: decide, knock: () => decide(0), buttons: [
           { label: T.table.cutIt, sign: 'setari/taiat', act: () => decide(3 + Math.floor(Math.random() * (size - 6))) },
           { label: T.table.knockIt, sign: 'bat', act: () => decide(0) },
         ] });
@@ -266,6 +286,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       }
     });
     const counts = people.map(() => 0);
+    const turned = people[dealer] === 'florea' && oops !== state.dealNo && !game.daily && !game.fixed && !kind.live && !kind.cutTo && packets.length > 3 && Math.random() < OOPS ? 2 : -1;
     let at = 0;
     const next = () => {
       const landed = packets[at - 2];
@@ -273,19 +294,48 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       if (at >= packets.length + 2 || !packets.length) {
         table.deck(null);
         drawDealing(counts);
-        later(PICKED_UP, () => { dealing = false; carryOn(); });
+        // They lie face down until they're picked up.
+        const take = () => {
+          picked = null;
+          clearTimeout(timer);
+          table.turnUp();
+          playSound('draw');
+          later(PICKED_UP + 200, () => { dealing = false; carryOn(); });
+        };
+        if (!counts[0]) { later(PICKED_UP, () => { dealing = false; carryOn(); }); return; }
+        picked = take;
+        later(LOOKED, take);
         return;
       }
       drawDealing(counts);
       const going = packets[at];
-      if (going) { table.pass(dealer, going.seat, going.n); playSound('draw'); }
+      if (going && turned === at) {
+        // One lands face up, so they're dealt again.
+        oops = state.dealNo;
+        const { seed } = state;
+        table.pass(dealer, going.seat, 1, { style: people[dealer], card: state.hands[going.seat][0] });
+        playSound('card');
+        table.speak(dealer, T.table.oops, 'ingrijorat', 2200);
+        later(2100, () => {
+          state = Rules.cut({ ...state, seed: mixSeed(seed, 7717 + state.dealNo) }, 0);
+          onChange(state);
+          table.cleared();
+          playSound('shuffle');
+          later(700, handOut);
+        });
+        return;
+      }
+      if (going) { table.pass(dealer, going.seat, going.n, { style: people[dealer] }); playSound('draw'); }
       at++;
-      later(PACKET, next);
+      if (!handed || at >= packets.length) later(PACKET * (DEALING[people[dealer]] ?? 1), next);
     };
     drawDealing();
     table.deck('', dealer);
-    table.tell(packets.length ? T.table.dealing(table.names[dealer], dealer === 0) : '');
-    later(320, next);
+    const mineToDeal = dealer === 0 && getSettings().deals && packets.length > 0;
+    table.tell(mineToDeal ? T.table.dealThem : packets.length ? T.table.dealing(table.names[dealer], dealer === 0) : '');
+    if (!mineToDeal) { later(320, next); return; }
+    table.dealing(true);
+    handed = () => { if (paused || at >= packets.length) return; clearTimeout(timer); next(); if (at >= packets.length) { handed = null; table.dealing(false); } };
   }
 
   function finishTrick() {
@@ -448,7 +498,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
         ...still, turn: -1, trump: state.trump,
         hand: still.hand.filter((card) => card !== step.card),
         counts: still.counts.map((n, i) => (i === seat && step.card ? n - 1 : n)),
-      }, { plays: last.cards, busy: true, showPoints: showsPoints(level), slam });
+      }, { plays: last.cards, busy: true, showPoints: showsPoints(level), slam, dull: state.phase === 'summary' && people[seat] && last.winner !== seat && !kind.big([step.card]) && Math.random() < 0.4 ? step.card : null });
     } else if (slam) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: true, slam });
     if (state.phase === 'summary' && kind.solo && !looking) {
       hush();
@@ -497,7 +547,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       return { id, line: talk(id, moment, getSettings().chatter), face: faceFor(moment) };
     },
     nextDeal,
-    pause() { paused = true; hurried = null; clearTimeout(timer); clearTimeout(hurry); hush(); table.countdown(0); },
+    pause() { paused = true; hurried = null; picked = null; handed = null; table.dealing(false); clearTimeout(aside); clearTimeout(timer); clearTimeout(hurry); hush(); table.countdown(0); },
     // Playing again without carrying on yet: the next step comes from elsewhere.
     free() { paused = false; },
     resume() {
@@ -507,6 +557,6 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       carryOn();
     },
     redraw: draw,
-    stop() { paused = true; clearTimeout(timer); clearTimeout(hurry); hush(); table.destroy(); },
+    stop() { paused = true; clearTimeout(aside); clearTimeout(timer); clearTimeout(hurry); hush(); table.destroy(); },
   };
 }

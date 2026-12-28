@@ -16,7 +16,7 @@ export default {
   deck: DECK_24,
   packets: [3, 3], // how many cards at a time
   main: ['target'],
-  house: [],
+  house: ['gathered'],
   short: { target: 3 }, // at the fair
   seats: () => 2,
   sort: sortCards,

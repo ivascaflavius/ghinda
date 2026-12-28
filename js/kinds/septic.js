@@ -16,7 +16,7 @@ export default {
   deck: DECK_32,
   packets: [2, 2], // how many cards at a time
   main: ['players', 'target'],
-  house: [],
+  house: ['gathered'],
   short: { target: 1, players: 4 }, // at the fair
   seats: ({ players }) => players,
   cutTo: ({ options }) => (options.players === 3 ? 30 : 32),

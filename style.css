@@ -927,6 +927,22 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .dealer[hidden] { display: none; }
 .dealer .back { position: absolute; inset: 0; width: 100%; height: auto; margin: 0; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--cream), 0 0 0 2.5px var(--ink), 0 2px 4px rgb(0 0 0 / .5); }
 .dealer .back + .back { margin: 0; transform: translate(4px, -2px) rotate(9deg); }
+/* The pack from its side, to be cut anywhere. */
+.edge { position: relative; display: flex; width: min(330px, calc(100vw / var(--z) - 48px)); height: 58px; margin: 6px auto 10px; cursor: pointer; touch-action: none; }
+.edge .back { flex: 1 1 0; min-width: 0; width: 0; height: 100%; margin: 0; border-radius: 3px 0 0 3px; object-fit: cover; object-position: 0 50%; box-shadow: -1px 0 0 #3a2413; transition: translate .12s; }
+.edge .back:last-child { border-radius: 3px; }
+.edge .up { translate: -5px -9px; }
+@media (max-height: 480px) { .edge { height: 38px; margin: 2px auto 6px; } }
+.deck.waits { --dy: -7dvh; } /* over the question, to be knocked on */
+@media (min-aspect-ratio: 1/1) { .deck.waits { --dy: -13dvh; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .deck.waits.by-me { --dx: -28vw; --dy: 9dvh; } }
+.deck.waits, .deck.yours { cursor: pointer; pointer-events: auto; touch-action: none; }
+.deck.yours { animation: ready 1.4s ease-in-out infinite; }
+.deck.yours:active { scale: .97; }
+@keyframes ready { 50% { filter: drop-shadow(0 0 9px var(--gold)); } }
+.peek { position: absolute; inset: 0; width: 100%; animation: peek .6s ease-in-out both; }
+.peek .sign { display: none; }
+@keyframes peek { 0%, 22% { opacity: 0; } 30%, 58% { opacity: 1; } 66%, 100% { opacity: 0; } }
 /* The pack while it's shuffled, cut and dealt */
 .deck { --dw: calc(var(--sw) * .72); --dx: 0px; --dy: 0px; position: absolute; z-index: 1; width: var(--dw); height: calc(var(--dw) * 1.625); transform: translate(var(--dx), var(--dy)); transition: transform .32s ease-out; }
 .deck[hidden] { display: none; }
@@ -1141,7 +1157,11 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .hand { display: flex; justify-content: center; }
 @media (min-aspect-ratio: 1/1) { .hand { margin-bottom: 1.6dvh; } }
 .held { width: var(--cw); flex: none; cursor: pointer; transform: translateY(calc(var(--off) * var(--off) * 1.2px)) rotate(calc(var(--off) * 1.6deg)); transform-origin: 50% 120%; transition: transform .14s, filter .14s; }
-.held + .held { margin-left: calc(min((var(--wide) - 14px - var(--cw) * 1.26) / var(--gaps), var(--cw) * .88) - var(--cw)); }
+.held + .held { margin-left: calc(min((var(--wide) - 14px - var(--cw) * 1.26) / var(--gaps), var(--cw) * .88) * var(--open, 1) - var(--cw)); }
+/* As they were dealt, before they're picked up. */
+.hand.down .held { cursor: pointer; }
+.hand.down .held::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--verso) center / 100% 100%; }
+.hand.down .sign { visibility: hidden; }
 /* Still easy to read, only paler and a little lower than what can be given. */
 .held.off { filter: brightness(.84) saturate(.5); translate: 0 min(9px, 1.4dvh); }
 .held.can { transform: translateY(calc(var(--off) * var(--off) * 1.2px - 6px)) rotate(calc(var(--off) * 1.6deg)); }
@@ -1150,7 +1170,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 /* What whoever looks on would give. */
 .held.advised { transform: translateY(-24px) rotate(calc(var(--off) * 1.6deg)); z-index: 2; box-shadow: 0 0 0 3px #7d9a3c, 0 8px 16px rgb(0 0 0 / .5); }
 .held.dragged { z-index: 8; transition: none; box-shadow: 0 14px 24px rgb(0 0 0 / .55); }
-.throws .held { touch-action: none; }
+.held { touch-action: none; }
+.held.moved { box-shadow: 0 10px 18px rgb(0 0 0 / .5); }
 .asker { flex: none; margin: -4px 0; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 2px solid #5b3b1e; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px rgb(20 10 4 / .6); cursor: pointer; pointer-events: auto; }
 .asker img { width: 34px; height: auto; }
 .asker:active { scale: .93; }
@@ -1495,3 +1516,17 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .back + .back { margin-left: calc(var(--face) * -.105); }
   .backs:not(.open) { min-width: calc(var(--back) * (1 + .596 * (var(--dealt, 1) - 1))); }
 }
+
+/* Everybody deals in their own way. */
+.passing.by-florea { rotate: var(--wry); }
+.passing.by-hans { animation-timing-function: linear; }
+.passing.by-vasile { animation-duration: .42s; }
+.passing.by-patru { animation-name: passing, twirl; }
+@keyframes twirl { from { rotate: -200deg; } }
+.passing.shown { animation-fill-mode: both; z-index: 4; }
+/* Thrown in with its back up, since it's lost anyway. */
+.dull > .back { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; border-radius: inherit; animation: owned .3s .75s ease-in both; }
+@keyframes owned { to { opacity: 0; } }
+.props .spilt { height: 9dvh; right: 24vw; bottom: calc(var(--up) + 13dvh); pointer-events: none; animation: tipped .3s ease-out; }
+@keyframes tipped { from { rotate: 70deg; translate: 20px -12px; opacity: 0; } }
+@media (min-aspect-ratio: 1/1) { .props .spilt { height: 11dvh; right: auto; left: calc(50% - var(--half) - 6dvh); bottom: calc(var(--cw) * 1.625 + 9dvh); } }

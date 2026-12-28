@@ -4,10 +4,10 @@
 
 import { DECK_24, cardOf, pointsOf, rankOf, strengthOf, suitOf } from '../deck.js';
 import { createRandom } from '../random.js';
-import { pack } from './pack.js';
+import { gather, pack } from './pack.js';
 
-export const OPTIONS = { target: [7, 3, 11] };
-export const DEFAULTS = { target: 7 };
+export const OPTIONS = { target: [7, 3, 11], gathered: [false, true] };
+export const DEFAULTS = { target: 7, gathered: false };
 export const GOAL = 66;
 const HAND = 6;
 
@@ -145,10 +145,10 @@ export function apply(state, move) {
     };
   }
   if (state.winner !== null) return { ...state, phase: 'over' };
-  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, dealer: 1 - state.dealer });
+  return deal({ ...state, dealNo: state.dealNo + 1, cut: null, heap: state.options.gathered ? gather(DECK_24, state, teamOf) : null, dealer: 1 - state.dealer });
 }
 
 export function view(state, seat) {
-  const { hands, stock, seed, ...open } = state;
+  const { hands, stock, seed, heap, ...open } = state;
   return { ...open, seat, hand: hands[seat], counts: hands.map((hand) => hand.length), left: stock.length };
 }

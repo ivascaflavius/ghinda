@@ -149,3 +149,22 @@ test('Șeptic in three: thirty cards, and the two eights left cut like sevens', 
     run(Septic, { players: 3, target: 1 }, seed, (s, seat) => playSeptic(Septic.view(s, seat), profile('hans', 'mediu'), random));
   }
 });
+
+test('a pack that is only gathered up is whole, differs by where it is cut, and nobody is told about it', () => {
+  for (const [id, options] of [['cruce', {}], ['septic', { players: 3 }], ['septic', { players: 4 }], ['saizecisase', {}]]) {
+    const { Rules } = KINDS[id];
+    const random = createRandom(5);
+    let state = Rules.create({ ...options, gathered: true }, 77);
+    const size = state.hands.flat().length + state.stock.length;
+    for (let round = 0; round < 4 && state.phase !== 'over'; round++) {
+      while (state.phase !== 'summary') { const moves = Rules.legalMoves(state, state.turn); state = Rules.apply(state, moves[Math.floor(random() * moves.length)]); }
+      if (state.winner !== null) break;
+      state = Rules.apply(state, { type: 'next' });
+      const [knocked, cut] = [Rules.cut(state, 0), Rules.cut(state, 9)];
+      for (const one of [knocked, cut]) assert.equal(new Set([...one.hands.flat(), ...one.stock]).size, size, id);
+      assert.notDeepEqual(knocked.hands, cut.hands);
+      assert.equal(Rules.view(cut, 0).heap, undefined);
+      state = cut;
+    }
+  }
+});

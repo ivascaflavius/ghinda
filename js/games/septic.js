@@ -5,10 +5,10 @@
 
 import { DECK_32, rankOf } from '../deck.js';
 import { createRandom } from '../random.js';
-import { pack } from './pack.js';
+import { gather, pack } from './pack.js';
 
-export const OPTIONS = { players: [2, 3, 4], target: [3, 1, 5] };
-export const DEFAULTS = { players: 2, target: 3 };
+export const OPTIONS = { players: [2, 3, 4], target: [3, 1, 5], gathered: [false, true] };
+export const DEFAULTS = { players: 2, target: 3, gathered: false };
 export const HAND = 4;
 export const TOTAL = 8;
 
@@ -83,7 +83,7 @@ export function apply(state, move) {
   if (!legal) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
   if (move.type === 'next') {
     if (state.winner !== null) return { ...state, phase: 'over' };
-    return deal({ ...state, dealNo: state.dealNo + 1, cut: null, dealer: (state.dealer + 1) % state.options.players });
+    return deal({ ...state, dealNo: state.dealNo + 1, cut: null, heap: state.options.gathered ? gather(state.options.players === 3 ? DECK_30 : DECK_32, state, (seat) => teamOf(seat, state.options.players)) : null, dealer: (state.dealer + 1) % state.options.players });
   }
   if (move.type === 'stop') return take(state);
   const seat = state.turn;
@@ -101,6 +101,6 @@ export function apply(state, move) {
 }
 
 export function view(state, seat) {
-  const { hands, stock, seed, ...open } = state;
+  const { hands, stock, seed, heap, ...open } = state;
   return { ...open, seat, hand: hands[seat], counts: hands.map((hand) => hand.length), left: stock.length };
 }

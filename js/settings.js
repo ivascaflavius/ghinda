@@ -9,6 +9,7 @@ const DEFAULTS = {
   signs: null, // null: decided by the size of the screen
   taps: null,
   throws: false, // cards can be thrown with a finger
+  deals: false, // the player deals packet by packet when it's their turn to
   chibit: true, // somebody looking on can be asked
   hosts: false, // the house rules of whoever is asked to the table
   points: null, // of the round: null is decided by the level
