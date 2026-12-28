@@ -12,6 +12,7 @@ import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
 import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
+import { hasKeys, startKeys } from './keys.js';
 import { canGoFull, isFull, setFull, startFullscreen } from './whole.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
 import { LEAST, follow, taleOf, turnOf } from './path.js';
@@ -716,7 +717,7 @@ const dialogs = {
   pause: () => ({
     title: T.paused,
     body: [
-      button(signed('carte', T.help), () => openHelp(chosen), 'plaque'), button(signed('cheie', T.settings), () => over('settings'), 'plaque'), mute(),
+      button(signed('carte', T.help), () => openHelp(chosen), 'plaque'), button(signed('cheie', T.settings), () => over('settings'), 'plaque'), hasKeys() && button([signOf('atingere'), T.keys.title], () => over('keys'), 'plaque'), mute(),
       h('p', { class: 'soft' }, T.leaveNote, ' ', T.deal_no(game.state.seed), ' ', partyNow() && PARTIES[partyNow()].words.game(PARTIES[partyNow()].get().at + 1), atDaily() && T.daily.title),
     ],
     end: [button(signed('usa', T.leave), () => leaveTable(partyNow() ? 'map' : atDaily() ? 'cover' : 'chest'), 'quiet'), button(T.resume, () => open(null), 'red')],
@@ -779,8 +780,13 @@ const dialogs = {
         h('p', {}, text),
       ]), h('p', { class: 'soft' }, T.helpWords)),
       part('ways', helped === 'cruce' && screen !== 'play' && button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => over('lesson'), 'plaque'),
-        button([signOf('vorba'), h('span', {}, T.words.title)], () => over('lexicon'), 'plaque')),
+        button([signOf('vorba'), h('span', {}, T.words.title)], () => over('lexicon'), 'plaque'),
+        hasKeys() && button([signOf('atingere'), h('span', {}, T.keys.title)], () => over('keys'), 'plaque')),
     ],
+  }),
+  keys: () => ({
+    title: T.keys.title,
+    body: T.keys.parts.map(({ title, rows }) => [h('h3', {}, title), h('dl', { class: 'keys' }, rows.map(([names, text]) => [h('dt', {}, names.split(' ').map((name) => h('kbd', {}, name))), h('dd', {}, text)]))]),
   }),
   // Before sitting down with badea Vasile.
   lesson: () => ({
@@ -1283,6 +1289,14 @@ startAudio();
 // click on another window.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (!dialog) pause(); } else if (screen === 'cover') Updates.lookForUpdate();
+});
+startKeys({
+  where: () => ({ screen, dialog }),
+  act: {
+    m: () => { saveSettings({ muted: !getSettings().muted }); updateSound(); notice({ picture: 'images/setari/fara.webp', title: T.keys.sound, text: getSettings().muted ? T.keys.off : T.keys.on, ms: 1600, reply: true, say }); if (dialog) render(); },
+    f: () => { if (canGoFull()) setFull(!isFull()); },
+    '?': () => { if (dialog === 'keys') open(null); else if (dialog) over('keys'); else open('keys'); },
+  },
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;

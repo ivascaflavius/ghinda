@@ -453,6 +453,46 @@ job('small things', async () => {
   await context.close();
 });
 
+// A round from the cover to its result without a mouse.
+job('by the keyboard', async () => {
+  const { page, context, look } = await open(1366, 650, 0, { hints: false, from: 'florea', chatter: 'tace' });
+  const key = (name) => page.keyboard.press(name);
+  const on = () => page.evaluate(() => document.activeElement?.textContent.trim() || document.activeElement?.getAttribute('aria-label') || '');
+  await key('ArrowDown');
+  if (await on() !== 'No, dă!') problems.push(`the first arrow goes to ${await on()}`);
+  await key('Enter');
+  await page.locator('.screen.chest').waitFor();
+  const way = [];
+  for (const name of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) { await key(name); way.push(await on()); }
+  if (way.join() !== 'Cruce,Șeptic,Douăzeci și unu,Șeptic american,Cruce') problems.push(`the arrows go to ${way}`);
+  await key('Enter');
+  await page.locator('.screen.setup').waitFor();
+  await page.locator('#app .foot .red').focus();
+  await key('Enter');
+  await page.locator('.screen.play').waitFor();
+  await key('?');
+  await look('keys');
+  if (!await page.locator('#overlay .keys').count()) problems.push('no list of the keys');
+  await key('Escape');
+  let given = 0;
+  for (let i = 0; i < 200; i++) {
+    const now = await wait(page);
+    if (now === 'round') break;
+    if (now === 'bid') { const bat = await page.locator('.panel').getByText('Bat', { exact: true }).count(); await key(bat ? 'b' : await page.locator('.panel .btn:enabled').count() === 1 ? 'Enter' : 'p'); }
+    else {
+      const before = await page.locator('.held').count();
+      await key('ArrowRight');
+      if (!await page.evaluate(() => document.activeElement.matches('.held.can'))) { problems.push('an arrow does not reach a card'); break; }
+      if (!given) await look('a card by the keyboard');
+      await key('Enter');
+      if (await page.locator('.held').count() < before) given++;
+    }
+    await page.clock.runFor(100);
+  }
+  if (!given || !await page.locator('#overlay .sheet.round').count()) problems.push(`by the keyboard ${given} cards were given`);
+  await context.close();
+});
+
 // Over the whole screen, where the clock and the battery are the game's to show
 // and nothing may be under them.
 for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1133, 744]]) {

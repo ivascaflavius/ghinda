@@ -425,7 +425,8 @@ Tot textul stă de la început în `js/text/ro.js`, ca engleza să se poată ad�
 - Pornit din proiectul de bază al skill-ului `responsive-webapp`. Codul și comentariile în engleză, textele în română.
 - Versiunea se vede sub titlu, iar în Despre și luna ei (`APP_MONTH` din `js/version.js`, schimbată odată cu versiunea).
 - Merge fără internet și se poate instala. La pornire, un ecran de încărcare (`js/boot.js`): blidul cu ghindă și un jgheab care se umple cu boabe. Caută cel mult 2,5 secunde o versiune nouă; dacă este, o aduce și pornește direct cu ea, iar cine nu vrea să aștepte apasă „Joacă acum”. Se descarcă numai fișierele schimbate: la publicare, `tools/stamp.mjs` scrie în `sw.js` amprenta fiecăruia, iar ce e deja pe dispozitiv cu aceeași amprentă se copiază. Apoi încarcă imaginile din `FIRST` (`js/pictures.js`), iar restul vin pe urmă, în fundal. Dacă versiunea nouă apare mai târziu, lângă numărul versiunii de pe copertă e butonul „Actualizează”.
-- 320 × 568 până la 2560 × 1080, în picioare și pe lat. Doar atingere sau mouse, plus tastatură pentru accesibilitate. Fără comenzi pe ecran.
+- 320 × 568 până la 2560 × 1080, în picioare și pe lat. Atingere, mouse sau tastatură. Fără comenzi pe ecran.
+- **Din taste** (`js/keys.js`): săgețile merg din aproape în aproape, iar la masă numai printre cărțile care se pot da; Enter dă cartea, cifrele licitează sau aleg a câta carte, prima literă apasă butonul, S cere sfat, U arată ultima mână, M oprește sunetul, F deschide pe tot ecranul, ? arată lista. Lista e și în Cum se joacă și în pauză, unde e mouse.
 - Butonul Înapoi merge câte un pas în aplicație și nu te scoate din joc.
 - Partida se salvează după fiecare carte. Pauză când pagina e ascunsă.
 - Fiecare partidă are un seed, afișat la Pauză, ca o problemă să poată fi reprodusă.

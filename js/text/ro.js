@@ -874,6 +874,32 @@ export const ro = {
       close66: 'Dacă ai cărți tari, poți închide pachetul. Nu se mai trage, iar tu trebuie să ajungi la 66 cu ce ai în mână. Dacă nu reușești, celălalt ia două puncte.',
     },
   },
+  keys: {
+    title: 'Din taste',
+    sound: 'Sunetul',
+    on: 'pornit',
+    off: 'oprit',
+    parts: [
+      { title: 'La masă', rows: [
+        ['← →', 'alegi cartea sau butonul'],
+        ['↑ ↓', 'treci de la cărți la butoane și înapoi'],
+        ['Enter', 'dai cartea sau apeși butonul; dacă n-ai ales nimic, grăbești masa'],
+        ['1 … 9', 'cât zici la licitație, sau a câta carte'],
+        ['P T B', 'Pas, Tai, Bat: prima literă de pe buton'],
+        ['S', 'ceri un sfat'],
+        ['U', 'vezi ultima mână'],
+        ['Esc', 'pauză'],
+      ] },
+      { title: 'Peste tot', rows: [
+        ['← ↑ ↓ →', 'mergi de la un buton la altul'],
+        ['Enter', 'apeși'],
+        ['Esc', 'închizi sau te întorci'],
+        ['M', 'fără sunet'],
+        ['F', 'pe tot ecranul'],
+        ['?', 'lista asta'],
+      ] },
+    ],
+  },
   helpWords: 'Atinge o replică în care apare un cuvânt subliniat și afli ce înseamnă. Toate vorbele stau în lexicon.',
 
   setting: {

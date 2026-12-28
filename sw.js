@@ -368,6 +368,7 @@ const FILES = [
   'js/hindsight.js',
   'js/holidays.js',
   'js/hosts.js',
+  'js/keys.js',
   'js/kinds.js',
   'js/kinds/american.js',
   'js/kinds/cruce.js',

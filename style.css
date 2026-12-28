@@ -107,6 +107,10 @@ button { font: inherit; color: inherit; }
   .choices .row:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
   .choices .row:has(> :nth-child(5)) > :last-child:nth-child(3n + 1) { grid-column: 2; }
 }
+.keys { display: grid; grid-template-columns: 146px 1fr; gap: 9px 16px; align-items: center; text-align: left; margin: 0; }
+.keys dt { display: flex; gap: 4px; justify-content: flex-end; }
+.keys dd { margin: 0; line-height: 1.25; }
+kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: linear-gradient(#fdf5dc, #e6d3a3); box-shadow: 0 0 0 1.5px #8a6a3c, 0 3px 0 .5px #8a6a3c; font: 700 1rem/1.2 'Alegreya Sans', system-ui, sans-serif; text-align: center; }
 .scroll { scrollbar-width: thin; scrollbar-color: #a98a5a transparent; }
 .person[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red); font-weight: 700; }
 .btn:disabled { opacity: .42; cursor: default; }
@@ -185,7 +189,8 @@ button { font: inherit; color: inherit; }
 .paper > .foot, .sheet > .foot { position: relative; z-index: 1; }
 /* Three don't fit on a phone: the two that lead to a game stay side by side. */
 @media (min-width: 370px) and (max-width: 639px) { .foot > :first-child:nth-last-child(3) { order: 1; flex: 0 0 auto; margin: 0 30%; } }
-.paper > .scroll, .sheet > .scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 12px 4px; margin: -8px 0; -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); }
+/* Hidden sideways: the map pokes out a little, and that's no reason for a bar. */
+.paper > .scroll, .sheet > .scroll { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 12px 4px; margin: -8px 0; -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); }
 .choices { display: flex; flex-direction: column; gap: 6px; }
 .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .person { min-width: 0; padding: 6px 4px; border: 2px solid #a98a5a; border-radius: 4px; background: linear-gradient(#fbf3da, #ecdcb2); cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
@@ -1112,6 +1117,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .asker { flex: none; margin: -4px 0; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 2px solid #5b3b1e; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px rgb(20 10 4 / .6); cursor: pointer; pointer-events: auto; }
 .asker img { width: 34px; height: auto; }
 .asker:active { scale: .93; }
+.held:focus-visible { z-index: 3; transform: translateY(-20px); }
 .held.lifted { transform: translateY(-24px); z-index: 2; box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgb(0 0 0 / .5); }
 .held.pair::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--gold); border-radius: inherit; }
 .panel { position: absolute; z-index: 7; bottom: calc(100% + 2px); padding: 2px 12px 6px; border-radius: 14px; background: rgb(28 17 8 / .8); color: var(--cream); text-align: center; font-weight: 700; width: max-content; max-width: calc(100vw / var(--z) - 16px); }
