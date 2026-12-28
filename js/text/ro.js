@@ -100,6 +100,7 @@ export const ro = {
     lost: 'am pierdut',
     score: (ours, theirs) => `${ours} la ${theirs}`,
     corn: (n) => `și am rămas cu ${count(n, 'un bob', 'boabe')}`,
+    points: (n) => `și am făcut ${count(n, 'un punct', 'puncte')}`,
     message: (day, name, text) => `Partida zilei la Ghindă, ${dayName(day)}. ${name}: ${text}. Tu cum o joci?`,
   },
   // Scurt, că jocul e lucrul principal. Fiecare loc, cu un obicei.
@@ -809,6 +810,16 @@ export const ro = {
     next: 'Mai departe',
     end: 'Vezi cine a câștigat',
     costly: (n) => `Mâna care a costat cel mai mult: ${n} de puncte`,
+  },
+  // Tăblița pe care se vede cum a mers scorul.
+  path: {
+    title: 'Cum a mers jocul',
+    round: 'Punctele rundei',
+    step: (game, n) => (!n ? 'La început' : game === 'minti' ? `După ${count(n, 'o carte', 'cărți')}` : `${game === 'douazecisiunu' ? 'Tura' : 'Runda'} ${n}`),
+    trick: (n) => (n ? `Mâna ${n}` : 'La început'),
+    target: (n) => `până la ${n}`,
+    bid: (n, points) => `zis ${n}: ${points}`,
+    turn: (when) => `${when}: aici a trecut în față cine a câștigat, și în față a rămas.`,
   },
   end: {
     won: (team) => (team ? 'Ați câștigat!' : 'Ai câștigat!'),

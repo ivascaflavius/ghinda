@@ -233,6 +233,8 @@ for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
     if (await page.getByRole('dialog').count()) problems.push('Back does not carry on');
     await page.setViewportSize({ width: 390, height: 844 });
     await playOn(page, 'end');
+    if (await page.locator('.end .board').count() !== 1) problems.push(`${name}: no slate at the end`);
+    if (await page.evaluate(() => { const [a, b] = ['.lines', '.plot'].map((one) => document.querySelector(one).clientHeight); return a !== b; })) problems.push(`${name}: the lines are cut off`);
     await look(`${name}-end`);
     await press(page, 'Încă una');
     await wait(page);
@@ -362,6 +364,11 @@ job('the evening', async () => {
   await press(page, 'Cum a fost runda');
   for (let i = 0; i < 60 && !await page.locator('.review .quote').filter({ hasNotText: 'se uită' }).count(); i++) { await page.clock.runFor(100); await new Promise((done) => { setTimeout(done, 60); }); }
   await look('hans');
+  // The slate can be gone along, and says how things stood.
+  const told = () => page.locator('.review .told').textContent();
+  const atEnd = await told();
+  await page.locator('.review .plot input').press('ArrowLeft');
+  if (await told() === atEnd || !/^Mâna \d+: Noi \d+, Ei \d+$/.test(await told())) problems.push(`the slate says ${await told()}`);
   if (await page.locator('.review .quote').filter({ hasText: 'se uită' }).count()) problems.push('Hans never says anything');
   await press(page, 'Închide');
   await page.goBack();

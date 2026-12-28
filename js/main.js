@@ -14,7 +14,9 @@ import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
 import { canGoFull, isFull, setFull, startFullscreen } from './fullscreen.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
+import { LEAST, follow, turnOf } from './path.js';
 import { retell } from './review.js';
+import { createSlate } from './ui/slate.js';
 import * as Lexicon from './lexicon.js';
 import { regionMap } from './ui/region.js';
 import { fetchFirstSounds, playSound, setMusic, startAudio, updateSound } from './audio.js';
@@ -36,6 +38,7 @@ import * as Lesson from './lesson.js';
 import { LOCKS } from './data/locks.js';
 import { createBoard, goalOf } from './ui/lockboard.js';
 import { pointsOf } from './deck.js';
+import { LEVEL } from './games/cruce.js';
 
 const PROFILE = 'https://github.com/ivascaflavius';
 const REPOSITORY = `${PROFILE}/ghinda`;
@@ -130,7 +133,7 @@ function playDaily(day) {
 }
 function noteDaily({ people, daily, state }, won, own) {
   const { score } = state;
-  const how = own ? T.daily.corn(score[0]) : T.daily.score(score[0], score[1]);
+  const how = own ? (KINDS[state.game].corn ? T.daily.corn : T.daily.points)(score[0]) : T.daily.score(score[0], score[1]);
   const text = `${won ? T.daily.won : T.daily.lost} ${people.length === 3 && !KINDS[state.game].solo ? '' : how}`.trim();
   const days = Progress.getDays() ?? NO_DAYS;
   // Only the first one counts, and only on its day.
@@ -249,7 +252,7 @@ function startTable() {
   play = startPlay(game, {
     onChange(state) {
       if (state.dealNo !== game.state.dealNo) nextTune();
-      game = { ...game, state };
+      game = { ...game, state, path: follow(game.path, state) };
       if (game.lesson) return;
       if (!game.daily || game.daily === today()) notched(Raboj.carve(...Raboj.earnedNow(state)));
       save(slot, state.phase === 'over' ? null : game);
@@ -338,9 +341,10 @@ function finish() {
   let title = won ? T.end.won(!two && !own) : T.end.lost(two || own ? names[winner] : null);
   if (kind.title && !(won && kind.won && state.loser === 0)) title = kind.title(state, names);
   ending = {
+    path: game.path?.points.length >= LEAST ? { points: game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(game.path.points, winner), fresh: true } : null,
     won, level, earned, title, party, bear, daily: game.daily ?? null, sides: own ? null : sides, score,
     standing: own ? names.map((name, i) => ({ name, value: kind.purse({ ...state, score }, i), points: score[i] })).sort((a, b) => (kind.live ? a.points - b.points : b.points - a.points)) : null,
-    corn: !!kind.solo && !kind.live, count: !kind.solo, letters: !!kind.live,
+    corn: !!kind.corn, count: !kind.corn && !kind.live, letters: !!kind.live,
     lines: people.slice(1).map((id, i) => {
       const moment = glad(i + 1) ? 'castiga' : 'pierde';
       return { id, face: faceFor(moment), line: talk(id, moment, getSettings().chatter) };
@@ -390,6 +394,24 @@ const choices = (label, options, chosen, pick) => h('div', { class: 'choices lat
   part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(chosen), () => pick(id)))));
 
 const signOf = (name) => h('img', { class: 'sign-for', src: `images/${name.includes('/') ? name : `setari/${name}`}.webp`, alt: '', draggable: 'false' });
+const shortName = (name) => name.split(' ').at(-1); // Vasile, not badea Vasile
+// How the game went, and how a round did, on a slate.
+const standing = (names, row) => names.map((name, i) => `${name} ${String(row[i]).replace('-', '−')}`).join(', ');
+function pathSlate(path) {
+  const { points, names, game: id, target, turn, fresh } = path;
+  path.fresh = false; // not drawn anew each time something else on the paper changes
+  return part('gone', createSlate({
+    title: T.path.title, points, names, fresh, told: (i) => `${T.path.step(id, i)}: ${standing(names, points[i])}`,
+    goal: target && !KINDS[id].corn ? { value: target, label: T.path.target(target) } : null,
+  }), turn && h('p', { class: 'soft' }, T.path.turn(T.path.step(id, turn))));
+}
+function roundSlate(state, tricks) {
+  const names = play.sides.map(shortName);
+  const points = [state.points.map(() => 0), ...tricks.map((trick) => trick.points)];
+  const goal = state.game === 'cruce' ? { value: state.bid * LEVEL, label: T.path.bid(state.bid, state.bid * LEVEL) } : state.game === 'saizecisase' ? { value: 66, label: '66' } : null;
+  return createSlate({ title: T.path.round, points, names, goal, fresh: dialog !== shown, told: (i) => `${T.path.trick(i)}: ${standing(names, points[i])}` });
+}
+
 // By the title: four corners pointing out, or in once it's there.
 function fullToggle() {
   const el = h('button', { type: 'button', class: 'full-toggle', 'aria-pressed': String(isFull()), 'aria-label': T.setting.full, title: T.setting.full, onclick: () => setFull(!isFull()) });
@@ -613,6 +635,7 @@ const screens = {
         ending.standing
           ? h('ol', { class: 'standing', 'aria-label': ending.letters ? T.end.letters : ending.count ? T.end.scores : T.end.standing }, ending.standing.map(({ name, value }) => h('li', {}, h('span', {}, name), h('b', {}, value, ending.corn && corn()))))
           : h('p', { class: 'final' }, ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(ending.score[i]))])),
+        ending.path && pathSlate(ending.path),
         h('ul', { class: 'said' }, ending.lines.map(({ id, face, line }) => h('li', {}, h('img', { src: portrait(id, face), alt: '', width: 300, height: 300 }),
           h('p', {}, h('b', {}, T.people[id].name), line && h('span', {}, line))))),
         ending.cry && (ending.cry.text
@@ -852,18 +875,19 @@ const dialogs = {
     const { state, people } = game;
     const { Rules, best } = play.kind;
     const septic = state.game === 'septic';
-    const short = (name) => name.split(' ').at(-1); // Vasile, not badea Vasile
+    const tricks = retell(state, { teamOf: Rules.teamOf, worth: Rules.worth ?? pointsOf }, people.length);
     return {
       title: T.review.title,
       body: [
         hansSays(state),
         h('p', { class: 'soft' }, septic ? T.review.septic : T.review.note),
-        h('p', { class: 'about-round' }, h('span', {}, state.trump && [`${T.table.trump}:`, suitImage(state.trump), T.suits[state.trump]]), h('span', {}, play.sides.map(short).join(' – '))),
-        h('ol', { class: 'retold' }, retell(state, { teamOf: Rules.teamOf, worth: Rules.worth ?? pointsOf }, people.length).map(({ cards, winner, worth, bonus, calls, points }, i) => {
+        tricks.length + 1 >= LEAST && roundSlate(state, tricks),
+        h('p', { class: 'about-round' }, h('span', {}, state.trump && [`${T.table.trump}:`, suitImage(state.trump), T.suits[state.trump]]), h('span', {}, play.sides.map(shortName).join(' – '))),
+        h('ol', { class: 'retold' }, tricks.map(({ cards, winner, worth, bonus, calls, points }, i) => {
           const top = winner === null ? null : best(cards, state.trump, people.length);
           return h('li', { class: thought.key === roundKey(state) && thought.found?.at === i ? 'broke' : '' },
             h('p', {}, h('b', {}, `${i + 1}. ${winner === null ? T.review.ended : T.review.took(play.names[winner], winner === 0)}`), h('span', {}, winner !== null && `+${worth}`), h('small', {}, points.join(' – '))),
-            part('lately signs', cards.map(({ seat: at, card }) => h('figure', { class: card === top ? 'best' : '' }, part('card', cardFace(card)), h('figcaption', {}, short(play.names[at]))))),
+            part('lately signs', cards.map(({ seat: at, card }) => h('figure', { class: card === top ? 'best' : '' }, part('card', cardFace(card)), h('figcaption', {}, shortName(play.names[at]))))),
             thought.key === roundKey(state) && thought.found?.at === i && part('instead', thought.found.instead && part('card', cardFace(thought.found.instead)), h('p', {}, h('b', {}, T.review.here), T.review.instead(thought.found.instead))),
             calls.map((call) => h('p', { class: 'called' }, `${play.names[call.seat]}: ${T.table.call(call.points, call.suit)}`)),
             bonus > 0 && h('p', { class: 'called' }, T.review.last(bonus)));

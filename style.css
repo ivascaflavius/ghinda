@@ -1278,6 +1278,37 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 }
 
 .habit { display: grid; gap: 8px; }
+/* The slate: chalk on a dark board, in a frame of walnut. Sides differ by how
+   they're drawn as well as by colour, and each has its name at the end. */
+.board { margin: 0; padding: 8px 10px 9px; border: solid transparent; border-width: 9px 9px 11px; border-image: url('images/wood/nuc-simplu.webp') 12 12 14 / 9px 9px 11px stretch; background: radial-gradient(ellipse at 28% 20%, rgb(255 255 255 / .1), transparent 60%), radial-gradient(ellipse at 80% 85%, rgb(255 255 255 / .06), transparent 45%), linear-gradient(#333936, #262b29) padding-box; border-radius: 6px; box-shadow: 0 3px 6px rgb(40 20 6 / .45); color: #f3ecdb; text-align: left; }
+.board figcaption { font: 400 1.125rem/1.2 var(--heads); text-align: center; margin-bottom: 4px; }
+.graph { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding-left: 7px; }
+.plot { position: relative; height: 158px; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plot path { fill: none; stroke: currentcolor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.plot .ground { stroke-width: 1.2; opacity: .4; }
+.plot .goal { stroke-width: 1.5; stroke-dasharray: 3 6; opacity: .75; }
+.plot path.side-0 { stroke-width: 4; }
+.plot path.side-2 { stroke-dasharray: 9 7; }
+.plot path.side-3 { stroke-dasharray: 1 7; }
+.board .side-0 { color: #fbf6e9; } .board .side-1 { color: #f4cc5c; } .board .side-2 { color: #f3a596; } .board .side-3 { color: #92cbe8; }
+.lines { position: absolute; inset: 0; } /* as large as the drawing, or drawing it on would cut it off */
+.lines.fresh { animation: drawn 1.3s .25s ease-in-out both; }
+@keyframes drawn { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px); } }
+.aim { position: absolute; transform: translateY(-105%); font-size: .875rem; line-height: 1.1; opacity: .85; pointer-events: none; }
+.pointer { position: absolute; top: 0; bottom: 0; border-left: 1.5px solid rgb(251 246 233 / .35); pointer-events: none; }
+.dot { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: currentcolor; box-shadow: 0 0 0 2px #2b302e; pointer-events: none; }
+.dot.side-0 { z-index: 1; }
+/* Goes over the whole drawing, a little past both ends, so a finger can start
+   anywhere. What it shows is the pointer. */
+.plot input { position: absolute; z-index: 2; inset: 0 -11px; width: calc(100% + 22px); height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; }
+.plot:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 3px; }
+.ends { position: relative; width: 82px; }
+.ends span { position: absolute; left: 0; right: 0; transform: translateY(-50%); display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden; line-height: 1.1; }
+.ends b { font: 400 1.25rem/1 var(--title); }
+.told { min-height: 1.4em; margin-top: 5px; text-align: center; font-weight: 700; }
+.gone { display: grid; gap: 8px; }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .plot { height: 118px; } }
 /* Week by week: what was played, and in green what was won of it. */
 .weeks { list-style: none; margin: 0; padding: 0 0 4px; display: grid; grid-template-columns: repeat(12, 1fr); height: 132px; border-bottom: 2px solid #a98a5a; }
 .weeks li { display: grid; }
