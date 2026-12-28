@@ -7,7 +7,7 @@ import { createRandom, mixSeed, shuffle } from '../random.js';
 import { pack } from './pack.js';
 
 export const OPTIONS = { players: [4, 2, 3], target: [15, 5, 10, 30], drawUntil: [false, true], aceSkips: [false, true], twosDraw: [false, true], sayLast: [false, true], sameRank: [false, true] };
-export const DEFAULTS = { players: 4, target: 15, drawUntil: false, aceSkips: false, twosDraw: false, sayLast: false, sameRank: false };
+export const DEFAULTS = { players: 4, target: 15, drawUntil: true, aceSkips: true, twosDraw: true, sayLast: false, sameRank: false };
 const HAND = 5;
 
 export const teamOf = (seat) => seat;

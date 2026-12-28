@@ -58,7 +58,7 @@ export const LESSONS = {
 
   american: {
     people: inTwo,
-    begin: () => laid('american', { players: 2 }, {
+    begin: () => laid('american', { players: 2, drawUntil: false, aceSkips: false, twosDraw: false }, { // the plainest rules
       hands: [cards('verde-as ghinda-10 rosu-7 duba-3 duba-2'), cards('verde-10 ghinda-4 ghinda-3 rosu-9 rosu-8')],
       stock: cards('verde-4 ghinda-as duba-as ghinda-8 verde-2 duba-10 rosu-10 rosu-4 duba-4 verde-3 rosu-3 ghinda-2 duba-9 verde-8 duba-8 rosu-2 ghinda-9 ghinda-7 duba-7 verde-7 rosu-as'),
       pile: [{ seat: 1, card: 'verde-9' }], suit: 'verde', dealer: 1, turn: 0,

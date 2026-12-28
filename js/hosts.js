@@ -3,12 +3,12 @@
 // with what each of them is like, and aren't meant as the rules of a region.
 
 const HOSTS = {
-  florea: { cruce: { bidAfter: 3, maxBid: 6 }, american: { sameRank: true, twosDraw: true } },
-  vasile: { cruce: { callOn: 'any' }, american: { sameRank: true } },
-  patru: { cruce: { maxBid: 6, leadByTwo: true }, american: { twosDraw: true, aceSkips: true } },
-  ileana: { cruce: { mustBeat: true }, american: { sayLast: true, twosDraw: true } },
-  hans: { cruce: { mustBeat: true, leadByTwo: true }, american: { sayLast: true } },
-  aron: { cruce: { callOn: 'any', mustBeat: true }, american: { drawUntil: true, aceSkips: true } },
+  florea: { cruce: { bidAfter: 3, maxBid: 6 }, american: { sameRank: true } },
+  vasile: { cruce: { callOn: 'any' }, american: { sameRank: true, twosDraw: false } },
+  patru: { cruce: { maxBid: 6, leadByTwo: true }, american: { sameRank: true, sayLast: true } },
+  ileana: { cruce: { mustBeat: true }, american: { sayLast: true } },
+  hans: { cruce: { mustBeat: true, leadByTwo: true }, american: { sayLast: true, drawUntil: false } },
+  aron: { cruce: { callOn: 'any', mustBeat: true }, american: { twosDraw: false } },
 };
 
 /** Which rules differ from the usual ones at somebody's house. */

@@ -4,6 +4,7 @@ tones that die away fast, a card is paper rubbing and slapping, a string is
 plucked and left to fade. Needs numpy, scipy and ffmpeg.
 
     python3 tools/make_sounds.py              everything
+    python3 tools/make_sounds.py efecte       all but the tunes and the room
     python3 tools/make_sounds.py musca blid   only these effects
 """
 import subprocess
@@ -729,14 +730,16 @@ HELD['cor-o'] = (sung([(470, 1.0), (860, 0.55), (2500, 0.2)], 0.26), 0.05, 5.0, 
 
 
 def bells(force=1.0):
-    """Zurgalai: a strap of small round bells given one shake, none of them alike."""
-    x = silence(0.4)
-    for _ in range(9):
-        pitch = rng.uniform(2700, 5200)
-        ring = modes([(pitch, 1.0, 0.16), (pitch * 1.52, 0.55, 0.1), (pitch * 2.17, 0.3, 0.06)], 0.3, 0.01)
-        for d in rng.uniform(0, 0.055, 2):  # the pellet knocks more than once
-            put(x, ring, d, rng.uniform(0.3, 1) * force)
-    return x
+    """Zurgalai: a strap of round brass bells as big as a walnut, given one shake.
+    None is like the other, and none is small enough to pierce."""
+    x = silence(0.5)
+    for _ in range(12):
+        pitch = rng.uniform(1150, 2300)
+        ring = modes([(pitch, 1.0, 0.2), (pitch * 1.47, 0.4, 0.11), (pitch * 2.09, 0.13, 0.05)], 0.4, 0.01)
+        ring[:66] *= np.linspace(0, 1, 66)  # the pellet is iron, but the strap is leather
+        for d in rng.uniform(0, 0.07, 3):  # and it knocks more than once
+            put(x, ring, d, rng.uniform(0.2, 1) * force)
+    return lowpass(x, 4200)
 
 
 def colinda():
@@ -747,7 +750,7 @@ def colinda():
     x = silence(lead_in + (len(melody) * 2 + 1) * beat + 1.0)
     for i in range((len(melody) * 2 + 4) * 2):  # eighths
         at, strong = 0.03 + i * beat / 2, i % 2 == 0
-        put(x, bells(1.0 if strong else 0.55), at + max(0, rng.normal(0.004, 0.004)), 0.075 * min(1, 0.4 + i / 10))
+        put(x, bells(near(1.0 if strong else 0.45, 0.2)), at + max(0, rng.normal(0.006, 0.006)), 0.07 * min(1, 0.4 + i / 10))
         # tum, ta-ta: a stroke on the first beat and two quick ones on the second
         if i >= 4 and i % 4 != 1:
             put(x, drum(near(1.0 if i % 4 == 0 else 0.55, 0.08)), at, 0.55)
@@ -802,14 +805,34 @@ def gagait():
     return x
 
 
+def bark(seconds, pitch, open_=1.0):
+    """One bark: the throat jumps up and falls again while the mouth opens and
+    shuts, every other push of air is weaker, and breath tears through it."""
+    n = int(seconds * SR)
+    t = np.linspace(0, 1, n)
+    f = pitch * np.interp(t, [0, 0.12, 0.35, 0.7, 1], [0.6, 0.9, 1.12, 0.95, 0.6]) * (1 + 1.1 * lowpass(rng.normal(0, 1, n), 90))
+    phase = np.cumsum(f) / SR
+    push = np.exp(-9 * (phase % 1)) - 0.11
+    push *= 1 + 0.3 * np.cos(np.pi * np.floor(phase)) + 0.25 * lowpass(rng.normal(0, 1, n), 300) * 8
+    breath = rng.normal(0, 1, n) * (0.1 + 0.3 * np.exp(-6 * (phase % 1)))
+    air = push + 0.5 * breath
+    wide = np.interp(t, [0, 0.3, 0.6, 1], [0, 1, 0.8, 0.1])  # how far the mouth is open
+    shut = sum(g * band(air, c - w, c + w) for c, w, g in [(480, 170, 1.0), (1000, 230, 0.45), (2300, 500, 0.1)])
+    full = sum(g * band(air, c - w, c + w) for c, w, g in [(850 * open_, 330, 1.0), (1450 * open_, 330, 0.6), (2700, 600, 0.3), (3900, 700, 0.1)])
+    x = np.tanh(1.2 * (shut * (1 - wide) + full * wide) / np.abs(full).max())
+    return x * np.interp(t, [0, 0.06, 0.3, 0.55, 0.8, 1], [0, 0.55, 1, 0.8, 0.3, 0])
+
+
 def latrat():
-    """A big dog, twice, from across the yard."""
-    x = silence(0.95)
-    for at in (0.02, 0.42):
-        d = 0.17
-        env = np.interp(np.arange(int(d * SR)) / SR, [0, 0.012, 0.06, d], [0, 1, 0.7, 0])
-        put(x, lowpass(voice([(0, 170), (0.05, 260), (d, 130)], d, [(520, 200, 1), (1150, 300, 0.6), (2300, 500, 0.2)], 0.06), 2600) * env, at, near(1, 0.1))
-    return x
+    """A yard dog that heard somebody at the gate: ham, ham! ... ham!"""
+    x = silence(1.7)
+    size = near(1, 0.05)
+    for at, pitch, g in ((0.02, 520, 0.85), (0.33, 570, 1), (near(1.0, 0.08), 540, 0.95)):
+        put(x, bark(near(0.21, 0.1), near(pitch * size, 0.04), size), at, g)
+    # Across the yard: the sharpest of it stays there, and a wall answers.
+    out = lowpass(x, 4200)
+    put(out, lowpass(x, 1500), 0.085, 0.14)
+    return out
 
 
 def talanga():
@@ -896,33 +919,62 @@ def degete():
     return x
 
 
-# How loud each is, and how many different ones there are.
+def ear(x):
+    """How loud it is where it's loudest, in dB, as an ear hears it: a tenth of
+    a second counts, deep tones less and those around 3 kHz the most."""
+    x = np.concatenate([x, silence(0.3)])
+    f2 = np.fft.rfftfreq(len(x), 1 / SR) ** 2
+    curve = 1.2589 * 12194 ** 2 * f2 ** 2 / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2))
+    heard = np.fft.irfft(np.fft.rfft(x) * curve, len(x)) ** 2
+    n = int(0.1 * SR)
+    total = np.concatenate([[0], np.cumsum(heard)])
+    return 10 * np.log10((total[n:] - total[:-n]).max() / n)
+
+
+def write_heard(name, x, loud, most=0.92):
+    """Written as loud as asked for to the ear. A thud can't always be."""
+    peak = np.abs(x).max()
+    write(name, x, min(most, peak * 10 ** ((loud - ear(x)) / 20)))
+
+
+def soft(notes, gap, seconds, dull, kind='chitara'):
+    """A few strings touched with the finger, not with a pick."""
+    return lowpass(few(notes, gap, seconds, kind, 0.45), dull)
+
+
+# How loud each is to the ear (see ear), and how many different ones there are.
+# Cards on wood are the measure, at about -32. What tells something is a little
+# over them, a fist and a dog more, and paper stays under everything.
 EFFECTS = {
-    card: (0.36, 4), slam: (0.62, 3), pound: (0.97, 3), draw: (0.2, 4), collect: (0.3, 2), shuffle: (0.36, 2), cut: (0.4, 2),
-    knuckles: (0.6, 3), corn: (0.3, 3), chalk: (0.24, 2), drawer: (0.42, 2), door: (0.17, 2), tap: (0.2, 3), no: (0.3, 1), clink: (0.3, 2), purr: (0.3, 1), page: (0.1, 3), leaf: (0.07, 2),
-    musca: (0.3, 2), toarna: (0.24, 1), sorbi: (0.3, 2), blid: (0.26, 1), ou: (0.3, 2), fitil: (0.2, 1), colinda: (0.6, 1),
-    cotcodac: (0.24, 2), gagait: (0.2, 2), latrat: (0.26, 2), talanga: (0.22, 2), copite: (0.24, 1), clampanit: (0.24, 1),
-    pornit: (0.2, 2), oprit: (0.18, 2), bob: (0.17, 3), fila: (0.1, 3), treapta: (0.09, 2), degete: (0.2, 2),
+    card: (-32, 4), slam: (-29, 3), pound: (-26, 3), draw: (-34, 4), collect: (-33, 2), shuffle: (-32, 2), cut: (-32, 2),
+    knuckles: (-31, 3), corn: (-32, 3), chalk: (-33, 2), drawer: (-33, 2), door: (-35, 2), tap: (-36, 3), no: (-36, 1), clink: (-31, 2), purr: (-31, 1), page: (-35, 3), leaf: (-37, 2),
+    musca: (-31, 2), toarna: (-30, 1), sorbi: (-30, 2), blid: (-28, 1), ou: (-32, 2), fitil: (-33, 1), colinda: (-24, 1),
+    cotcodac: (-30, 2), gagait: (-30, 2), latrat: (-28, 2), talanga: (-31, 2), copite: (-35, 1), clampanit: (-33, 1),
+    pornit: (-36, 2), oprit: (-37, 2), bob: (-38, 3), fila: (-37, 3), treapta: (-40, 2), degete: (-36, 2),
 }
 STRUMS = {
-    'call': (few(['A4', 'D5', 'F5'], 0.07), 0.42), 'good': (few(['D4', 'F#4', 'A4', 'D5', 'F#5'], 0.085, 2.2), 0.5),
-    'bad': (few(['F4', 'E4', 'D4', 'A3'], 0.2, 2.0), 0.42), 'caught': (few(['A4', 'Eb4'], 0.13, 1.5, 'cobza'), 0.42), 'honest': (few(['A3', 'E4', 'A4'], 0.1, 1.7), 0.42),
+    'call': (lambda: soft(['A3', 'D4', 'F4'], 0.08, 1.5, 2600), -28), 'good': (lambda: soft(['D3', 'A3', 'D4', 'F#4', 'A4'], 0.09, 1.9, 2400), -27),
+    'bad': (lambda: soft(['F4', 'E4', 'D4', 'A3'], 0.2, 1.7, 2200), -28), 'caught': (lambda: soft(['A3', 'Eb4'], 0.13, 1.3, 2400, 'cobza'), -28), 'honest': (lambda: soft(['A3', 'E4', 'A4'], 0.1, 1.5, 2400), -28),
 }
+
+
+def effects(only=None):
+    for make, (loud, count) in EFFECTS.items():
+        for i in range(count if not only or make.__name__ in only else 0):
+            write_heard(f'{make.__name__}-{i + 1}', trimmed(in_room(make())), loud)
+    for name, (make, loud) in STRUMS.items():
+        if not only or name in only:
+            write_heard(f'{name}-1', trimmed(in_room(make(), 0.2, 0.5)), loud)
+
 
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
     if sys.argv[1:]:
-        for make, (peak, count) in EFFECTS.items():
-            for i in range(count if make.__name__ in sys.argv else 0):
-                write(f'{make.__name__}-{i + 1}', trimmed(in_room(make())), peak)
+        effects(None if sys.argv[1:] == ['efecte'] else sys.argv[1:])
         sys.exit()
     for old in OUT.glob('*.mp3'):
         old.unlink()
-    for make, (peak, count) in EFFECTS.items():
-        for i in range(count):
-            write(f'{make.__name__}-{i + 1}', trimmed(in_room(make())), peak)
-    for name, (x, peak) in STRUMS.items():
-        write(f'{name}-1', trimmed(in_room(x, 0.2, 0.7)), peak)
+    effects()
     write('soba', stove(), 0.5, '56k')
     write('ceas', in_room(clock(), 0.25, 0.4)[:8 * SR], 0.5, '56k')
     for name, (sections, mix) in TUNES.items():
