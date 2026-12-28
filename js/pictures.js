@@ -273,6 +273,7 @@ export const REST = [
   'places/vasile-mic.webp',
   'raboj/asul.webp',
   'raboj/blide.webp',
+  'raboj/boabe.webp',
   'raboj/foc.webp',
   'raboj/furt.webp',
   'raboj/greu.webp',

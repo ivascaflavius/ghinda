@@ -12,7 +12,7 @@ test('Back takes one step, and only leaves from the cover', () => {
   assert.equal(back('end'), 'chest');
   assert.equal(back('map'), 'chest');
   assert.equal(back('targ'), 'map');
-  assert.equal(back('sezatoare'), 'map');
+  assert.equal(back('sezatoare'), 'cover');
   assert.equal(back('locks'), 'setup');
   assert.equal(back('play'), 'pause');
   assert.equal(back('play', 'pause'), 'resume');

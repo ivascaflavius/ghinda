@@ -33,6 +33,8 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
   const tray = onTable('tava');
   const el = h('div', { class: `props${packed ? ' packed' : ''}`, 'aria-hidden': 'true' }, tray);
   TRAYS.slice(1).forEach((look) => { new Image().src = `images/table/${look}.webp`; });
+  // What's left behind lies where the thing stood, a little to the side.
+  const leave = (mark, place) => el.prepend(onTable(`urma-${mark}`, `${place} trace`));
   let drunk = 0;
   tray.onclick = () => {
     again(tray);
@@ -40,6 +42,7 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
     if (!onToast()) return;
     drunk++;
     show(tray, TRAYS[drunk]);
+    if (drunk === 2) leave('cerc', 'tava');
   };
 
   // Eaten a bite at a time.
@@ -60,8 +63,8 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
     looks.slice(1).forEach((look) => { new Image().src = `images/table/${look}.webp`; });
     return img;
   }
-  const food = edible(snack, 'snack', snack === 'oua' ? 'ou' : 'musca', () => onEaten(host));
-  const bread = edible('paine', 'paine', 'musca');
+  const food = edible(snack, 'snack', snack === 'oua' ? 'ou' : 'musca', () => { leave(['nuci', 'oua'].includes(snack) ? 'coji' : 'firimituri', 'snack'); onEaten(host); });
+  const bread = edible('paine', 'paine', 'musca', () => leave('firimituri', 'paine'));
 
   const wine = onTable('ulcior');
   let sips = 0;
@@ -70,7 +73,7 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
     if (sips >= SIPS) { playSound('tap'); return; }
     sips++;
     playSound('sorbi');
-    if (sips === SIPS) show(wine, 'ulcior-gol');
+    if (sips === SIPS) { show(wine, 'ulcior-gol'); leave('vin', 'ulcior'); }
   };
   const lamp = onTable('lampa-sus');
   lamp.src = lampLook();
@@ -105,15 +108,30 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
     }, 1000);
     return true;
   }
+  // A fly, now and then, for as long as there's something to eat.
+  let buzz = null;
+  function visit() {
+    if (!food.untouched() || !food.offsetWidth || document.hidden) return;
+    const fly = h('i', { class: 'fly' });
+    const spot = food.getBoundingClientRect();
+    const table = el.getBoundingClientRect();
+    fly.style.left = `${spot.left - table.left + spot.width * (0.35 + Math.random() * 0.3)}px`;
+    fly.style.top = `${spot.top - table.top + spot.height * (0.4 + Math.random() * 0.2)}px`;
+    const off = () => { fly.classList.add('off'); fly.addEventListener('animationend', () => fly.remove(), { once: true }); };
+    fly.onclick = () => { playSound('tap'); off(); };
+    el.append(fly);
+    buzz = setTimeout(off, 14000);
+  }
+  if (Math.random() < 0.3) buzz = setTimeout(visit, 30000 + Math.random() * 60000);
   // Thrown too hard, a card takes a glass with it. Once is enough.
   let spilt = false;
   function spill() {
     if (spilt || !tray.offsetWidth) return;
     spilt = true;
     const glass = prop('varsat', 'spilt', 'table');
-    el.append(glass);
+    el.append(glass, onTable('urma-balta', 'spilt trace'));
     playSound('clink');
     speakUp?.();
   }
-  return { el, steal, spill, destroy: () => clearTimeout(timer) };
+  return { el, steal, spill, destroy: () => { clearTimeout(timer); clearTimeout(buzz); } };
 }

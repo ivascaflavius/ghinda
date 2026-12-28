@@ -112,6 +112,8 @@ async function open(width, height, touch, settings = {}) {
   return { page, context, look };
 }
 
+// Some days the cat is on the stool, and goes back to the chest when touched.
+const catHome = async (page) => { if (await page.locator('.stool > .pisica').count()) await page.locator('.stool > .pisica').click(); };
 const press = (page, name) => page.getByRole('button', { name, exact: true }).click();
 
 // Goes on until it's the player's turn or a dialog opens.
@@ -203,14 +205,18 @@ for (const [width, height, touch] of SIZES) {
     }
     await look('chest-going');
     // What's on the chest can be seen everywhere but on the lowest screens, and the stool is no toy beside it.
+    await catHome(page);
     const kept = await page.evaluate(() => { const [cat, stool, drawer] = ['.on-lid .pisica', '.stool', '.drawer'].map((one) => document.querySelector(one).getBoundingClientRect()); return [cat.width, cat.top, stool.width / drawer.width]; });
     if (!(width > height && width < 700) && (!kept[0] || kept[1] < -4)) problems.push(`${width}x${height} the cat is not on the chest: ${kept}`);
     if (width >= 1200 && kept[2] < 0.6) problems.push(`${width}x${height} the stool is too small: ${kept}`);
-    await press(page, 'Recorduri'); await look('records'); await page.locator('#overlay .sheet').getByText('Răbojul').click(); await look('tally'); await press(page, 'Închide'); await press(page, 'Închide');
+    await press(page, 'Recorduri'); await look('records'); await page.locator('#overlay .sheet').getByText('Răbojul').click(); await look('tally'); await press(page, 'Închide');
     await press(page, 'Harta');
     await look('map');
     await page.locator('.spot').nth(2).click();
     await look('visit');
+    // On a large screen it's on the page beside the map instead.
+    if (await page.locator('.sheet.visit').count()) await press(page, 'Închide'); else if (width < 1200) problems.push(`${width}x${height} the place doesn't open`);
+    for (const leaf of ['Locuri', 'Vorbe']) { await press(page, leaf); await look(leaf); }
     await context.close();
   });
 }
@@ -311,6 +317,7 @@ job('the game of the day', async () => {
   await press(page, 'No, dă!');
   const poke = (what, times = 1) => page.evaluate(([sel, n]) => { for (let i = 0; i < n; i++) document.querySelector(sel).click(); }, [what, times]);
   for (let i = 0; i < 6; i++) { await poke('.stands.sticla'); await poke('.stands.pahar'); }
+  await catHome(page);
   await poke('.stands.pisica', 5);
   for (const i of [1, 0, 1, 1, 0]) await page.evaluate((n) => document.querySelectorAll('.dish')[n].click(), i);
   await poke('.lamp');
@@ -379,7 +386,8 @@ job('the evening', async () => {
   await press(page, 'Închide');
   await page.goBack();
   await press(page, 'La ladă');
-  await press(page, 'Harta');
+  await page.goBack();
+  await press(page, 'Partida zilei');
   await press(page, 'Șezătoarea');
   await look('evening');
   await press(page, 'Hai la șezătoare!');
@@ -392,6 +400,48 @@ job('the evening', async () => {
   await press(page, 'Încă o dată');
   await look('evening-again');
   await context.close();
+});
+
+// A card taken back on the easiest level, a lost round tried once more, and a
+// game sent to somebody else.
+job('once more', async () => {
+  const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'florea', level: 'usor', ritual: false, letters: 'foarte', games: { cruce: { target: 21 } } });
+  await press(page, 'No, dă!');
+  await begin(page, 'Cruce', null, ['patru, pe echipe']);
+  await playOn(page, 'card');
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('ghinda.game.v1')).state.hands[0].join());
+  await look('before');
+  const before = await kept();
+  await page.locator('.held.can').first().click({ position: { x: 14, y: 40 }, force: true });
+  await look('take-back');
+  await press(page, 'O iau înapoi');
+  if (await kept() !== before) problems.push('the card did not come back');
+  if (await page.locator('.take-back:visible').count()) problems.push('a card may be taken back twice');
+  const again = page.getByRole('button', { name: 'Încă o dată, cu aceleași cărți' });
+  for (let i = 0; i < 12 && !await again.count(); i++) {
+    await playOn(page, 'round');
+    if (!await again.count()) await page.locator('#overlay .sheet .foot .red').click();
+  }
+  await look('lost');
+  const saved = await page.evaluate(() => localStorage.getItem('ghinda.game.v1'));
+  await again.click();
+  await playOn(page, 'round');
+  await look('tried');
+  if (await page.evaluate(() => localStorage.getItem('ghinda.game.v1')) !== saved) problems.push('trying a round again changed the game');
+  await press(page, 'Înapoi la partidă');
+  await playOn(page, 'round');
+  await page.goBack();
+  await look('pause-send');
+  await context.close();
+  const other = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });
+  await other.page.goto(`${ADDRESS}?joc=cruce.0.zik0z.045.0100000000.4_`);
+  await other.page.locator('.screen').waitFor();
+  await other.look('sent');
+  await other.page.locator('#overlay .sheet .foot .red').click();
+  await playOn(other.page, 'end');
+  await other.look('sent-end');
+  if (await other.page.evaluate(() => localStorage.getItem('ghinda.records.v1'))) problems.push('a game that was sent counts');
+  await other.context.close();
 });
 
 // The name beside the acorn in both kinds of letters, and what's on the chest
@@ -409,6 +459,7 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
       if (!beside) problems.push(`${w}x${h} the name is not beside the acorn (${old ? 'old' : 'new'} letters)`);
     }
     await press(page, 'No, dă!');
+    await catHome(page);
     const gaps = await page.evaluate(() => {
       const boxes = [...document.querySelectorAll('.on-lid > *')].map((el) => el.getBoundingClientRect()).filter((b) => b.width);
       return boxes.slice(1).map((b, i) => b.left - boxes[i].right);
@@ -433,6 +484,7 @@ job('small things', async () => {
   const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea', chatter: 'tace', light: 'aprinsa', lit: 'aprinsa' });
   await page.evaluate(() => { window.moves = []; const { animate } = Element.prototype; Element.prototype.animate = function noted(steps, how) { if (this.matches('.held')) window.moves.push(how.duration); return animate.call(this, steps, how); }; });
   await press(page, 'No, dă!');
+  await catHome(page);
   await page.locator('.stands.pisica').click({ clickCount: 1 });
   for (let i = 0; i < 4; i++) await page.locator('.stands.pisica').click();
   // What was said about the cat, then the notch, each until it's tapped away. In
@@ -642,14 +694,14 @@ for (const [w, h] of [[320, 568], [390, 844], [740, 360], [1366, 650]]) {
     if (!await page.locator('.setup').count()) problems.push('Back from a lock does not go to the page of the game');
     await press(page, 'Înapoi');
     await press(page, 'Harta');
+    await look('map-lesson');
     await page.locator('.spot').first().click();
     await press(page, 'Povestea lui Florea');
     await look('story');
     await press(page, 'Închide');
     // The chest under a dialog is still the same one, not made anew.
     await page.evaluate(() => { document.querySelector('.chest .drawers').dataset.same = '1'; });
-    await press(page, 'Închide');
-    await press(page, 'Închide');
+    while (await page.locator('#overlay .sheet').count()) await press(page, 'Închide');
     if (!await page.evaluate(() => document.querySelector('.chest .drawers').dataset.same)) problems.push('the chest was made anew under the map');
     await press(page, 'Recorduri');
     await press(page, 'Cum joci tu');

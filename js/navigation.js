@@ -9,7 +9,7 @@ export function backAction({ screen, dialog }) {
   // The result of a round has to be answered: there's nothing behind it.
   if (dialog === 'round') return 'pause';
   if (dialog) return 'close-dialog';
-  return { play: 'pause', cover: 'exit', chest: 'cover', origin: 'cover', targ: 'map', sezatoare: 'map', locks: 'setup' }[screen] ?? 'chest';
+  return { play: 'pause', cover: 'exit', chest: 'cover', origin: 'cover', targ: 'map', sezatoare: 'cover', locks: 'setup' }[screen] ?? 'chest';
 }
 
 // where() -> { screen, dialog }; act(action) performs it.

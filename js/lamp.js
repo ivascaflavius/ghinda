@@ -16,6 +16,7 @@ export function applyLight() {
   const root = document.documentElement.classList;
   root.toggle('lamplit', light !== 'zi');
   root.toggle('out', light === 'stinsa');
+  root.toggle('late', light === 'aprinsa' && new Date().getHours() < 5); // the oil is running low
   document.querySelectorAll('.props .lampa-sus').forEach((lamp) => { if (lamp.getAttribute('src') !== lampLook()) lamp.src = lampLook(); });
   document.querySelector('meta[name="theme-color"]').content = light === 'stinsa' ? '#1d140c' : '#4a3220';
 }

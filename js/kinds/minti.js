@@ -42,7 +42,7 @@ export default {
   strip: (v) => RANKS.map((rank) => ({ label: rank === 'as' ? 'A' : rank, left: 4 - v.known.filter((card) => rankOf(card) === rank).length })),
   panel(v, names) {
     if (v.phase === 'summary') return { title: v.winner === 0 ? W.youWon : W.won(names[v.winner]), buttons: [next(v)] };
-    if (v.claim === null) return { title: W.whatIsIt, note: W.whatFor, wide: true, buttons: RANKS.map((rank) => ({ label: T.ranks[rank], card: `${suitOf(v.hand[0])}-${rank}`, corn: WORTH[rank], move: { type: 'claim', rank }, ...(rankOf(v.hand[0]) === rank ? { kind: 'plaque true', note: W.truth } : { kind: 'plaque' }) })) };
+    if (v.claim === null) return { title: W.whatIsIt, note: W.whatFor, wide: true, buttons: RANKS.map((rank) => ({ label: T.ranks[rank], card: `${suitOf(v.hand[0])}-${rank}`, corn: WORTH[rank], left: 4 - v.known.filter((card) => rankOf(card) === rank).length, move: { type: 'claim', rank }, ...(rankOf(v.hand[0]) === rank ? { kind: 'plaque true', note: W.truth } : { kind: 'plaque' }) })) };
     return { title: W.claims(names[v.claimer], T.ranks[v.claim], WORTH[v.claim]), buttons: [{ label: W.believe, sign: 'cred', move: { type: 'believe' } }, { label: W.accuse, sign: 'minti', note: W.stake(WORTH[v.claim]), move: { type: 'accuse' }, kind: 'red' }] };
   },
   status: (v) => (v.claim === null ? W.yours : ''),

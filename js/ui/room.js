@@ -11,10 +11,11 @@ import { playSound } from '../audio.js';
 import { isOut, touchLamp } from '../lamp.js';
 import { load, save } from '../settings.js';
 import { dayOf } from '../daily.js';
-import { bowlOf, seasonOf } from '../holidays.js';
+import { bowlOf, feastOf, seasonOf } from '../holidays.js';
 import { carve } from '../raboj.js';
 
 const FULL = 6; // glasses in the bottle, every day anew
+const KERNELS = 7; // from under the bowl, one a day
 const DOUBLE = 3; // the glass after which the cards look double
 
 // The plates, from left to right: where each hangs in the tall and in the wide
@@ -28,8 +29,9 @@ const left = () => { const saved = load('palinca.v1'); return saved?.day === tod
 let sung = false; // the carol singers come once each time the game is opened
 
 // onNotch(ids): something was cut on the tally stick.
+// stool: whether there's nothing on it the cat could lie on by mistake.
 // prize: the picture of what was won at the fair, or null.
-export function createRoom({ onNotch, say, prize = null }) {
+export function createRoom({ onNotch, say, prize = null, stool = true }) {
   const timers = [];
   const later = (ms, then) => { timers.push(setTimeout(then, ms)); };
   const notch = (id) => { const fresh = carve(id); if (fresh.length) onNotch(fresh); };
@@ -86,10 +88,28 @@ export function createRoom({ onNotch, say, prize = null }) {
   const tasted = load('blid.v1');
   let eaten = tasted?.day === today() && LOOKS[tasted.eaten] ? tasted.eaten : 0;
   const food = h('img', { class: 'prop', src: LOOKS[eaten], alt: '', width: 240, height: 200, draggable: 'false' });
-  const bowl = h('span', { class: 'stands blid' }, food);
+  const bowl = h('span', { class: 'stands blid' }, prop('bob'), food);
+  const kernels = load('boabe.v1');
   bowl.onclick = () => {
     again(bowl, 'nudged');
-    if (eaten === LOOKS.length - 1) { playSound('clink'); whisper(T.room.bowl); return; }
+    if (eaten === LOOKS.length - 1) {
+      if (bowl.classList.contains('lifted')) return;
+      // Once a day there's something under it.
+      if (load('boabe.v1')?.day !== today()) {
+        const n = Math.min(KERNELS, (kernels?.n ?? 0) + 1);
+        save('boabe.v1', { day: today(), n });
+        bowl.classList.remove('nudged');
+        playSound('bob');
+        again(bowl, 'lifted');
+        later(2400, () => bowl.classList.remove('lifted'));
+        later(700, () => whisper(n < KERNELS ? [T.room.kernel[0], T.room.kernel[1](n)] : T.room.kernels));
+        if (n === KERNELS) notch('boabe');
+        return;
+      }
+      playSound('clink');
+      whisper(T.room.bowl);
+      return;
+    }
     eaten++;
     save('blid.v1', { day: today(), eaten });
     food.src = LOOKS[eaten];
@@ -127,8 +147,11 @@ export function createRoom({ onNotch, say, prize = null }) {
   // The cat: purrs, opens an eye, and at last sits with its back to everybody.
   const sleeping = prop('pisica');
   const cat = h('span', { class: 'stands pisica' }, sleeping, h('span', { class: 'eyes' }));
+  // Some days it sleeps on the stool, over the cards, until it's asked to go.
+  let away = stool && Math.random() < 0.16;
   let bothered = 0;
   cat.onclick = () => {
+    if (away) { away = false; playSound('purr'); screen()?.querySelector('.on-lid')?.prepend(cat); again(sleeping, 'stirs'); return; }
     bothered++;
     playSound('purr');
     if (bothered === 3) {
@@ -168,13 +191,16 @@ export function createRoom({ onNotch, say, prize = null }) {
     touchLamp();
     if (isOut()) { whisper(T.room.dark, { ms: 2600 }); notch('lampa'); }
   };
-  const peppers = prop('ardei', 'hangs');
-  peppers.onclick = () => { again(peppers, 'swings'); playSound('leaf'); whisper(T.room.peppers); };
+  // Garlic by the end of November, against whatever walks at night.
+  const garlic = feastOf(new Date()) === 'andrei';
+  const peppers = garlic ? prop('andrei', 'hangs', 'calendar') : prop('ardei', 'hangs');
+  peppers.onclick = () => { again(peppers, 'swings'); playSound('leaf'); whisper(garlic ? T.room.garlic : T.room.peppers); };
   const hung = h('div', { class: 'hung' }, plates, lamp, peppers);
   const wall = h('div', { class: 'room', 'aria-hidden': 'true' }, hung);
 
   // Between Christmas and Epiphany somebody knocks.
   if (seasonOf(new Date()).carols && !sung) {
+    later(900, () => { if (wall.isConnected && !document.querySelector('#overlay .sheet')) playSound('latrat'); });
     later(2200, () => {
       if (!wall.isConnected || document.querySelector('#overlay .sheet')) return;
       sung = true;
@@ -189,5 +215,5 @@ export function createRoom({ onNotch, say, prize = null }) {
     });
   }
 
-  return { wall, things: { cat, prize: cup, bottle, glass, jug, bowl }, leave: () => { timers.forEach(clearTimeout); hushHere(); } };
+  return { wall, catOnStool: away, things: { cat, prize: cup, bottle, glass, jug, bowl }, leave: () => { timers.forEach(clearTimeout); hushHere(); } };
 }

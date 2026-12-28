@@ -21,7 +21,7 @@ const handed = (sign, label) => [h('img', { class: 'hand-of', src: `images/${sig
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onSpilt, onLast, onAsk, onHurry, onPick, onHand }) {
+export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onSpilt, onLast, onAsk, onHurry, onPick, onHand, onTally, onBack, marked = null, told = null }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   // On the planks at the top there's room for "Vasile", not for "badea Vasile".
   const calls = names.map((name) => name.split(' ').at(-1));
@@ -32,7 +32,9 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   const sides = own ? names : (two ? [T.you, calls[1]] : [T.we, T.they]);
   const part = (cls, ...children) => h('div', { class: cls }, ...children);
 
-  const score = h('p', { class: 'score' });
+  // Tapped five times, somebody has a look at it.
+  let taps5 = 0;
+  const score = h('p', { class: 'score', onclick: () => { taps5++; if (taps5 === 5) onTally(); } });
   const line = h('p', { class: 'line' });
   const boxes = part('boxes');
   const status = h('p', { class: 'status' });
@@ -56,7 +58,9 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     const bubble = h('button', { type: 'button', class: 'bubble', hidden: true });
     const el = h('section', { class: `seat ${places[seat]}`, 'aria-label': names[seat] },
       part('portrait', face, h('span', { class: 'dealer', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack()), tag),
-      part('who', h('p', { class: 'name' }, names[seat]), !own && !two && seat === 2 && h('small', { class: 'mate' }, T.table.mate), purse, backs), bubble);
+      part('who', h('p', { class: 'name' }, names[seat]), !own && !two && seat === 2 && h('small', { class: 'mate' }, T.table.mate), purse,
+        // Where there's room they're held in a hand.
+        part('holds', backs, h('img', { class: 'grip', src: `images/maini/tine-${id}.webp`, alt: '', draggable: 'false' }))), bubble);
     return { el, face, backs, tag, purse, bubble, timer: null };
   });
   const myPack = h('span', { class: 'dealer', role: 'img', 'aria-label': T.table.deals, title: T.table.deals, hidden: true }, cardBack(), cardBack());
@@ -64,8 +68,30 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   const mine = h('span', { class: 'tag' });
   // Somebody looking on, who may be asked what they would do.
   const asker = h('button', { type: 'button', class: 'asker', 'aria-label': T.chibit.ask, title: T.chibit.ask, hidden: true, onclick: () => onAsk() }, h('img', { src: 'images/setari/vorba.webp', alt: '', draggable: 'false' }));
+  // For a moment, on the easiest level.
+  const back = h('button', { type: 'button', class: 'take-back', hidden: true, onclick: () => onBack() }, h('img', { src: 'images/maini/iau.webp', alt: '', draggable: 'false' }), T.table.takeBack);
   let advised = null;
   const steps = new WeakMap(); // button -> the move it makes
+
+  // On a large screen: what each side has taken, in a pile of its own, and the
+  // score of every round in chalk.
+  const spots = own || two ? places.map((place) => place) : ['me', 'right'];
+  const taken = kind.led ? spots.map((place) => h('button', { type: 'button', class: `haul at-${place}`, tabindex: -1, 'aria-hidden': 'true', title: T.table.last, onclick: () => onLast() })) : [];
+  const rounds = h('ol', { class: 'rounds', 'aria-hidden': 'true' });
+  function showPiles({ tricks, phase }) {
+    taken.forEach((pile, side) => {
+      const count = ['play', 'summary'].includes(phase) ? (tricks ?? []).filter(({ winner }) => (kind.Rules.teamOf?.(winner, people.length) ?? winner) === side).length : 0;
+      if (pile.dataset.count === String(count)) return;
+      pile.dataset.count = count;
+      pile.replaceChildren(...Array.from({ length: Math.min(8, count) }, (_, i) => { const back = cardBack(); back.style.setProperty('--n', i); return back; }), count ? h('b', {}, String(count)) : '');
+    });
+  }
+  function showRounds() {
+    const points = (told?.() ?? []).slice(1, -1).slice(-4);
+    if (rounds.dataset.now === JSON.stringify(points)) return;
+    rounds.dataset.now = JSON.stringify(points);
+    rounds.replaceChildren(...points.map((row) => h('li', {}, row.map((n) => h('span', {}, minus(n))))));
+  }
 
   const leds = people.map((id, seat) => {
     const led = h('span', { class: 'led', role: 'img', hidden: true });
@@ -75,15 +101,24 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   const el = part(`table${two ? ' two' : ''}${people.length === 3 ? ' three' : ''} of-${kind.id}`,
     h('header', { class: 'bar' },
       h('button', { type: 'button', class: 'icon', 'aria-label': T.table.pause, onclick: onPause }, h('img', { src: 'images/icons/clepsidra.webp', alt: '', width: 79, height: 132, draggable: 'false' })),
-      part('slate', score, line), boxes),
+      part('slate', score, line, rounds), boxes),
     seats.map((s) => s?.el),
-    part('middle', trick, deckEl, !two && stock, last, banner), two && stock,
-    part('mine-side', panel, strip, part('words', part('by-left', myPack, leds[0]), status, part('by-right', mine, asker)), hand));
+    part('middle', trick, deckEl, !two && stock, last, banner), two && stock, taken,
+    part('mine-side', panel, strip, part('words', part('by-left', myPack, leds[0]), part('middle-words', status, back), part('by-right', mine, asker)), hand));
 
   const props = createProps({ people, packed, onToast, onEaten, onStolen, onFeast, onSpilt });
   el.prepend(props.el);
   // A tap anywhere that isn't for something else: no need to wait any longer.
   el.addEventListener('click', (e) => { if (!e.target.closest('button, .prop')) onHurry(); });
+  // Twice on the bare table, or the wheel turned back: what was there before.
+  const before = () => { if (!last.hidden) onLast(); };
+  el.addEventListener('dblclick', (e) => { if (!e.target.closest('button, .prop, .hand, .slate')) before(); });
+  let turned = 0;
+  el.addEventListener('wheel', (e) => {
+    if (e.target.closest('.hand') || e.deltaY >= 0 || e.timeStamp - turned < 1200) return;
+    turned = e.timeStamp;
+    before();
+  }, { passive: true });
   // A trick may also be pulled in, as at a real table.
   let pull = null;
   el.addEventListener('pointerdown', (e) => {
@@ -121,7 +156,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       score.setAttribute('aria-label', T.table.scoreSpoken(sides[0], view.score[0], sides[1], view.score[1]));
     }
     line.textContent = (showPoints && kind.line(view)) || T.table.upTo(target);
-    boxes.replaceChildren(...kind.boxes(view, calls).filter(Boolean).map(({ label, value, suit }) => h('div', { class: `box${suit ? ' known' : ''}` },
+    boxes.replaceChildren(...kind.boxes(view, calls).filter(Boolean).map(({ label, value, suit }) => h('div', { class: `box${suit ? ' known' : ''}`, title: T.table.explains[label === T.table.trump ? 'trump' : kind.id === 'cruce' && value ? 'bid' : ''] },
       h('span', {}, label), suit ? suitImage(suit, T.suits[suit]) : h('b', {}, value))));
   }
 
@@ -145,6 +180,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       const count = view.counts[i];
       while (seat.backs.children.length > count) seat.backs.lastChild.remove();
       while (seat.backs.children.length < count) seat.backs.append(cardBack());
+      if (seat.backs.dataset.fan !== String(count)) { seat.backs.dataset.fan = count; [...seat.backs.children].forEach((back, i) => back.style.setProperty('--turn', i - (count - 1) / 2)); }
       seat.backs.setAttribute('aria-label', T.cardsLeft(count));
     });
   }
@@ -194,6 +230,11 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       closed ? h('b', { class: 'closed' }, T.table.closed) : h('b', { class: 'count' }, String(count)),
     ] : []).filter(Boolean));
     const can = (!busy && view.turn === 0 && view.phase === 'play' && kind.actions?.(view)) || [];
+    // The pack can be touched too, to draw from it or to close it.
+    const useful = can.find(({ move }) => ['draw', 'close'].includes(move.type));
+    pile.classList.toggle('useful', !!useful);
+    pile.title = useful?.label ?? '';
+    pile.onclick = useful?.move.type === 'draw' ? () => onMove(useful.move) : null;
     const labels = can.map((a) => a.label).join();
     if (actions.dataset.now === labels) return;
     actions.dataset.now = labels;
@@ -209,6 +250,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     plays.forEach(({ seat, card, hidden }, i) => {
       if (trick.querySelector(`[data-card="${card}"]`)) return;
       const item = h('div', { class: `card thrown from-${places[seat]}${slam ? ' slam' : ''}${slam === 2 ? ' hard' : ''}`, 'data-card': card }, hidden ? cardBack() : cardFace(card));
+      if (card === marked && !hidden) item.classList.add('marked');
       item.style.setProperty('--tilt', `${((i * 37 + card.length * 23 + seat * 41) % 17) - 8}deg`);
       item.style.setProperty('--lap', Math.floor(i / people.length)); // a later round lies a little further
       trick.append(item);
@@ -324,7 +366,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     cards.forEach((card, i) => {
       let item = old.get(card);
       if (!item) {
-        item = h('button', { type: 'button', class: 'card held fresh', 'data-card': card }, cardFace(card));
+        item = h('button', { type: 'button', class: `card held fresh${card === marked ? ' marked' : ''}`, 'data-card': card }, cardFace(card));
         item.addEventListener('animationend', () => item.classList.remove('fresh'), { once: true });
       }
       const ok = can.includes(card);
@@ -376,15 +418,16 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     panel.hidden = !now;
     if (!now) { panel.replaceChildren(); panel.dataset.now = ''; return; }
     // Drawing it again would lose the button somebody is on.
-    const key = JSON.stringify([now.title, now.buttons.map((b) => [b.label, b.disabled, b.note])]);
+    const key = JSON.stringify([now.title, now.buttons.map((b) => [b.label, b.disabled, b.note, b.left])]);
     if (panel.dataset.now === key) return;
     panel.dataset.now = key;
     panel.classList.toggle('wide', !!now.wide);
-    panel.replaceChildren(...[now.title && h('p', {}, now.title), now.note && h('p', { class: 'aside' }, now.note), part('row', now.buttons.map(({ label, move, kind: look = 'plaque', disabled, suit, card, note, sign, corn: worth }) => {
+    panel.replaceChildren(...[now.title && h('p', {}, now.title), now.note && h('p', { class: 'aside' }, now.note), part('row', now.buttons.map(({ label, move, kind: look = 'plaque', disabled, suit, card, note, sign, corn: worth, left }) => {
       // With a picture it stands on its words, as a tile.
       const picture = suit ? suitImage(suit) : card && h('span', { class: 'bit' }, part('card', cardFace(card, '')));
       const b = button(picture ? [picture, h('span', {}, label)] : sign ? handed(sign, label) : label, () => onMove(move), picture ? `${look} tile` : sign ? `${look} handed` : look);
       if (worth) b.append(h('small', {}, String(worth), corn()));
+      if (left !== undefined) b.append(h('small', { class: 'may-be', 'aria-hidden': 'true' }, `×${left}`));
       if (note) b.append(h('small', { class: 'note' }, note));
       b.disabled = !!disabled;
       steps.set(b, move);
@@ -399,6 +442,8 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     if (dealing) boxes.replaceChildren();
     last.hidden = dealing || !kind.led || !view.tricks?.length || !['play', 'summary'].includes(view.phase);
     showSeats(view);
+    showPiles(view);
+    showRounds();
     const packAt = !stock.hidden && !pile.classList.contains('empty') && pile.offsetWidth ? pile.getBoundingClientRect() : null;
     showStock(view, busy, dealing);
     showTrick(plays, view.trump, slam, laid, dull);
@@ -432,6 +477,8 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     trick.replaceChildren();
   }
 
+  const offerBack = (on) => { back.hidden = !on; status.hidden = on; };
+
   function quiet(seat) {
     const s = seats[seat];
     clearTimeout(s.timer);
@@ -444,7 +491,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     clearTimeout(s.timer);
     s.face.src = portrait(people[seat], face);
     const words = rareWords(text);
-    s.bubble.replaceChildren(...text.split(/([a-záéüăâîșț]+)/i).map((bit) => (words.some(([w]) => w === bit.toLowerCase()) ? h('u', {}, bit) : bit)));
+    s.bubble.replaceChildren(...text.split(/([a-záéüăâîșț]+)/i).map((bit) => ((found) => (found ? h('u', { title: found[1] }, bit) : bit))(words.find(([w]) => w === bit.toLowerCase()))));
     s.bubble.hidden = false;
     s.bubble.classList.remove('meaning');
     s.bubble.onclick = () => {
@@ -585,7 +632,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     props.destroy();
     seats.forEach((s) => s && clearTimeout(s.timer));
   }
-  return { el, names, sides, steal: props.steal, render, collect, gain, cleared, turnUp, drum, dealing, speak, quiet, hush, look, pass, deck, ask, advise, point, thump, countdown, announce, tell, destroy };
+  return { el, names, sides, steal: props.steal, offerBack, render, collect, gain, cleared, turnUp, drum, dealing, speak, quiet, hush, look, pass, deck, ask, advise, point, thump, countdown, announce, tell, destroy };
 }
 
 // Fetched ahead, so no card appears blank.

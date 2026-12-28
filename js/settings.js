@@ -15,6 +15,9 @@ const DEFAULTS = {
   hosts: false, // the house rules of whoever is asked to the table
   points: null, // of the round: null is decided by the level
   hints: true, seen: [],
+  letters: 'normale', // how large the words are: normale, mari or foarte
+  kept: 0, // games finished when everything was last saved in a file, or that was last offered
+  news: null, // the version whose news were read
   full: false, // over the whole screen, where that can be chosen
   light: 'zi', lit: 'zi', // js/lamp.js: now, and before the lamp was put out
   from: null, // whose place the player is from, or 'other'
@@ -70,6 +73,7 @@ export function getRecord(game, level) {
   const [won, played] = load('records.v1')?.[game]?.[level] ?? [0, 0];
   return { won, played };
 }
+export const gamesPlayed = () => Object.values(load('records.v1') ?? {}).reduce((sum, levels) => sum + Object.values(levels).reduce((n, [, played]) => n + played, 0), 0);
 export function addRecord(game, level, victory) {
   const all = load('records.v1') ?? {};
   const { won, played } = getRecord(game, level);

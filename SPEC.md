@@ -248,13 +248,31 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
 11. **Locuri și oameni**, din Hartă și din Despre: un mic muzeu. Câteva rânduri despre regiune, apoi alegi un loc și vezi obiceiul, graiul, portul, bucatele și un obiect. File sus: Împreună (regiunea și povestea cărților), cele șase locuri și Peste an, **calendarul satului** cu 14 sărbători și munci, cea de acum prima. Scurt și pe margine, că jocul e lucrul principal.
     **De știut**, din Despre: că jocul e făcut din pasiune, că poate avea greșeli și lipsuri, că nu susține idei separatiste sau iredentiste și că vrea să arate conviețuirea celor de aici. Cu un buton spre GitHub pentru cine găsește o greșeală.
 12. **Vorbe de pe la noi**, din Hartă, Cum se joacă, Despre și Locuri și oameni: lexiconul, pe trei file (de la masă, de la cărți, din sat). Înțelesurile se văd toate de la început. Când cineva zice o vorbă la masă, umbra lui devine portret și se trece replica. Originea se scrie numai unde se știe. La douăzeci de vorbe auzite, o crestătură pe răboj.
+13. **Trei file la un loc:** Recorduri, Răbojul și Cum joci tu stau în aceeași fereastră. La fel Harta, Locuri și Vorbe. Șezătoarea se găsește la Partida zilei.
+14. **O partidă trimisă** (`js/sent.js`): din pauză și de la sfârșit, un link (`?joc=...`) duce oamenii, regulile, cărțile și cum s-a tăiat pachetul la fiecare rundă. Are locul ei de salvat și nu se trece la recorduri.
+15. **Ce e nou:** un buton pe copertă după o versiune mare, până e citit. Rămâne în Despre.
+16. **Cât de mare e scrisul:** trei mărimi, din Setări > Înfățișare. Hârtiile cresc mai mult decât masa.
+17. După 25 de partide fără salvare în fișier, jocul amintește o dată că totul stă doar pe dispozitiv.
+
+### Pe ecran mare
+
+De la 1200 px lățime și 640 px înălțime, tot în `style.css`:
+
+- Portretele sunt mai mari, iar fiecare își ține cărțile în mână, în evantai, câte mai are. La Minți! și la Douăzeci și unu cărțile arătate rămân pe masă.
+- Mâna jucată e mai răsfirată. Fiecare tabără are grămada ei, cu numărul mâinilor luate; atinsă, arată ultima mână.
+- Scorul stă pe o tăbliță, cu rundele dinainte tăiate cu creta.
+- La Minți! felurile stau pe un singur rând, cu câte mai pot fi din fiecare.
+- Setările, Cum se joacă și Recordurile au filele în stânga. Harta are alături locul ales, Locuri se citește pe două pagini, iar rezultatul rundei are mâinile lângă scor.
+- Ultima mână vine și din două clicuri pe masă sau din rotiță. Vorbele subliniate, tromful și licitația se explică la trecerea cu mouse-ul.
 
 ### Răbojul
 
-Douăzeci și una de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate în feluri aparte, partida zilei și lucruri găsite prin cameră. Două sunt ascunse până vin (pisica hoață și ursul). Nu dau niciun avantaj.
+Douăzeci și două de crestături pentru isprăvi, în `js/raboj.js`: jocuri câștigate în feluri aparte, partida zilei și lucruri găsite prin cameră. Trei sunt ascunse până vin (pisica hoață, ursul și boabele de sub blid). Nu dau niciun avantaj.
 
 ### Ajutor la masă
 
+- **Încă o dată, cu aceleași cărți:** după o rundă pierdută la Cruce, Șeptic sau 66, runda se poate încerca din nou. Nu se socotește, iar partida așteaptă.
+- **O iau înapoi:** pe Ușor, o carte pe rundă, cât timp nu s-a mișcat nimeni după tine.
 - **Ultima mână:** cele două cărți mici de sub masă arată din nou ultima mână, cu cine a luat-o (la jocurile cu mâini).
 - **Mâna care a costat:** după o rundă pierdută la Cruce sau la 66 se arată mâna cea mai scumpă.
 - **„Ce-ai da tu?”:** butonul rotund cu coțofene, când ești la rând. Răspunde cineva care nu e la masă, după firea lui, și vede doar cărțile tale. Cartea se ridică, cu chenar verde. Nu apare la Popa prostu', la Partida zilei și la șezătoare. Se oprește din Setări.
@@ -280,6 +298,7 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 - **Pe margini**, văzute din față: la Pauză și la sfârșitul rundei, colțul ferestrei poartă pălăria cuiva de la masă: de paie a lui badea Vasile, neagră a lui Áron. Pisica stă pe Recorduri, cu coada peste margine, tăblița pe indicii, sticla cu pahare pe o partidă câștigată, cu cana pe una pierdută, iar la sfârșitul nunții atârnă un ștergar.
 - **Pe ladă** doarme pisica. Dacă o atingi, toarce, la a treia atingere deschide un ochi, iar la a cincea se întoarce cu spatele. Lângă ea stau **sticla de pălincă și paharul**: atingi sticla și toarnă, atingi paharul și se bea. Sticla ține șase pahare pe zi. După al treilea, scăunelul cu cărți se vede dublu câteva secunde. În celălalt capăt e **blidul**, cu ce-i în anotimpul de acum: mere și nuci iarna și până la Paști, apoi ouă roșii și cireșe, prune vara, struguri toamna. Din două atingeri s-a gătat, până a doua zi.
 - **Pe perete:** blidele sună fiecare pe nota lui (sol, mi, sol, sol, mi cheamă melcul), lampa se stinge și rămân doar ochii pisicii, iar unde e loc atârnă ardeii.
+- **Mai rar:** pisica doarme uneori pe scăunel, iar sub blidul gol e câte un bob pe zi, șapte fac o crestătură. De Sântandrei, în locul ardeilor stă usturoi, iar înaintea colindătorilor latră câinele. La masă vine uneori o muscă la mâncare, rămân urme de vin, de pahare și de firimituri, iar o carte poate avea un colț îndoit, pe care Ileana îl știe. După miezul nopții lampa scade și unii cască, iar vântul o poate stinge o clipă. Dacă atingi scorul de cinci ori, Hans îl verifică. Áron râde cel mult o dată pe partidă. Partida zilei, șezătoarea și partidele trimise n-au nimic din ce schimbă masa.
 - **La fereastră** (`js/ui/outside.js`): peisajul urmează anotimpul, iar din când în când trece ceva potrivit cu locul și luna: găini, gâște, oi, căruța cu fân, barza la Sibiu (aprilie până în august), ursul în Harghita (iarna doarme), sania, iepurele, boul împodobit de Rusalii. Atinse, scot un sunet și fug. Nu apar cu mișcare redusă.
 - **Obiectul de sărbătoare:** la fiecare din cele 12 momente din calendar apare ceva pe masă; atins, spune ce e. La Crăciun și la Paști se schimbă gustarea.
 - **Strigături:** la sfârșit, cine câștigă strigă două versuri. Tu alegi din două. Versurile sunt ale noastre. Uica Pătru se laudă în proză, că în Banat nu se strigă la joc, Hans nu prinde rima, Áron zice „Hopp!”. Pe „Tace” nu strigă nimeni.

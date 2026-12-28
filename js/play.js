@@ -14,6 +14,8 @@ import { pack } from './games/pack.js';
 import { createTable } from './ui/table.js';
 import { playSound, setTension } from './audio.js';
 import { LESSONS, same } from './lesson.js';
+import { DEALT_AGAIN } from './sent.js';
+import { applyLight } from './lamp.js';
 
 const THINK = 750;
 const LOOK = 1300; // how long a finished trick stays
@@ -26,6 +28,9 @@ const CAT = 0.14; // how likely the cat is to try, with each new deal
 const LOOKED = 1100; // how long the cards lie face down, unless they're picked up sooner
 const GLIMPSE = 0.3; // how likely it is that the card where the pack was cut is seen
 const OOPS = 0.035; // that Florea turns one over while dealing
+const GUST = 0.03; // that the wind blows the lamp out, with each new deal
+const REGRET = 1900; // how long there is to take a card back
+const isLate = () => new Date().getHours() < 5;
 const DRUMS = 13000; // before somebody drums on the table
 // How quickly each of them deals.
 const DEALING = { florea: 0.72, vasile: 1.5, patru: 0.95, ileana: 0.85, hans: 1.3, aron: 1.1 };
@@ -36,7 +41,7 @@ export const signsOn = () => getSettings().signs ?? smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, onAdvice, remembers, knowsYou, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, onAdvice, remembers, knowsYou, path, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -48,6 +53,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   let dealing = false; // the cards are on their way from the pack
   let aside = null; // what's said a little later, by the way
   let picked = null; // picks up the cards that lie face down
+  let lit = null; // the lamp is lit again
   let handed = null; // the player deals: gives the next packet
   let oops = -1; // the deal in which one was turned over already
   let hurried = null; // skips the rest of the look at a finished trick
@@ -55,10 +61,18 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   const knocks = {}; // Popa: who is about to knock
   const talk = createSpeech();
   // What's the same for everybody stays the same: no moods there.
-  const even = game.daily || game.fixed || game.lesson;
+  const even = game.daily || game.fixed || game.lesson || game.sent;
   const knows = getSettings().learns && !even && knowsYou ? knowsYou() : null;
   const lost = people.map(() => 0); // rounds in a row
   let glasses = 0;
+  // One of the cards may have a corner turned down. It's worth as much as before.
+  const marked = !even && !kind.live && state.seed % 6 === 0 ? kind.deck[(state.seed >>> 4) % kind.deck.length] : null;
+  let noticed = false;
+  let laughed = false;
+  // On the easiest level a card may be taken back, once a round.
+  let undo = null; // how it was before the card, while there's still time
+  let tookBack = -1;
+  const mayRegret = (before) => level === 'usor' && !even && !kind.live && !kind.solo && tookBack !== before.dealNo;
   const profiles = people.map((id) => id && { ...profile(id, level), note: {}, knows: ['hans', 'ileana'].includes(id) ? knows : null });
   function moods() {
     if (even) return;
@@ -74,7 +88,8 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   const whose = (step) => step.seat ?? state.turn;
 
   const table = createTable({
-    kind, people, target: state.options.target, size: Math.max(...state.hands.map((hand) => hand.length)), onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
+    told: path, kind, people, target: state.options.target, size: Math.max(...state.hands.map((hand) => hand.length)), onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
+    marked, onTally: () => { if (people.includes('hans')) table.speak(people.indexOf('hans'), T.table.tally, 'banuitor', 3600); else onAdvice('hans', T.table.tally); }, onBack: takeBack,
     onAsk: advise, onHurry: hurryOn, onPick: () => picked?.(), onHand: () => handed?.(),
     // Whether it was a refusal: the same tap may only be in a hurry.
     onRefused: (why) => { if (hurryOn()) return false; table.tell(why); say(why); playSound('no'); return true; },
@@ -85,6 +100,26 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     onSpilt: () => { const seat = 1 + Math.floor(Math.random() * (people.length - 1)); table.speak(seat, T.table.spilt[people[seat]], 'ingrijorat', 3000); },
     onStolen: (id) => { speak(people.indexOf(id), 'pisica'); onStolen(id); },
   });
+
+  function regret(before) {
+    undo = before;
+    table.offerBack(!!before);
+  }
+  function takeBack() {
+    if (!undo || paused) return;
+    clearTimeout(timer);
+    state = undo;
+    tookBack = state.dealNo;
+    regret(null);
+    looking = null;
+    hurried = null;
+    table.cleared();
+    playSound('collect');
+    onChange(state);
+    const seat = people.length === 4 ? 2 : 1;
+    table.speak(seat, T.table.takeIt[people[seat]], 'vesel', 2600);
+    carryOn();
+  }
 
   // The glasses were tapped.
   function toast() {
@@ -120,7 +155,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   const idle = IDS.filter((id) => !people.includes(id));
   const watcher = idle[state.seed % idle.length];
   // Where results are compared everybody plays alone.
-  const mayAsk = () => getSettings().chibit && !game.daily && !game.fixed && !game.lesson && !kind.live && !paused && state.turn === 0 && ['bid', 'bet', 'play'].includes(state.phase);
+  const mayAsk = () => getSettings().chibit && !game.daily && !game.fixed && !game.lesson && !game.sent && !kind.live && !paused && state.turn === 0 && ['bid', 'bet', 'play'].includes(state.phase);
   function advise() {
     if (!mayAsk() || looking || waiting()) return;
     const view = seen();
@@ -219,7 +254,8 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     // They've made up their mind at once, but it's shown after as long as it
     // would have taken. Where it could give a lie away, it only goes by chance.
     const step = kind.chooseMove(Rules.view(state, turn), mind, createRandom(mixSeed(state.seed ^ 0x5bd1e995, n)));
-    later(THINK * thinking(mind.id, kind.tells ? 0.4 : mind.note.doubt, Math.random()), () => move(step));
+    const ms = THINK * thinking(mind.id, kind.tells ? 0.4 : mind.note.doubt, Math.random());
+    later(undo ? Math.max(ms, REGRET / Math.min(1, pace(1))) : ms, () => move(step));
   }
 
   // The table with nothing dealt yet, or only some of it.
@@ -231,9 +267,11 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   // One shuffles, and whoever sits before them cuts the pack or knocks on it.
   function shuffleAndCut() {
     // Everybody has the same cards in the game of the day, so nobody cuts them.
-    if (!getSettings().ritual || game.daily || game.fixed) {
+    // One that was sent goes as it went for whoever sent it.
+    if (!getSettings().ritual || game.daily || game.fixed || game.sent) {
       playSound('shuffle');
-      state = Rules.cut(state, 0);
+      const then = game.sent?.cuts[state.dealNo] ?? 0;
+      state = then === DEALT_AGAIN ? dealtAgain(state) : Rules.cut(state, then);
       onChange(state);
       carryOn();
       return;
@@ -286,6 +324,8 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     });
   }
 
+  const dealtAgain = (now) => Rules.cut({ ...now, seed: mixSeed(now.seed, 7717 + now.dealNo) }, 0);
+
   // Packets go round from the one after the dealer. A hand shows its cards a
   // little after they've left the pack.
   function handOut() {
@@ -300,7 +340,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       }
     });
     const counts = people.map(() => 0);
-    const turned = people[dealer] === 'florea' && oops !== state.dealNo && !game.daily && !game.fixed && !kind.live && !kind.cutTo && packets.length > 3 && Math.random() < OOPS ? 2 : -1;
+    const turned = people[dealer] === 'florea' && oops !== state.dealNo && !even && !kind.live && !kind.cutTo && packets.length > 3 && Math.random() < OOPS ? 2 : -1;
     let at = 0;
     const next = () => {
       const landed = packets[at - 2];
@@ -326,12 +366,11 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       if (going && turned === at) {
         // One lands face up, so they're dealt again.
         oops = state.dealNo;
-        const { seed } = state;
         table.pass(dealer, going.seat, 1, { style: people[dealer], card: state.hands[going.seat][0] });
         playSound('card');
         table.speak(dealer, T.table.oops, 'ingrijorat', 2200);
         later(2100, () => {
-          state = Rules.cut({ ...state, seed: mixSeed(seed, 7717 + state.dealNo) }, 0);
+          state = dealtAgain(state);
           onChange(state);
           table.cleared();
           playSound('shuffle');
@@ -358,13 +397,14 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     if (moment) { speak(moment.seat, moment.moment); looking.moment = null; }
     const go = () => {
       hurried = null;
+      regret(null);
       if (gain > 0 && showsPoints(level)) table.gain(gain);
       table.collect(to);
       playSound('collect');
       later(COLLECT, () => { looking = null; table.cleared(); carryOn(); });
     };
     hurried = { go, since: performance.now() };
-    later(ms, go);
+    later(undo ? Math.max(ms, REGRET / Math.min(1, pace(1))) : ms, go);
   }
 
   // Somebody laid down all they had, and the others do the same one after
@@ -430,6 +470,8 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   function reactToTrick({ cards, winner }) {
     say(T.table.takes(table.names[winner]));
     if (!kind.big(cards.map((p) => p.card))) return;
+    // Nobody has ever heard Áron laugh twice in an evening.
+    if (people[winner] === 'aron' && !laughed && getSettings().chatter !== 'tace' && Math.random() < 0.05) { laughed = true; table.speak(winner, T.table.laugh, 'vesel', 2600); return; }
     const lost = cards.find(({ seat, card }) => seat !== 0 && Rules.teamOf(seat, people.length) !== Rules.teamOf(winner, people.length) && kind.fat(card));
     if (lost && Math.random() < 0.5) speak(lost.seat, 'pierde_mana');
     else if (winner !== 0) speak(winner, 'ia');
@@ -461,6 +503,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     const seat = step.seat ?? state.turn;
     state = Rules.apply(state, step);
     onChange(state);
+    regret(seat === 0 && step.type === 'card' && !settled && mayRegret(before) && state.phase !== 'summary' ? before : null);
     let slam = 0;
     // Whether a lie shows, whoever sees it.
     const tell = !!people[seat] && !!kind.tells?.(before, step, Math.random);
@@ -482,6 +525,8 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
         playSound('call');
         speak(seat, 'anunt');
       } else if (slam) speak(seat, 'taie');
+      const ileana = people.indexOf('ileana');
+      if (step.card === marked && seat !== ileana && ileana > 0 && !noticed && getSettings().chatter !== 'tace') { noticed = true; table.speak(ileana, T.table.marked, 'siret', 3200); }
       const called = kind.called?.(before, state, seat, step.card, table.names);
       if (called) { table.announce(called); say(called); }
     } else {
@@ -537,7 +582,21 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     if (state.phase === 'over') return;
     table.cleared();
     if (Math.random() < CAT) table.steal();
+    else if (!even && getSettings().light === 'aprinsa' && Math.random() < GUST) blownOut();
+    else if (!even && isLate() && getSettings().chatter !== 'tace' && Math.random() < 0.3) {
+      const seat = 1 + Math.floor(Math.random() * (people.length - 1));
+      table.speak(seat, T.table.yawns[people[seat]], 'normal', 3000);
+    }
     carryOn();
+  }
+
+  // Dark for a moment, until somebody finds the matches. Nothing is saved.
+  function blownOut() {
+    document.documentElement.classList.add('out');
+    playSound('fitil');
+    const seat = 1 + Math.floor(Math.random() * (people.length - 1));
+    table.speak(seat, T.table.blownOut[people[seat]], 'ingrijorat', 2600);
+    lit = setTimeout(() => { applyLight(); playSound('fitil'); }, 2800);
   }
 
   return {
@@ -546,7 +605,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     names: table.names,
     sides: table.sides,
     begin() {
-      if (!game.lesson && !state.dealNo && !(state.n ?? state.tricks.length + state.trick.length)) {
+      if (!game.lesson && !game.trial && !state.dealNo && !(state.n ?? state.tricks.length + state.trick.length)) {
         // Somebody remembers how it went the last time.
         const old = getSettings().chatter !== 'tace' && remembers();
         if (old) onSaid(people[old.seat], old.line);
@@ -577,6 +636,6 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       carryOn();
     },
     redraw: draw,
-    stop() { paused = true; clearTimeout(aside); clearTimeout(timer); clearTimeout(hurry); hush(); table.destroy(); },
+    stop() { paused = true; clearTimeout(lit); applyLight(); clearTimeout(aside); clearTimeout(timer); clearTimeout(hurry); hush(); table.destroy(); },
   };
 }

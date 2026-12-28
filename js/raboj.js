@@ -7,8 +7,8 @@ import { IDS, LEVELS } from './ai/characters.js';
 import { isFire } from './games/douazecisiunu.js';
 
 // In the order they're listed. The hidden ones only say so until they're cut.
-export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'licitatie', 'patruzeci', 'zero', 'foc', 'asul', 'popa', 'nunta', 'zi', 'zile', 'oaspeti', 'sticla', 'blide', 'pisica', 'lampa', 'furt', 'urs', 'vorbe'];
-export const HIDDEN = ['furt', 'urs'];
+export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'licitatie', 'patruzeci', 'zero', 'foc', 'asul', 'popa', 'nunta', 'zi', 'zile', 'oaspeti', 'sticla', 'blide', 'pisica', 'lampa', 'furt', 'urs', 'vorbe', 'boabe'];
+export const HIDDEN = ['furt', 'urs', 'boabe'];
 
 const all = () => load('raboj.v1') ?? {};
 export const has = (id) => !!all().done?.[id];

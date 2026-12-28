@@ -14,7 +14,7 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 
 - **Cruce**, în patru: tu și un partener contra altor doi, cu licitație, tromf și anunțuri. Merge și în doi sau în trei
 - **Șeptic**, în doi, în trei sau în patru: șeptarii taie tot, iar tu aduni așii și zecile
-- **Șaizeci și șase**, în doi: cap la cap, cu tromf întors, anunțuri și pachet închis
+- **Șaizeci și șase**, în doi, în trei sau în patru: cu tromf întors, anunțuri și pachet închis
 - **Șeptic american**: dai la culoare sau la valoare, iar șeptarul schimbă culoarea
 - **Douăzeci și unu**, pe boabe de porumb, cu banca ținută pe rând
 - **Minți!**: iei o carte, spui ce ai luat și poți să minți
@@ -25,7 +25,8 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 - **Ce-ai da tu?** Cineva din spate îți șoptește o carte, iar după rundă Hans îți arată unde s-a rupt, la Cruce, Șeptic și 66
 - **Prima rundă de Cruce**, învățată cu badea Vasile, și **60 de încuietori**: sfârșituri de rundă de dezlegat
 - **Partida zilei**, aceeași pentru toată lumea, cu rezultatul de trimis prietenilor
-- **Răbojul**, cu douăzeci și una de isprăvi de crestat, și o cameră în care merită să atingi lucrurile
+- **Încă o dată**: o rundă pierdută se poate juca din nou cu aceleași cărți, iar o partidă întreagă se poate trimite cu un link
+- **Răbojul**, cu douăzeci și două de isprăvi de crestat, și o cameră în care merită să atingi lucrurile
 - **Locuri și oameni**, pe scurt despre Ardeal, Banat, Crișana și Maramureș
 - Trei niveluri și „regulile casei”, pentru că nu se joacă peste tot la fel
 - Calculatorul nu trișează: fiecare adversar știe doar ce ar vedea un om de pe locul lui

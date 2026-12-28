@@ -15,7 +15,8 @@ import { createRandom, mixSeed } from './random.js';
 import { pointsOf } from './deck.js';
 
 const hans = profile('hans', 'greu');
-const again = (Rules, state) => Rules.cut({ ...state, winner: null, score: state.score.map((s, i) => s - state.summary.change[i]) }, state.cut);
+/** This round once more, from before anything was played in it. */
+export const again = (Rules, state) => Rules.cut({ ...state, winner: null, score: state.score.map((s, i) => s - state.summary.change[i]) }, state.cut);
 // The best of these, if it's better than what was done by enough to be worth saying.
 function compare(moves, worth, mine, enough) {
   const best = Math.max(...worth);

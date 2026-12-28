@@ -11,7 +11,7 @@ import { gather, pack } from './pack.js';
 export const LEVEL = 33; // card points for one point of score
 export const OPTIONS = {
   players: [4, 2, 3],
-  target: [11, 15, 21],
+  target: [11, 5, 15, 21],
   bidAfter: [6, 3], // how many cards are seen before the bidding
   maxBid: [4, 6],
   mustBeat: [false, true],
