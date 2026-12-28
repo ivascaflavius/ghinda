@@ -77,9 +77,12 @@ button { font: inherit; color: inherit; }
 /* Buttons: carved oak, and painted red for the main step. Small ones and those
    in a row at the table are plain planks. The colour under the wood hides the
    hairlines some screens show between the parts of a border image. */
-.btn { min-height: 48px; min-width: 48px; border: 0; background: none; font-weight: 700; font-size: 1.125rem; line-height: 1.15; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: transform .08s, filter .12s, background-color .12s; }
-.btn.plaque, .btn.red, .btn.pass, .btn.walnut { position: relative; border: solid transparent; border-width: 3px 20px 4px; border-image: url('images/wood/stejar.webp') 12 88 14 fill / 3px 20px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 2px 6px; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .5)); }
-:is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut)::before { content: ''; position: absolute; inset: -3px calc(var(--end, 20px) * -1) -4px; border-radius: 5px; z-index: -1; /* on the wood, under the words */ background: rgb(255 238 190 / .24); opacity: 0; transition: opacity .12s; pointer-events: none; }
+.btn { min-height: 48px; min-width: 48px; border: 0; background: none; font-weight: 700; font-size: 1.125rem; line-height: 1.15; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: transform .08s; }
+.btn.plaque, .btn.red, .btn.pass, .btn.walnut { position: relative; border: solid transparent; border-width: 3px 20px 4px; border-image: url('images/wood/stejar.webp') 12 88 14 fill / 3px 20px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 2px 6px; isolation: isolate; box-shadow: 0 2px 3px rgb(20 10 4 / .5); }
+/* The light on them comes at once, and their shadow is no filter: what fades or
+   is filtered gets a layer of its own in Safari, and the planks beside it are
+   drawn again, which could be seen as a flicker. */
+:is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut)::before, .btn.choice::after { content: ''; position: absolute; inset: -3px calc(var(--end, 20px) * -1) -4px; border-radius: 5px; z-index: -1; /* on the wood, under the words */ pointer-events: none; }
 .btn.red { border-image-source: url('images/wood/rosu.webp'); background-color: #93352a; color: #fff6e0; text-shadow: 0 1px 2px rgb(40 8 4 / .7); }
 .btn.walnut { border-image-source: url('images/wood/nuc.webp'); background-color: #5f3a22; color: var(--cream); text-shadow: 0 1px 2px #1a0d04; }
 .btn.small, .panel .btn, .btn.walnut.plain { --end: 3px; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
@@ -98,7 +101,7 @@ button { font: inherit; color: inherit; }
 .btn.big { font-family: var(--heads); font-weight: 400; font-size: 1.6rem; padding: 6px 26px; }
 .btn.quiet, .btn.choice { padding: 8px 14px; border-radius: 10px; }
 .btn.quiet.light { color: var(--cream); text-shadow: 0 1px 3px #000; }
-.btn.choice { position: relative; border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 4px 11px; font-size: 1rem; min-height: 46px; filter: drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
+.btn.choice { position: relative; border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 4px 11px; font-size: 1rem; min-height: 46px; --end: 3px; isolation: isolate; box-shadow: 0 1px 3px rgb(20 10 4 / .45); }
 .btn.choice[aria-pressed='true'] { border-image-source: url('images/wood/nuc-simplu.webp'); background-color: #5f3a22; color: var(--cream); font-weight: 700; text-shadow: 0 1px 2px #1a0d04; }
 /* A kernel of corn on what's chosen, as on a bet. It lies on the corner, so choosing something never moves the others. */
 .btn.choice[aria-pressed='true']::before { content: ''; position: absolute; right: -7px; top: -14px; width: 25px; height: 31px; background: url('images/things/bob.webp') center / contain no-repeat; rotate: 24deg; filter: drop-shadow(0 0 1px #2a1408) drop-shadow(0 2px 2px rgb(20 10 4 / .7)); }
@@ -1269,10 +1272,10 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .sit:hover:not(:active) { transform: scale(1.04); filter: brightness(1.12); }
   .spot:hover .face-of { filter: brightness(1.08); }
   /* Light falls on the wood. It stays where it is and isn't drawn again, or its grain would seem to move. */
-  :is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut):hover:not(:disabled)::before { opacity: 1; }
+  :is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut):hover:not(:disabled)::before { background: rgb(255 238 190 / .24); }
   .btn.quiet:hover:not(:active) { background-color: color-mix(in srgb, currentcolor 10%, transparent); }
   .shelf button:hover { color: var(--red); }
-  .btn.choice:hover { filter: brightness(1.07) drop-shadow(0 1px 2px rgb(20 10 4 / .4)); }
+  .btn.choice:hover::after { background: rgb(255 238 190 / .18); }
   .home:hover span { text-decoration: underline; text-underline-offset: 4px; }
   .person:hover { border-color: var(--red); }
   .held.can:hover { transform: translateY(-20px) rotate(calc(var(--off) * 1.6deg)); z-index: 1; }
