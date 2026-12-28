@@ -1294,8 +1294,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .plot path.side-3 { stroke-dasharray: 1 7; }
 .board .side-0 { color: #fbf6e9; } .board .side-1 { color: #f4cc5c; } .board .side-2 { color: #f3a596; } .board .side-3 { color: #92cbe8; }
 .lines { position: absolute; inset: 0; } /* as large as the drawing, or drawing it on would cut it off */
-.lines.fresh { animation: drawn 1.3s .25s ease-in-out both; }
-@keyframes drawn { from { clip-path: inset(-24px 100% -24px -24px); } to { clip-path: inset(-24px); } }
+.lines.fresh { animation: chalked 1.3s .25s ease-in-out both; }
+@keyframes chalked { from { clip-path: inset(-24px 100% -24px -24px); } to { clip-path: inset(-24px); } }
 .plot .minus { fill: #d9604a; opacity: .16; }
 .mark { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: currentcolor; box-shadow: 0 0 0 1.5px #2b302e; }
 .number { position: absolute; transform: translate(-50%, 5px); font: 400 1rem/1 var(--title); text-shadow: 0 0 3px #2b302e, 0 0 3px #2b302e, 0 0 5px #2b302e; }
