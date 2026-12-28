@@ -14,6 +14,20 @@ export const PEOPLE = {
 };
 export const IDS = Object.keys(PEOPLE);
 
+// How quickly each of them makes up their mind.
+export const TEMPO = { florea: 0.72, vasile: 1.15, patru: 0.95, ileana: 0.8, hans: 1.05, aron: 1.35 };
+
+/** How long they think, as a part of the usual: next to nothing when there's
+ *  only one card to give, and longer the closer the choice. chance: 0 to 1. */
+export const thinking = (id, doubt, chance) => (doubt === null ? 0.5 + chance * 0.25 : (0.7 + (doubt ?? 0.4) * 0.75 + chance * 0.45) * TEMPO[id]);
+
+/** What an evening does to somebody's courage: lost: rounds lost in a row, by
+ *  their side; glasses: how often there was a toast. */
+export function moodOf(id, { lost = 0, glasses = 0 }) {
+  const sour = Math.min(2, Math.max(0, lost - 1)); // one lost round is nothing yet
+  return { patru: 0.12, florea: 0.05, vasile: -0.1, hans: -0.04 }[id] * sour + (id === 'florea' ? Math.min(3, glasses) * 0.05 : 0) || 0;
+}
+
 // The level changes what they remember and how long they think it over, never
 // the cards they get.
 export const LEVELS = {

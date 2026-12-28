@@ -198,12 +198,19 @@ Jocul ascuns de pe capacul lăzii. Tu și trei personaje, partide de un minut, p
 - La Cruce și 66: din ce știe, împarte de mai multe ori la întâmplare cărțile nevăzute, joacă până la capăt cu reguli simple și alege media cea mai bună. Respectă ce s-a aflat, de exemplu cine nu mai are o culoare.
 - La Șeptic și Șeptic american: reguli scrise, plus aceeași încercare la întâmplare spre final.
 - La Popa prostu' dau cartea cea mai puțin folositoare, dar uneori se răzgândesc. Fără asta, patru jucători care strâng fiecare altceva nu termină niciodată.
+- **Firea la cărți** (`js/ai/temper.js`): când două cărți ies aproape la fel de bune, alege ce îi place fiecăruia. Florea începe cu așii și taie, badea Vasile ține tromful și îți pune puncte, uica Pătru începe cu tromf, Ileana joacă unde știe că n-ai, Áron păstrează ce-i tare pentru sfârșit, iar Hans merge numai după socoteală. Pragul (`near`) e mic, ca să nu slăbească.
+- **Cât se gândesc:** o carte silită vine repede, una între două aproape egale mai târziu, fiecare după firea lui (`thinking`). La Minți! timpul e la întâmplare, ca să nu dea de gol.
+- **Greșelile de pe Ușor** sunt de om neatent: uită ce s-a dat și judecă după o singură încercare (`careless`), nu dă o carte la întâmplare.
+- **Dispoziția:** după a doua rundă pierdută la rând uica Pătru licitează mai sus, badea Vasile mai jos; Florea prinde curaj de la pahar. Nu la Partida zilei și la șezătoare.
+- **Învață cum joci:** dacă zici des mai mult decât faci, Hans și Ileana te lasă cu licitația. Se oprește din Setări.
+- **Încercat și lăsat:** la Cruce, ghicirea cărților după licitație n-a adus nimic (50% din 2400 de partide), și nici de șase ori mai multe încercări (50%).
 - **Nivel:** Ușor (uită multe, puține încercări), Mediu, Greu. Nivelul schimbă memoria și numărul de încercări, niciodată cărțile primite.
 - O decizie ia cel mult 150 ms pe un telefon obișnuit. Dacă e mai mult, calculul se mută într-un worker. Pauza de „gândire” vizibilă este de 500 până la 1200 ms.
 - Partenerul de la Cruce joacă pentru echipă: nu taie mâna pe care o iei deja și îți pune puncte.
 
 ### Replici
 
+- La Cruce, partenerul poate avea după rundă o vorbă despre o carte anume a ta (`remark`, `T.mateSays`).
 - Apar într-o bulă lângă portret, cel mult una odată. Atingerea o închide.
 - Cam una la trei mâini, plus momentele mari. Aceeași replică nu revine în aceeași partidă până nu s-au terminat celelalte.
 - În Setări: **Vorbă** cu Tace, Molcom, Slobod la gură.

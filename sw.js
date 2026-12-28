@@ -365,6 +365,7 @@ const FILES = [
   'js/ai/popa.js',
   'js/ai/saizecisase.js',
   'js/ai/septic.js',
+  'js/ai/temper.js',
   'js/audio.js',
   'js/boot.js',
   'js/daily.js',

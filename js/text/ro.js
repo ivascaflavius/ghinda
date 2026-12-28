@@ -871,6 +871,16 @@ export const ro = {
     again: 'Atinge încă o dată ca să o dai',
   },
 
+  // Partenerul, după rundă, despre o carte anume a ta.
+  mateSays: {
+    florea: { bine: (card) => `Aieee, frace, cu ${theCard(card)} i-ai tăiat de-o mărs vestea!`, rau: (card) => `Frace, da' ${theCard(card)} de ce li l-ai dat?` },
+    vasile: { bine: (card) => `No, bine ai tăiat cu ${theCard(card)}.`, rau: (card) => `D-apăi, ${theCard(card)} mai bine-l țineai.` },
+    patru: { bine: (card) => `Măi, cu ${theCard(card)} ai tăiat ca la noi, în Banat!`, rau: (card) => `Șe făcuși, măi, cu ${theCard(card)}? Îl luară ei.` },
+    ileana: { bine: (card) => `Mă, tare i-ai tăiat cu ${theCard(card)}!`, rau: (card) => `Mă, ${theCard(card)} s-o dus la ei. Am văzut.` },
+    hans: { bine: (card) => `${theCard(card)[0].toUpperCase()}${theCard(card).slice(1)}, exact la momentul potrivit.`, rau: (card) => `Cu ${theCard(card)} le-am dat puncte. Am socotit.` },
+    aron: { bine: (card) => `Hm. ${theCard(card)[0].toUpperCase()}${theCard(card).slice(1)}. Bine.`, rau: (card) => `... ${theCard(card)}. La ei.` },
+  },
+
   // Chibițul: cineva care nu joacă și se uită peste umărul tău.
   chibit: {
     ask: 'Ce-ai da tu?',
@@ -1032,6 +1042,8 @@ export const ro = {
     chibitNote: 'Cineva care nu joacă îți spune ce ar da el. Nu și la Partida zilei sau la șezătoare.',
     hosts: 'Acasă la gazdă',
     hostsNote: 'Cruce și Șeptic american se joacă după regulile celui pe care îl alegi la masă.',
+    learns: 'Învață cum joci',
+    learnsNote: 'Dacă zici des mai mult decât faci, Hans și Ileana te lasă să duci licitația la Cruce.',
     ritual: 'Se taie și se împarte',
     deals: 'Împarți tu cărțile',
     dealsNote: 'Când e rândul tău, fiecare atingere a pachetului dă câte un rând. Ținut apăsat, merge singur.',

@@ -59,13 +59,27 @@ def as_big(img, size):
     return img.resize(size, Image.LANCZOS)
 
 
+def sunburnt(img):
+    """His skin came out paler and pinker than everybody else's. It's brought to
+    what Florea, badea Vasile and Áron have on average, and the rest is left."""
+    a = np.array(img).astype(np.float32)
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    skin = np.clip((r - b - 26) / 22, 0, 1) * np.clip((96 - (r - g)) / 24, 0, 1) * np.clip((g - 48) / 40, 0, 1)
+    skin = ndimage.gaussian_filter(skin, .8)[..., None]
+    a[:, :, :3] = a[:, :, :3] * (1 - skin) + a[:, :, :3] * SUN * skin
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
+SUN = np.array([.905, .86, .745])
+
+
 def people():
     # uica Pătru has a sheet of his own, all five faces in a row.
     for face, one in zip(('normal', 'vesel', 'ingrijorat', 'banuitor', 'siret'), each_on(off_magenta('patru'), 5, 5000)):
         x = one.width // 2
         tile = Image.new('RGBA', (540, 540), (0, 0, 0, 0))
         tile.paste(one, (270 - x, 26))
-        save(as_big(tile, (300, 300)), f'people/patru-{face}')
+        save(sunburnt(as_big(tile, (300, 300))), f'people/patru-{face}')
     for path in sorted((ART / 'people').glob('*.webp')):
         img = Image.open(path).convert('RGBA')
         x, y = FACES[path.stem.split('-')[0]]

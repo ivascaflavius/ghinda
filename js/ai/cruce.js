@@ -8,6 +8,8 @@
 import { DECK_24, SUITS, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
 import { LEVEL, playable, takesAll } from '../games/cruce.js';
 import { chooseAlone } from './cruce-singur.js';
+import { careless } from './explore.js';
+import { settle } from './temper.js';
 
 // Inside, cards are numbers: suit * 6 + strength, 5 being the ace.
 const CODE = Object.fromEntries(DECK_24.map((card) => [card, SUITS.indexOf(suitOf(card)) * 6 + strengthOf(card) - 3]));
@@ -174,10 +176,20 @@ function worth(points, me, bidderTeam, bid) {
 
 export function chooseCard(view, profile, random) {
   const can = playable(view.hand, view.trick, view.trump, view.options.mustBeat);
-  if (can.length === 1) return can[0];
-  if (random() < profile.slips) return can[Math.floor(random() * can.length)];
-  const totals = weigh(view, profile, random, can);
-  return can[totals.indexOf(Math.max(...totals))];
+  if (can.length === 1) { if (profile.note) profile.note.doubt = null; return can[0]; }
+  const now = random() < profile.slips ? careless(profile) : profile;
+  return can[settle(weigh(view, now, random, can), profile, NEAR, (i) => look(view, can[i]))];
+}
+
+// In points of score: less than this is a matter of taste.
+const NEAR = 0.24;
+function look(view, card) {
+  const { trick, trump, seat, tricks } = view;
+  const c = CODE[card];
+  const t = SUITS.indexOf(trump);
+  const best = trick.reduce((a, p) => (a && !beats(CODE[p.card], CODE[a.card], t) ? a : p), null);
+  const lacks = !trick.length && tricks.some(({ cards }) => suitNo(CODE[cards[0].card]) === suitNo(c) && cards.some((p) => team(p.seat) !== team(seat) && suitNo(CODE[p.card]) !== suitNo(c)));
+  return { lead: !trick.length, high: (c % 6) / 5, rich: PTS[c] / 11, trump: suitNo(c) === t, takes: !!best && beats(c, CODE[best.card], t), mate: !!best && team(best.seat) === team(seat), lacks, late: tricks.length / 5 };
 }
 
 /** How well each of these cards does on average, in points of score. */
@@ -225,7 +237,9 @@ export function chooseBid(view, profile, random) {
   const { chance } = prospects(view, profile, random);
   // How sure they want to be. Taking it from the partner needs a better reason.
   const partner = view.bidder !== null && team(view.bidder) === team(view.seat);
-  const sure = 0.74 - 0.24 * profile.curaj + (partner ? 0.12 : 0);
+  // Somebody who has seen the player promise too much lets them.
+  const leaves = profile.knows?.tooMuch && view.bidder === 0 && team(view.seat) === 1 ? 0.14 : 0;
+  const sure = 0.74 - 0.24 * profile.curaj + (partner ? 0.12 : 0) + leaves;
   let bid = 0;
   for (let value = view.bid + 1; value <= view.options.maxBid; value++) if (chance(value) >= sure) bid = value;
   // The last to speak has nobody left to outbid.

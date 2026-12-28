@@ -4,7 +4,7 @@
 
 import { DECK_24, SUITS, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
 import * as Rules from '../games/cruce.js';
-import { explore, unseen, weighMoves } from './explore.js';
+import { careless, explore, unseen, weighMoves } from './explore.js';
 
 const { LEVEL, callFor, legalMoves, winning } = Rules;
 
@@ -95,8 +95,12 @@ function bidFor(view, profile, random) {
 export function chooseAlone(view, profile, random) {
   if (view.phase === 'bid') return { type: 'bid', value: bidFor(view, profile, random) };
   const moves = Rules.playable(view.hand, view.trick, view.trump, view.options.mustBeat, Rules.strict(view)).map((card) => ({ type: 'card', card }));
-  if (moves.length > 1 && random() < profile.slips) return moves[Math.floor(random() * moves.length)];
-  return explore({ moves, ...thinking(view, profile, random) });
+  const now = random() < profile.slips ? careless(profile) : profile;
+  return explore({ moves, profile, near: 0.15, look: ({ card }) => look(view, card), ...thinking(view, now, random) });
+}
+function look({ trick, trump, seat, tricks }, card) {
+  const best = trick.length ? winning(trick, trump) : null;
+  return { lead: !best, high: (strengthOf(card) - 3) / 5, rich: pointsOf(card) / 11, trump: suitOf(card) === trump, takes: !!best && winning([...trick, { seat, card }], trump).seat === seat, late: tricks.length / 9 };
 }
 
 /** How well each of these cards does on average, in points of score. */

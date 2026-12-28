@@ -6,7 +6,7 @@ import { T } from './text.js';
 import { getSettings, pace, saveSettings, showsPoints } from './settings.js';
 import { createRandom, mixSeed } from './random.js';
 import { KINDS } from './kinds.js';
-import { IDS, profile } from './ai/characters.js';
+import { IDS, moodOf, profile, thinking } from './ai/characters.js';
 import { leastUseful, reaction } from './ai/popa.js';
 import { createSpeech, faceFor } from './speech.js';
 import { cardName } from './dom.js';
@@ -36,7 +36,7 @@ export const signsOn = () => getSettings().signs ?? smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, onAdvice, remembers, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, onAdvice, remembers, knowsYou, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -54,7 +54,16 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   let looking = null; // { to, ms }: a finished trick, or a card turned over, is still on the table
   const knocks = {}; // Popa: who is about to knock
   const talk = createSpeech();
-  const profiles = people.map((id) => id && profile(id, level));
+  // What's the same for everybody stays the same: no moods there.
+  const even = game.daily || game.fixed || game.lesson;
+  const knows = getSettings().learns && !even && knowsYou ? knowsYou() : null;
+  const lost = people.map(() => 0); // rounds in a row
+  let glasses = 0;
+  const profiles = people.map((id) => id && { ...profile(id, level), note: {}, knows: ['hans', 'ileana'].includes(id) ? knows : null });
+  function moods() {
+    if (even) return;
+    profiles.forEach((one, seat) => { if (one) one.curaj = Math.min(1, Math.max(0, profile(one.id, level).curaj + moodOf(one.id, { lost: lost[seat], glasses }))); });
+  }
 
   // The lesson that's being taught, how far it has come, and how many of the
   // player's own choices were in it.
@@ -81,6 +90,8 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   function toast() {
     if (paused) return false;
     playSound('clink');
+    glasses++;
+    moods();
     speak(1 + Math.floor(Math.random() * (people.length - 1)), 'noroc');
     return true;
   }
@@ -200,12 +211,15 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       }, DRUMS);
       return;
     }
-    later(THINK * (0.75 + Math.random() * 0.6), () => {
-      const { turn } = state;
-      // A chance of its own for each decision, so a game can be played again.
-      const n = state.n !== undefined ? state.n : state.dealNo * 1000 + state.tricks.length * 40 + state.trick.length * 4 + turn + (state.phase === 'bid' ? 500 : 0);
-      move(kind.chooseMove(Rules.view(state, turn), profiles[turn], createRandom(mixSeed(state.seed ^ 0x5bd1e995, n))));
-    });
+    const { turn } = state;
+    const mind = profiles[turn];
+    // A chance of its own for each decision, so a game can be played again.
+    const n = state.n !== undefined ? state.n : state.dealNo * 1000 + state.tricks.length * 40 + state.trick.length * 4 + turn + (state.phase === 'bid' ? 500 : 0);
+    mind.note.doubt = undefined;
+    // They've made up their mind at once, but it's shown after as long as it
+    // would have taken. Where it could give a lie away, it only goes by chance.
+    const step = kind.chooseMove(Rules.view(state, turn), mind, createRandom(mixSeed(state.seed ^ 0x5bd1e995, n)));
+    later(THINK * thinking(mind.id, kind.tells ? 0.4 : mind.note.doubt, Math.random()), () => move(step));
   }
 
   // The table with nothing dealt yet, or only some of it.
@@ -515,6 +529,9 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   }
 
   function nextDeal() {
+    const { change } = state.summary ?? {};
+    if (change) people.forEach((id, seat) => { const mine = change[Rules.teamOf?.(seat, people.length) ?? seat]; lost[seat] = mine < Math.max(...change) ? lost[seat] + 1 : 0; });
+    moods();
     state = Rules.apply(state, { type: 'next' });
     onChange(state);
     if (state.phase === 'over') return;
@@ -544,6 +561,9 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       if (!now) return {};
       const id = people[now.seat];
       const moment = now.glad ? 'runda_buna' : 'runda_rea';
+      // The partner may have a word about one card of yours.
+      const about = people.length === 4 && now.seat === 2 && getSettings().chatter !== 'tace' && Math.random() < 0.55 && kind.remark?.(state);
+      if (about) return { id, line: T.mateSays[id][about.good ? 'bine' : 'rau'](about.card), face: about.good ? 'vesel' : 'banuitor' };
       return { id, line: talk(id, moment, getSettings().chatter), face: faceFor(moment) };
     },
     nextDeal,

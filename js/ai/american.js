@@ -3,7 +3,7 @@
 
 import { DECK_32, rankOf, suitOf } from '../deck.js';
 import * as Rules from '../games/american.js';
-import { explore, unseen } from './explore.js';
+import { careless, explore, unseen } from './explore.js';
 
 const count = (hand, suit) => hand.filter((card) => suitOf(card) === suit && rankOf(card) !== '7').length;
 
@@ -23,6 +23,14 @@ function habit(state, random) {
   return plain.reduce((a, b) => (count(hand, suitOf(b.card)) > count(hand, suitOf(a.card)) ? b : a));
 }
 
+// A seven, or whatever does something to the next one.
+function look({ hand, counts, seat, options }, { type, card, suit }) {
+  if (type !== 'card') return { stop: type === 'stop', high: type === 'suit' ? count(hand, suit) / 5 : 0, rich: 0 };
+  const rank = rankOf(card);
+  const next = counts[(seat + 1) % counts.length];
+  return { high: count(hand, suitOf(card)) / 5, rich: 0, seven: rank === '7', special: (rank === 'as' && options.aceSkips) || (rank === '2' && options.twosDraw), takes: next <= 2, late: 1 - Math.min(...counts) / 5 };
+}
+
 export function chooseMove(view, profile, random) {
   const { seat } = view;
   let moves = Rules.movesFor(view, view.hand);
@@ -32,16 +40,16 @@ export function chooseMove(view, profile, random) {
     moves = moves.slice(0, -1);
   }
   if (moves.some((m) => m.type === 'card')) moves = moves.filter((m) => m.type !== 'draw');
-  if (random() < profile.slips) return moves[Math.floor(random() * moves.length)];
+  const now = random() < profile.slips ? careless(profile) : profile;
   const guess = () => {
-    const free = unseen(DECK_32, { ...view, tricks: [], trick: [] }, view.pile.map((p) => p.card), profile, random, () => true);
+    const free = unseen(DECK_32, { ...view, tricks: [], trick: [] }, view.pile.map((p) => p.card), now, random, () => true);
     const hands = view.counts.map((n, i) => (i === seat ? view.hand : free.splice(0, n)));
     // The seed only matters if the pack is shuffled again.
     // left is what the table shows. Here the pack itself is what counts.
     return { ...view, left: undefined, hands, stock: free, seed: Math.floor(random() * 2 ** 31) };
   };
   return explore({
-    moves, tries: Math.ceil(profile.tries * 0.3), guess, rules: Rules, habit, random,
+    moves, profile, near: 0.4, look: (move) => look(view, move), tries: Math.ceil(now.tries * 0.3), guess, rules: Rules, habit, random,
     value: ({ summary: { change } }) => change[seat] * 1.3 - change.reduce((a, b) => a + b),
   });
 }

@@ -104,6 +104,18 @@ export default {
       note: W.note,
     };
   },
+  // One card of the player's that's worth a word from their partner: what cut
+  // something rich, or what was rich and went to the others.
+  remark({ tricks, trump, claimed }) {
+    const own = tricks.slice(0, tricks.length - (claimed?.cards.length ?? 0)).map(({ cards, winner }) => {
+      const mine = cards.find((p) => p.seat === 0).card;
+      const rest = cards.filter((p) => p.seat % 2).reduce((sum, p) => sum + pointsOf(p.card), 0);
+      const cutting = suitOf(mine) === trump && suitOf(cards[0].card) !== trump;
+      const thrown = winner % 2 && pointsOf(mine) >= 10 && cards.at(-1).seat === 0 ? pointsOf(mine) : 0;
+      return { card: mine, good: winner === 0 && cutting && rest >= 10, value: winner === 0 && cutting ? rest : thrown };
+    }).filter(({ good, value }) => good || value >= 10);
+    return own.sort((a, b) => b.value - a.value)[0] ?? null;
+  },
   // Who has something to say about it, and whether they're glad.
   mood: (state) => {
     const players = state.hands.length;

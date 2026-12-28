@@ -3,7 +3,7 @@
 
 import { DECK_32, rankOf } from '../deck.js';
 import * as Rules from '../games/septic.js';
-import { explore, unseen, weighMoves } from './explore.js';
+import { careless, explore, unseen, weighMoves } from './explore.js';
 
 const { DECK_30, cuts, legalMoves, mayGoOn, teamOf, winning, worth } = Rules;
 const isSeven = (card) => rankOf(card) === '7';
@@ -39,9 +39,15 @@ const movesFor = (view) => legalMoves({ ...view, hands: { [view.seat]: view.hand
 
 export function chooseMove(view, profile, random) {
   const moves = movesFor(view);
-  if (random() < profile.slips) return moves[Math.floor(random() * moves.length)];
+  const now = random() < profile.slips ? careless(profile) : profile;
   const different = moves.filter((move, i) => moves.findIndex((m) => same(m, move)) === i);
-  return explore({ moves: different, ...thinking(view, profile, random) });
+  // Sevens weigh as much as they do because the round is counted in few points.
+  return explore({ moves: different, profile, near: 0.22, look: (move) => look(view, move), ...thinking(view, now, random) });
+}
+function look({ trick, options: { players }, seat, left }, { type, card }) {
+  if (type === 'stop') return { stop: true, high: 0, rich: 0, late: left ? 0 : 1 };
+  const best = trick.length ? winning(trick, players) : null;
+  return { lead: !best, high: worth(card) ? 0.9 : 0.3, rich: worth(card), seven: isSeven(card), takes: !!best && cuts(card, trick, players), mate: !!best && teamOf(best.seat, players) === teamOf(seat, players), late: left ? 0.3 : 0.8 };
 }
 
 /** For each move, how likely it is to take the round. A round that nobody

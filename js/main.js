@@ -259,6 +259,8 @@ function startTable() {
     onSaid(id, line) { if (Lexicon.hear(id, line) && Lexicon.countHeard() >= Lexicon.MANY) notched(Raboj.carve('vorbe')); },
     onAdvice(id, line) { notice({ picture: portrait(id), face: true, title: T.chibit.title(T.people[id].name), text: line, reply: true, say }); },
     remembers,
+    // Seen often enough: somebody who promises more than they make.
+    knowsYou: () => { const { bids } = Habits.habits(); return bids && bids.n >= 8 && bids.verdict === 'mult' ? { tooMuch: true } : null; },
     onRound(state) {
       const [us, ...others] = state.summary.change;
       const them = Math.max(...others);
@@ -745,6 +747,7 @@ const dialogs = {
           acorn('puncte', T.setting.points, showsPoints(screen === 'play' ? game.level : s.level), (on) => set({ points: on }), T.setting.pointsNote),
           // Asking for the tips again starts them from the beginning.
           acorn('indicii', T.setting.hints, s.hints, (on) => set({ hints: on, seen: [] })),
+          acorn('raboj/licitatie', T.setting.learns, s.learns, (on) => set({ learns: on }), T.setting.learnsNote),
           h('h3', { class: 'group-of' }, T.setting.groups.reguli),
           acorn('casa', T.setting.hosts, s.hosts, (on) => set({ hosts: on }), T.setting.hostsNote),
         ],

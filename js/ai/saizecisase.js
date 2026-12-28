@@ -3,7 +3,7 @@
 
 import { DECK_24, cardOf, pointsOf, strengthOf, suitOf } from '../deck.js';
 import * as Rules from '../games/saizecisase.js';
-import { explore, unseen, weighMoves } from './explore.js';
+import { careless, explore, unseen, weighMoves } from './explore.js';
 
 const { callFor, legalMoves, winning } = Rules;
 
@@ -33,8 +33,13 @@ export function chooseMove(view, profile, random) {
   const swap = moves.find((m) => m.type === 'swap');
   if (swap && random() < profile.memorie + 0.2) return swap;
   const real = moves.filter((m) => m.type !== 'swap');
-  if (random() < profile.slips) return real.filter((m) => m.type === 'card')[Math.floor(random() * view.hand.length)] ?? real[0];
-  return explore({ moves: real, ...thinking(view, profile, random) });
+  const now = random() < profile.slips ? careless(profile) : profile;
+  return explore({ moves: real, profile, near: 0.12, look: (move) => look(view, move), ...thinking(view, now, random) });
+}
+function look({ trick, trump, seat, tricks }, { type, card }) {
+  if (type === 'close') return { close: true, high: 0, rich: 0, late: 0.5 };
+  const takes = trick.length > 0 && winning([trick[0], { seat, card }], trump).seat === seat;
+  return { lead: !trick.length, high: (strengthOf(card) - 3) / 5, rich: pointsOf(card) / 11, trump: suitOf(card) === trump, takes, late: tricks.length / 12 };
 }
 
 /** For each card, how many points of score it brings on average. */

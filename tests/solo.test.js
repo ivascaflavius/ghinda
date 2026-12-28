@@ -215,3 +215,21 @@ test('Șeptic american: with the house rule, cards of one rank go down in the sa
   assert.equal(play(['verde-2', 'rosu-2'], 'verde-2', 'rosu-2').phase, 'summary');
   assert.equal(American.apply({ ...start, options: { ...start.options, sameRank: false } }, { type: 'card', card: 'verde-10' }).turn, 1);
 });
+
+test('near ties go by what they like, clear ones never do', async () => {
+  const { settle } = await import('../js/ai/temper.js');
+  const look = (i) => [{ high: 0, rich: 0, lead: true }, { high: 1, rich: 1, lead: true, trump: true }][i];
+  const pick = (id, worth) => settle(worth, { id, note: {} }, 0.2, look);
+  assert.equal(pick('florea', [1, 0.95]), 1);
+  assert.equal(pick('vasile', [0.95, 1]), 0);
+  assert.equal(pick('hans', [0.95, 1]), 1);
+  for (const id of ['florea', 'vasile', 'patru', 'ileana', 'hans', 'aron']) { assert.equal(pick(id, [1, 0.5]), 0); assert.equal(pick(id, [0.5, 1]), 1); }
+});
+test('a forced card comes sooner than a hard choice, and moods stay small', async () => {
+  const { IDS: all, moodOf, thinking } = await import('../js/ai/characters.js');
+  for (const id of all) {
+    assert.ok(thinking(id, null, 0.5) < thinking(id, 1, 0.5));
+    assert.equal(moodOf(id, { lost: 1 }), 0);
+    assert.ok(Math.abs(moodOf(id, { lost: 9, glasses: 9 })) <= 0.3);
+  }
+});

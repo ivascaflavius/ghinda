@@ -4,6 +4,7 @@
 // does best on average. Uses the real rules, so the two can't disagree.
 
 import { shuffle } from '../random.js';
+import { settle } from './temper.js';
 
 // The cards this player hasn't seen, or has forgotten.
 export function unseen(deck, view, known, profile, random, big) {
@@ -16,11 +17,16 @@ export function unseen(deck, view, known, profile, random, big) {
 
 // guess() -> a whole state; habit(state, random) -> a move; value(state) -> how
 // good the finished round is.
-export function explore({ moves, ...how }) {
-  if (moves.length === 1) return moves[0];
-  const totals = weighMoves({ moves, ...how });
-  return moves[totals.indexOf(Math.max(...totals))];
+// profile, near and look: who chooses, and what they go by between near ties
+// (temper.js).
+export function explore({ moves, profile = {}, near = 0, look = () => ({}), ...how }) {
+  if (moves.length === 1) { if (profile.note) profile.note.doubt = null; return moves[0]; }
+  return moves[settle(weighMoves({ moves, ...how }), profile, near || 1e-9, (i) => look(moves[i]))];
 }
+
+/** Somebody who isn't paying attention still doesn't throw any card at all:
+ *  they forget what was played, and think of one way it might go. */
+export const careless = (profile) => ({ ...profile, memorie: 0.1, tries: 1, slips: 0, careless: true });
 /** How well each move does on average. */
 export function weighMoves({ moves, tries, guess, rules, habit, value, random, bonus = () => 0 }) {
   const totals = moves.map((move) => bonus(move) * tries);
