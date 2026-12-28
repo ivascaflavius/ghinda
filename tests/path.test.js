@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { follow, spread, turnOf } from '../js/path.js';
+import { follow, spread, taleOf, telling, turnOf } from '../js/path.js';
 import { KINDS } from '../js/kinds.js';
 import { profile } from '../js/ai/characters.js';
 import { createRandom } from '../js/random.js';
@@ -35,6 +35,18 @@ test('nothing is made up for a game that began before, or that has no score', ()
 test('where the winner went ahead for good', () => {
   assert.equal(turnOf([[0, 0], [0, 2], [3, 2], [3, 4], [4, 4], [6, 4]], 0), 5);
   assert.equal(turnOf([[0, 0], [2, 0], [3, 2]], 0), null, 'never behind');
+});
+
+test('back from below nothing, or the round that cost most', () => {
+  assert.deepEqual(taleOf([[0, 0], [-4, 3], [-6, 5], [2, 7], [12, 7]], true), { back: 2, value: -6 });
+  assert.equal(taleOf([[0, 0], [3, 2], [11, 4]], true), null, 'never below');
+  assert.deepEqual(taleOf([[0, 0], [5, 2], [-3, 6], [-4, 12]], false), { fell: 2, by: -8 });
+  assert.equal(taleOf([[0, 0], [2, 5], [4, 11]], false), null, 'never fell');
+});
+
+test('the lowest and highest scores are the first to get a number', () => {
+  assert.deepEqual(telling([0, 2, 5, 5, -3, 1, 12]), [4, 2, 1, 5]);
+  assert.deepEqual(telling([0, 0, 0]), []);
 });
 
 test('names at the end of the lines keep apart and stay where they belong', () => {

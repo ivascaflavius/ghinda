@@ -1284,6 +1284,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .board figcaption { font: 400 1.125rem/1.2 var(--heads); text-align: center; margin-bottom: 4px; }
 .graph { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding-left: 7px; }
 .plot { position: relative; height: 158px; }
+.numbered .plot { height: 190px; }
 .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .plot path { fill: none; stroke: currentcolor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .plot .ground { stroke-width: 1.2; opacity: .4; }
@@ -1294,7 +1295,11 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .board .side-0 { color: #fbf6e9; } .board .side-1 { color: #f4cc5c; } .board .side-2 { color: #f3a596; } .board .side-3 { color: #92cbe8; }
 .lines { position: absolute; inset: 0; } /* as large as the drawing, or drawing it on would cut it off */
 .lines.fresh { animation: drawn 1.3s .25s ease-in-out both; }
-@keyframes drawn { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px); } }
+@keyframes drawn { from { clip-path: inset(-24px 100% -24px -24px); } to { clip-path: inset(-24px); } }
+.plot .minus { fill: #d9604a; opacity: .16; }
+.mark { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: currentcolor; box-shadow: 0 0 0 1.5px #2b302e; }
+.number { position: absolute; transform: translate(-50%, 5px); font: 400 1rem/1 var(--title); text-shadow: 0 0 3px #2b302e, 0 0 3px #2b302e, 0 0 5px #2b302e; }
+.number.above { transform: translate(-50%, calc(-100% - 5px)); }
 .aim { position: absolute; transform: translateY(-105%); font-size: .875rem; line-height: 1.1; opacity: .85; pointer-events: none; }
 .pointer { position: absolute; top: 0; bottom: 0; border-left: 1.5px solid rgb(251 246 233 / .35); pointer-events: none; }
 .dot { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: currentcolor; box-shadow: 0 0 0 2px #2b302e; pointer-events: none; }
@@ -1308,7 +1313,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .ends b { font: 400 1.25rem/1 var(--title); }
 .told { min-height: 1.4em; margin-top: 5px; text-align: center; font-weight: 700; }
 .gone { display: grid; gap: 8px; }
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .plot { height: 118px; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .plot { height: 118px; } .numbered .plot { height: 136px; } }
 /* Week by week: what was played, and in green what was won of it. */
 .weeks { list-style: none; margin: 0; padding: 0 0 4px; display: grid; grid-template-columns: repeat(12, 1fr); height: 132px; border-bottom: 2px solid #a98a5a; }
 .weeks li { display: grid; }

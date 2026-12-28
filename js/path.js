@@ -27,6 +27,26 @@ export function turnOf(points, winner) {
   return behind < 0 || signs.at(-1) <= 0 ? null : signs.indexOf(1, behind);
 }
 
+/** What the player's own line has to tell, where a score can fall: { back, value },
+ *  the lowest point of a game won from below nothing, or { fell, by }, the round
+ *  that cost most in one that was lost. Otherwise null. */
+export function taleOf(points, won) {
+  const mine = points.map((row) => row[0]);
+  if (won) { const value = Math.min(...mine); return value < 0 ? { back: mine.lastIndexOf(value), value } : null; }
+  const steps = mine.map((n, i) => (i ? n - mine[i - 1] : 0));
+  const by = Math.min(...steps);
+  return by < 0 ? { fell: steps.indexOf(by), by } : null;
+}
+
+/** Which scores of a side deserve a number, the most telling first: the lowest
+ *  and the highest, then where the line turns, then the rest. The start and the
+ *  end have theirs elsewhere, and what didn't change needs none. */
+export function telling(line) {
+  const [low, high] = [Math.min(...line), Math.max(...line)];
+  const weight = (i) => (line[i] === low || line[i] === high ? 0 : Math.sign(line[i] - line[i - 1]) !== Math.sign(line[i + 1] - line[i]) ? 1 : 2);
+  return line.map((_, i) => i).slice(1, -1).filter((i) => line[i] !== line[i - 1]).sort((a, b) => weight(a) - weight(b) || a - b);
+}
+
 /** Places for labels that belong at these heights, from 0 to 1, but need some
  *  room between them. */
 export function spread(heights, gap) {

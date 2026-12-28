@@ -234,6 +234,7 @@ for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
     await page.setViewportSize({ width: 390, height: 844 });
     await playOn(page, 'end');
     if (await page.locator('.end .board').count() !== 1) problems.push(`${name}: no slate at the end`);
+    if (await page.evaluate(() => { const all = [...document.querySelectorAll('.end .number')]; return all.length && !all.some((el) => el.style.visibility !== 'hidden'); })) problems.push(`${name}: no numbers on the slate`);
     if (await page.evaluate(() => { const [a, b] = ['.lines', '.plot'].map((one) => document.querySelector(one).clientHeight); return a !== b; })) problems.push(`${name}: the lines are cut off`);
     await look(`${name}-end`);
     await press(page, 'Încă una');

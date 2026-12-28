@@ -819,6 +819,8 @@ export const ro = {
     trick: (n) => (n ? `Mâna ${n}` : 'La început'),
     target: (n) => `până la ${n}`,
     bid: (n, points) => `zis ${n}: ${points}`,
+    back: (when, n, team) => `${when}: ${team ? 'erați' : 'erai'} la −${-n}, și tot ${team ? 'ați' : 'ai'} câștigat.`,
+    fell: (when, n, team) => `${when}: aici ${team ? 'ați' : 'ai'} pierdut cel mai mult, ${count(-n, 'un punct', 'puncte')}.`,
     turn: (when) => `${when}: aici a trecut în față cine a câștigat, și în față a rămas.`,
   },
   end: {

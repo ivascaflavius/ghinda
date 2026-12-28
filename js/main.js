@@ -14,7 +14,7 @@ import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
 import { canGoFull, isFull, setFull, startFullscreen } from './fullscreen.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
-import { LEAST, follow, turnOf } from './path.js';
+import { LEAST, follow, taleOf, turnOf } from './path.js';
 import { retell } from './review.js';
 import { createSlate } from './ui/slate.js';
 import * as Lexicon from './lexicon.js';
@@ -341,7 +341,7 @@ function finish() {
   let title = won ? T.end.won(!two && !own) : T.end.lost(two || own ? names[winner] : null);
   if (kind.title && !(won && kind.won && state.loser === 0)) title = kind.title(state, names);
   ending = {
-    path: game.path?.points.length >= LEAST ? { points: game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(game.path.points, winner), fresh: true } : null,
+    path: game.path?.points.length >= LEAST ? { points: game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(game.path.points, winner), tale: kind.corn ? null : taleOf(game.path.points, won), team: !own && people.length === 4, fresh: true } : null,
     won, level, earned, title, party, bear, daily: game.daily ?? null, sides: own ? null : sides, score,
     standing: own ? names.map((name, i) => ({ name, value: kind.purse({ ...state, score }, i), points: score[i] })).sort((a, b) => (kind.live ? a.points - b.points : b.points - a.points)) : null,
     corn: !!kind.corn, count: !kind.corn && !kind.live, letters: !!kind.live,
@@ -398,12 +398,13 @@ const shortName = (name) => name.split(' ').at(-1); // Vasile, not badea Vasile
 // How the game went, and how a round did, on a slate.
 const standing = (names, row) => names.map((name, i) => `${name} ${String(row[i]).replace('-', '−')}`).join(', ');
 function pathSlate(path) {
-  const { points, names, game: id, target, turn, fresh } = path;
+  const { points, names, game: id, target, turn, tale, team, fresh } = path;
   path.fresh = false; // not drawn anew each time something else on the paper changes
   return part('gone', createSlate({
-    title: T.path.title, points, names, fresh, told: (i) => `${T.path.step(id, i)}: ${standing(names, points[i])}`,
+    title: T.path.title, points, names, fresh, marked: true, told: (i) => `${T.path.step(id, i)}: ${standing(names, points[i])}`,
     goal: target && !KINDS[id].corn ? { value: target, label: T.path.target(target) } : null,
-  }), turn && h('p', { class: 'soft' }, T.path.turn(T.path.step(id, turn))));
+  }), tale && h('p', { class: 'soft' }, 'back' in tale ? T.path.back(T.path.step(id, tale.back), tale.value, team) : T.path.fell(T.path.step(id, tale.fell), tale.by, team)),
+  turn && h('p', { class: 'soft' }, T.path.turn(T.path.step(id, turn))));
 }
 function roundSlate(state, tricks) {
   const names = play.sides.map(shortName);
