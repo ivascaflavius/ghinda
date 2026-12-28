@@ -155,6 +155,7 @@ export const FIRST = [
   'table/cozonac-2.webp',
   'table/cozonac.webp',
   'table/laba.webp',
+  'table/lampa-sus-stinsa.webp',
   'table/lampa-sus.webp',
   'table/muraturi-1.webp',
   'table/muraturi-2.webp',

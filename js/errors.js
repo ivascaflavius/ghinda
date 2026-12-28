@@ -4,12 +4,12 @@
 // rest of the app didn't arrive. index.html loads it first.
 (() => {
   const WORDS = {
-    ro: { title: 'Ceva n-a mers bine', text: 'Reîncarcă pagina. Partida e salvată.', reload: 'Reîncarcă' },
+    ro: { title: 'Ceva n-a mers bine', text: 'Reîncarcă pagina. Partida e salvată.', reload: 'Reîncarcă', file: 'Un fișier n-a ajuns până aici. Reîncarcă pagina. Dacă tot nu merge și ai un blocant de reclame, oprește-l pentru jocul ăsta.' },
   };
   const root = document.documentElement;
   let shown = false;
 
-  function show(reason) {
+  function show(reason, missing = false) {
     if (shown) return; // a broken loop reports the same thing sixty times a second
     shown = true;
     const t = WORDS[root.lang] || WORDS.ro;
@@ -21,7 +21,7 @@
     const box = document.createElement('div');
     box.className = 'broken';
     box.setAttribute('role', 'alert');
-    box.append(make('h1', t.title), make('p', t.text), button, details);
+    box.append(make('h1', t.title), make('p', missing ? t.file : t.text), button, details);
     for (const el of document.body.children) el.inert = true;
     document.body.append(box);
     button.focus();
@@ -30,7 +30,7 @@
 
   // Capturing, because a script that fails to load reports only to itself.
   window.addEventListener('error', (e) => {
-    if (e.target?.tagName === 'SCRIPT') { show('A file could not be loaded'); return; }
+    if (e.target?.tagName === 'SCRIPT') { show('', true); return; }
     // Pictures, browser extensions and a harmless notice about resizing.
     if (!(e instanceof ErrorEvent) || !e.filename?.startsWith(location.origin) || /ResizeObserver/.test(e.message)) return;
     show(e.message);

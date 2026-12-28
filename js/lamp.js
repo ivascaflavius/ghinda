@@ -7,11 +7,16 @@ import { getSettings, saveSettings } from './settings.js';
 
 export const isOut = () => getSettings().light === 'stinsa';
 
+// Another picture, not a darker one: Safari kept the old look when only the
+// filter changed.
+export const lampLook = () => `images/table/lampa-sus${isOut() ? '-stinsa' : ''}.webp`;
+
 export function applyLight() {
   const { light } = getSettings();
   const root = document.documentElement.classList;
   root.toggle('lamplit', light !== 'zi');
   root.toggle('out', light === 'stinsa');
+  document.querySelectorAll('.props .lampa-sus').forEach((lamp) => { if (lamp.getAttribute('src') !== lampLook()) lamp.src = lampLook(); });
   document.querySelector('meta[name="theme-color"]').content = light === 'stinsa' ? '#1d140c' : '#4a3220';
 }
 /** light: 'zi', 'aprinsa' or 'stinsa'. */

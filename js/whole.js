@@ -1,8 +1,9 @@
-// fullscreen.js
+// whole.js
 // The game over the whole screen. Installed on Android it opens like that by
 // itself (manifest.webmanifest). In a browser it's asked for, which only works
 // from a touch. Either way the clock and the battery are hidden, so they're
 // shown here. An iPhone doesn't allow it, and keeps its own on top.
+// Not called fullscreen.js: ad blockers stop any file of that name on github.io.
 
 import { getSettings, saveSettings } from './settings.js';
 

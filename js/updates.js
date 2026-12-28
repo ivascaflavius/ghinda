@@ -2,7 +2,7 @@
 // Installing the app, and moving to a newer version without
 // ever interrupting anyone.
 
-import { opensFull } from './fullscreen.js';
+import { opensFull } from './whole.js';
 
 let registration = null;
 let switching = false;

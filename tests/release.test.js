@@ -69,6 +69,12 @@ test('browsers are told not to darken the light look themselves', () => {
   assert.ok(others.every((scheme) => scheme === 'dark'));
 });
 
+test('no file has a name that ad blockers stop', () => {
+  // uBlock Origin has a rule for fullscreen.js on github.io, against pages that lock the screen.
+  const bad = /(^|[/_-])(fullscreen|pop-?ups?|ads?|adverts?|banners?|analytics|track(er|ing)?|sponsors?|promo)\.(js|css|webp|png|svg)$/i;
+  assert.deepEqual([...read('sw.js').matchAll(/'([^']+\.\w+)'/g)].map((m) => m[1]).filter((file) => bad.test(file)), []);
+});
+
 test('no two animations share a name, or the later one takes over both', () => {
   const names = [...read('style.css').matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
   assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), []);

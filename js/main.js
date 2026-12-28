@@ -12,7 +12,7 @@ import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
 import { preload, warm } from './ui/table.js';
 import { backAction, createNavigation } from './navigation.js';
-import { canGoFull, isFull, setFull, startFullscreen } from './fullscreen.js';
+import { canGoFull, isFull, setFull, startFullscreen } from './whole.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
 import { LEAST, follow, taleOf, turnOf } from './path.js';
 import { retell } from './review.js';

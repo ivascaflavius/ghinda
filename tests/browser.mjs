@@ -425,7 +425,7 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
 // Cards are put in order after they're dealt, a wrong one says no, and what was
 // closed or tapped away is gone.
 job('small things', async () => {
-  const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea', chatter: 'tace' });
+  const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea', chatter: 'tace', light: 'aprinsa', lit: 'aprinsa' });
   await page.evaluate(() => { window.moves = []; const { animate } = Element.prototype; Element.prototype.animate = function noted(steps, how) { if (this.matches('.held')) window.moves.push(how.duration); return animate.call(this, steps, how); }; });
   await press(page, 'No, dă!');
   await page.locator('.stands.pisica').click({ clickCount: 1 });
@@ -442,6 +442,11 @@ job('small things', async () => {
   await playOn(page, 'card');
   const moves = await page.evaluate(() => window.moves);
   if (!moves.some((ms) => ms > 500)) problems.push(`the hand was not put in order: ${moves}`);
+  // The lamp goes out when it's touched, and is lit again.
+  const lamp = page.locator('.props .lampa-sus');
+  const looks = [await lamp.getAttribute('src')];
+  for (let i = 0; i < 2; i++) { await lamp.click(); looks.push(await lamp.getAttribute('src')); }
+  if (looks.map((src) => src.includes('stinsa')).join() !== 'false,true,false') problems.push(`the lamp looks like ${looks}`);
   await page.getByRole('button', { name: 'Pauză', exact: true }).click();
   await press(page, 'Continuă');
   await page.waitForFunction(() => !document.querySelector('#parting').firstElementChild);

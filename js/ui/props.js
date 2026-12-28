@@ -5,7 +5,7 @@
 
 import { h, prop } from '../dom.js';
 import { playSound } from '../audio.js';
-import { touchLamp } from '../lamp.js';
+import { lampLook, touchLamp } from '../lamp.js';
 import { feastOf, seasonOf } from '../holidays.js';
 
 // What each of them has brought to eat.
@@ -69,6 +69,8 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
     if (sips === SIPS) show(wine, 'ulcior-gol');
   };
   const lamp = onTable('lampa-sus');
+  lamp.src = lampLook();
+  ['', '-stinsa'].forEach((look) => { new Image().src = `images/table/lampa-sus${look}.webp`; });
   lamp.onclick = () => { playSound('fitil'); touchLamp(); };
   el.append(food, bread, wine, lamp);
 
