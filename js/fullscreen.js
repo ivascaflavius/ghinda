@@ -12,9 +12,11 @@ export const opensFull = mode.matches && !document.fullscreenElement;
 export const canGoFull = () => !opensFull && !!document.fullscreenEnabled;
 export const isFull = () => !!document.fullscreenElement;
 
-const ask = () => document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); // not allowed just now
+let waiting = false; // chosen on another visit, and not yet given on this one
+const ask = () => document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { waiting = false; }, () => {}); // not allowed just now
 export function setFull(on) {
   saveSettings({ full: on });
+  waiting = false;
   if (on) ask(); else if (isFull()) document.exitFullscreen().catch(() => {});
 }
 
@@ -43,9 +45,12 @@ export async function startFullscreen(onChange) {
   document.addEventListener('fullscreenchange', () => { show(); onChange(); });
   mode.addEventListener('change', show);
   document.addEventListener('visibilitychange', show);
-  // Who chose it gets it at the first touch of each visit. Whoever then leaves
-  // it, with Back for instance, isn't pulled in again.
-  if (canGoFull() && getSettings().full) document.addEventListener('click', () => { if (getSettings().full && !isFull()) ask(); }, { once: true, capture: true });
+  // No page may do it before it's touched, so who chose it gets it at the first
+  // touch that counts, on the loading screen too. Whoever then leaves it, with
+  // Back for instance, isn't pulled in again.
+  waiting = canGoFull() && getSettings().full;
+  if (waiting && navigator.userActivation?.isActive) ask();
+  document.addEventListener('click', (e) => { if (waiting && !e.target.closest('.full-toggle, .setting')) ask(); }, { capture: true });
   show();
   if (!navigator.getBattery) return; // Safari and Firefox don't tell
   battery = await navigator.getBattery().catch(() => null);

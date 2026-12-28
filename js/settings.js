@@ -14,6 +14,7 @@ const DEFAULTS = {
   points: null, // of the round: null is decided by the level
   hints: true, seen: [],
   full: false, // over the whole screen, where that can be chosen
+  lamp: false, // the table is lit by nothing but the lamp on it
   from: null, // whose place the player is from, or 'other'
   cards: 'purtate', // how old they look
   back: null, place: null, // what the cards and the table look like, once won

@@ -184,7 +184,7 @@ async function begin(page, name, look = null, options = []) {
 
 for (const [width, height, touch] of SIZES) {
   job(`${width}x${height}`, async () => {
-    const { page, context, look } = await open(width, height, touch, { chatter: 'slobod' });
+    const { page, context, look } = await open(width, height, touch, { chatter: 'slobod', lamp: SIZES.findIndex(([w]) => w === width) % 2 === 0 }); // every other one by the light of the lamp
     await look('cover');
     for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); if (name === 'Setări') for (const part of ['Înfățișare', 'Sunet și vorbă', 'La masă']) { await press(page, part); await look(part); } await press(page, 'Închide'); }
     await press(page, 'Partida zilei'); await look('daily'); await press(page, 'Închide');
@@ -448,6 +448,10 @@ for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1133, 744]]) {
     await page.locator('#app h1, #app .menu').first().waitFor();
     await page.mouse.click(5, 5);
     await page.waitForFunction(() => document.fullscreenElement);
+    // The button by the title says so, and leaves it.
+    await page.locator(".full-toggle[aria-pressed='true']").click();
+    await page.locator(".full-toggle[aria-pressed='false']").waitFor();
+    if (await page.evaluate(() => !!document.fullscreenElement)) problems.push('the button does not leave the whole screen');
     await context.close();
   });
 }

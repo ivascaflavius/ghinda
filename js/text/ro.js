@@ -891,6 +891,8 @@ export const ro = {
     hints: 'Indicii la început',
     full: 'Pe tot ecranul',
     fullNote: 'Ceasul și bateria se văd sus, desenate de joc.',
+    lamp: 'La lumina lămpii',
+    lampNote: 'Pe masă se văd bine cărțile, iar restul rămâne în umbră.',
     from: 'De unde ești',
     backs: 'Verso-ul cărților',
     place: 'Unde e masa',

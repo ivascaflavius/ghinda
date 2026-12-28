@@ -150,10 +150,15 @@ button { font: inherit; color: inherit; }
 .title h1 { font-size: clamp(3.6rem, 17vw, 7.5rem); }
 .title small { display: block; font-size: .95rem; opacity: .9; }
 .title p { font-size: clamp(1.15rem, 4.4vw, 1.7rem); font-weight: 700; margin-top: 6px; }
+.beneath { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.full-toggle { flex: none; width: 48px; height: 48px; padding: 10px; border: 2px solid rgb(251 241 214 / .55); border-radius: 10px; background: rgb(24 14 6 / .55); color: var(--cream); cursor: pointer; }
+.full-toggle:active { background: rgb(24 14 6 / .85); }
+.full-toggle svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentcolor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-aspect-ratio: 1/1) { .beneath { justify-content: flex-start; gap: 26px; } }
 .menu .quiet { padding: 8px 10px; }
 .menu .row { gap: 0; }
 .menu { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-@media (max-width: 359px) { .title h1 { font-size: 3.35rem; } .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
+@media (max-width: 359px) { .title h1 { font-size: 3.35rem; } .title p { font-size: 1.0625rem; } .beneath { gap: 6px; } .full-toggle { width: 44px; height: 44px; padding: 9px; } .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
 @media (min-aspect-ratio: 1/1) {
   .cover { background-image: url('images/cover-wide.webp'); background-position: 100% 55%; }
   .cover::before { background: linear-gradient(90deg, rgb(24 14 6 / .82), rgb(24 14 6 / .5) 26%, transparent 48%), linear-gradient(rgb(24 14 6 / .55), transparent 34%); }
@@ -752,6 +757,46 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .props.packed :is(.pahar-gol, .gol-2, .gol-3) { left: auto; right: calc(1.4vw + 16dvh); }
   .props.packed .gol-3 { right: calc(1.4vw + 22.5dvh); }
   .table:not(:has(.props.dim)) { --sx: 3px; --sy: 5px; } /* no lamp, so the light is the one from above */
+}
+
+/* By the light of the lamp alone, for who chose it: the cards are lit, the rest
+   stays in the shadow. The lamp is on the table on every screen then. */
+.lamplit .table { --lx: 9vw; --ly: calc(var(--sky, calc(var(--top) + 60px)) + 14px + 6.5dvh); --glow: 17dvh; --sx: 5px; --sy: 7px; --shade: rgb(8 3 0 / .8); }
+.lamplit .props::after { background:
+  radial-gradient(circle at var(--lx) var(--ly), rgb(255 200 100 / .5), rgb(255 160 60 / .2) var(--glow), transparent calc(var(--glow) * 2.4)),
+  radial-gradient(ellipse 75% 60% at 50% 52%, rgb(22 10 2 / .5), rgb(12 5 1 / .86)); animation: flicker-light 5s ease-in-out infinite; }
+.lamplit .props.dim::after { background: rgb(8 5 8 / .7); animation: none; }
+@keyframes flicker-light { 0%, 100% { opacity: 1; } 22% { opacity: .95; } 41% { opacity: 1; } 58% { opacity: .93; } 76% { opacity: .98; } }
+.lamplit .props .prop:not(.lampa-sus) { filter: brightness(.62) drop-shadow(var(--sx) var(--sy) 5px var(--shade)); }
+.lamplit .props .lampa-sus { display: block; height: 13dvh; left: calc(var(--lx) - 6.5dvh); top: calc(var(--ly) - 6.5dvh); right: auto; bottom: auto; filter: drop-shadow(0 0 24px rgb(255 190 80 / .8)); animation: flicker 5s ease-in-out infinite; }
+.lamplit .props.dim .lampa-sus { filter: brightness(.45) saturate(.6); animation: none; }
+.lamplit .table .face { transition: filter .4s; }
+.lamplit .table .seat:not(.turn) .face { filter: brightness(.68) sepia(.2); }
+.lamplit .table :is(.slate, .box, .bar .btn, .bar button) { filter: brightness(.85); }
+.lamplit .table .seat .backs:not(.open) { filter: brightness(.6); }
+.lamplit .table :is(.thrown, .pile .up) { box-shadow: 0 0 0 .5px rgb(42 28 16 / .5), 0 0 26px rgb(255 190 90 / .45), var(--sx) var(--sy) 9px var(--shade); }
+.lamplit .table .hand { filter: drop-shadow(0 0 16px rgb(255 180 80 / .3)); }
+@media (max-aspect-ratio: 1/1) {
+  /* At Minți! somebody sits there, so it takes the place of the food. */
+  .lamplit .of-minti { --ly: calc(100dvh - var(--cw) * 1.625 - 50px * var(--z) - 8dvh); }
+  .lamplit .of-minti .snack { display: none; }
+}
+@media (min-aspect-ratio: 1/1) {
+  /* On its side it takes the place of the food. */
+  .lamplit .table { --lx: calc(1.5vw + 12dvh); --ly: calc(100dvh - 15dvh); --glow: 26dvh; --sx: 5px; --sy: -4px; }
+  .lamplit .props .lampa-sus { height: 26dvh; left: 1.5vw; top: auto; bottom: 2dvh; }
+  .lamplit .props .snack, .lamplit .props.packed .snack { display: none; }
+}
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
+  .lamplit .table { --lx: calc(97.6vw - 11dvh); --ly: calc(97dvh - 11dvh); --sx: -6px; }
+  .lamplit .props .lampa-sus { height: 22dvh; left: auto; right: 2.4vw; bottom: 3dvh; }
+  .lamplit .props .snack, .lamplit .props.packed .snack { display: block; }
+}
+/* No room beside the hand, so it stands where the wine was. */
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 31/20) {
+  .lamplit .table { --lx: calc(98vw - 8dvh); --ly: calc(100dvh - var(--cw) * 1.625 - 14dvh); }
+  .lamplit .props .lampa-sus { height: 16dvh; max-width: none; right: 2vw; bottom: calc(var(--cw) * 1.625 + 6dvh); }
+  .lamplit .props .ulcior, .lamplit .props .snack, .lamplit .props.packed .snack, .lamplit .props.packed :is(.tava, .pahar-gol) { display: none; }
 }
 
 /* A card */

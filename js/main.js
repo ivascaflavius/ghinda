@@ -389,6 +389,13 @@ const choices = (label, options, chosen, pick) => h('div', { class: 'choices lat
   part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(chosen), () => pick(id)))));
 
 const signOf = (name) => h('img', { class: 'sign-for', src: `images/${name.includes('/') ? name : `setari/${name}`}.webp`, alt: '', draggable: 'false' });
+// By the title: four corners pointing out, or in once it's there.
+function fullToggle() {
+  const el = h('button', { type: 'button', class: 'full-toggle', 'aria-pressed': String(isFull()), 'aria-label': T.setting.full, title: T.setting.full, onclick: () => setFull(!isFull()) });
+  el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${isFull() ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'}"/></svg>`;
+  return el;
+}
+
 // One line of the settings: what it's about, and under it what there is to choose.
 const named = (label, note) => h('span', { class: 'label' }, label, note && h('small', {}, note));
 const setting = (sign, label, what, note) => h('div', { class: 'setting', role: 'group', 'aria-label': label }, signOf(sign), named(label, note), what);
@@ -441,9 +448,10 @@ function straightTo(id, sound) {
 
 const screens = {
   cover: () => [
-    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title), h('p', {}, T.tagline),
+    h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title),
+      part('beneath', part('', h('p', {}, T.tagline),
       // Only here, so an update never interrupts anything.
-      part('edition', h('small', {}, T.version(APP_VERSION)), Updates.updateReady() && button(signed('talanga', T.update), async () => { if (!await Updates.switchToUpdate()) open('tabs'); }, 'plaque small'))),
+      part('edition', h('small', {}, T.version(APP_VERSION)), Updates.updateReady() && button(signed('talanga', T.update), async () => { if (!await Updates.switchToUpdate()) open('tabs'); }, 'plaque small'))), canGoFull() && fullToggle())),
     part('menu',
       game
         ? [button(`${T.resumeGame}: ${T.games[chosen].name}`, startTable, 'red'), button(T.chest.title, enter, 'plaque')]
@@ -731,6 +739,7 @@ const dialogs = {
         ],
         vedere: () => [
           canGoFull() && acorn('ecran', T.setting.full, isFull(), setFull, T.setting.fullNote),
+          acorn('table/lampa-sus', T.setting.lamp, s.lamp, (on) => set({ lamp: on }), T.setting.lampNote),
           acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
           acorn('litere', [T.setting.old, ' ', h('b', { class: 'old-letters' }, T.setting.oldWord)], s.old, (on) => set({ old: on })),
           pictures('icons/carti', T.setting.cards, Object.entries(T.setting.ages).map(([id, text]) => ({ id, text, src: `images/setari/carti-${id}.webp` })), s.cards, (id) => set({ cards: id })),
@@ -1123,6 +1132,7 @@ function render(fresh = false) {
     if (seen === screen && app.querySelector('.scroll')) app.querySelector('.scroll').scrollTop = kept;
   }
   document.documentElement.classList.toggle('old', getSettings().old);
+  document.documentElement.classList.toggle('lamplit', getSettings().lamp);
   document.documentElement.dataset.cards = getSettings().cards;
   document.documentElement.dataset.light = lightOf(new Date());
   app.inert = !!dialog;
@@ -1241,7 +1251,7 @@ document.documentElement.dataset.version = APP_VERSION; // for errors.js
 window.addEventListener('app-broken', () => { play?.stop(); keepAwake(0); setMusic(null); });
 preventAccidents();
 watchTouches();
-startFullscreen(() => { if (dialog === 'settings') render(); });
+startFullscreen(() => { if (dialog === 'settings' || screen === 'cover') render(); });
 startAudio();
 // Not on 'blur', which also fires for a select, the developer tools or a
 // click on another window.
