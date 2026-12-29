@@ -668,6 +668,29 @@ job('dialogs over one another', async () => {
   await context.close();
 });
 
+job('carol singers once a day', async () => {
+  const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea' });
+  const knock = async (stays) => {
+    await press(page, 'No, dă!');
+    await page.locator('.screen.chest.came').waitFor();
+    await page.clock.runFor(stays);
+    const said = await page.locator('#notch.show').filter({ hasText: 'colindătorii' }).count();
+    await page.goBack();
+    await page.locator('.screen.cover').waitFor();
+    return said;
+  };
+  await page.clock.setSystemTime(new Date(2026, 11, 28, 12));
+  const came = [await knock(800), await knock(5000), await knock(5000)];
+  await page.reload();
+  await page.locator('.screen.cover').waitFor();
+  await page.clock.setSystemTime(new Date(2026, 11, 28, 20));
+  came.push(await knock(5000));
+  await page.clock.setSystemTime(new Date(2026, 11, 29, 12));
+  came.push(await knock(5000));
+  if (came.join() !== '0,1,0,0,1') problems.push(`the carol singers came ${came}`);
+  await context.close();
+});
+
 // Cards are put in order after they're dealt, a wrong one says no, and what was
 // closed or tapped away is gone.
 job('small things', async () => {

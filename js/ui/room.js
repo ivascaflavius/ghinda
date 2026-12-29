@@ -27,7 +27,6 @@ const CALLED = 5; // plates rung before the snail comes
 
 const today = () => dayOf(new Date());
 const left = () => { const saved = load('palinca.v1'); return saved?.day === today() && saved.left >= 0 && saved.left <= FULL ? saved.left : FULL; };
-let sung = false; // the carol singers come once each time the game is opened
 
 // onNotch(ids): something was cut on the tally stick.
 // stool: whether there's nothing on it the cat could lie on by mistake.
@@ -200,15 +199,18 @@ export function createRoom({ onNotch, say, prize = null, stool = true }) {
   const hung = h('div', { class: 'hung' }, plates, lamp, peppers);
   const wall = h('div', { class: 'room', 'aria-hidden': 'true' }, hung);
 
-  // Between Christmas and Epiphany somebody knocks.
-  if (seasonOf(new Date()).carols && !sung) {
-    // Not before the room itself can be seen.
-    const seen = (then) => later(900, () => { if (screen()?.classList.contains('coming')) seen(then); else then(); });
+  // Between Christmas and Epiphany somebody knocks, once a day. It counts from the
+  // moment the dog hears them, or it would bark at whoever only passes through.
+  const came = () => load('colinda.v1') === dayOf(new Date());
+  if (seasonOf(new Date()).carols && !came()) {
+    // Not before the room itself can be seen, and somebody stays in it.
+    const seen = (then) => later(2600, () => { if (screen()?.classList.contains('coming')) seen(then); else then(); });
     seen(() => {
-    if (wall.isConnected && !document.querySelector('#overlay .sheet')) playSound('latrat');
+    if (!wall.isConnected || document.querySelector('#overlay .sheet')) return;
+    save('colinda.v1', dayOf(new Date()));
+    playSound('latrat');
     later(1500, () => {
       if (!wall.isConnected || document.querySelector('#overlay .sheet')) return;
-      sung = true;
       playSound('knuckles');
       whisper(T.room.carols, { ms: 14000, reply: false, // they came by themselves, so they wait
         onclick: () => {
