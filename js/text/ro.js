@@ -113,7 +113,7 @@ export const ro = {
   region: {
     title: 'Locuri și oameni',
     intro: [
-      'Ardealul e o regiune a României, prinsă în arcul Carpaților. Aici, ca și în Banat, Crișana și Maramureș, trăiesc de sute de ani unii lângă alții români, maghiari, secui, sași, șvabi, romi, evrei, sârbi, ucraineni și alții.',
+      'Ardealul e o regiune a României, prinsă în arcul Carpaților. În sens larg, Transilvania cuprinde și Banatul, Crișana și Maramureșul. Aici trăiesc de sute de ani unii lângă alții români, maghiari, secui, sași, șvabi, romi, evrei, sârbi, ucraineni și alții.',
       'De aceea într-un singur sat poți auzi trei limbi, vedea trei turnuri de biserică și mânca din trei bucătării. Se vede și la cărți: jocurile sunt aceleași, dar regulile se schimbă de la o vale la alta.',
     ],
     places: {

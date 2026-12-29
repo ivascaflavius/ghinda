@@ -4,7 +4,7 @@ const count = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 export const region = {
   title: 'Places and people',
   intro: [
-    'Transylvania, in Romanian Ardeal, is a region of Romania held in the arc of the Carpathians. Here, as in Banat, Crișana and Maramureș, Romanians, Hungarians, Szeklers, Saxons, Swabians, Roma, Jews, Serbs, Ukrainians and others have lived side by side for hundreds of years.',
+    'Transylvania, in Romanian Ardeal, is a region of Romania held in the arc of the Carpathians. In the broad sense it takes in Banat, Crișana and Maramureș too. Here Romanians, Hungarians, Szeklers, Saxons, Swabians, Roma, Jews, Serbs, Ukrainians and others have lived side by side for hundreds of years.',
     'So in a single village you may hear three languages, see three church towers and eat from three kitchens. It shows at cards too: the games are the same, but the rules change from one valley to the next.',
   ],
   places: {
