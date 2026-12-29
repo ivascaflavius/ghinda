@@ -1158,6 +1158,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .panel .true .note { position: absolute; right: -3px; top: -7px; padding: 1px 7px 2px; border-radius: 9px; background: var(--red); color: var(--cream); font-weight: 700; white-space: nowrap; }
 @media (max-height: 620px) { .panel .aside { display: none; } .tile .bit { height: 32px; } .tile .suit { height: 30px; } }
 @media (max-height: 480px) { .panel.wide .row { grid-template-columns: repeat(8, 1fr); } .tile .bit { width: 50px; height: 40px; } .panel.wide .tile { font-size: 1rem; } }
+/* Two lines of a result would reach the open cards of whoever sits across. */
+@media (max-height: 340px) and (min-aspect-ratio: 1/1) { .of-popa .panel .btn { min-height: 44px; } }
 @media (max-height: 340px) and (min-aspect-ratio: 1/1) { .panel.wide .tile .bit { height: 25px; } .panel.wide .note { top: -4px; } }
 .panel p { max-width: 430px; margin: 0 auto 4px; }
 .panel .red.big { font-size: 1.5rem; padding: 0 22px; }
@@ -1631,7 +1633,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .top .holds:has(.backs.open) { position: static; }
   .seat.top { --fh: calc(var(--face) * .7 / var(--z)); }
   .top .who { position: relative; }
-  .top .bubble { left: auto; right: calc(100% + 14px); top: 18px; max-width: min(250px, calc((50vw - 470px) / var(--z))); border-radius: 16px; border-bottom-right-radius: 3px; }
+  .top .bubble { left: auto; right: calc(100% + 14px); top: 18px; max-width: min(250px, calc((50vw - 484px) / var(--z))); border-radius: 16px; border-bottom-right-radius: 3px; }
   .left .holds:has(.backs:not(.open)) { position: absolute; left: calc((var(--face) * .92) / var(--z)); top: calc(var(--face) * .44 / var(--z)); --lean: 13deg; }
   .right .holds:has(.backs:not(.open)) { position: absolute; right: calc((var(--face) * .92) / var(--z)); top: calc(var(--face) * .44 / var(--z)); --lean: -13deg; }
   .right .grip { transform: scaleX(-1); translate: -48% 0; }
