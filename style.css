@@ -631,6 +631,13 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 #notch .face { border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px #5b3b1e; }
 #notch b { display: block; }
 /* The button in the corner stays within reach. */
+/* On a phone on its side the buttons before a game are at the top, so it comes
+   from below, over what scrolls. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  #app:has(> .setup) ~ #notch { top: auto; bottom: 8px; transform: translate(-50%, 160%); }
+  #app:has(> .setup) ~ #notch.show { transform: translate(-50%, 0); animation-name: comes-up; }
+}
+@keyframes comes-up { from { transform: translate(-50%, 160%); } }
 @media (max-width: 560px) { #app:has(> :is(.chest, .play)) ~ #notch { left: calc(50% + 27px); top: max(3px, var(--top)); max-width: calc(100vw - 64px); } }
 /* Pictures that weren't here yet when their dialog opened. */
 .late { opacity: 0; }
