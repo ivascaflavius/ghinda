@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import butter, fftconvolve, sosfilt
+from scipy.signal import butter, fftconvolve, istft, sosfilt, stft
 
 SR = 44100
 OUT = Path(__file__).resolve().parent.parent / 'sounds'
@@ -748,24 +748,31 @@ def struck(table, seconds, blow=2.0, weight=0.5):
     return out / np.abs(out).max() + weight * knock / np.abs(knock).max() + 0.12 * clash
 
 
-# Cast brass, from the size of a plum to that of a fist: a low body with a few
-# tones that don't belong to one another, the high ones soon gone.
+# Round brass bells, from the size of a cherry to that of a plum. The second tone
+# is the loudest, and there's no knock below: with one they sound like drums.
 def zurgalau(size=1.0, force=1.0):
-    f = 1180 / size
-    return force * struck([(f, 1.0, 0.42 * size), (f * 1.52, 0.7, 0.3 * size), (f * 2.31, 0.36, 0.17 * size), (f * 3.17, 0.15, 0.09)], 0.7, 0.8, 0.22)
+    f = 1750 / size
+    t = np.arange(int(0.8 * SR)) / SR
+    out = np.zeros_like(t)
+    for tone, gain, fade in ((1, 0.8, 0.5), (1.49, 1.0, 0.42), (2.27, 0.6, 0.26), (3.21, 0.32, 0.15), (4.4, 0.14, 0.07)):
+        own = near(f * tone, 0.006)
+        for off, share in ((0.9982, 0.6), (1.0024, 0.4)):
+            out += gain * share * np.exp(-6.9 * t / (fade * size ** 0.5)) * np.sin(2 * np.pi * own * off * t + rng.uniform(0, 6.28))
+    out[:22] *= np.linspace(0, 1, 22)
+    return force * (out + 0.25 * band(noise(0.8), 2500, 7000) * np.exp(-t / 0.002))
 
 
 def bells(force=1.0):
-    """Zurgalai: a strap of round brass bells, given one shake. In each a pebble
-    of iron falls against the wall, then rolls and knocks a few times more."""
-    x = silence(0.95)
-    for size in (0.8, 0.92, 1.05, 1.25, 1.5, 1.85):
-        at = 0.004 + rng.uniform(0, 0.022)
-        hit = near(force, 0.25)
-        for _ in range(3):
-            put(x, zurgalau(near(size, 0.02), hit), at, 0.34 * size ** 0.5)
-            at += rng.uniform(0.035, 0.085)
-            hit *= rng.uniform(0.3, 0.5)
+    """Zurgalai: a strap of them, given one shake. In each a pebble of iron falls
+    against the wall, then rolls and knocks a few times more."""
+    x = silence(1.0)
+    for size in (0.8, 0.9, 1.0, 1.15, 1.3, 1.5):
+        at = 0.002 + rng.uniform(0, 0.03)
+        hit = near(force, 0.3)
+        for _ in range(4):
+            put(x, zurgalau(near(size, 0.02), hit), at, 0.25)
+            at += rng.uniform(0.025, 0.07)
+            hit *= rng.uniform(0.4, 0.65)
     return x
 
 
@@ -832,35 +839,46 @@ def gagait():
     return x
 
 
-def bark(seconds, pitch, size=1.0):
-    """One bark of a big dog. The throat jumps up and falls again while the mouth
-    opens and shuts, and the chest sounds along. The voice is full: only a
-    little breath in it, and hardly any trembling, or the dog sounds hoarse."""
+def bark(seconds, pitch, size=1.0, growl=0.4):
+    """One bark. The mouth is flung open and what ends it is the breath, not the
+    lips: closing it slowly makes a person who says "bau". Two folds a little
+    apart, of which every other push is weaker, and air tearing through."""
     n = int(seconds * SR)
     t = np.linspace(0, 1, n)
-    f = pitch * np.interp(t, [0, 0.1, 0.3, 0.65, 1], [0.7, 1.05, 1.18, 0.95, 0.62]) * (1 + 0.25 * lowpass(rng.normal(0, 1, n), 60))
+    f = pitch * np.interp(t, [0, 0.07, 0.22, 0.55, 1], [0.72, 1.1, 1.24, 0.98, 0.6]) * (1 + 0.6 * lowpass(rng.normal(0, 1, n), 80))
     phase = np.cumsum(f) / SR
-    push = lowpass(np.exp(-7 * (phase % 1)) - 0.14, 5200)
-    breath = rng.normal(0, 1, n) * (0.03 + 0.09 * np.exp(-6 * (phase % 1))) * np.interp(t, [0, 0.12, 0.4, 1], [1.6, 1, 0.6, 0.8])
-    air = push + breath
-    wide = np.interp(t, [0, 0.22, 0.55, 1], [0, 1, 0.75, 0.05])  # how far the mouth is open
-    shut = sum(g * band(air, c - w, c + w) for c, w, g in [(330 / size, 130, 1.0), (850 / size, 200, 0.3)])
-    full = sum(g * band(air, c - w, c + w) for c, w, g in [(640 / size, 230, 1.0), (1120 / size, 280, 0.95), (2250 / size, 450, 0.4), (3200, 500, 0.08)])
-    chest = band(air, 110, 330) * 0.4
-    x = np.tanh(1.5 * (shut * (1 - wide) + full * wide + chest) / np.abs(full).max())
-    return x * np.interp(t, [0, 0.05, 0.22, 0.5, 0.8, 1], [0, 0.7, 1, 0.8, 0.3, 0])
+    folds = lambda p: np.exp(-11 * (p % 1)) - 0.09
+    rasp = growl * np.interp(t, [0, 0.15, 0.5, 1], [0.6, 1, 0.9, 0.5])
+    voice_ = (folds(phase) * (1 + rasp * np.cos(np.pi * np.floor(phase))) + 0.45 * folds(phase * 1.017 + 0.3)) * (1 + 3.4 * growl * lowpass(rng.normal(0, 1, n), 200))
+    breath = highpass(rng.normal(0, 1, n), 400) * (0.16 + 0.84 * np.exp(-5 * (phase % 1))) * np.interp(t, [0, 0.05, 0.2, 0.6, 1], [1.4, 1, 0.65, 0.7, 1.1]) * 0.42
+    long = 1024
+    hz_, when, S = stft(voice_ + breath, SR, nperseg=long, noverlap=long * 7 // 8)
+    u = np.clip(when / seconds, 0, 1)
+    mouth = np.full((len(hz_), len(u)), 0.02)
+    for moves, wide, loud in (((310, 350, 340, 320), 120, 0.3), ((510, 730, 700, 580), 210, 1.0), ((1030, 1340, 1300, 1160), 280, 0.9), ((2350, 2600, 2550, 2450), 420, 0.42), ((3500, 3750, 3700, 3600), 520, 0.2)):
+        at = np.interp(u, [0, 0.1, 0.5, 1], moves) / size
+        mouth += loud * np.interp(u, [0, 0.08, 0.5, 1], [0.6, 1, 0.9, 0.55]) / (1 + ((hz_[:, None] - at) / wide) ** 2) ** 1.5
+    x = istft(S * mouth, SR, nperseg=long, noverlap=long * 7 // 8)[1]
+    x = np.pad(x, (0, max(0, n - len(x))))[:n]
+    x = np.tanh(1.7 * x / np.abs(x).max()) * np.interp(t, [0, 0.03, 0.14, 0.42, 0.7, 1], [0, 0.85, 1, 0.68, 0.24, 0])
+    start = int(0.03 * SR)
+    x[:start] += 0.16 * band(noise(0.03), 900, 4500)[:start] * np.exp(-np.arange(start) / (0.006 * SR))
+    return x
 
 
 def latrat():
-    """A big yard dog that heard somebody at the gate: ham, ham! ... ham!"""
-    x = silence(1.9)
-    size = near(1.08, 0.04)
-    for at, pitch, g in ((0.02, 205, 0.85), (0.42, 228, 1), (near(1.15, 0.08), 212, 0.95)):
-        put(x, bark(near(0.27, 0.08), near(pitch / size, 0.03), size), at, g)
-    # Across the yard: the sharpest of it stays there, and a wall answers.
-    out = lowpass(x, 3600)
-    put(out, lowpass(x, 1200), 0.085, 0.14)
-    return out
+    """A yard dog that heard somebody at the gate: ham, ham! ... ham!"""
+    x = silence(1.8)
+    size = near(1.02, 0.03)
+    for at, long, pitch, g, growl in ((0.02, 0.17, 258, 0.82, 0.35), (near(0.35, 0.05), 0.2, 288, 1, 0.55), (near(1.02, 0.08), 0.215, 268, 0.95, 0.45)):
+        put(x, bark(near(long, 0.06), near(pitch / size, 0.03), size, growl), at, g)
+    # The walls of the yard answer, one after the other.
+    walls = silence(0.5)
+    t = np.arange(len(walls)) / SR
+    for at, g in ((0.013, 0.5), (0.021, -0.35), (0.034, 0.4), (0.058, 0.33), (0.083, -0.26), (0.121, 0.2)):
+        walls[int(at * SR)] += g
+    walls = fftconvolve(walls, np.hanning(9) / 4)[:len(t)] + 0.045 * lowpass(noise(0.5), 3500) * np.exp(-t / 0.11) * (t > 0.03)
+    return np.concatenate([x, silence(0.5)]) + 0.3 * np.pad(fftconvolve(x, walls), (0, 1))[:len(x) + len(walls)]
 
 
 def talanga():
@@ -870,8 +888,8 @@ def talanga():
     at = 0.02
     for _ in range(4):
         iron = [(505, 0.8, 0.7), (790, 1.0, 0.5), (1230, 0.6, 0.3), (1940, 0.28, 0.17), (2900, 0.1, 0.09)]
-        put(x, struck(iron, 1.0, 1.2, 0.3), at, near(0.75, 0.2))
-        put(x, struck(iron, 0.8, 1.6, 0.2), at + near(0.2, 0.12), near(0.3, 0.3))
+        put(x, struck(iron, 1.0, 1.0, 0.14), at, near(0.75, 0.2))
+        put(x, struck(iron, 0.8, 1.4, 0.1), at + near(0.2, 0.12), near(0.3, 0.3))
         at += near(0.52, 0.1)
     return x
 

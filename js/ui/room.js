@@ -202,8 +202,11 @@ export function createRoom({ onNotch, say, prize = null, stool = true }) {
 
   // Between Christmas and Epiphany somebody knocks.
   if (seasonOf(new Date()).carols && !sung) {
-    later(900, () => { if (wall.isConnected && !document.querySelector('#overlay .sheet')) playSound('latrat'); });
-    later(2200, () => {
+    // Not before the room itself can be seen.
+    const seen = (then) => later(900, () => { if (screen()?.classList.contains('coming')) seen(then); else then(); });
+    seen(() => {
+    if (wall.isConnected && !document.querySelector('#overlay .sheet')) playSound('latrat');
+    later(1500, () => {
       if (!wall.isConnected || document.querySelector('#overlay .sheet')) return;
       sung = true;
       playSound('knuckles');
@@ -214,6 +217,7 @@ export function createRoom({ onNotch, say, prize = null, stool = true }) {
         wall.append(star);
         star.addEventListener('animationend', () => { star.remove(); whisper(T.room.wishes); });
       } });
+    });
     });
   }
 

@@ -30,6 +30,10 @@ export async function startUpdates(onChange) {
     changed();
   });
   if (!('serviceWorker' in navigator) || !isPublished()) return;
+  navigator.serviceWorker.addEventListener('message', ({ data }) => {
+    if (data?.checked) step = `verifică ${data.checked}`;
+    if (data?.fetched) step = `aduce ${Math.round(data.fetched * 100)}%`;
+  });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (switching) location.reload(); });
   try {
     registration = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
@@ -44,6 +48,15 @@ export async function startUpdates(onChange) {
 
 // The first ever visit has nothing to update from.
 export const updateReady = () => !!registration?.waiting && !!navigator.serviceWorker.controller;
+
+// For js/dev.js: what the worker is doing, and which builds are on the device.
+let step = '';
+export const workerNow = () => ({ shown: ['installing', 'waiting', 'active'].find((one) => registration?.[one]) ?? '-', step: registration?.installing ? step : '' });
+export async function builds() {
+  if (!('caches' in window)) return '-';
+  const names = (await caches.keys().catch(() => [])).filter((name) => name.startsWith('ghinda-'));
+  return (await Promise.all(names.map(async (name) => `${name.slice(7, 14)} (${(await (await caches.open(name)).keys()).length} fișiere)`))).join(', ') || '-';
+}
 
 export const lookForUpdate = () => registration?.update().catch(() => {});
 

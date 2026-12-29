@@ -1161,6 +1161,26 @@ export const ro = {
     ],
   },
 
+  // Pentru cine caută o problemă pe un dispozitiv anume.
+  dev: {
+    title: 'Mod dev',
+    text: 'Pornește câte un comutator, închide și încearcă din nou. Când problema dispare, ultimul pornit arată unde e.',
+    switches: {
+      istoric: ['Înapoi prin istoric', 'Ca până la 2.4. Cere repornire.'],
+      umbre: ['Fără umbre'],
+      animatii: ['Fără animații'],
+      straturi: ['Fără straturi separate'],
+      fundal: ['Fără încărcare în fundal', 'Cere repornire.'],
+      cadre: ['Fără numărat cadre', 'Și măsuratul cere puțină muncă.'],
+    },
+    signs: { istoric: 'icons/usa', umbre: 'table/lampa-sus', animatii: 'viteza', straturi: 'icons/carti', fundal: 'icons/clepsidra', cadre: 'puncte' },
+    restart: 'Repornește',
+    stop: 'Ieși din modul dev',
+    copy: 'Copiază raportul',
+    copied: 'Raportul e copiat.',
+    byHand: 'Nu s-a putut copia. Raportul e scris jos.',
+  },
+
   paused: 'Pauză',
   resume: 'Continuă',
   leave: 'La ladă',

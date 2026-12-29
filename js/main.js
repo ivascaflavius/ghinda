@@ -11,7 +11,7 @@ import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
 import { preload, warm } from './ui/table.js';
-import { backAction, createNavigation } from './navigation.js';
+import { backAction, backWatcher, createNavigation } from './navigation.js';
 import { hasKeys, startKeys } from './keys.js';
 import { canGoFull, isFull, setFull, startFullscreen } from './whole.js';
 import { keepAwake, preventAccidents, watchTouches } from './phone.js';
@@ -22,7 +22,8 @@ import * as Lexicon from './lexicon.js';
 import { regionMap } from './ui/region.js';
 import { fetchFirstSounds, playSound, setMusic, startAudio, updateSound } from './audio.js';
 import * as Updates from './updates.js';
-import { boot } from './boot.js';
+import { boot, fetchedSoFar } from './boot.js';
+import * as Dev from './dev.js';
 import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
 import { still } from './ui/motion.js';
@@ -1251,8 +1252,25 @@ const dialogs = {
       part('fact', aboutSign('pergament'), h('p', {}, T.license)),
       h('h3', {}, T.thanks),
       h('dl', { class: 'credits' }, T.credits.map(([what, whence]) => [h('dt', {}, what), h('dd', {}, whence)])),
-      h('p', { class: 'soft' }, T.version(APP_VERSION, APP_MONTH)),
+      h('p', { class: 'soft', onclick: () => { if (Dev.isDev() || Dev.knock()) over('dev'); } }, T.version(APP_VERSION, APP_MONTH)),
     ],
+  }),
+  // Not found by accident: see js/dev.js.
+  dev: () => ({
+    title: T.dev.title,
+    body: [
+      h('p', {}, T.dev.text),
+      Dev.devSwitches(acorn, () => render()),
+      part('row', button(T.dev.restart, () => location.reload(), 'plaque small'), button(T.dev.stop, () => { Dev.setDev(false); open(null); }, 'plaque small')),
+      h('pre', { class: 'report', tabindex: 0 }),
+    ],
+    end: [button(T.close, () => open(null), 'quiet away'), button(T.dev.copy, async () => {
+      const text = await Dev.report();
+      const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false);
+      const place = document.querySelector('.report');
+      if (place) { place.textContent = text; place.scrollIntoView({ block: 'nearest' }); }
+      notice({ picture: 'images/icons/carte.webp', title: T.dev.title, text: copied ? T.dev.copied : T.dev.byHand, ms: 2500, reply: true, say });
+    }, 'red')],
   }),
   news: () => ({
     title: T.news.title,
@@ -1544,8 +1562,9 @@ function render(fresh = false) {
   } else letGo(overlay);
   makeRoom();
   const closed = shown && !dialog;
+  if (dialog && dialog !== shown) Dev.opened(dialog, overlay);
   const same = screen === seen;
-  if (!same) arrived = arrive(app.firstElementChild);
+  if (!same) { arrived = arrive(app.firstElementChild); Dev.opened(screen, app, arrived); }
   if (screen !== 'chest') { room?.leave(); room = null; }
   if (screen !== 'locks') { board?.stop(); board = null; }
   rustle(fresh);
@@ -1660,6 +1679,7 @@ const navigation = createNavigation({
     else if (['cover', 'chest', 'map', 'setup'].includes(action)) go(action);
     else open(null);
   },
+  Watcher: Dev.without('istoric') ? null : backWatcher(),
 });
 
 document.documentElement.lang = language;
@@ -1669,6 +1689,7 @@ preventAccidents();
 watchTouches();
 startFullscreen(() => { if (dialog === 'settings' || screen === 'cover') render(); });
 startAudio();
+Dev.startDev(fetchedSoFar);
 // Not on 'blur', which also fires for a select, the developer tools or a
 // click on another window.
 document.addEventListener('visibilitychange', () => {
@@ -1684,6 +1705,7 @@ startKeys({
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  e.preventDefault(); // or a keyboard on Android would go back twice
   if (dialog && dialog !== 'round') open(null); else if (screen === 'play') pause(); else if (screen !== 'cover') go(backAction({ screen, dialog: null }));
 });
 window.addEventListener('resize', () => play?.redraw());

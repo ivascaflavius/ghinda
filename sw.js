@@ -424,6 +424,7 @@ const FILES = [
   'js/daily.js',
   'js/data/locks.js',
   'js/deck.js',
+  'js/dev.js',
   'js/dom.js',
   'js/errors.js',
   'js/evening.js',
@@ -615,14 +616,18 @@ async function each(list, act, atOnce = AT_ONCE) {
   await Promise.all(Array.from({ length: atOnce }, async () => { while (queue.length) await act(queue.shift()); }));
 }
 
+const tell = (what) => self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((tabs) => tabs.forEach((tab) => tab.postMessage(what)));
+
 async function saveBuild() {
   const cache = await caches.open(CACHE);
   const names = (await caches.keys()).filter((name) => name.startsWith(PREFIX) && name !== CACHE).reverse();
   // Its own comes first: it may have been interrupted halfway.
   const olders = [cache, ...await Promise.all(names.map((name) => caches.open(name)))];
   const missing = [];
+  let checked = 0;
   await each([...new Set([...FILES, ...Object.keys(PRINTS)])], async (file) => {
     const answer = await kept(file, olders);
+    if (++checked % 25 === 0) tell({ checked });
     if (answer) await cache.put(file, answer);
     else if (FILES.includes(file)) missing.push(file);
   }, CHECKED_AT_ONCE);
@@ -631,7 +636,7 @@ async function saveBuild() {
     await cache.put(file, await fetched(file));
     done++;
     // The loading screen shows how far it is.
-    if (missing.length < 60 || done % 6 === 0) self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((tabs) => tabs.forEach((tab) => tab.postMessage({ fetched: done / missing.length })));
+    if (missing.length < 60 || done % 6 === 0) tell({ fetched: done / missing.length });
   });
 }
 self.addEventListener('install', (event) => { event.waitUntil(saveBuild()); });

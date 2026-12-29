@@ -8,15 +8,18 @@ import { T } from './text.js';
 import { h } from './dom.js';
 import { FIRST, NEXT, REST } from './pictures.js';
 import * as Updates from './updates.js';
+import { without } from './dev.js';
 
 const PATIENCE = 12000; // then the game starts with what there is
 const LONGEST = 45000; // for a new version, unless somebody would rather play
 
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const kept = []; // as long as they're held on to, the browser shows them at once
+const asked = { done: 0, all: 0 };
+export const fetchedSoFar = () => asked;
 const fetchPicture = (name) => new Promise((resolve) => {
   const img = new Image();
-  img.onload = resolve;
+  img.onload = () => { asked.done++; resolve(); };
   img.onerror = resolve;
   img.src = `images/${name}`;
   kept.push(img);
@@ -44,6 +47,7 @@ export async function boot(onChange) {
   const now = [...FIRST.filter((name) => !name.includes(turned)), ...(older ? NEXT : [])];
   let moving = false; // to a newer version, which has the bar to itself
   let done = 0;
+  asked.all = now.length;
   const pictures = Promise.all(now.map((name) => fetchPicture(name).then(() => { done++; if (!moving) show(done / now.length); })));
 
   if (older) {
@@ -77,6 +81,8 @@ export async function boot(onChange) {
   setTimeout(() => el.remove(), 500);
 
   const rest = [...(older ? [] : NEXT), ...REST.filter((name) => !name.includes(turned)), ...[...FIRST, ...REST].filter((name) => name.includes(turned))];
+  if (without('fundal')) return;
+  asked.all += rest.length;
   const next = async () => { while (rest.length) { await untilQuiet(); await fetchPicture(rest.shift()); } };
   for (let i = 0; i < 2; i++) next();
 }
