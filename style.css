@@ -1685,3 +1685,43 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .beside .retold li { padding: 5px 0 7px; }
 }
 @media (min-width: 1200px) and (min-height: 640px) and (max-height: 800px) { .rounds li:nth-last-child(n + 3) { display: none; } }
+
+/* The pack, looked at outside any game. */
+.on-lid > .cutie { height: calc(var(--dw) * .24); }
+@media (max-width: 639px) { .on-lid > .cutie { display: none; } }
+.frame.for-pack, .frame.for-one { max-width: 760px; }
+@media (min-width: 1200px) and (min-height: 640px) { .frame.for-pack { max-width: 1000px; } .frame.for-one { max-width: 860px; } }
+.pack-does { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pack-does .btn { padding: 0 6px; white-space: normal; line-height: 1.05; }
+.pack-does .btn .sign-for { margin-right: 6px; flex: none; }
+@media (min-width: 560px) { .pack-does { grid-template-columns: repeat(4, auto); justify-content: center; } .pack-does .btn { padding: 0 12px; white-space: nowrap; } }
+.laid-out { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 600px) { .laid-out { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.laid-out .card { display: block; position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.laid-out.backs-of { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (min-width: 600px) { .laid-out.backs-of { padding: 0 12%; } }
+.scene { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.scene img { width: 100%; height: auto; }
+.scene h3 { color: var(--red); font-size: 1.375rem; }
+@media (min-width: 1200px) and (min-height: 640px) { .sheet.pack .scroll:has(.scene) { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 36px; align-content: start; } .sheet.pack .scroll:has(.scene) > .soft { grid-column: 1 / -1; } }
+.viewer { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.stage { --high: min(50dvh / var(--zp), 560px); width: calc(var(--high) * .6158); height: var(--high); max-width: 100%; touch-action: pan-y; cursor: zoom-in; perspective: 1400px; -webkit-user-select: none; user-select: none; }
+.stage.near { overflow: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--ink); touch-action: pan-x pan-y; cursor: zoom-out; overscroll-behavior: contain; }
+.both { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s; }
+.near .both { width: 230%; height: 230%; }
+.both.turned { transform: rotateY(180deg); }
+.side { position: absolute; inset: 0; border-radius: 6% / 3.7%; overflow: hidden; box-shadow: 0 0 0 1px var(--ink), 0 6px 14px rgb(20 10 4 / .45); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.side.other { transform: rotateY(180deg); }
+.side img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.viewer-does { flex-wrap: nowrap; gap: 6px; }
+.viewer-does .btn { flex: 1 1 0; width: min(66px, 16.5vw); min-width: 0; padding: 0; }
+.viewer-does .sign-of { margin: 0; }
+.viewer-does .btn[aria-pressed='true'] { filter: brightness(.82); }
+.viewer-does .step { font: 700 1.9rem/1 sans-serif; }
+.about-card { display: flex; flex-direction: column; gap: 8px; }
+.about-card h3 { color: var(--red); font: 400 1.375rem/1.1 var(--title); }
+.uses { display: grid; grid-template-columns: auto 1fr; margin: 0; text-align: left; }
+.uses dt { font-weight: 700; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.uses dd { margin: 0; padding: 5px 0 5px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+@media (min-width: 700px) { .sheet.one .scroll { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: start; align-content: start; } .stage { --high: min(60dvh / var(--zp), 600px); } }
+@media (max-height: 480px) { .stage { --high: calc(100dvh / var(--zp) - 130px); } .viewer { flex-direction: row; } .viewer-does { flex-direction: column; } .viewer-does .btn { flex: none; min-height: 44px; } }

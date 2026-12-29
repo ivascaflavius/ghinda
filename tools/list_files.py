@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # Fetched when they're needed, and kept from then on (see fetch in sw.js).
 LATER = {f'images/places/{who}-{season}.webp' for who in ('florea', 'vasile', 'patru', 'ileana', 'hans', 'aron') for season in ('primavara', 'vara', 'toamna', 'iarna')}
+# The cards at their largest, which only "Pachetul" shows. The small one is there until then.
+LATER |= {str(p.relative_to(ROOT)) for folder in ('mari', 'mari-franceze') for p in (ROOT / 'images' / folder).glob('*.webp')}
 LATER |= {'images/table-wide-mare.webp', 'images/cover-wide-mare.webp'}  # only on large screens
 
 (ROOT / 'js' / 'pictures.js').touch()
@@ -21,7 +23,7 @@ sw = ROOT / 'sw.js'
 
 # What's fetched before the cover is shown, and what follows while somebody is
 # already looking round.
-SOON = ('images/muzeu/', 'images/obiceiuri/', 'images/calendar/', 'images/afara/', 'images/harta/', 'images/despre/', 'images/raboj/', 'images/places/', 'images/targ/')
+SOON = ('images/pachet/', 'images/muzeu/', 'images/obiceiuri/', 'images/calendar/', 'images/afara/', 'images/harta/', 'images/despre/', 'images/raboj/', 'images/places/', 'images/targ/')
 pictures = [f for f in files if f.startswith('images/') and f not in LATER]
 rows = lambda some: ''.join(f"  '{f.removeprefix('images/')}',\n" for f in some)
 # Only what the cover is made of is waited for. Every other screen waits for

@@ -6,7 +6,7 @@ import { T, language } from './text.js';
 import { everything, addRecord, gamesPlayed, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { backImage, button, cardBack, cardFace, corn, h, link, minus, prop, signed, suitImage } from './dom.js';
+import { backImage, button, cardBack, cardFace, cardName, corn, h, link, minus, prop, signed, stands, suitImage } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
@@ -38,11 +38,13 @@ import { houseAt, rulesAt } from './hosts.js';
 import { SLIPS, again, choices as ownCards, slipOf, turningPoint } from './hindsight.js';
 import * as Habits from './habits.js';
 import { sumUp, toldOfLies, turnedAt21 } from './hans.js';
+import { IN_ORDER, SCENES, cutAt, shuffled, usesOf } from './pachet.js';
+import { gather, viewer } from './ui/pack.js';
 import { LESSONS } from './lesson.js';
 import { DEALT_AGAIN, decode, encode } from './sent.js';
 import { LOCKS } from './data/locks.js';
 import { createBoard, goalOf } from './ui/lockboard.js';
-import { pointsOf } from './deck.js';
+import { pointsOf, rankOf } from './deck.js';
 import { LEVEL } from './games/cruce.js';
 
 const PROFILE = 'https://github.com/ivascaflavius';
@@ -571,7 +573,7 @@ const screens = {
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
       // The cat, the bottle with its glass, the jug and the bowl, at even distances.
-      part('on-lid', !room.catOnStool && room.things.cat, room.things.prize, part('pours', room.things.bottle, room.things.glass), room.things.jug, room.things.bowl),
+      part('on-lid', !room.catOnStool && room.things.cat, room.things.prize, part('pours', room.things.bottle, room.things.glass), room.things.jug, stands('cutie', () => { playSound('drawer'); open('pack'); }), room.things.bowl),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
         return part(`slot${going ? ' going' : ''}`, h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
@@ -791,7 +793,7 @@ const year = () => {
 };
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
-const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans'];
+const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans', 'pack', 'one'];
 
 const afterLesson = () => [button(T.lesson.again, () => startLesson(game.lesson), 'quiet'), button(T.lesson.play, () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')];
 
@@ -948,6 +950,7 @@ const dialogs = {
       ]), h('p', { class: 'soft' }, T.helpWords)),
       part('ways', screen !== 'play' && button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => { learning = helped; over('lesson'); }, 'plaque'),
         button([signOf('vorba'), h('span', {}, T.words.title)], () => readIn('lexicon'), 'plaque'),
+        toThePack('plaque'),
         hasKeys() && button([signOf('atingere'), h('span', {}, T.keys.title)], () => over('keys'), 'plaque')),
     ],
   }),
@@ -1076,6 +1079,54 @@ const dialogs = {
       ],
     };
   },
+  // The cards by themselves: to look at, to shuffle, and where they come from.
+  pack: () => {
+    const says = T.pack;
+    const lay = (order, how) => { pack = { ...pack, order }; playSound(how === 'cut' ? 'cut' : 'shuffle'); gather(document.querySelector('.laid-out'), pack.order, how); };
+    return {
+      title: says.title,
+      top: tabs(says.title, { carti: 'icons/carti', poveste: 'icons/carte' }, says.leaves, pack.leaf, (id) => { pack = { ...pack, leaf: id }; }),
+      body: pack.leaf === 'poveste' ? [
+        SCENES.map((id) => h('section', { class: 'scene' }, h('img', { src: `images/pachet/${id}.webp`, alt: '', width: 960, height: 640 }), h('h3', {}, says.story[id][0]), h('p', {}, says.story[id][1]))),
+        h('p', { class: 'soft' }, says.ours, ' ', says.sources),
+      ] : [
+        part('pack-does', button([signOf('maini/toate'), h('span', {}, says.shuffle)], () => lay(shuffled(pack.order, Math.random), 'shuffle'), 'plaque small'),
+          button([signOf('setari/taiat'), h('span', {}, says.cut)], () => lay(cutAt(pack.order, 6 + Math.floor(Math.random() * 20)), 'cut'), 'plaque small'),
+          button([signOf('icons/carti'), h('span', {}, says.sort)], () => { pack.down = false; lay([...IN_ORDER], 'sort'); render(); }, 'plaque small'),
+          button([signOf('maini/schimb'), h('span', {}, pack.down ? says.up : says.down)], () => { pack = { ...pack, down: !pack.down }; playSound('card'); render(); }, 'plaque small')),
+        h('p', { class: 'soft' }, says.note),
+        h('ul', { class: 'laid-out' }, pack.order.map((card, i) => h('li', { 'data-card': card }, h('button', { type: 'button', class: 'card', 'aria-label': pack.down ? says.hidden(i + 1) : cardName(card), onclick: () => { pack = { ...pack, at: card, back: pack.down }; playSound('card'); over('one'); } }, pack.down ? cardBack() : cardFace(card, ''))))),
+        h('h3', {}, says.backs),
+        h('ul', { class: 'laid-out backs-of' }, IDS.map((id) => h('li', {}, h('button', { type: 'button', class: 'card', 'aria-label': says.backOf(T.people[id].place), onclick: () => { pack = { ...pack, at: `verso-${id}`, back: false }; playSound('card'); over('one'); } }, h('img', { src: backImage(id), alt: '', width: 320, height: 520, draggable: 'false' }))))),
+      ],
+    };
+  },
+  one: () => {
+    const says = T.pack;
+    const verso = pack.at.startsWith('verso-');
+    const row = verso ? IDS.map((id) => `verso-${id}`) : pack.order;
+    const go = (step) => { pack = { ...pack, at: row[(row.indexOf(pack.at) + step + row.length) % row.length] }; playSound('card'); render(true); };
+    const [name, text] = verso ? [says.backOf(T.people[pack.at.slice(6)].place), null] : says.who[pack.at] ?? (rankOf(pack.at) === '4' ? says.king : [null, says.pips]);
+    const uses = !verso && usesOf(pack.at);
+    const rank = !verso && uses && rankOf(pack.at);
+    return {
+      title: verso ? name : cardName(pack.at),
+      body: [
+        viewer({ card: pack.at, back: verso ? null : `verso-${Progress.currentBack()}`, turned: pack.back, says, onTurn: (back) => { pack.back = back; playSound('card'); }, onStep: go }),
+        part('about-card',
+          !verso && name && h('h3', {}, name), text && h('p', {}, text),
+          uses && h('dl', { class: 'uses' }, [
+            ['cruce', says.points(uses.points)],
+            ['septic', rank === '7' ? says.septic.cuts : rank === '8' ? says.septic.eight : uses.septic ? says.septic.point : says.septic.none],
+            ['american', says.american[rank] ?? says.american.other],
+            ['twentyOne', says.points(uses.twentyOne)],
+            ['minti', says.claims(uses.claim)],
+            ['popa', says.inPopa[uses.popa]],
+          ].map(([id, what]) => [h('dt', {}, says.uses[id]), h('dd', {}, what)]))),
+      ],
+      end: [button(says.toPack, () => open(null), 'red')],
+    };
+  },
   // The whole game once more, from the end screen.
   hans: () => {
     const { game: id, hans: { rounds, lies, names } } = ending;
@@ -1131,7 +1182,7 @@ const dialogs = {
       toured === 'toate' ? [
         T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
         h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
-        h('section', { class: 'telling' }, h('h3', {}, T.region.cards), part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('p', {}, T.region.aboutCards)),
+        h('section', { class: 'telling' }, h('h3', {}, T.region.cards), part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('p', {}, T.region.aboutCards), toThePack()),
       ] : tour(toured),
     ],
   }),
@@ -1187,7 +1238,7 @@ const dialogs = {
     title: T.about,
     body: [
       h('p', {}, T.author),
-      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => readIn('region'), 'plaque small'), button([aboutSign('vorba', 'setari'), T.words.title], () => readIn('lexicon'), 'plaque small'), button([aboutSign('noroc', 'icons'), T.note.title], () => over('note'), 'plaque small'), button([aboutSign('indicii', 'setari'), T.news.title], () => over('news'), 'plaque small'),
+      part('links', button([aboutSign('oi', 'harta'), T.region.title], () => readIn('region'), 'plaque small'), button([aboutSign('vorba', 'setari'), T.words.title], () => readIn('lexicon'), 'plaque small'), toThePack(), button([aboutSign('noroc', 'icons'), T.note.title], () => over('note'), 'plaque small'), button([aboutSign('indicii', 'setari'), T.news.title], () => over('news'), 'plaque small'),
         [['indicator', T.profile, PROFILE], ['scule', T.source, REPOSITORY], ['litere-plumb', T.oldFontLink, 'https://www.dafont.com/arhaic-romanesc.font']].map(([sign, label, href]) => h('a', { class: 'btn plaque small', href, target: '_blank', rel: 'noopener' }, aboutSign(sign), label))),
       h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       part('fact', aboutSign('lacat'), h('p', {}, T.privacy)),
@@ -1307,6 +1358,8 @@ function costly(state) {
 }
 
 // What's looked at in "Cum joci tu": which game, weeks or months, and one of them.
+let pack = { leaf: 'carti', order: [...IN_ORDER], down: false, at: null, back: false }; // as it was left
+const toThePack = (kind = 'plaque small') => button([h('img', { class: 'sign-of', src: 'images/things/cutie.webp', alt: '', draggable: 'false' }), h('span', {}, T.pack.title)], () => over('pack'), kind);
 let looked = { game: 'toate', by: 'weeks', at: null };
 function overTime(game, own) {
   const words = T.habits.time;

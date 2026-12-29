@@ -288,6 +288,13 @@ Douăzeci și două de crestături pentru isprăvi, în `js/raboj.js`: jocuri c�
 
 Câte o rundă scurtă din fiecare joc, cu cărți pregătite (`js/lesson.js`), din pagina jocului și din „Cum se joacă”. Badea Vasile stă în față, la Cruce ca partener, iar la jocurile în doi contra ta, și spune la fiecare pas ce să faci și de ce; cartea sau butonul are chenar verde, iar altceva nu se poate. Șeptic și Minți! încep de pe la mijloc, ca să fie scurte. `tests/lessons.test.js` le joacă pe toate și verifică și ce spune la sfârșit. Nu se salvează și nu se trece nicăieri.
 
+### Pachetul
+
+O fereastră cu două file, deschisă din „Cum se joacă”, din Harta → Locuri, din Despre și din cutia de pe ladă (pe ecrane de la 640 px în sus).
+
+- **Cărțile:** toate 32, Popa și cele șase versouri. Se amestecă, se taie, se rânduiesc și se întorc cu fața în jos. O carte atinsă se vede mare (`images/mari/`, aduse numai la nevoie): se întoarce, se apropie și se plimbă cu degetul, iar cu o tragere într-o parte vine următoarea. Lângă ea scrie cine e pe carte și cât face la fiecare joc, din aceleași valori ca regulile (`js/pachet.js`).
+- **Povestea:** patru scene, de la atelierul din Pesta până la masa din sat. Ce nu se știe sigur se spune că nu se știe. Imaginile sunt în `art/pachet`, prelucrate cu `tools/prepare_deck.py`.
+
 ### Încuietori
 
 60 de sfârșituri de rundă la Cruce, cu 3, 4 sau 5 cărți și toate pe față: iei toate mâinile, ultima mână sau un număr de puncte. Ceilalți doi răspund mereu cel mai bine pentru ei (`js/locks.js`). Prima alegere adevărată are o singură carte bună, care nu e cea la îndemână. Se fac cu `tools/make_locks.mjs`, iar un test le deschide pe toate. Cele deschise cu ajutor nu se numără.
@@ -483,6 +490,7 @@ js/
   games/         regulile: cruce.js, septic.js, saizecisase.js, apoi american.js, douazecisiunu.js, minti.js, popa.js
   kinds/         ce arată și ce spune masa la fiecare joc; kinds.js le ține pe toate
   ai/            characters.js și câte un fișier pentru fiecare joc
+  pachet.js      pachetul de răsfoit; ui/pack.js cum arată
   hindsight.js   ce vede Hans după rundă; hans.js la 21, la Minți! și la sfârșit; habits.js cum joci tu; lesson.js prima rundă; locks.js încuietorile (data/locks.js)
   ui/table.js    masa; ui/props.js ce mai e pe ea; ui/room.js camera cu lada
   daily.js  holidays.js  raboj.js  share.js

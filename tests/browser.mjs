@@ -343,6 +343,45 @@ job('the game of the day', async () => {
   await context.close();
 });
 
+// The pack by itself: laid out, shuffled, one card held close, and its story.
+for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [744, 1133, 1], [1366, 650, 0]]) {
+  job(`the pack ${w}x${hh}`, async () => {
+    const { page, context, look } = await open(w, hh, touch, { from: 'hans' });
+    await press(page, 'Despre');
+    await press(page, 'Pachetul');
+    await look('pack');
+    const order = () => page.locator('.laid-out').first().locator('li').evaluateAll((all) => all.map((el) => el.dataset.card).join());
+    const before = await order();
+    await press(page, 'Amestecă');
+    await page.clock.runFor(1500);
+    const mixed = await order();
+    if (mixed === before || mixed.split(',').sort().join() !== before.split(',').sort().join()) problems.push('the pack is not shuffled');
+    await press(page, 'Taie');
+    await page.clock.runFor(1500);
+    await press(page, 'Cu fața în jos');
+    await look('pack-down');
+    if (await page.locator('.laid-out').first().locator('.back').count() !== 33) problems.push('the cards are not face down');
+    await press(page, 'Rânduiește');
+    await page.clock.runFor(1500);
+    if (await order() !== before) problems.push('the pack is not put in order');
+    await press(page, 'Treiar de ghindă');
+    await look('pack-one');
+    if (!await page.getByText('Wilhelm Tell', { exact: true }).count()) problems.push('nobody says who is on the card');
+    await press(page, 'Întoarce');
+    if (!await page.locator('.both.turned').count()) problems.push('the card does not turn over');
+    await press(page, 'Mai aproape');
+    if (!await page.locator('.stage.near').evaluate((el) => el.scrollWidth > el.clientWidth * 2)) problems.push('the card does not come closer');
+    await press(page, 'Cartea următoare');
+    if (!await page.getByText('Rudolf Harras', { exact: true }).count()) problems.push('the next card does not come');
+    await page.goBack();
+    await press(page, 'Povestea');
+    await look('pack-story');
+    await page.goBack();
+    if (!await page.getByRole('dialog', { name: 'Despre' }).count()) problems.push('Back from the pack does not go where it was opened');
+    await context.close();
+  });
+}
+
 // What Hans says once a game is over, and what's behind it.
 for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [1366, 650, 0]]) {
   job(`hans at the end ${w}x${hh}`, async () => {

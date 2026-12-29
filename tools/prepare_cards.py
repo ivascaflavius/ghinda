@@ -20,6 +20,7 @@ OUT = ROOT / 'images' / 'cards'
 W, H = 500, 812          # working size
 FRAME, RADIUS = 28, 26   # the thin line around the picture
 SIZE = (320, 520)        # what the game loads
+BIG = ROOT / 'images' / 'mari'  # the same at the working size, to be looked at closely
 SUITS = ['ghinda', 'verde', 'rosu', 'duba']
 PICTURES = {'2': 0, '3': 1, '4': 2, 'as': 3}  # columns of the second row
 
@@ -201,8 +202,11 @@ def back(sheet, who):
     return both_ways(img)
 
 
-def save(img, name):
-    img.resize(SIZE, Image.LANCZOS).save(OUT / f'{name}.webp', quality=82, method=6)
+def save(img, name, out=OUT, big=BIG):
+    for folder in (out, big):
+        folder.mkdir(parents=True, exist_ok=True)
+    img.resize(SIZE, Image.LANCZOS).save(out / f'{name}.webp', quality=82, method=6)
+    img.save(big / f'{name}.webp', quality=80, method=6)
 
 
 def main():
