@@ -1176,6 +1176,8 @@ export const ro = {
     signs: { istoric: 'icons/usa', umbre: 'table/lampa-sus', animatii: 'viteza', straturi: 'icons/carti', fundal: 'icons/clepsidra', cadre: 'puncte' },
     restart: 'Repornește',
     stop: 'Ieși din modul dev',
+    on: 'Pornit. Butonul e în Despre.',
+    off: 'Oprit.',
     copy: 'Copiază raportul',
     copied: 'Raportul e copiat.',
     byHand: 'Nu s-a putut copia. Raportul e scris jos.',

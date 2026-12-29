@@ -1252,7 +1252,14 @@ const dialogs = {
       part('fact', aboutSign('pergament'), h('p', {}, T.license)),
       h('h3', {}, T.thanks),
       h('dl', { class: 'credits' }, T.credits.map(([what, whence]) => [h('dt', {}, what), h('dd', {}, whence)])),
-      h('p', { class: 'soft', onclick: () => { if (Dev.isDev() || Dev.knock()) over('dev'); } }, T.version(APP_VERSION, APP_MONTH)),
+      h('p', { class: 'soft', onclick: () => {
+        if (!Dev.knock()) return;
+        render();
+        // Not at once: whoever is still tapping would land on it.
+        if (Dev.isDev()) setTimeout(() => document.querySelector('.to-dev')?.scrollIntoView({ block: 'end', behavior: still() ? 'auto' : 'smooth' }), 800);
+        notice({ picture: 'images/setari/ecran.webp', title: T.dev.title, text: Dev.isDev() ? T.dev.on : T.dev.off, ms: 1800, reply: true, say });
+      } }, T.version(APP_VERSION, APP_MONTH)),
+      Dev.isDev() && part('row to-dev', button(T.dev.title, () => over('dev'), 'plaque small')),
     ],
   }),
   // Not found by accident: see js/dev.js.

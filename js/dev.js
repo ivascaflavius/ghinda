@@ -1,7 +1,8 @@
 // dev.js
 // For finding out what's wrong on somebody's own device: what the game is doing
 // just now, over the screen, and switches that leave one thing out at a time.
-// Opened by tapping the version in About seven times. Does nothing until then.
+// Turned on by tapping the version in About seven times, which leaves a button
+// there, and off by tapping it once more. Does nothing until then.
 
 import { h } from './dom.js';
 import { T } from './text.js';
@@ -112,13 +113,20 @@ export function leaveOut(what, out) {
 
 let taps = 0;
 let last = 0;
-/** The seventh quick tap on the version opens it. */
+/** A tap on the version. The seventh quick one turns it on, and any later one
+ * turns it off, unless it's only the end of the same tapping. */
 export function knock() {
   const now = performance.now();
-  taps = now - last < 700 ? taps + 1 : 1;
+  const quick = now - last < 700;
   last = now;
+  if (state.on) {
+    if (quick) return false;
+    taps = 0;
+    setDev(false);
+    return true;
+  }
+  taps = quick ? taps + 1 : 1;
   if (taps < 7) return false;
-  taps = 0;
   setDev(true);
   return true;
 }
