@@ -3,6 +3,7 @@
 // and passed on to the next.
 
 import { h } from '../dom.js';
+import { largeOf, pictureOf } from '../franceze.js';
 import { still } from './motion.js';
 
 /** Puts the cards in another order: they're gathered in one pile, or two when
@@ -35,14 +36,14 @@ export function gather(list, order, how) {
   });
 }
 
-const big = (name) => [
-  h('img', { src: `images/cards/${name}.webp`, alt: '', width: 320, height: 520, draggable: 'false' }), // there at once
-  h('img', { class: 'sharp', src: `images/mari/${name}.webp`, alt: '', width: 500, height: 812, draggable: 'false', onerror: (e) => e.target.remove() }),
+const big = (name, french) => [
+  h('img', { src: pictureOf(name, !!french && !name.startsWith('verso')), alt: '', width: 320, height: 520, draggable: 'false' }), // there at once
+  h('img', { class: 'sharp', src: largeOf(name, french), alt: '', width: 500, height: 812, draggable: 'false', onerror: (e) => e.target.remove() }),
 ];
 
 /** One card. back: the name of its other side, or null if it has none to show. */
-export function viewer({ card, back, turned, says, onTurn, onStep }) {
-  const faces = h('div', { class: `both${turned && back ? ' turned' : ''}` }, h('div', { class: 'side' }, big(card)), back && h('div', { class: 'side other' }, big(back)));
+export function viewer({ card, french, back, turned, says, onTurn, onStep }) {
+  const faces = h('div', { class: `both${turned && back ? ' turned' : ''}` }, h('div', { class: 'side' }, big(card, french)), back && h('div', { class: 'side other' }, big(back)));
   const stage = h('div', { class: 'stage' }, faces);
   const act = (cls, label, sign, onclick) => h('button', { type: 'button', class: `btn plaque ${cls}`, 'aria-label': label, title: label, onclick }, sign);
   const icon = (name) => h('img', { class: 'sign-of', src: `images/${name}.webp`, alt: '', draggable: 'false' });
@@ -72,6 +73,6 @@ export function viewer({ card, back, turned, says, onTurn, onStep }) {
     const box = faces.getBoundingClientRect();
     closer((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
   });
-  return h('div', { class: 'viewer' }, stage, h('div', { class: 'row viewer-does' },
+  return h('div', { class: 'viewer', 'data-own-pack': true }, stage, h('div', { class: 'row viewer-does' },
     act('step', says.before, '‹', () => onStep(-1)), back && act('', says.turn, icon('maini/schimb'), turn), loupe, act('step', says.after, '›', () => onStep(1))));
 }

@@ -295,6 +295,14 @@ O fereastră cu două file, deschisă din „Cum se joacă”, din Harta → Loc
 - **Cărțile:** toate 32, Popa și cele șase versouri. Se amestecă, se taie, se rânduiesc și se întorc cu fața în jos. O carte atinsă se vede mare (`images/mari/`, aduse numai la nevoie): se întoarce, se apropie și se plimbă cu degetul, iar cu o tragere într-o parte vine următoarea. Lângă ea scrie cine e pe carte și cât face la fiecare joc, din aceleași valori ca regulile (`js/pachet.js`).
 - **Povestea:** patru scene, de la atelierul din Pesta până la masa din sat. Ce nu se știe sigur se spune că nu se știe. Imaginile sunt în `art/pachet`, prelucrate cu `tools/prepare_deck.py`.
 
+### Cărțile franțuzești
+
+În Setări → Înfățișare, „Cu ce cărți joci”: cele ardelenești (implicit) sau cele franțuzești, care în restul țării sunt mai obișnuite. Regulile, punctele, partidele salvate și linkurile rămân aceleași, fiindcă pe dinăuntru cartea își păstrează numele (`js/franceze.js`).
+
+- **Semnele:** ghindă – treflă, verde – pică, roșu – cupă, dubă – caro. **Figurile:** pătrar – popă (K), treiar – damă (Q), doiar – valet (J). La Popa prostu' K se cheamă „rege”, iar Popa rămâne craiul pe măgar. La Șeptic american valetul e cel care dă două cărți.
+- **Desenele** sunt ale noastre, cu oameni de pe la noi: treflă pădurea, pică stâna, cupă nunta, caro târgul. Se fac cu `tools/prepare_french.py` din `art/franceze`; literele, numerele, așii și chenarul sunt compuse din cod.
+- **Textele** nu sunt scrise de două ori: frazele în care e vorba de cărți trec prin înlocuirile din `js/franceze.js`, cu acordul la feminin pentru damă. Un test verifică să nu rămână niciun cuvânt din celălalt pachet. Lexiconul, poveștile și „Povestea” pachetului rămân cu cele ardelenești.
+
 ### Încuietori
 
 60 de sfârșituri de rundă la Cruce, cu 3, 4 sau 5 cărți și toate pe față: iei toate mâinile, ultima mână sau un număr de puncte. Ceilalți doi răspund mereu cel mai bine pentru ei (`js/locks.js`). Prima alegere adevărată are o singură carte bună, care nu e cea la îndemână. Se fac cu `tools/make_locks.mjs`, iar un test le deschide pe toate. Cele deschise cu ajutor nu se numără.
@@ -491,6 +499,7 @@ js/
   kinds/         ce arată și ce spune masa la fiecare joc; kinds.js le ține pe toate
   ai/            characters.js și câte un fișier pentru fiecare joc
   pachet.js      pachetul de răsfoit; ui/pack.js cum arată
+  franceze.js    celălalt pachet: pozele și cuvintele lui
   hindsight.js   ce vede Hans după rundă; hans.js la 21, la Minți! și la sfârșit; habits.js cum joci tu; lesson.js prima rundă; locks.js încuietorile (data/locks.js)
   ui/table.js    masa; ui/props.js ce mai e pe ea; ui/room.js camera cu lada
   daily.js  holidays.js  raboj.js  share.js

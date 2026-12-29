@@ -24,6 +24,7 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 - **Șezătoarea**, după primul târg: trei jocuri scurte pe săptămână, aceleași pentru toți
 - **Ce-ai da tu?** Cineva din spate îți șoptește o carte, iar după rundă Hans îți arată unde s-a rupt, la Cruce, Șeptic și 66
 - **Ce a văzut Hans**: la sfârșitul partidei îți spune pe scurt cum ai jucat, și la 21 și la Minți!, iar în „Cum joci tu” ce greșeală repeți
+- **Cărți ardelenești sau franțuzești**, după cum se joacă la voi, amândouă desenate de noi
 - **Pachetul**: toate cărțile, de amestecat, întors și privit de aproape, cu cine e pe ele, cât fac la fiecare joc și povestea lor
 - **Prima rundă de Cruce**, învățată cu badea Vasile, și **60 de încuietori**: sfârșituri de rundă de dezlegat
 - **Partida zilei**, aceeași pentru toată lumea, cu rezultatul de trimis prietenilor
@@ -57,7 +58,7 @@ npm run test:browser    # pagina adevărată, la unsprezece mărimi de ecran, ș
 npm run test:update     # trecerea de la o versiune la alta, descărcând doar ce s-a schimbat
 ```
 
-Cărțile din `images/cards` se fac din planșele din `art/` cu `python3 tools/prepare_cards.py`, iar celelalte imagini cu `python3 tools/prepare_pictures.py` și apoi `python3 tools/prepare_props.py`.
+Cărțile din `images/cards` se fac din planșele din `art/` cu `python3 tools/prepare_cards.py` (cele franțuzești cu `python3 tools/prepare_french.py`), iar celelalte imagini cu `python3 tools/prepare_pictures.py` și apoi `python3 tools/prepare_props.py`.
 
 Fiecare push pe `main` rulează testele și publică pe GitHub Pages. Trebuie ca **Settings > Pages > Source** să fie **GitHub Actions**.
 

@@ -6,7 +6,7 @@ import { T, language } from './text.js';
 import { everything, addRecord, gamesPlayed, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { backImage, button, cardBack, cardFace, cardName, corn, h, link, minus, prop, signed, stands, suitImage } from './dom.js';
+import { backImage, button, cardBack, cardFace, corn, h, link, minus, prop, signed, stands, suitImage } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
 import { startPlay, signsOn, tapsNow } from './play.js';
@@ -40,6 +40,7 @@ import * as Habits from './habits.js';
 import { sumUp, toldOfLies, turnedAt21 } from './hans.js';
 import { IN_ORDER, SCENES, cutAt, shuffled, usesOf } from './pachet.js';
 import { gather, viewer } from './ui/pack.js';
+import { isFrench, nameIn, pictureOf, redress, wearWords } from './franceze.js';
 import { LESSONS } from './lesson.js';
 import { DEALT_AGAIN, decode, encode } from './sent.js';
 import { LOCKS } from './data/locks.js';
@@ -295,6 +296,7 @@ function leaveTable(to) {
 }
 
 function startTable() {
+  wear();
   play?.stop();
   mood = null;
   const { slot } = game;
@@ -925,6 +927,8 @@ const dialogs = {
           some('table/lampa-sus', T.setting.light, T.setting.lights, s.light, (id) => { setLight(id); render(); }),
           acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
           acorn('litere', [T.setting.old, ' ', h('b', { class: 'old-letters' }, T.setting.oldWord)], s.old, (on) => set({ old: on })),
+          pictures('icons/carti', T.setting.pack, Object.entries(T.pack.decks).map(([id, text]) => ({ id, text, src: pictureOf('verde-3', id === 'franceze'), cls: 'back-of' })), s.pack, (id) => { saveSettings({ pack: id }); wear(); redress(document.getElementById('app')); play?.redraw(); render(); }),
+          h('p', { class: 'soft' }, T.setting.packNote),
           pictures('icons/carti', T.setting.cards, Object.entries(T.setting.ages).map(([id, text]) => ({ id, text, src: `images/setari/carti-${id}.webp` })), s.cards, (id) => set({ cards: id })),
           pictures('casa', T.setting.from, [...IDS.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` })), { id: 'other', text: T.origin.other, cls: 'plain' }], s.from, (id) => { settle(id); render(); }),
           backs.length > 1 && pictures('icons/carti', T.setting.backs, backs.map((id) => ({ id, text: nameOf(id), src: backImage(id), cls: 'back-of' })), Progress.currentBack(), (id) => set({ back: id })),
@@ -1090,12 +1094,13 @@ const dialogs = {
         SCENES.map((id) => h('section', { class: 'scene' }, h('img', { src: `images/pachet/${id}.webp`, alt: '', width: 960, height: 640 }), h('h3', {}, says.story[id][0]), h('p', {}, says.story[id][1]))),
         h('p', { class: 'soft' }, says.ours, ' ', says.sources),
       ] : [
+        shelf(says.which, says.decks, packFrench() ? 'franceze' : 'ardelenesti', (id) => { pack = { ...pack, deck: id }; playSound('fila'); render(); }),
         part('pack-does', button([signOf('maini/toate'), h('span', {}, says.shuffle)], () => lay(shuffled(pack.order, Math.random), 'shuffle'), 'plaque small'),
           button([signOf('setari/taiat'), h('span', {}, says.cut)], () => lay(cutAt(pack.order, 6 + Math.floor(Math.random() * 20)), 'cut'), 'plaque small'),
           button([signOf('icons/carti'), h('span', {}, says.sort)], () => { pack.down = false; lay([...IN_ORDER], 'sort'); render(); }, 'plaque small'),
           button([signOf('maini/schimb'), h('span', {}, pack.down ? says.up : says.down)], () => { pack = { ...pack, down: !pack.down }; playSound('card'); render(); }, 'plaque small')),
-        h('p', { class: 'soft' }, says.note),
-        h('ul', { class: 'laid-out' }, pack.order.map((card, i) => h('li', { 'data-card': card }, h('button', { type: 'button', class: 'card', 'aria-label': pack.down ? says.hidden(i + 1) : cardName(card), onclick: () => { pack = { ...pack, at: card, back: pack.down }; playSound('card'); over('one'); } }, pack.down ? cardBack() : cardFace(card, ''))))),
+        h('p', { class: 'soft' }, says.note, packFrench() && ` ${says.french.note}`),
+        h('ul', { class: 'laid-out', 'data-own-pack': true }, pack.order.map((card, i) => h('li', { 'data-card': card }, h('button', { type: 'button', class: 'card', 'aria-label': pack.down ? says.hidden(i + 1) : packName(card), onclick: () => { pack = { ...pack, at: card, back: pack.down }; playSound('card'); over('one'); } }, pack.down ? cardBack() : cardFace(card, '', packFrench()))))),
         h('h3', {}, says.backs),
         h('ul', { class: 'laid-out backs-of' }, IDS.map((id) => h('li', {}, h('button', { type: 'button', class: 'card', 'aria-label': says.backOf(T.people[id].place), onclick: () => { pack = { ...pack, at: `verso-${id}`, back: false }; playSound('card'); over('one'); } }, h('img', { src: backImage(id), alt: '', width: 320, height: 520, draggable: 'false' }))))),
       ],
@@ -1106,13 +1111,13 @@ const dialogs = {
     const verso = pack.at.startsWith('verso-');
     const row = verso ? IDS.map((id) => `verso-${id}`) : pack.order;
     const go = (step) => { pack = { ...pack, at: row[(row.indexOf(pack.at) + step + row.length) % row.length] }; playSound('card'); render(true); };
-    const [name, text] = verso ? [says.backOf(T.people[pack.at.slice(6)].place), null] : says.who[pack.at] ?? (rankOf(pack.at) === '4' ? says.king : [null, says.pips]);
+    const [name, text] = verso ? [says.backOf(T.people[pack.at.slice(6)].place), null] : packFrench() && pack.at !== 'popa' ? says.french.who[pack.at] ?? [null, rankOf(pack.at) === 'as' ? says.french.as : says.pips] : says.who[pack.at] ?? (rankOf(pack.at) === '4' ? says.king : [null, says.pips]);
     const uses = !verso && usesOf(pack.at);
     const rank = !verso && uses && rankOf(pack.at);
     return {
-      title: verso ? name : cardName(pack.at),
+      title: verso ? name : packName(pack.at),
       body: [
-        viewer({ card: pack.at, back: verso ? null : `verso-${Progress.currentBack()}`, turned: pack.back, says, onTurn: (back) => { pack.back = back; playSound('card'); }, onStep: go }),
+        viewer({ card: pack.at, french: packFrench(), back: verso ? null : `verso-${Progress.currentBack()}`, turned: pack.back, says, onTurn: (back) => { pack.back = back; playSound('card'); }, onStep: go }),
         part('about-card',
           !verso && name && h('h3', {}, name), text && h('p', {}, text),
           uses && h('dl', { class: 'uses' }, [
@@ -1182,7 +1187,7 @@ const dialogs = {
       toured === 'toate' ? [
         T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
         h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
-        h('section', { class: 'telling' }, h('h3', {}, T.region.cards), part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card)))), h('p', {}, T.region.aboutCards), toThePack()),
+        h('section', { class: 'telling' }, h('h3', {}, T.region.cards), part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card, nameIn(T, card, false), false)))), h('p', {}, T.region.aboutCards), toThePack()),
       ] : tour(toured),
     ],
   }),
@@ -1358,7 +1363,9 @@ function costly(state) {
 }
 
 // What's looked at in "Cum joci tu": which game, weeks or months, and one of them.
-let pack = { leaf: 'carti', order: [...IN_ORDER], down: false, at: null, back: false }; // as it was left
+let pack = { leaf: 'carti', order: [...IN_ORDER], down: false, at: null, back: false, deck: null }; // as it was left
+const packFrench = () => (pack.deck ? pack.deck === 'franceze' : isFrench());
+const packName = (card) => (card === 'popa' ? T.popa : nameIn(T, card, packFrench()));
 const toThePack = (kind = 'plaque small') => button([h('img', { class: 'sign-of', src: 'images/things/cutie.webp', alt: '', draggable: 'false' }), h('span', {}, T.pack.title)], () => over('pack'), kind);
 let looked = { game: 'toate', by: 'weeks', at: null };
 function overTime(game, own) {
@@ -1477,8 +1484,18 @@ function ribbon(tab, from) {
     .onfinish = () => { red.remove(); tab.classList.remove('ribboned'); };
 }
 
+// The words go with the cards: which pack, and whether Popa is on the table.
+let worn = '';
+function wear() {
+  const now = `${isFrench()} ${chosen === 'popa'}`;
+  if (now === worn) return;
+  worn = now;
+  wearWords(T, isFrench(), chosen === 'popa');
+}
+
 // fresh: something else is shown in the same place, so start at its top.
 function render(fresh = false) {
+  wear();
   const app = document.getElementById('app');
   const overlay = document.getElementById('overlay');
   const focused = document.activeElement?.textContent;
@@ -1587,7 +1604,7 @@ async function arrive(el) {
     return `${backgroundImage} ${borderImageSource}`.match(/url\("[^"]+"\)/g) ?? [];
   });
   const files = new Set([...paint.map((url) => url.slice(5, -2)), ...[...el.querySelectorAll('img')].map((img) => img.src)]);
-  if (screen === 'play') KINDS[chosen].deck.forEach((card) => files.add(`images/cards/${card}.webp`));
+  if (screen === 'play') KINDS[chosen].deck.forEach((card) => files.add(pictureOf(card)));
   const loaded = [...files].map((src) => { const img = new Image(); img.src = src; return img.decode().catch(() => {}); });
   await Promise.race([Promise.all(loaded), new Promise((done) => { setTimeout(done, PATIENCE); })]);
   el.classList.replace('coming', 'came');
@@ -1595,7 +1612,7 @@ async function arrive(el) {
 
 const warmUp = () => warm([
   ...(screen === 'cover' ? [`images/room-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp`, 'images/grinda.webp', 'images/hartie.webp', 'images/chest/capac.webp', 'images/chest/picioare.webp', ...DRAWERS.map((id, i) => `images/chest/sertar-${i + 1}.webp`)] : []),
-  ...(['chest', 'setup'].includes(screen) ? [backImage(Progress.currentBack()), ...KINDS[chosen].deck.map((card) => `images/cards/${card}.webp`)] : []),
+  ...(['chest', 'setup'].includes(screen) ? [backImage(Progress.currentBack()), ...KINDS[chosen].deck.map((card) => pictureOf(card))] : []),
 ]);
 addEventListener('load', fetchFirstSounds);
 

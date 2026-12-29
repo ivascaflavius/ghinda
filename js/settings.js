@@ -21,6 +21,7 @@ const DEFAULTS = {
   full: false, // over the whole screen, where that can be chosen
   light: 'zi', lit: 'zi', // js/lamp.js: now, and before the lamp was put out
   from: null, // whose place the player is from, or 'other'
+  pack: 'ardelenesti', // or franceze, see js/franceze.js
   cards: 'purtate', // how old they look
   back: null, place: null, // what the cards and the table look like, once won
   partner: 'florea', level: 'mediu', last: 'cruce',

@@ -6,6 +6,7 @@ import { DECK_32, RANKS, rankOf, suitOf } from '../deck.js';
 import * as Rules from '../games/minti.js';
 import { chooseMove } from '../ai/minti.js';
 import { next } from './american.js';
+import { letterOf } from '../franceze.js';
 
 const W = T.games.minti.table;
 const { WORTH } = Rules;
@@ -39,7 +40,7 @@ export default {
     return v.claimer === seat && v.claim !== null ? { text: W.says(T.ranks[v.claim]), high: true } : null;
   },
   // What can still be true, for those who like to count.
-  strip: (v) => RANKS.map((rank) => ({ label: rank === 'as' ? 'A' : rank, left: 4 - v.known.filter((card) => rankOf(card) === rank).length })),
+  strip: (v) => RANKS.map((rank) => ({ label: letterOf(rank), left: 4 - v.known.filter((card) => rankOf(card) === rank).length })),
   panel(v, names) {
     if (v.phase === 'summary') return { title: v.winner === 0 ? W.youWon : W.won(names[v.winner]), buttons: [next(v)] };
     if (v.claim === null) return { title: W.whatIsIt, note: W.whatFor, wide: true, buttons: RANKS.map((rank) => ({ label: T.ranks[rank], card: `${suitOf(v.hand[0])}-${rank}`, corn: WORTH[rank], left: 4 - v.known.filter((card) => rankOf(card) === rank).length, move: { type: 'claim', rank }, ...(rankOf(v.hand[0]) === rank ? { kind: 'plaque true', note: W.truth } : { kind: 'plaque' }) })) };

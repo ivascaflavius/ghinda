@@ -4,6 +4,7 @@
 import { T } from './text.js';
 import { rankOf, suitOf } from './deck.js';
 import { currentBack } from './progress.js';
+import { letterOf, isFrench, pictureOf, signImage } from './franceze.js';
 
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -19,14 +20,14 @@ export const button = (label, onclick, kind = '') => h('button', { type: 'button
 export const link = (label, href) => h('a', { class: 'btn quiet', href, target: '_blank', rel: 'noopener' }, label);
 
 export const cardName = (card) => (card === 'popa' ? T.popa : T.card(suitOf(card), rankOf(card)));
-export const suitImage = (suit, alt = '') => h('img', { class: 'suit', src: `images/cards/semn-${suit}.webp`, alt, draggable: 'false' });
-const SIGNS = { as: 'A' };
+export const suitImage = (suit, alt = '') => h('img', { class: 'suit', src: signImage(suit), alt, draggable: 'false' });
 
 // What's drawn on a card. The large sign in the corner only shows where the
 // table asks for it.
-export const cardFace = (card, alt = cardName(card)) => [
-  h('img', { src: `images/cards/${card}.webp`, alt, draggable: 'false', width: 320, height: 520 }),
-  card !== 'popa' && h('span', { class: 'sign', 'aria-hidden': 'true' }, h('b', {}, SIGNS[rankOf(card)] ?? rankOf(card)), suitImage(suitOf(card))),
+// french: which pack it's from, if not the one that's played with.
+export const cardFace = (card, alt = cardName(card), french = isFrench()) => [
+  h('img', { src: pictureOf(card, french), alt, draggable: 'false', width: 320, height: 520 }),
+  card !== 'popa' && h('span', { class: 'sign', 'aria-hidden': 'true' }, h('b', {}, letterOf(rankOf(card), french)), h('img', { class: 'suit', src: signImage(suitOf(card), french), alt: '', draggable: 'false' })),
   h('i', { class: `age age-${[...card].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 6}` }), // how worn it is
 ];
 export const backImage = (id) => `images/cards/verso-${id}.webp`;

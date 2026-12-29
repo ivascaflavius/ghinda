@@ -5,6 +5,7 @@
 
 import { T } from '../text.js';
 import { backImage, button, cardBack, cardFace, cardName, corn, h, minus, suitImage } from '../dom.js';
+import { letterOf, pictureOf } from '../franceze.js';
 import { portrait } from '../speech.js';
 import { rareWords } from '../lexicon.js';
 import { currentBack } from '../progress.js';
@@ -207,7 +208,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       if (!on || el.dataset.now === first.card) return;
       el.dataset.now = first.card;
       el.setAttribute('aria-label', T.table.led(sign.suit ? T.suits[sign.suit] : T.ranks[sign.rank]));
-      el.replaceChildren(sign.suit ? suitImage(sign.suit) : sign.rank === 'as' ? 'A' : sign.rank);
+      el.replaceChildren(sign.suit ? suitImage(sign.suit) : letterOf(sign.rank));
     });
     return sign?.suit;
   }
@@ -639,7 +640,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
 const tableImage = () => `images/table-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp`;
 export function preload(deck, people) {
   const files = [tableImage(), backImage(currentBack()),
-    ...deck.map((card) => `images/cards/${card}.webp`), ...people.map((id) => portrait(id))];
+    ...deck.map((card) => pictureOf(card)), ...people.map((id) => portrait(id))];
   files.forEach((src) => { new Image().src = src; });
 }
 

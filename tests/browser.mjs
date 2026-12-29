@@ -382,6 +382,40 @@ for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [744, 1133, 1], [136
   });
 }
 
+// The same games with French-suited cards, chosen from the settings and back.
+job('the french pack', async () => {
+  const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });
+  page.on('response', (r) => { if (r.status() >= 400) problems.push(`the french pack has no ${r.url()}`); });
+  const alts = () => page.locator('.held img[alt]').evaluateAll((all) => all.map((el) => el.alt).filter(Boolean).join());
+  await press(page, 'No, dă!');
+  await begin(page, 'Cruce', null, ['doi']);
+  await playOn(page, 'card');
+  await page.goBack();
+  await press(page, 'Setări');
+  await press(page, 'Înfățișare');
+  await press(page, 'Franțuzești');
+  await look('french-settings');
+  await press(page, 'Închide');
+  await page.goBack();
+  if (await page.locator(".held img[src*='images/cards/']").count()) problems.push('the cards in the hand stay as they were');
+  await playOn(page, 'round');
+  await look('french-round');
+  await page.goBack();
+  await press(page, 'La ladă');
+  for (const name of ['Șeptic american', 'Minți!', 'Șaizeci și șase']) {
+    await begin(page, name);
+    let said = '';
+    await playOn(page, name === 'Minți!' ? 'end' : 'round', async (what) => { await look(`french-${name.slice(0, 6)}-${what}`); said += await alts() + await page.locator('body').innerText(); });
+    if (/treiar|doiar|pătrar|ghindă|dubă/i.test(said)) problems.push(`${name}: words of the other pack`);
+    if (name !== 'Minți!') await page.goBack();
+    await press(page, 'La ladă');
+  }
+  await begin(page, 'Popa');
+  await playOn(page, 'card');
+  if (/Popă de/.test(await alts())) problems.push('a king is called popă at Popa prostu\'');
+  await context.close();
+});
+
 // What Hans says once a game is over, and what's behind it.
 for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [1366, 650, 0]]) {
   job(`hans at the end ${w}x${hh}`, async () => {
