@@ -1196,7 +1196,7 @@ const dialogs = {
       toured === 'toate' ? [
         T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
         h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
-        h('section', { class: 'telling' }, h('h3', {}, T.region.cards), part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card, nameIn(T, card, false), false)))), h('p', {}, T.region.aboutCards), toThePack()),
+        h('section', { class: 'telling' }, h('h3', {}, T.region.cards), part('samples', ['rosu-as', 'duba-as', 'verde-as', 'ghinda-as', 'ghinda-3'].map((card) => part('card', cardFace(card, nameIn(T, card, false), false)))), h('p', {}, T.region.aboutCards), part('row to-pack', toThePack())),
       ] : tour(toured),
     ],
   }),
