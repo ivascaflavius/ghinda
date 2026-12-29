@@ -324,11 +324,13 @@ details .choices { margin-bottom: 12px; }
 @media (min-width: 640px) { .sheet.map .scroll > .soft { padding: 0 84px; } }
 .paper.wide { max-width: 760px; }
 /* Drawn as old maps were: ink, and a wash of colour that's darker at the edge. */
-.country { margin: 14px -12px 0; flex: none; align-self: center; width: min(100% + 24px, max(400px, (100dvh / var(--zp) - 322px) * .985)); container-type: inline-size; }
+.country { margin: 14px -12px 0; flex: none; align-self: center; width: min(100% + 24px, max(380px, (100dvh / var(--zp) - 342px) * .92)); container-type: inline-size; }
 .region-map { position: relative; width: 100%; }
-@media (min-width: 600px) and (orientation: portrait) { .country { width: 95%; } }
+@media (min-width: 600px) and (orientation: portrait) { .country { width: 89%; } }
 /* Over the part of the map that has faded away already. */
-.country figcaption { display: flex; justify-content: space-between; margin: -3.5cqw 5cqw 0; font: 400 15cqw/1 var(--heads); color: #4d3219; position: relative; }
+.whole, .broad { display: flex; justify-content: space-between; font: 400 15cqw/1 var(--heads); word-spacing: normal; color: #4d3219; position: relative; }
+.whole { margin: -3.5cqw 5cqw 0; }
+.broad { font-size: 7.4cqw; margin: 0 9cqw 3.2cqw 27cqw; color: var(--red); }
 .region-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .region-map path { fill: none; stroke: #3b2716; stroke-linecap: round; stroke-linejoin: round; }
 .region { --wash: #c98a2b; }
@@ -410,6 +412,10 @@ details .choices { margin-bottom: 12px; }
 .backdrop::before { content: ''; position: absolute; inset: 0; background: rgb(20 10 4 / .55); will-change: opacity; }
 .frame { will-change: transform, opacity; position: relative; width: 100%; max-width: 500px; max-height: 100%; min-height: 0; display: flex; flex-direction: column; animation: laid .26s cubic-bezier(.2, .8, .3, 1); }
 .falling::before { animation: dim .22s ease-out; }
+/* A dialog under another one: only the upper one dims the page. */
+#beneath .backdrop { z-index: 19; pointer-events: none; }
+#beneath .backdrop::before { opacity: 0; will-change: auto; }
+.backdrop::before { transition: opacity .2s ease-out; }
 @keyframes dim { from { opacity: 0; } }
 /* Only straight up: turned as well, the text under its mask was drawn again at the end. */
 @keyframes laid { from { transform: translateY(16px); opacity: 0; } }
@@ -661,7 +667,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .late { opacity: 0; }
 .here { animation: come .28s ease-out; }
 /* A dialog that has just been closed. */
-#parting { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+#parting { position: fixed; inset: 0; z-index: 21; pointer-events: none; }
 #parting:not(:empty) { animation: parting .18s ease-in both; }
 #parting *, #parting *::before { animation: none !important; }
 #parting .frame { animation: put-away .18s ease-in both !important; }
@@ -673,6 +679,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .wordlist small, .wordlist q { display: block; font-size: 1rem; line-height: 1.3; margin-top: 2px; }
 .wordlist small { color: var(--soft); }
 .wordlist q { font-style: italic; quotes: '„' '”'; }
+:lang(en) q { quotes: '“' '”'; }
 /* Until it's heard, whoever might say it is only a shadow. */
 .wordlist img { width: 48px; height: 48px; border-radius: 50%; flex: none; filter: brightness(0); opacity: .16; }
 .wordlist .heard img { filter: none; opacity: 1; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px #5b3b1e; }
@@ -1730,6 +1737,10 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .laid-out { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 600px) { .laid-out { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .laid-out .card { display: block; position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.flying-card { position: fixed; z-index: 22; border-radius: 6% / 3.7%; transform-origin: 0 0; will-change: transform; pointer-events: none; box-shadow: 0 6px 16px rgb(0 0 0 / .4); }
+.taken-out { visibility: hidden; }
+/* Only fades in: the card itself comes from its place in the pack. */
+.frame.for-one:not(.steady) { animation: come .2s ease-out; }
 .laid-out.backs-of { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 @media (min-width: 600px) { .laid-out.backs-of { padding: 0 12%; } }
 .scene { display: flex; flex-direction: column; gap: 6px; text-align: left; }

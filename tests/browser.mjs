@@ -639,6 +639,35 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
   });
 }
 
+// A dialog opened from another one lies over it, and the lower one is still the
+// same when somebody comes back, read as far as it was.
+job('dialogs over one another', async () => {
+  const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea' });
+  const layers = () => page.evaluate(() => ['beneath', 'overlay', 'parting'].map((id) => document.querySelector(`#${id} h2`)?.textContent ?? '').join());
+  const rest = async () => { await page.evaluate(settle); await page.waitForFunction(() => !document.querySelector('#parting').firstElementChild); };
+  await press(page, 'Despre');
+  await press(page, 'Pachetul');
+  await rest();
+  if (await layers() !== 'Despre,Pachetul,') problems.push(`the pack over About: ${await layers()}`);
+  await page.evaluate(() => { document.querySelector('#overlay .sheet').dataset.same = '1'; });
+  await page.locator('#overlay [data-card="duba-as"] button').click();
+  await rest();
+  if (await layers() !== 'Pachetul,As de dubă,') problems.push(`a card over the pack: ${await layers()}`);
+  const at = await page.evaluate(() => document.querySelector('#beneath .scroll').scrollTop); // as far as the card
+  if (await page.getByRole('button', { name: 'Amestecă', exact: true }).count()) problems.push('the dialog beneath can be reached');
+  await press(page, 'Înapoi la pachet');
+  await rest();
+  const back = await page.evaluate(() => ({ same: document.querySelector('#overlay .sheet').dataset.same, top: document.querySelector('#overlay .scroll').scrollTop, left: document.querySelectorAll('.flying-card, .taken-out').length }));
+  if (!back.same || Math.abs(back.top - at) > 2 || back.left) problems.push(`the pack was made anew or moved: ${JSON.stringify(back)}, ${at}`);
+  await page.goBack();
+  await rest();
+  if (await layers() !== ',Despre,') problems.push(`back in About: ${await layers()}`);
+  await press(page, 'Închide');
+  await rest();
+  if (await layers() !== ',,') problems.push(`something is left behind: ${await layers()}`);
+  await context.close();
+});
+
 // Cards are put in order after they're dealt, a wrong one says no, and what was
 // closed or tapped away is gone.
 job('small things', async () => {

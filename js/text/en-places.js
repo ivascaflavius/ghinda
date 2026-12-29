@@ -136,6 +136,7 @@ export const map = {
   title: 'Map',
   leaves: { map: 'Map', region: 'Places', lexicon: 'Words' },
   country: 'Romania',
+  broad: 'Transylvania',
   beside: { bucovina: 'Bucovina', moldova: 'Moldova', muntenia: 'Muntenia', oltenia: 'Oltenia' },
   winds: ['N', 'E', 'S', 'W'],
   note: 'Win three times with somebody at the table and you get their card back and their place. With all six, you’re called to the fair.',

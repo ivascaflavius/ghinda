@@ -260,6 +260,7 @@ export const ro = {
     title: 'Harta',
     leaves: { map: 'Harta', region: 'Locuri', lexicon: 'Vorbe' },
     country: 'România',
+    broad: 'Transilvania', // în înțelesul larg, cu Banat, Crișana și Maramureș
     beside: { bucovina: 'Bucovina', moldova: 'Moldova', muntenia: 'Muntenia', oltenia: 'Oltenia' },
     winds: ['N', 'E', 'S', 'V'],
     note: 'Câștigă de trei ori cu cineva la masă și primești verso-ul și locul lui. Cu toate șase, ești chemat la târg.',

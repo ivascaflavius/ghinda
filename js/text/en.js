@@ -367,7 +367,7 @@ export const en = {
 
   games: {
   cruce: {
-    named: 'Cruce, say “KROO-cheh”, means “cross”. We haven’t found out why it’s called that.',
+    named: 'Cruce, say “KROO-cheh”, means “cross”: most likely after the four players, sitting crosswise with partners face to face.',
     about: 'You promise how many points you’ll make, and keep your word. The real thing is for four, in two teams.',
     rules: {
       players: { label: 'How many of you', values: { 4: 'four, in teams', 2: 'two', 3: 'three' } },

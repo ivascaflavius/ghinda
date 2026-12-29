@@ -25,7 +25,7 @@ function fade(name, along) {
 // Small drawings, as on old maps, where there's room between the faces.
 const SMALL = { biserica: [36, 15, 6.5], oi: [66.5, 27, 8.5], cetate: [47, 61, 9], car: [9, 84, 12] }; // from the left, from the top, how wide, in percent
 // Moldova runs along the mountains, where there's more room downwards than across.
-const BESIDE = { bucovina: [858, 128], moldova: [944, 318, 66], muntenia: [812, 742], oltenia: [512, 742] };
+const BESIDE = { bucovina: [858, 128], moldova: [918, 300, 66], muntenia: [812, 742], oltenia: [512, 742] };
 const compass = () => h('div', { class: 'compass', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/busola.webp', alt: '', draggable: 'false' }), T.map.winds.map((letter) => h('span', {}, letter)));
 
 // place(id) -> { picture, name, wins, of, spoken, won, onclick }
@@ -55,12 +55,14 @@ export function regionMap(ids, place) {
     draw('path', { class: 'shade', d: SHADES }));
   // The country's name stands under all of it: it isn't one of the lands beside
   // the mountains, it's the whole.
-  return h('figure', { class: 'country' }, h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, compass(),
+  const spread = (cls, name) => h('div', { class: cls, 'aria-hidden': 'true' }, [...name].map((letter) => h('span', {}, letter)));
+  // And over it what the coloured ones make together.
+  return h('figure', { class: 'country' }, spread('broad', T.map.broad), h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, compass(),
     Object.entries(SMALL).map(([name, [x, y, wide]]) => h('img', { class: 'small-one', src: `images/harta/${name}.webp`, alt: '', draggable: 'false', style: `left: ${x}%; top: ${y}%; width: ${wide}%` })),
     places.map(([id, { picture, name, wins, of, spoken, won, onclick }]) => h('button', {
       type: 'button', class: `spot${won ? ' won' : ''}`, style: `left: ${SPOTS[id][0]}%; top: ${SPOTS[id][1]}%`, 'aria-label': spoken, onclick,
     }, h('img', { class: 'face-of', src: picture, alt: '', draggable: 'false' }),
     of && h('span', { class: 'kernels' }, Array.from({ length: of }, (_, i) => { const one = corn(); one.alt = ''; if (i >= wins) one.classList.add('due'); return one; })),
     h('b', {}, name.replace(/ (?:și|and) /, '\n'))))),
-  h('figcaption', { 'aria-hidden': 'true' }, [...T.map.country].map((letter) => h('span', {}, letter))));
+  h('figcaption', {}, spread('whole', T.map.country)));
 }

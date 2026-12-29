@@ -40,7 +40,7 @@ import { SLIPS, again, choices as ownCards, slipOf, turningPoint } from './hinds
 import * as Habits from './habits.js';
 import { sumUp, toldOfLies, turnedAt21 } from './hans.js';
 import { IN_ORDER, SCENES, cutAt, shuffled, usesOf } from './pachet.js';
-import { gather, viewer } from './ui/pack.js';
+import { fly, gather, viewer } from './ui/pack.js';
 import { isFrench, nameIn, pictureOf, redress, wearWords } from './franceze.js';
 import { LESSONS } from './lesson.js';
 import { DEALT_AGAIN, decode, encode } from './sent.js';
@@ -1111,7 +1111,7 @@ const dialogs = {
         h('p', { class: 'soft' }, says.note, packFrench() && ` ${says.french.note}`),
         h('ul', { class: 'laid-out', 'data-own-pack': true }, pack.order.map((card, i) => h('li', { 'data-card': card }, h('button', { type: 'button', class: 'card', 'aria-label': pack.down ? says.hidden(i + 1) : packName(card), onclick: () => { pack = { ...pack, at: card, back: pack.down }; playSound('card'); over('one'); } }, pack.down ? cardBack() : cardFace(card, '', packFrench()))))),
         h('h3', {}, says.backs),
-        h('ul', { class: 'laid-out backs-of' }, IDS.map((id) => h('li', {}, h('button', { type: 'button', class: 'card', 'aria-label': says.backOf(T.people[id].place), onclick: () => { pack = { ...pack, at: `verso-${id}`, back: false }; playSound('card'); over('one'); } }, h('img', { src: backImage(id), alt: '', width: 320, height: 520, draggable: 'false' }))))),
+        h('ul', { class: 'laid-out backs-of' }, IDS.map((id) => h('li', { 'data-card': `verso-${id}` }, h('button', { type: 'button', class: 'card', 'aria-label': says.backOf(T.people[id].place), onclick: () => { pack = { ...pack, at: `verso-${id}`, back: false }; playSound('card'); over('one'); } }, h('img', { src: backImage(id), alt: '', width: 320, height: 520, draggable: 'false' }))))),
       ],
     };
   },
@@ -1484,15 +1484,39 @@ function comeIn(el) {
   });
 }
 
-// A dialog that was closed fades away, out of everybody's reach.
-function letGo(overlay) {
-  const old = overlay.firstElementChild;
-  const parting = document.getElementById('parting');
-  if (!old) return;
-  const at = old.querySelector('.scroll').scrollTop;
-  parting.replaceChildren(old);
-  old.querySelector('.scroll').scrollTop = at; // moving it takes it back to the top
-  parting.addEventListener('animationend', () => { if (parting.firstElementChild === old) parting.replaceChildren(); }, { once: true });
+// Three places for a dialog: the one that's open, the one waiting under it and
+// the one that was closed and fades away, out of everybody's reach. Nothing is moved from one to the other, which would
+// have all of it drawn again: the places change their names instead.
+const place = (id) => document.getElementById(id);
+function call(el, id) {
+  el.id = id;
+  el.inert = id !== 'overlay';
+  if (el.inert) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+}
+// What waits beneath: { dialog, made: from what was saved then }.
+let lower = null;
+// These say the same when somebody comes back to them, unless something was saved.
+const KEEP = ['about', 'pack', 'settings', 'records', 'map', 'help', 'note'];
+function lieUnder() {
+  const [old, free] = [place('overlay'), place('beneath')];
+  free.replaceChildren();
+  call(old, 'beneath');
+  call(free, 'overlay');
+  lower = { dialog: shown, made: snapshot() };
+}
+// The open one goes, and what's under it is left. True if that's just what's wanted.
+function letGo() {
+  const [old, under_, free] = [place('overlay'), place('beneath'), place('parting')];
+  if (!old.firstElementChild) return false;
+  free.replaceChildren();
+  call(old, 'parting');
+  call(under_, 'overlay');
+  call(free, 'beneath');
+  const gone = old.firstElementChild;
+  old.addEventListener('animationend', () => { if (old.firstElementChild === gone && old.id === 'parting') old.replaceChildren(); }, { once: true });
+  const ready = !!dialog && lower?.dialog === dialog && KEEP.includes(dialog) && lower.made === snapshot();
+  if (!dialog) under_.replaceChildren();
+  return ready;
 }
 
 // A dialog is drawn anew after each choice, and an acorn would be on the other
@@ -1527,11 +1551,19 @@ function wear() {
   wearWords(T, isFrench(), chosen === 'popa');
 }
 
+// A card taken out of the pack comes up from its place, and goes back there.
+// Returns what to do once both dialogs are there.
+function liftCard(from, to) {
+  if (from === 'pack' && to === 'one') return (overlay) => fly(place('beneath').querySelector(`[data-card="${pack.at}"] .card`), overlay.querySelector('.stage'), true);
+  if (from === 'one' && to === 'pack') return (overlay) => fly(place('parting').querySelector('.stage'), overlay.querySelector(`[data-card="${pack.at}"] .card`), false);
+  return null;
+}
+
 // fresh: something else is shown in the same place, so start at its top.
 function render(fresh = false) {
   wear();
   const app = document.getElementById('app');
-  const overlay = document.getElementById('overlay');
+  let overlay = place('overlay');
   const focused = document.activeElement?.textContent;
   if (dialog && !shown) opener = focused;
   const kept = app.querySelector('.scroll')?.scrollTop ?? 0;
@@ -1556,15 +1588,25 @@ function render(fresh = false) {
   app.inert = !!dialog;
   if (dialog) {
     // The same dialog drawn again, after a choice: stay where the reader was.
-    const place = dialog === shown && !fresh ? overlay.querySelector('.scroll').scrollTop : 0;
+    const swap = shown && dialog !== shown;
+    const above = swap && under.at(-1) === shown; // or else it's what was under the other, or takes its place
+    const flight = swap && liftCard(shown, dialog);
+    let ready = false;
+    let again = false;
+    if (swap) {
+      if (above) lieUnder(); else { again = lower?.dialog === dialog; ready = letGo(); lower = null; }
+      overlay = place('overlay');
+    } else if (!shown) place('parting').replaceChildren();
+    const settled = dialog === shown || (swap && !above); // it doesn't come in: it was there all along
+    if (!ready) {
+    const at = (dialog === shown && !fresh) || again ? overlay.querySelector('.scroll').scrollTop : 0;
     const { title, leaves, top = leaves && tabs(...leaves), body = [], end = [button(T.close, () => open(null), 'red')] } = dialogs[dialog]();
-    document.getElementById('parting').replaceChildren();
     const was = dialog === shown ? switches(overlay) : null;
     const from = dialog === shown && fresh ? overlay.querySelector('.tab[aria-pressed="true"]')?.getBoundingClientRect() : null;
-    overlay.replaceChildren(h('div', { class: `backdrop${shown ? '' : ' falling'}` }, framed(`for-${dialog}${dialog === shown ? ' steady' : ''}${TALL.includes(dialog) ? ' tall' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    overlay.replaceChildren(h('div', { class: `backdrop${dialog === shown ? '' : ' falling'}` }, framed(`for-${dialog}${settled ? ' steady' : ''}${TALL.includes(dialog) ? ' tall' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('h2', {}, title), top, h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
     comeIn(overlay);
-    overlay.querySelector('.scroll').scrollTop = place;
+    overlay.querySelector('.scroll').scrollTop = at;
     if (was) slideOver(overlay, was);
     if (fresh) overlay.querySelector('.scroll').classList.add('turned');
     overlay.querySelectorAll(".many > [aria-pressed='true'], .shelf > [aria-pressed='true']").forEach((one) => {
@@ -1573,7 +1615,9 @@ function render(fresh = false) {
       if (row.matches('.shelf')) sidesOf(row);
     });
     if (from) ribbon(overlay.querySelector('.tab[aria-pressed="true"]'), from);
-  } else letGo(overlay);
+    }
+    if (flight) flight(overlay);
+  } else { letGo(); lower = null; }
   makeRoom();
   const closed = shown && !dialog;
   if (dialog && dialog !== shown) Dev.opened(dialog, overlay);

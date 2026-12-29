@@ -36,6 +36,29 @@ export function gather(list, order, how) {
   });
 }
 
+/** A card on its way between its place in the pack and being held close. Neither
+ *  end shows it meanwhile. out: it's being taken out. */
+export function fly(from, to, out) {
+  if (!from || !to) return;
+  const stage = out ? to : from;
+  const list = (out ? from : to).closest('.scroll');
+  list.querySelectorAll('.taken-out').forEach((el) => el.classList.remove('taken-out'));
+  if (!out) to.scrollIntoView({ block: 'nearest' });
+  const [a, b] = [from.getBoundingClientRect(), to.getBoundingClientRect()];
+  const both = stage.querySelector('.both');
+  if (still() || !a.width || !b.width) return;
+  const img = h('img', { class: 'flying-card', src: both.querySelector(both.matches('.turned') ? '.other img' : 'img').src, alt: '', draggable: 'false' });
+  img.decoding = 'sync';
+  Object.assign(img.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+  document.body.append(img);
+  from.classList.add('taken-out');
+  to.classList.add('taken-out');
+  const land = () => { img.remove(); to.classList.remove('taken-out'); };
+  const flight = img.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.3, .7, .2, 1)' });
+  flight.onfinish = land;
+  flight.oncancel = land;
+}
+
 const big = (name, french) => [
   h('img', { src: pictureOf(name, !!french && !name.startsWith('verso')), alt: '', width: 320, height: 520, draggable: 'false' }), // there at once
   h('img', { class: 'sharp', src: largeOf(name, french), alt: '', width: 500, height: 812, draggable: 'false', onerror: (e) => e.target.remove() }),
