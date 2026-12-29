@@ -329,8 +329,9 @@ details .choices { margin-bottom: 12px; }
 .region-map .land { fill: #d9c08a; fill-opacity: .38; stroke: none; }
 .region-map .land-rim { stroke: #a8763c; stroke-width: 30; stroke-opacity: .3; }
 .country-name { font: 400 62px/1 var(--heads); letter-spacing: .34em; text-anchor: middle; fill: #4d3219; opacity: .86; }
-.land-name { font: italic 700 31px/1 'Alegreya Sans', sans-serif; letter-spacing: .1em; text-anchor: middle; fill: #6b4a28; opacity: .85; }
-@media (max-width: 479px) { .land-name { font-size: 40px; } }
+.land-name { font: 400 32px/1 var(--heads); letter-spacing: .12em; text-anchor: middle; fill: #5a3d20; opacity: .9; }
+.land-name.moldova { text-anchor: end; }
+@media (max-width: 479px) { .land-name { font-size: 36px; letter-spacing: .06em; } }
 .region-map .county { stroke-width: 2; stroke-dasharray: 9 8; opacity: .55; }
 .region-map .river { stroke: #46718a; stroke-width: 3.6; opacity: .75; }
 .region-map .peak { fill: #efe0b6; stroke-width: 3; }

@@ -216,7 +216,11 @@ export const ro = {
     title: 'Răbojul',
     count: (n, all) => `${n} din ${all} crestături`,
     note: 'Pe răboj se crestau socotelile. Aici se crestează isprăvile.',
-    hidden: 'O surpriză. Vine singură.',
+    hidden: {
+      furt: 'O surpriză. Stai cu ochii pe pisică.',
+      urs: 'O surpriză din pădure, pentru cine câștigă pe Greu.',
+      boabe: 'O surpriză. Uită-te sub blid, zi de zi.',
+    },
     fresh: 'Crestătură nouă pe răboj',
     done: 'crestată',
     notches: {

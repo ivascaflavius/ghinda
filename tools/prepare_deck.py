@@ -77,7 +77,7 @@ def notches():
     fan(['verde-as', 'rosu-10'], 'opt', 24)
     fan(['ghinda-2', 'rosu-2', 'duba-2'], 'sase')
     fan(['verde-9', 'rosu-3', 'ghinda-7', 'duba-2'], 'douazeci', 13)
-    for source, name in (('things/cana', 'cana'), ('maini/toate', 'maini'), ('maini/inchid', 'inchis'), ('maini/minti', 'prinsi'), ('table/cozonac', 'sarbatori'), ('setari/semne', 'curat')):
+    for source, name in (('things/cana', 'cana'), ('maini/toate', 'maini'), ('maini/inchid', 'inchis'), ('maini/minti', 'prinsi'), ('table/cozonac', 'sarbatori'), ('setari/semne', 'curat'), ('icons/noroc', 'oaspeti')):
         put(Image.open(OUT / f'{source}.webp').convert('RGBA'), name)
 
 

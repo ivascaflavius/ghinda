@@ -829,7 +829,7 @@ const results = {
       h('p', { class: 'soft' }, T.raboj.note),
       h('ul', { class: 'notches' }, Raboj.NOTCHES.map((id) => {
         const done = Raboj.has(id);
-        return h('li', { class: done ? 'cut' : '' }, h('img', { src: `images/raboj/${id}.webp`, alt: done ? T.raboj.done : '', draggable: 'false' }), h('span', {}, done || !Raboj.HIDDEN.includes(id) ? T.raboj.notches[id] : T.raboj.hidden));
+        return h('li', { class: done ? 'cut' : '' }, h('img', { src: `images/raboj/${id}.webp`, alt: done ? T.raboj.done : '', draggable: 'false' }), h('span', {}, done || !Raboj.HIDDEN.includes(id) ? T.raboj.notches[id] : T.raboj.hidden[id]));
       })),
     ],
   }),
