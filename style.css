@@ -173,15 +173,19 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 @media (min-aspect-ratio: 1/1) { .beneath { justify-content: flex-start; gap: 26px; } }
 .menu .quiet { padding: 8px 10px; }
 .menu .row { gap: 0; }
-.menu { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+/* Planks alike. The game that's waiting stands under the words, so a long name
+   doesn't make its plank any longer. */
+.menu { display: flex; flex-direction: column; align-self: center; align-items: stretch; min-width: 256px; gap: 10px; }
+.goes-on { flex-direction: column; gap: 1px; }
+.goes-on small { font-size: 1rem; font-weight: 400; }
 @media (max-width: 359px) { .title h1 { font-size: 3.35rem; } .title p { font-size: 1.0625rem; } .beneath { gap: 6px; } .full-toggle { width: 44px; height: 44px; padding: 9px; } .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
 @media (min-aspect-ratio: 1/1) {
   .cover { background-image: url('images/cover-wide.webp'); background-position: 100% 55%; }
   .cover::before { background: linear-gradient(90deg, rgb(24 14 6 / .82), rgb(24 14 6 / .5) 26%, transparent 48%), linear-gradient(rgb(24 14 6 / .55), transparent 34%); }
   .title h1 { font-size: clamp(3.2rem, 17dvh, 16rem); }
   .title p { font-size: clamp(1.1rem, 4dvh, 2rem); }
-  .menu { align-items: flex-start; }
-  .menu .row { margin-left: -12px; }
+  .menu { align-self: flex-start; }
+  .menu .row { margin-left: -12px; justify-content: flex-start; }
 }
 /* With room for it, one column of planks alike, as wide as the links under
    them, and not pushed into the corner. */
@@ -1274,6 +1278,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .menu { display: grid; grid-template-columns: auto auto; gap: 6px 8px; align-self: flex-start; align-items: stretch; }
   .menu > .red, .menu > .row, .menu > .btn:nth-child(2):nth-last-child(2) { grid-column: 1 / -1; }
   .menu > .row { margin: 0; justify-content: space-between; }
+  .goes-on { flex-direction: row; gap: 10px; }
   .left .bubble, .right .bubble { top: -20px; padding: 4px 10px; font-size: 1rem; }
   .three .left .bubble, .three .right .bubble { top: 2px; }
   .paper, .frame, .frame.for-end { max-width: 660px; }

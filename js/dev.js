@@ -27,9 +27,17 @@ export const without = (what) => state.on && state.off.includes(what);
 const note = (text) => { log.push(`${new Date().toTimeString().slice(0, 8)} ${text}`); if (log.length > KEPT) log.shift(); };
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
+// What's moved from here isn't stopped by the styles: cards in the air, whoever
+// walks past outside. They still arrive, only at once.
+const { animate } = Element.prototype;
+function hurry(on) {
+  Element.prototype.animate = on ? function (steps, how) { return animate.call(this, steps, { ...(typeof how === 'object' ? how : {}), duration: 1, delay: 0, endDelay: 0, iterations: 1 }); } : animate;
+}
+
 function apply() {
   const { classList } = document.documentElement;
   ['umbre', 'animatii', 'straturi'].forEach((what) => classList.toggle(`no-${what}`, without(what)));
+  hurry(without('animatii'));
   if (state.on && !el) {
     el = h('pre', { id: 'dev', 'aria-hidden': 'true' });
     document.body.append(el);

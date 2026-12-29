@@ -558,7 +558,7 @@ const screens = {
         : hasNews() && button(T.news.title, () => open('news'), 'plaque small'))), canGoFull() && fullToggle())),
     part('menu',
       game
-        ? [button(`${T.resumeGame}: ${T.games[chosen].name}`, startTable, 'red'), button(T.chest.title, enter, 'plaque')]
+        ? [h('button', { type: 'button', class: 'btn red goes-on', 'aria-label': `${T.resumeGame}: ${T.games[chosen].name}`, onclick: startTable }, h('span', {}, T.resumeGame), h('small', {}, T.games[chosen].name)), button(T.chest.title, enter, 'plaque')]
         : button(T.deal, enter, 'red big'),
       button(((label) => [h('span', { class: 'sheet-of', 'aria-hidden': 'true', 'data-day': Number(today().slice(8)) }, h('img', { src: 'images/things/calendar.webp', alt: '', draggable: 'false' })), label])(Progress.getDays()?.result?.day === today() ? T.daily.done : T.daily.title), () => { dailyDay = today(); shared = null; open('daily'); }, 'plaque'),
       links()),
