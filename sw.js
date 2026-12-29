@@ -474,6 +474,8 @@ const FILES = [
   'js/share.js',
   'js/speech.js',
   'js/text.js',
+  'js/text/en-people.js',
+  'js/text/en-places.js',
   'js/text/en.js',
   'js/text/ro.js',
   'js/ui/lockboard.js',

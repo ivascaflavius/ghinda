@@ -3,7 +3,6 @@
 
 import { APP_MONTH, APP_VERSION } from './version.js';
 import { T, language } from './text.js';
-import { OPEN } from './language.js';
 import { everything, addRecord, gamesPlayed, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
@@ -551,9 +550,8 @@ function straightTo(id, sound) {
 }
 
 // The other language, in its own name for itself. Not a flag: that's a country.
-const speaks = () => OPEN || Dev.isDev() || language !== 'ro';
 const speak = (tongue) => { saveSettings({ language: tongue }); location.reload(); };
-const otherTongue = () => speaks() && ((other) => h('button', { type: 'button', class: 'tongue', lang: other, 'aria-label': T.setting.languages[other], onclick: () => speak(other) }, other.toUpperCase()))(language === 'ro' ? 'en' : 'ro');
+const otherTongue = () => ((other) => h('button', { type: 'button', class: 'tongue', lang: other, 'aria-label': T.setting.languages[other], onclick: () => speak(other) }, other.toUpperCase()))(language === 'ro' ? 'en' : 'ro');
 
 const screens = {
   cover: () => [
@@ -930,8 +928,8 @@ const dialogs = {
           acorn('casa', T.setting.hosts, s.hosts, (on) => set({ hosts: on }), T.setting.hostsNote),
         ],
         vedere: () => [
-          speaks() && some('vorba', T.setting.language, T.setting.languages, language, (id) => { if (id !== language) speak(id); }),
-          speaks() && h('p', { class: 'soft' }, T.setting.languageNote),
+          some('vorba', T.setting.language, T.setting.languages, language, (id) => { if (id !== language) speak(id); }),
+          h('p', { class: 'soft' }, T.setting.languageNote),
           some('litere', T.setting.letters, T.setting.sizes, s.letters, (id) => set({ letters: id })),
           canGoFull() && acorn('ecran', T.setting.full, isFull(), setFull, T.setting.fullNote),
           some('table/lampa-sus', T.setting.light, T.setting.lights, s.light, (id) => { setLight(id); render(); if (id === 'stinsa') notched(Raboj.carve('lampa')); }),

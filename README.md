@@ -4,7 +4,7 @@
 
 Jocuri de cărți cu pachetul de tip unguresc, așa cum se joacă în Ardeal, Banat, Crișana și Maramureș. Joci singur, cu adversari care au fiecare graiul și felul lor de a juca.
 
-*Transylvanian card games with the traditional William Tell pack, against opponents who each play, and talk, their own way. In Romanian.*
+*Transylvanian card games with the traditional William Tell pack, against opponents who each play, and talk, their own way. The whole game is in English too.*
 
 ### [▶ No, dă!](https://ivascaflavius.github.io/ghinda/)
 

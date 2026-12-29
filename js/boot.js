@@ -38,7 +38,8 @@ async function untilQuiet() {
 export async function boot(onChange) {
   const el = document.getElementById('boot');
   const [words, bar] = [el.querySelector('p'), el.querySelector('[role=progressbar]')];
-  words.textContent = T.boot.table; // the page itself comes with it in Romanian
+  words.textContent = T.boot.table; // not in the page itself, which doesn't know the language
+  bar.setAttribute('aria-label', T.boot.table);
   const show = (part) => { bar.style.setProperty('--at', part); bar.setAttribute('aria-valuenow', Math.round(part * 100)); };
 
   const turned = innerWidth >= innerHeight ? '-tall.' : '-wide.';

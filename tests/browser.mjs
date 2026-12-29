@@ -97,7 +97,7 @@ async function open(width, height, touch, settings = {}) {
   // A clock we move ourselves, so a game takes seconds.
   await page.clock.install();
   await page.addInitScript(chances, SEED * 100 + (width % 97));
-  await page.addInitScript((s) => { if (!localStorage.getItem('ghinda.settings.v1')) localStorage.setItem('ghinda.settings.v1', JSON.stringify(s)); }, settings);
+  await page.addInitScript((s) => { if (!localStorage.getItem('ghinda.settings.v1')) localStorage.setItem('ghinda.settings.v1', JSON.stringify(s)); }, { language: 'ro', ...settings });
   await page.goto(ADDRESS);
   await page.locator('.screen').waitFor(); // the loading screen comes first
   await page.evaluate(() => document.fonts.ready);
@@ -237,13 +237,36 @@ for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1
     await page.goBack();
     await look('en-paused');
     await press(page, 'To the chest');
-    await press(page, 'Records'); await look('en-records'); await press(page, 'Close');
+    for (const name of ['Șeptic', 'Șaizeci și șase', 'Șeptic american', 'Douăzeci și unu', 'Minți!', 'Popa prostu']) {
+      if (name === 'Popa prostu') await page.locator('.stool .sit').click(); else await press(page, name);
+      const label = `en-${name.replaceAll(' ', '_')}`;
+      await look(`${label}-setup`);
+      await page.locator('#app .foot .red').click();
+      await playOn(page, 'round', (what) => look(`${label}-${what}`));
+      await page.goBack();
+      await press(page, 'To the chest');
+    }
+    await press(page, 'Records'); await look('en-records'); await page.locator('#overlay .tab').nth(1).click(); await look('en-tally'); await press(page, 'Close');
+    await press(page, 'Map'); await look('en-map');
+    for (const leaf of ['Places', 'Words']) { await press(page, leaf); await look(`en-${leaf}`); }
+    await press(page, 'Close');
     await page.goBack();
     await press(page, 'Română');
     await page.getByRole('button', { name: 'Setări', exact: true }).waitFor();
     await context.close();
   });
 }
+job('the first language', async () => {
+  for (const [locale, timezoneId, wanted] of [['en-GB', 'Europe/London', 'en'], ['en-US', 'Europe/Bucharest', 'ro'], ['ro-RO', 'Europe/Rome', 'ro'], ['de-DE', 'Europe/Berlin', 'en']]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale, timezoneId });
+    const page = await context.newPage();
+    await page.goto(ADDRESS);
+    await page.locator('.screen.cover').waitFor();
+    const lang = await page.evaluate(() => document.documentElement.lang);
+    if (lang !== wanted) problems.push(`${locale} in ${timezoneId} gets ${lang}`);
+    await context.close();
+  }
+});
 
 // Whole games on a phone, turned, reloaded and left halfway.
 for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {

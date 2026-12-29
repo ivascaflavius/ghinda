@@ -1151,8 +1151,9 @@ export const ro = {
   },
   news: {
     title: 'Ce e nou',
-    version: '2.4',
+    version: '3.0',
     parts: [
+      ['vorba', 'Și în engleză', 'Dacă ai un prieten din altă țară, apasă „EN” pe ecranul de pornire. Se schimbă și din Setări, la Înfățișare. Numele jocurilor rămân ale noastre.'],
       ['icons/carti', 'Pachetul', 'Toate cărțile, de amestecat, de întors și de văzut de aproape, cu povestea lor. Îl găsești în „Cum se joacă” și la Despre.'],
       ['franceze/semn-rosu', 'Cărți franțuzești', 'Dacă la voi se joacă cu ele, le alegi din Setări, la Înfățișare. Sunt desenate cu oameni de pe la noi.'],
       ['semne', 'Ce a văzut Hans', 'La sfârșitul partidei îți spune cum ai jucat: la Cruce, Șeptic, Șaizeci și șase, Douăzeci și unu și Minți!'],

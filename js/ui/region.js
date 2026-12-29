@@ -61,6 +61,6 @@ export function regionMap(ids, place) {
       type: 'button', class: `spot${won ? ' won' : ''}`, style: `left: ${SPOTS[id][0]}%; top: ${SPOTS[id][1]}%`, 'aria-label': spoken, onclick,
     }, h('img', { class: 'face-of', src: picture, alt: '', draggable: 'false' }),
     of && h('span', { class: 'kernels' }, Array.from({ length: of }, (_, i) => { const one = corn(); one.alt = ''; if (i >= wins) one.classList.add('due'); return one; })),
-    h('b', {}, name.replace(' și ', '\n'))))),
+    h('b', {}, name.replace(/ (?:și|and) /, '\n'))))),
   h('figcaption', { 'aria-hidden': 'true' }, [...T.map.country].map((letter) => h('span', {}, letter))));
 }

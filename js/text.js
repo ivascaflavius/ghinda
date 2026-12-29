@@ -7,7 +7,8 @@ import { getSettings } from './settings.js';
 import { en } from './text/en.js';
 import { ro } from './text/ro.js';
 
-// What isn't translated yet is shown in Romanian.
+// Names of games and people are the same in both, and are only written once.
+// tests/english.test.js knows which those are.
 const filled = (whole, part) => {
   if (part === undefined) return whole;
   if (!whole || typeof whole !== 'object' || Array.isArray(whole)) return part;

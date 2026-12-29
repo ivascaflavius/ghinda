@@ -47,7 +47,7 @@ const server = createServer(async (req, res) => {
 const address = `http://localhost:${server.address().port}/?sw`;
 
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ro-RO' })).newPage();
 page.on('pageerror', (err) => { throw err; });
 const shows = (n) => page.waitForFunction((v) => document.documentElement.dataset.version === v && document.querySelector('.screen.cover') && !document.getElementById('boot'), n, { timeout: 60000 });
 // Asks over and over, since waitForFunction doesn't wait for a promise's answer.

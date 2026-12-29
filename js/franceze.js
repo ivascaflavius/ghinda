@@ -46,8 +46,8 @@ const RULES = Object.fromEntries(Object.entries(KINGS).map(([king, words]) => [k
 })]));
 // In English the king is a king in both, and nothing has a gender.
 const ENGLISH = [
-  ['The ober has his sign at the top, the unter has it at the bottom', 'The queen is Q and the jack is J'],
-  ...[['an ober', 'a queen'], ['an unter', 'a jack'], ['ober', 'queen'], ['unter', 'jack'], ['acorns', 'clubs'], ['leaves', 'spades'], ['bells', 'diamonds']]
+  ['The king is the one on horseback. The ober has his sign at the top, the unter has it at the bottom', 'The king is K, the queen is Q and the jack is J'],
+  ...[['an ober', 'a queen'], ['an unter', 'a jack'], ['obers', 'queens'], ['unters', 'jacks'], ['ober', 'queen'], ['unter', 'jack'], ['acorns', 'clubs'], ['leaves', 'spades'], ['bells', 'diamonds']]
     .flatMap(([from, to]) => [[from, to], [upper(from), upper(to)]].map(([a, b]) => [new RegExp(`(?<!\\p{L})${a}(?!\\p{L})`, 'gu'), b])),
 ];
 export function inFrench(text, king = 'popă', tongue = language) {
