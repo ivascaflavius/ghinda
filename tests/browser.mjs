@@ -221,6 +221,30 @@ for (const [width, height, touch] of SIZES) {
   });
 }
 
+// The other language, as far as it goes: the start, the dialogs and a round of Cruce.
+for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1], [780, 360, 1], [744, 1133, 1], [1366, 650, 0]]) {
+  job(`English ${width}x${height}`, async () => {
+    const { page, context, look } = await open(width, height, touch, { language: 'en', hints: false, from: 'hans' });
+    await look('en-cover');
+    if (await page.evaluate(() => document.documentElement.lang) !== 'en') problems.push('the page does not say it is in English');
+    for (const name of ['How to play', 'Settings', 'About']) { await press(page, name); await look(`en-${name}`); if (name === 'Settings') for (const part of ['Looks', 'Sound & talk']) { await press(page, part); await look(`en-${part}`); } await press(page, 'Close'); }
+    await press(page, 'Game of the day'); await look('en-daily'); await press(page, 'Close');
+    await press(page, 'No, dă!'); await look('en-chest');
+    await press(page, 'Cruce'); await look('en-setup');
+    await page.locator('#app .foot .red').click();
+    await playOn(page, 'round', (what) => look(`en-${what}`));
+    await look('en-round');
+    await page.goBack();
+    await look('en-paused');
+    await press(page, 'To the chest');
+    await press(page, 'Records'); await look('en-records'); await press(page, 'Close');
+    await page.goBack();
+    await press(page, 'Română');
+    await page.getByRole('button', { name: 'Setări', exact: true }).waitFor();
+    await context.close();
+  });
+}
+
 // Whole games on a phone, turned, reloaded and left halfway.
 for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
   job(`a whole game of ${name}`, async () => {

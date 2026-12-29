@@ -5,6 +5,7 @@
 (() => {
   const WORDS = {
     ro: { title: 'Ceva n-a mers bine', text: 'Reîncarcă pagina. Partida e salvată.', reload: 'Reîncarcă', file: 'Un fișier n-a ajuns până aici. Reîncarcă pagina. Dacă tot nu merge și ai un blocant de reclame, oprește-l pentru jocul ăsta.' },
+    en: { title: 'Something went wrong', text: 'Reload the page. Your game is saved.', reload: 'Reload', file: 'A file didn’t arrive. Reload the page. If that doesn’t help and you use an ad blocker, turn it off for this game.' },
   };
   const root = document.documentElement;
   let shown = false;

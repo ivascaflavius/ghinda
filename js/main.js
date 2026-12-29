@@ -3,6 +3,7 @@
 
 import { APP_MONTH, APP_VERSION } from './version.js';
 import { T, language } from './text.js';
+import { OPEN } from './language.js';
 import { everything, addRecord, gamesPlayed, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
@@ -549,17 +550,22 @@ function straightTo(id, sound) {
   return h('button', { type: 'button', class: 'again', 'aria-label': label, title: label, onclick: () => { playSound(sound); choose(id); if (game) startTable(); else newGame(); } }, h('span', {}));
 }
 
+// The other language, in its own name for itself. Not a flag: that's a country.
+const speaks = () => OPEN || Dev.isDev() || language !== 'ro';
+const speak = (tongue) => { saveSettings({ language: tongue }); location.reload(); };
+const otherTongue = () => speaks() && ((other) => h('button', { type: 'button', class: 'tongue', lang: other, 'aria-label': T.setting.languages[other], onclick: () => speak(other) }, other.toUpperCase()))(language === 'ro' ? 'en' : 'ro');
+
 const screens = {
   cover: () => [
     h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title),
       part('beneath', part('', h('p', {}, T.tagline),
       // Only here, so an update never interrupts anything.
-      part('edition', h('small', {}, T.version(APP_VERSION)), Updates.updateReady() ? button(signed('talanga', T.update), async () => { if (!await Updates.switchToUpdate()) open('tabs'); }, 'plaque small')
+      part('edition', h('small', {}, T.version(APP_VERSION)), otherTongue(), Updates.updateReady() ? button(signed('talanga', T.update), async () => { if (!await Updates.switchToUpdate()) open('tabs'); }, 'plaque small')
         : hasNews() && button(T.news.title, () => open('news'), 'plaque small'))), canGoFull() && fullToggle())),
     part('menu',
       game
         ? [h('button', { type: 'button', class: 'btn red goes-on', 'aria-label': `${T.resumeGame}: ${T.games[chosen].name}`, onclick: startTable }, h('span', {}, T.resumeGame), h('small', {}, T.games[chosen].name)), button(T.chest.title, enter, 'plaque')]
-        : button(T.deal, enter, 'red big'),
+        : h('button', { type: 'button', class: 'btn red big goes-on', 'aria-label': T.deal, onclick: enter }, h('span', {}, T.deal), T.dealMeans && h('small', {}, T.dealMeans)),
       button(((label) => [h('span', { class: 'sheet-of', 'aria-hidden': 'true', 'data-day': Number(today().slice(8)) }, h('img', { src: 'images/things/calendar.webp', alt: '', draggable: 'false' })), label])(Progress.getDays()?.result?.day === today() ? T.daily.done : T.daily.title), () => { dailyDay = today(); shared = null; open('daily'); }, 'plaque'),
       links()),
   ],
@@ -629,7 +635,7 @@ const screens = {
     const changed = kind.house.filter((name) => options[name] !== kind.Rules.DEFAULTS[name]);
     // What was chosen, in a line.
     const brief = [...kind.main.filter((name) => name !== 'target').map((name) => words.rules[name].values[options[name]]), T.setup.levels[level],
-      kind.main.includes('target') && `${words.rules.target.label.toLowerCase()}: ${words.rules.target.values[options.target]}`.replace('până la:', 'până la'), changed.length > 0 && !hosts && T.setup.changed(changed.length)].filter(Boolean).join(' · ');
+      kind.main.includes('target') && `${words.rules.target.label.toLowerCase()}: ${words.rules.target.values[options.target]}`.replace(/^(până la|up to):/, '$1'), changed.length > 0 && !hosts && T.setup.changed(changed.length)].filter(Boolean).join(' · ');
     const who = two ? T.setup.against : (kind.solo || seats === 3 ? T.setup.guest : T.setup.partner);
     return part('paper',
       h('h2', {}, words.name),
@@ -924,6 +930,8 @@ const dialogs = {
           acorn('casa', T.setting.hosts, s.hosts, (on) => set({ hosts: on }), T.setting.hostsNote),
         ],
         vedere: () => [
+          speaks() && some('vorba', T.setting.language, T.setting.languages, language, (id) => { if (id !== language) speak(id); }),
+          speaks() && h('p', { class: 'soft' }, T.setting.languageNote),
           some('litere', T.setting.letters, T.setting.sizes, s.letters, (id) => set({ letters: id })),
           canGoFull() && acorn('ecran', T.setting.full, isFull(), setFull, T.setting.fullNote),
           some('table/lampa-sus', T.setting.light, T.setting.lights, s.light, (id) => { setLight(id); render(); if (id === 'stinsa') notched(Raboj.carve('lampa')); }),

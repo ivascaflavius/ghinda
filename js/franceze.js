@@ -5,6 +5,7 @@
 // other pack's here, phrase by phrase.
 
 import { getSettings } from './settings.js';
+import { language } from './text.js';
 import { rankOf } from './deck.js';
 
 export const isFrench = () => getSettings().pack === 'franceze';
@@ -43,8 +44,15 @@ const RULES = Object.fromEntries(Object.entries(KINGS).map(([king, words]) => [k
   const now = words[to] ?? to;
   return [[from, now], [upper(from), upper(now)]].map(([a, b]) => [new RegExp(`(?<!\\p{L})${a}(?!\\p{L})`, 'gu'), b]);
 })]));
-export function inFrench(text, king = 'popă') {
+// In English the king is a king in both, and nothing has a gender.
+const ENGLISH = [
+  ['The ober has his sign at the top, the unter has it at the bottom', 'The queen is Q and the jack is J'],
+  ...[['an ober', 'a queen'], ['an unter', 'a jack'], ['ober', 'queen'], ['unter', 'jack'], ['acorns', 'clubs'], ['leaves', 'spades'], ['bells', 'diamonds']]
+    .flatMap(([from, to]) => [[from, to], [upper(from), upper(to)]].map(([a, b]) => [new RegExp(`(?<!\\p{L})${a}(?!\\p{L})`, 'gu'), b])),
+];
+export function inFrench(text, king = 'popă', tongue = language) {
   let out = text;
+  if (tongue === 'en') ENGLISH.forEach(([from, to]) => { out = out.replace(from, to); });
   PHRASES.forEach(([from, to]) => { out = out.replace(from, to); });
   RULES[king].forEach(([from, to]) => { out = out.replace(from, to); });
   AFTER.forEach(([from, to]) => { out = out.replace(from, to); });

@@ -1,9 +1,19 @@
 // text.js
-// All wording. Romanian only for now. Nothing else holds words people see, so
-// another language is one more file with the same shape.
+// All wording. Nothing else holds words people see, so another language is one
+// more file with the same shape.
 
+import { guessed } from './language.js';
+import { getSettings } from './settings.js';
+import { en } from './text/en.js';
 import { ro } from './text/ro.js';
 
-export const TEXTS = { ro };
-export const language = 'ro';
+// What isn't translated yet is shown in Romanian.
+const filled = (whole, part) => {
+  if (part === undefined) return whole;
+  if (!whole || typeof whole !== 'object' || Array.isArray(whole)) return part;
+  return Object.fromEntries([...new Set([...Object.keys(whole), ...Object.keys(part)])].map((key) => [key, key in whole ? filled(whole[key], part[key]) : part[key]]));
+};
+
+export const TEXTS = { ro, en: filled(ro, en) };
+export const language = guessed(getSettings().language);
 export const T = TEXTS[language];

@@ -17,6 +17,7 @@ const DEFAULTS = {
   hints: true, seen: [],
   letters: 'normale', // how large the words are: normale, mari or foarte
   kept: 0, // games finished when everything was last saved in a file, or that was last offered
+  language: null, // ro or en; null: js/language.js decides
   news: null, // the version whose news were read
   full: false, // over the whole screen, where that can be chosen
   light: 'zi', lit: 'zi', // js/lamp.js: now, and before the lamp was put out

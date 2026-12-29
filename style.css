@@ -176,8 +176,10 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 /* Planks alike. The game that's waiting stands under the words, so a long name
    doesn't make its plank any longer. */
 .menu { display: flex; flex-direction: column; align-self: center; align-items: stretch; min-width: 256px; gap: 10px; }
+.tongue { flex: none; min-width: 48px; min-height: 44px; margin-left: 6px; padding: 0 8px; border: 2px solid rgb(251 241 214 / .55); border-radius: 10px; background: rgb(24 14 6 / .55); color: var(--cream); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.tongue:active { background: rgb(24 14 6 / .85); }
 .goes-on { flex-direction: column; gap: 1px; }
-.goes-on small { font-size: 1rem; font-weight: 400; }
+.goes-on small { font: 400 1rem/1.15 'Alegreya Sans', system-ui, sans-serif; word-spacing: normal; letter-spacing: normal; }
 @media (max-width: 359px) { .title h1 { font-size: 3.35rem; } .title p { font-size: 1.0625rem; } .beneath { gap: 6px; } .full-toggle { width: 44px; height: 44px; padding: 9px; } .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
 @media (min-aspect-ratio: 1/1) {
   .cover { background-image: url('images/cover-wide.webp'); background-position: 100% 55%; }
@@ -1762,3 +1764,8 @@ body:has(.sheet.dev) #dev { display: none; } /* it would lie over the buttons */
 /* Not 'none': some things are only cleared away once their animation has ended. */
 .no-animatii *, .no-animatii *::before, .no-animatii *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 .no-straturi *, .no-straturi *::before { will-change: auto !important; }
+
+/* English is longer in places. */
+@media (max-aspect-ratio: 1/1) and (max-width: 520px) { :lang(en) .screen.chest > h2 { font-size: min(1.4rem, 5.4vw); padding-right: 8px; white-space: nowrap; } }
+@media (max-width: 359px) { .edition:has(.tongue) { gap: 5px; } .edition:has(.tongue) small { white-space: nowrap; font-size: .8125rem; } .edition .tongue { min-width: 44px; margin: 0; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 340px) { .cover:has(.tongue) { gap: 4px; padding-top: max(10px, var(--top)); padding-bottom: 6px; } .cover:has(.tongue) .title p { margin-top: 0; } }
