@@ -86,7 +86,7 @@ export const people = {
     },
   },
   vasile: {
-    from: 'from the middle of Transylvania', place: 'The middle of Transylvania', about: 'Calm and steady. When he says it, he does it.',
+    from: 'from the middle of Transylvania', place: 'The middle of Transylvania', about: '“Badea” is “uncle”, said with respect. Calm and steady. When he says it, he does it.',
     lines: {
       start: ['Apăi, may it be a good hour.', 'Let’s play, there’s time enough.', 'Apăi, in good spirits, I say.', 'Wait oleacă, let me put my glasses on.'],
       licitez: ['Apăi, I might just say something.', 'I say what I can, no more.', 'I’ve thought it over, and I’ll say.', 'Slowly, but surely.'],
@@ -119,7 +119,7 @@ export const people = {
     },
   },
   patru: {
-    from: 'from Banat', about: 'Proud. Takes risks for a big score.',
+    from: 'from Banat', about: '“Uica” is “uncle” in Banat. Proud. Takes risks for a big score.',
     lines: {
       start: ['Come to the table and see how we play back home!', 'I’m from Banat, so you know who you’re playing!', 'Deal the cards, măi, I love them.', 'Sit down, sit down, good people.'],
       licitez: ['I’m not giving in, măi!', 'Banat is fruncea, and so am I.', 'That’s what we say where I’m from!', 'I say it because I can afford to.'],

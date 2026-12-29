@@ -37,7 +37,7 @@ export const cardBack = () => h('img', { class: 'back', src: backImage(currentBa
 export const prop = (name, cls = '', folder = 'things') => h('img', { class: `prop ${name} ${cls}`, src: `images/${folder}/${name}.webp`, alt: '', draggable: 'false' });
 
 // Standing on something, with its shadow.
-export const stands = (name, onclick) => { const img = prop(name); img.onclick = onclick ?? null; return h('span', { class: `stands ${name}` }, img); };
+export const stands = (name, onclick) => { const el = h('span', { class: `stands ${name}` }, prop(name)); el.onclick = onclick ?? null; return el; }; // not on the picture, which can't be touched
 
 // A little picture before the words on a button.
 export const signed = (name, label) => [h('img', { class: 'sign-of', src: `images/icons/${name}.webp`, alt: '', draggable: 'false' }), label];

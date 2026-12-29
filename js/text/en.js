@@ -367,7 +367,8 @@ export const en = {
 
   games: {
   cruce: {
-    about: 'The name means “cross”. You promise how many points you’ll make, and keep your word. The real thing is for four, in two teams.',
+    named: 'Cruce, say “KROO-cheh”, means “cross”. We haven’t found out why it’s called that.',
+    about: 'You promise how many points you’ll make, and keep your word. The real thing is for four, in two teams.',
     rules: {
       players: { label: 'How many of you', values: { 4: 'four, in teams', 2: 'two', 3: 'three' } },
       target: { label: 'Up to', values: { 5: '5, short', 11: '11', 15: '15', 21: '21' } },
@@ -412,7 +413,7 @@ export const en = {
       { title: 'The cards, highest first', cards: ['ghinda-as', 'ghinda-10', 'ghinda-4', 'ghinda-3', 'ghinda-2', 'ghinda-9'], text: 'Ace 11, ten 10, king 4, ober 3, unter 2, nine 0. The king is the one on horseback. The ober has his sign at the top, the unter has it at the bottom.' },
       { title: 'Bidding', text: 'Everybody speaks once: pass, or a higher number than the last. Whoever says the most plays the first card, and its suit becomes trumps.' },
       { title: 'Playing', text: 'You follow suit. If you can’t, you play a trump. If you have no trumps either, you play anything. The highest trump takes the trick or, without trumps, the highest card of the suit that was led.' },
-      { title: 'La iber', cards: ['duba-3', 'duba-10'], text: 'If you have a card of the suit led that’s higher than the one on the table, you must play it. If you haven’t, play any card of the suit. The same goes for trumping over another trump. Once a trick has been trumped, you follow with whatever you like. If you don’t play it this way, turn it off under House rules.' },
+      { title: 'La iber', cards: ['duba-3', 'duba-10'], text: 'Probably from German “über”, over. If you have a card of the suit led that’s higher than the one on the table, you must play it. If you haven’t, play any card of the suit. The same goes for trumping over another trump. Once a trick has been trumped, you follow with whatever you like. If you don’t play it this way, turn it off under House rules.' },
       { title: 'Calling a pair', cards: ['rosu-4', 'rosu-3'], text: 'The king and the ober of one suit bring 20 points, or 40 in trumps, when you lead with one of them.' },
       { title: 'Taking the rest', text: 'If nobody can take any of the tricks you have left, you can lay all your cards down at once.' },
       { title: 'The score', text: 'At the end, a team’s points are divided by 33. If the team that bid made what it promised, it gets everything it made. If not, it loses what it promised. The others always get what they made.' },
@@ -421,7 +422,8 @@ export const en = {
     ],
   },
   septic: {
-    about: 'Named after the seven, “șapte”, which beats everything. You collect aces and tens.',
+    named: 'Șeptic, say “SHEP-teek”, comes from “șapte”, seven, the card that beats everything.',
+    about: 'Sevens beat everything. You collect aces and tens.',
     rules: {
       players: { label: 'How many of you', values: { 2: 'two', 3: 'three', 4: 'four, in teams' } },
       target: { label: 'Rounds to win', values: { 1: '1', 3: '3', 5: '5' } },
@@ -448,7 +450,8 @@ export const en = {
     ],
   },
   saizecisase: {
-    about: 'Sixty-six. The first to collect 66 points. It’s at its tightest for two, head to head.',
+    named: 'Șaizeci și șase, say “shy-ZETCH shee SHAH-seh”, is simply “sixty-six”, the points you need.',
+    about: 'The first to collect 66 points. It’s at its tightest for two, head to head.',
     rules: { players: { label: 'How many of you', values: { 2: 'two', 3: 'three', 4: 'four, in teams' } }, target: { label: 'Up to', values: { 3: '3', 7: '7', 11: '11' } }, gathered },
     table: {
       swap: 'Take the trump',
@@ -477,6 +480,7 @@ export const en = {
     ],
   },
   american: {
+    named: 'Say “SHEP-teek ah-meh-ree-KAHN”. It’s the “American” Șeptic: another game, but the seven is still the special card.',
     about: 'You get rid of your cards. Whoever finishes first gets kernels for what the others have left.',
     rules: {
       players: { label: 'How many of you', values: { 2: 'two', 3: 'three', 4: 'four' } },
@@ -532,7 +536,8 @@ export const en = {
     ],
   },
   douazecisiunu: {
-    about: 'Twenty-one, played for kernels, and everybody gets a turn as the bank. As close to 21 as you can, but not over.',
+    named: 'Douăzeci și unu, say “doh-uh-ZETCH shee OO-noo”, means “twenty-one”.',
+    about: 'Played for kernels, and everybody gets a turn as the bank. As close to 21 as you can, but not over.',
     rules: {
       players: { label: 'How many of you', values: { 2: 'two', 3: 'three', 4: 'four' } },
       target: { label: 'Turns with each bank', values: { 1: 'one', 2: 'two', 3: 'three' } },
@@ -566,7 +571,8 @@ export const en = {
     ],
   },
   minti: {
-    about: 'The name means “You’re lying!” You take a card and say what it is. You can lie, as long as nobody catches you.',
+    named: 'Minți!, say “meents”, means “You’re lying!”, which is what you shout when you catch somebody.',
+    about: 'You take a card and say what it is. You can lie, as long as nobody catches you.',
     rules: { players: { label: 'How many of you', values: { 2: 'two', 3: 'three', 4: 'four' } } },
     table: {
       out: 'no kernels',
@@ -595,6 +601,7 @@ export const en = {
     ],
   },
   popa: {
+    named: 'Popa prostu’, say “POH-pah PROS-too”. “Popa” is what the king is called at cards, and “prostu’” means “the silly one”.',
     about: 'Popa is the king nobody wants, and “prostu’” means silly. Collect four of a kind and knock on the table. The last one to knock gets a letter.',
     rules: {
       pace: { label: 'How we play', values: { iute: 'fast, on reflexes', tihnit: 'at leisure, no clock' } },

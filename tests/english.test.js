@@ -17,9 +17,9 @@ test('what was chosen wins, then Romanian anywhere on the device', () => {
   assert.equal(pick({ languages: ['rom', 'de'], clock: 'Europe/Berlin' }), 'en');
 });
 
-const ONLY_ENGLISH = ['dealMeans'];
+const ONLY_ENGLISH = /^(dealMeans|games\.\w+\.named)$/;
 const compare = (a, b, path, bad) => {
-  if (b === undefined) { if (!ONLY_ENGLISH.includes(path)) bad.push(`${path}: only in English`); return; }
+  if (b === undefined) { if (!ONLY_ENGLISH.test(path)) bad.push(`${path}: only in English`); return; }
   if (typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) { bad.push(`${path}: another kind`); return; }
   if (typeof a === 'function') { if (a.length > b.length) bad.push(`${path}: asks for more`); return; }
   if (path.startsWith('words.') && Array.isArray(a)) return; // each has words of its own

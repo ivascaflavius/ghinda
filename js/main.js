@@ -955,6 +955,7 @@ const dialogs = {
     // During a game only its own rules are of use.
     top: screen !== 'play' && tabs(T.chest.title, Object.fromEntries(Object.keys(KINDS).map((id) => [id, id === 'popa' ? 'cards/popa' : `chest/sertar-${DRAWERS.indexOf(id) + 1}`])), Object.fromEntries(Object.keys(KINDS).map((id) => [id, T.games[id].name])), helped, (id) => { helped = id; }),
     body: [
+      T.games[helped].named && h('p', { class: 'soft named' }, T.games[helped].named),
       part('prose', T.games[helped].help.map(({ title, cards, text }) => [
         title && h('h3', {}, title),
         cards && part('samples signs', cards.map((card) => part('card', cardFace(card)))),
