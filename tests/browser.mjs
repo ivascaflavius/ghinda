@@ -547,7 +547,7 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
       for (let i = 0; i < 4; i++) { await page.locator('.stands.cana').click(); await page.clock.runFor(1000); }
       if (!await page.locator('.stands.cana.lifted').count()) problems.push(`${w}x${h} the jug is not lifted`);
     }
-    if (h > 480 && (gaps.length !== 3 || Math.min(...gaps) < 4 || Math.max(...gaps) - Math.min(...gaps) > 2)) problems.push(`${w}x${h} the things on the chest are not evenly set: ${gaps}`);
+    if (h > 480 && (gaps.length !== (w >= 640 ? 4 : 3) || Math.min(...gaps) < 4 || Math.max(...gaps) - Math.min(...gaps) > 2)) problems.push(`${w}x${h} the things on the chest are not evenly set: ${gaps}`);
     await context.close();
   });
 }
