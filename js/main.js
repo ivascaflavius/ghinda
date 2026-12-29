@@ -754,11 +754,11 @@ function enter() { go(getSettings().from ? 'chest' : 'origin'); }
 function settle(id) { saveSettings({ from: id, ...(IDS.includes(id) ? { partner: id } : {}) }); }
 
 const mute = () => acorn('fara', T.mute, getSettings().muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); });
-const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('label', { class: 'volume' }, signOf(signs[i]), h('span', {}, label), h('input', {
+const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('label', { class: 'volume' }, signOf(signs[i]), h('span', {}, label), h('div', { class: 'rail', style: `--at: ${getSettings()[id] / 100}` }, h('input', {
   type: 'range', min: 0, max: 100, step: 5, value: getSettings()[id],
-  oninput: (e) => { saveSettings({ [id]: Number(e.target.value) }); updateSound(); },
+  oninput: (e) => { e.target.parentNode.style.setProperty('--at', e.target.value / 100); saveSettings({ [id]: Number(e.target.value) }); updateSound(); },
   onchange: () => { if (id === 'sound') playSound('card'); },
-})));
+}), h('i'))));
 
 const aboutSign = (name, folder = 'despre') => h('img', { class: 'sign-of', src: `images/${folder}/${name}.webp`, alt: '', draggable: 'false' });
 

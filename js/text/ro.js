@@ -248,6 +248,7 @@ export const ro = {
     title: 'Harta',
     leaves: { map: 'Harta', region: 'Locuri', lexicon: 'Vorbe' },
     country: 'România',
+    beside: { bucovina: 'Bucovina', moldova: 'Moldova', muntenia: 'Muntenia', oltenia: 'Oltenia' },
     winds: ['N', 'E', 'S', 'V'],
     note: 'Câștigă de trei ori cu cineva la masă și primești verso-ul și locul lui. Cu toate șase, ești chemat la târg.',
     winsSpoken: (n) => (n >= 3 ? 'câștigate' : `${n} din 3 câștigate`),

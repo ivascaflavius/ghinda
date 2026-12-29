@@ -290,6 +290,8 @@ details .choices { margin-bottom: 12px; }
 .stool .plate, .old .stool .plate { left: -4%; right: -4%; top: 47%; height: 24%; background: url('images/chest/placuta.webp') center / 100% 100%; font-size: 12.5cqw; word-spacing: -.2em; }
 @media (min-width: 640px) and (max-aspect-ratio: 1/1) { .screen.chest { --dw: min(30vw, (100dvh - 254px - var(--more)) / 3.13, 290px); } }
 @media (min-width: 640px), (min-aspect-ratio: 1/1) { .stool { --w: clamp(56px, calc((100vw - var(--dw) * var(--columns, 2) - 60px) / 2 - 24px), max(170px, var(--dw) * .84)); right: calc(100% + max(18px, var(--dw) * .08)); bottom: 0; } }
+/* Upright, the chest makes room for it: a little to the right of the middle. */
+@media (min-width: 640px) and (max-aspect-ratio: 1/1) { .screen.chest > .furniture { --aside: 42px; margin-left: calc(var(--aside) * 2); } .stool { --w: min(calc((100vw - var(--dw) * 2 - 40px) / 2 + var(--aside) - 44px), max(170px, var(--dw) * .84)); right: calc(100% + 21px); } }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) { .stool { right: calc(100% + 8px); } }
 /* A phone on its side: the planks stand in a column across from the stool, so
    there's height for the top of the chest and what's on it. */
@@ -312,7 +314,7 @@ details .choices { margin-bottom: 12px; }
 @media (min-width: 640px) { .sheet.map .scroll > .soft { padding: 0 84px; } }
 .paper.wide { max-width: 760px; }
 /* Drawn as old maps were: ink, and a wash of colour that's darker at the edge. */
-.region-map { position: relative; flex: none; width: min(100% + 24px, max(440px, (100dvh / var(--zp) - 232px) * 1.115)); margin: 14px -12px 0; align-self: center; }
+.region-map { position: relative; flex: none; width: min(100% + 24px, max(440px, (100dvh / var(--zp) - 296px) * 1.115)); margin: 14px -12px 0; align-self: center; }
 .region-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .region-map path { fill: none; stroke: #3b2716; stroke-linecap: round; stroke-linejoin: round; }
 .region { --wash: #c98a2b; }
@@ -326,7 +328,9 @@ details .choices { margin-bottom: 12px; }
 .region-map .frontier { stroke-width: 5.5; }
 .region-map .land { fill: #d9c08a; fill-opacity: .38; stroke: none; }
 .region-map .land-rim { stroke: #a8763c; stroke-width: 30; stroke-opacity: .3; }
-.country-name { font: 400 62px/1 var(--heads); letter-spacing: .34em; text-anchor: middle; fill: #6b4a28; opacity: .62; }
+.country-name { font: 400 62px/1 var(--heads); letter-spacing: .34em; text-anchor: middle; fill: #4d3219; opacity: .86; }
+.land-name { font: italic 700 31px/1 'Alegreya Sans', sans-serif; letter-spacing: .1em; text-anchor: middle; fill: #6b4a28; opacity: .85; }
+@media (max-width: 479px) { .land-name { font-size: 40px; } }
 .region-map .county { stroke-width: 2; stroke-dasharray: 9 8; opacity: .55; }
 .region-map .river { stroke: #46718a; stroke-width: 3.6; opacity: .75; }
 .region-map .peak { fill: #efe0b6; stroke-width: 3; }
@@ -402,6 +406,8 @@ details .choices { margin-bottom: 12px; }
 .frame.steady, .frame.for-end { animation: none; }
 /* As high as there's room for, whatever is in it. On a big screen, a page. */
 .frame.tall { height: min(100%, 860px); }
+/* The map needs the height more than the other pages do. */
+.frame.tall:has(> .sheet.map) { height: min(100%, 970px); }
 .frame.tall > .sheet { flex: 1 1 auto; }
 .frame.tall > .sheet > .scroll { flex: 1 1 0; }
 .frame > .sheet, .frame > .paper { flex: 0 1 auto; min-height: 0; max-width: none; position: relative; }
@@ -515,9 +521,12 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .volume { display: grid; grid-template-columns: 42px 4.2em 1fr; align-items: center; gap: 12px; text-align: left; }
 .volume span { font-weight: 700; }
 .volume input { width: 100%; height: 44px; margin: 0; touch-action: pan-y; appearance: none; -webkit-appearance: none; background: url('images/wood/nuc-simplu.webp') center / 100% 12px no-repeat; cursor: pointer; }
-/* The knob is an acorn. */
-.volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 42px; border: 0; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
-.volume input::-moz-range-thumb { width: 30px; height: 42px; border: 0; border-radius: 0; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; }
+/* The knob is an acorn, drawn over the real one: Safari on an iPad puts a pale
+   box behind whatever picture its own knob has. */
+.rail { position: relative; min-width: 0; }
+.rail i { position: absolute; left: calc((100% - 30px) * var(--at)); top: 1px; width: 30px; height: 42px; pointer-events: none; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
+.volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 42px; border: 0; background: none; box-shadow: none; opacity: 0; }
+.volume input::-moz-range-thumb { width: 30px; height: 42px; border: 0; background: none; opacity: 0; }
 .volume input::-moz-range-track { background: none; }
 .prose { display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .prose h3 { font-size: 1.25rem; margin-top: 8px; color: var(--red); }

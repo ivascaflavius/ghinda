@@ -24,6 +24,7 @@ function fade(name, along) {
 
 // Small drawings, as on old maps, where there's room between the faces.
 const SMALL = { biserica: [36, 15, 6.5], oi: [66.5, 27, 8.5], cetate: [47, 61, 9], car: [9, 84, 12] }; // from the left, from the top, how wide, in percent
+const BESIDE = { bucovina: [858, 128], moldova: [906, 292], muntenia: [806, 706], oltenia: [520, 714] };
 const compass = () => h('div', { class: 'compass', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/busola.webp', alt: '', draggable: 'false' }), T.map.winds.map((letter) => h('span', {}, letter)));
 
 // place(id) -> { picture, name, wins, of, spoken, won, onclick }
@@ -40,7 +41,9 @@ export function regionMap(ids, place) {
       draw('path', { class: 'county', d: OTHERS }),
       draw('path', { class: 'river', d: RIVERS }),
       draw('path', { class: 'frontier', d: COUNTRY }))),
-    draw('text', { class: 'country-name', x: 655, y: 742 }, T.map.country),
+    draw('text', { class: 'country-name', x: 655, y: 800 }, T.map.country),
+    // The old lands next to them, written small: nobody plays there.
+    ...Object.entries(BESIDE).map(([id, [x, y]]) => draw('text', { class: 'land-name', x, y }, T.map.beside[id])),
     ...places.map(([id, { won }]) => draw('g', { class: `region of-${id}${won ? ' won' : ''}` },
       draw('path', { class: 'wash', d: REGIONS[id] }),
       // Old maps were painted darker along the border, on the inside.
