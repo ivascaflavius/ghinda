@@ -35,8 +35,9 @@ import { lookOutside } from './ui/outside.js';
 import { share } from './share.js';
 import { GAMES, gamesOf, weekOf } from './evening.js';
 import { houseAt, rulesAt } from './hosts.js';
-import { again, choices as ownCards, slipOf, turningPoint } from './hindsight.js';
+import { SLIPS, again, choices as ownCards, slipOf, turningPoint } from './hindsight.js';
 import * as Habits from './habits.js';
+import { sumUp, toldOfLies, turnedAt21 } from './hans.js';
 import { LESSONS } from './lesson.js';
 import { DEALT_AGAIN, decode, encode } from './sent.js';
 import { LOCKS } from './data/locks.js';
@@ -299,7 +300,9 @@ function startTable() {
   play = startPlay(game, {
     onChange(state) {
       if (state.dealNo !== game.state.dealNo) nextTune();
+      const settled = state.phase === 'summary' && game.state.phase !== 'summary';
       game = { ...game, cuts: cutsOf(game, state), state, path: follow(game.path, state) };
+      if (settled && state.game === 'douazecisiunu' && !game.lesson) game.hans = [...(game.hans ?? []), { deal: state.dealNo, loss: 0, ...turnedAt21(state) }];
       if (game.lesson || game.trial) return;
       if (!game.daily || game.daily === today()) notched(Raboj.carve(...Raboj.earnedNow(state)));
       save(slot, state.phase === 'over' ? null : game);
@@ -354,20 +357,22 @@ function nextTune() {
 }
 
 function noteRound(state) {
-  if (state.game !== 'cruce' || game.trial) return;
-  const { bidder, bid, summary: { made, kept } } = state;
+  if (game.trial) return;
   // The dialog may be opened again, after a pause or a reload.
   if (game.noted === state.dealNo) return;
   game = { ...game, noted: state.dealNo };
   if (game.slot) save(game.slot, game);
-  if (bidder === 0) Habits.noteBid({ bid, made: made[0], kept }, today());
-  if (bidder === 0 && kept) Progress.noteBest('bid', bid);
+  if (state.game === 'cruce' && state.bidder === 0) {
+    const { bid, summary: { made, kept } } = state;
+    Habits.noteBid({ bid, made: made[0], kept }, today());
+    if (kept) Progress.noteBest('bid', bid);
+  }
   // Hans has a look at it in any case, once the result has been read.
-  setTimeout(() => think(state), 1200);
+  setTimeout(() => think(state, true), 1200);
 }
 
 function finish() {
-  const { state, level, people } = game;
+  const { state, level, people, hans } = game;
   const { winner, score } = state;
   const { kind, sides, names } = play;
   const won = kind.won ? kind.won(state) : winner === 0;
@@ -397,6 +402,8 @@ function finish() {
   if (kind.title && !(won && kind.won && state.loser === 0)) title = kind.title(state, names);
   shared = null;
   ending = {
+    game: state.game,
+    hans: state.game === 'minti' ? { lies: toldOfLies(state), names: names.map((name, i) => (i ? shortName(name) : name)) } : { match: state.seed, rounds: hans ?? [] },
     code: !party && !game.daily ? codeOf(game) : null,
     path: game.path?.points.length >= LEAST ? { points: game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(game.path.points, winner), tale: kind.staked ? null : taleOf(game.path.points, won), team: !own && people.length === 4, fresh: true } : null,
     won, level, earned, title, party, bear, daily: game.daily ?? null, sides: own ? null : sides, score,
@@ -414,6 +421,8 @@ function finish() {
     const first = any(T.strigaturi.mine);
     ending.cry = { choice: [first, any(T.strigaturi.mine.filter((text) => text !== first))], text: null };
   } else if (loudest > 0) ending.cry = { id: people[loudest], text: any(T.strigaturi.theirs[people[loudest]]) };
+  // He may not have got to the last round yet.
+  if (!kind.solo && !ending.hans.rounds.some(({ deal }) => deal === state.dealNo)) ending.hans.waits = think(state, true);
   play.nextDeal(); // marks it as over
   play.stop();
   play = null;
@@ -685,6 +694,7 @@ const screens = {
           ? h('ol', { class: 'standing', 'aria-label': ending.letters ? T.end.letters : ending.count ? T.end.scores : T.end.standing }, ending.standing.map(({ name, value }) => h('li', {}, h('span', {}, name), h('b', {}, value, ending.corn && corn()))))
           : h('p', { class: 'final' }, ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(ending.score[i]))])),
         ending.path && pathSlate(ending.path),
+        hansAtEnd(),
         h('ul', { class: 'said' }, ending.lines.map(({ id, face, line }) => h('li', {}, h('img', { src: portrait(id, face), alt: '', width: 300, height: 300 }),
           h('p', {}, h('b', {}, T.people[id].name), line && h('span', {}, line))))),
         ending.cry && (ending.cry.text
@@ -781,7 +791,7 @@ const year = () => {
 };
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
-const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist'];
+const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans'];
 
 const afterLesson = () => [button(T.lesson.again, () => startLesson(game.lesson), 'quiet'), button(T.lesson.play, () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')];
 
@@ -819,21 +829,23 @@ const results = {
     ],
   }),
   habits: () => {
-    const { bids, mates, seen: rounds, clean, slip } = Habits.habits();
+    const { bids, mates } = Habits.habits();
     const one = (n) => T.habits.number(n);
     const games = ORDER.filter((id) => Habits.gamesPlayed().includes(id));
     if (!games.includes(looked.game)) looked.game = 'toate';
     const every = looked.game === 'toate';
     const own = every || looked.game === 'cruce'; // what's only known about Cruce
+    const seen = Object.keys(SLIPS).filter((id) => every || id === looked.game).map((id) => ({ id, ...Habits.habits(id) })).filter((one) => one.seen);
     return {
       title: T.habits.title,
       body: [
         games.length > 1 && shelf(T.habits.which, { toate: T.habits.every, ...Object.fromEntries(games.map((id) => [id, T.games[id].name])) }, looked.game, (id) => { looked = { ...looked, game: id, at: null }; render(true); }),
-        !bids && !mates.length && !rounds && !games.length && h('p', {}, T.habits.none),
+        !bids && !mates.length && !seen.length && !games.length && h('p', {}, T.habits.none),
         games.length > 0 && overTime(every ? null : looked.game, own),
         own && bids && h('section', { class: 'habit' }, h('h3', {}, T.habits.bids), h('table', {}, h('tbody', {}, [[T.habits.said, one(bids.said)], [T.habits.made, one(bids.made)], [T.habits.kept, T.habits.of(bids.kept, bids.n)]].map(([label, value]) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, value))))), h('p', {}, T.habits.verdict[bids.verdict])),
         every && mates.length > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.mates), h('ul', { class: 'said' }, mates.map(({ id, won, played }) => h('li', {}, h('img', { src: portrait(id), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[id].name), h('span', {}, T.habits.won(won, played))))))),
-        own && rounds > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.hans), part('quote', h('img', { src: portrait('hans', slip ? 'banuitor' : 'normal'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.hans.name), h('span', {}, `${T.habits.seen(rounds, clean)} ${slip ? T.habits.slips[slip] : rounds < Habits.ENOUGH ? T.habits.more : T.habits.mixed}`)))),
+        seen.length > 0 && h('section', { class: 'habit' }, h('h3', {}, T.habits.hans), hansQuote(seen.some(({ slip }) => slip) ? 'banuitor' : 'normal',
+          seen.map(({ id, seen: rounds, clean, slip }) => h('span', { class: 'at-game' }, every && h('strong', {}, `${T.games[id].name}. `), `${T.habits.seen(rounds, clean)} ${slip ? T.habits.slips[slip] : rounds < Habits.ENOUGH ? T.habits.more : T.habits.mixed}`)))),
         h('p', { class: 'soft' }, T.habits.note),
       ],
     };
@@ -1064,6 +1076,25 @@ const dialogs = {
       ],
     };
   },
+  // The whole game once more, from the end screen.
+  hans: () => {
+    const { game: id, hans: { rounds, lies, names } } = ending;
+    const says = T.hans;
+    const cards = (list) => part('lately signs', list.map(([card, label]) => h('figure', {}, part('card', cardFace(card)), h('figcaption', {}, label))));
+    return {
+      title: says.title,
+      body: [
+        h('p', { class: 'soft' }, says.note[id]),
+        h('ol', { class: 'retold' }, lies ? lies.list.map((one) => {
+          const { who, text } = says.claim(one, names);
+          return h('li', { class: one.impossible ? 'broke' : '' }, h('p', {}, h('b', {}, who)), part('instead', part('card', cardFace(one.card)), h('p', {}, text)));
+        }) : rounds.map(({ deal, at, card, instead, loss, ...one }) => h('li', {},
+          h('p', {}, h('b', {}, says.round(deal + 1, id)), loss > 0 && at !== undefined && h('span', {}, says.trick(at + 1))),
+          !loss ? h('p', {}, says.fine) : id === 'douazecisiunu' ? h('p', {}, ((text) => text[0].toUpperCase() + text.slice(1))(says.at21(one)))
+            : [card ? cards([[card, says.gave]]) : h('p', {}, says.left), part('instead', instead && part('card', cardFace(instead)), h('p', {}, `${T.review.instead(instead)} ${T.review.why(loss, id)}`))]))),
+      ],
+    };
+  },
   daily: () => {
     const { game: id, guest, others } = gameOf(dailyDay);
     const kind = KINDS[id];
@@ -1200,24 +1231,62 @@ const dialogs = {
   tabs: () => ({ title: T.update, body: [h('p', {}, T.otherTab)] }),
 };
 
-// Hans looks at a finished round. It takes him a moment. What he finds at Cruce
-// is also kept, for "Cum joci tu".
+// Hans looks at a finished round. It takes him a moment. What he finds is also
+// kept, for the end of the game and for "Cum joci tu".
 let thought = { key: null, found: null, done: false };
 // The same round may have been played more than once.
-const roundKey = (state) => `${state.seed}.${state.dealNo}${game?.trial ? `.${state.tricks.flatMap((t) => t.cards.map((p) => p.card)).join('')}` : ''}`;
-// False if there was nothing to choose.
-function think(state) {
-  const key = roundKey(state);
+const roundKey = (state, real = !game?.trial) => `${state.seed}.${state.dealNo}${!real ? `.${state.tricks.flatMap((t) => t.cards.map((p) => p.card)).join('')}` : ''}`;
+// real: it was played for good, whatever is on the table by now. False if there
+// was nothing to choose.
+function think(state, real = !game?.lesson && !game?.trial) {
+  const key = roundKey(state, real || !game?.trial);
   if (thought.key === key) return true;
   if (!ownCards(state).length) return false; // a game he has no eye for, or all laid down at once
   const mine = { key, found: null, done: false };
   thought = mine;
   turningPoint(state).then((found) => {
     Object.assign(mine, { found, done: true });
-    if (state.game === 'cruce' && !game?.lesson && !game?.trial) Habits.noteSlip(key, found && slipOf(found), today());
+    if (real) {
+      Habits.noteSlip(key, found && slipOf(found, state.game), today(), state.game);
+      keep(state, found ? { at: found.at, card: found.card ?? null, instead: found.instead, loss: found.loss } : { loss: 0 });
+    }
     if (thought === mine && dialog === 'review') render();
   });
   return true;
+}
+// With the game it belongs to, which may be over or waiting by now.
+function keep(state, note) {
+  const add = (rounds = []) => (rounds.some(({ deal }) => deal === state.dealNo) ? rounds : [...rounds, { deal: state.dealNo, ...note }].sort((a, b) => a.deal - b.deal));
+  const its = (one) => one && !one.trial && !one.lesson && one.state.game === state.game && one.state.seed === state.seed && one.state.dealNo >= state.dealNo;
+  if (its(held)) held = { ...held, hans: add(held.hans) };
+  else if (its(game)) {
+    game = { ...game, hans: add(game.hans) };
+    if (game.slot && game.state.phase !== 'over') save(game.slot, game);
+  } else if (ending?.game === state.game && ending.hans.match === state.seed) {
+    ending.hans = { ...ending.hans, rounds: add(ending.hans.rounds), waits: false };
+    if (screen === 'end') render();
+  }
+}
+const hansQuote = (face, ...said) => part('quote', h('img', { src: portrait('hans', face), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people.hans.name), said));
+// What he makes of the whole game, in a few words. The rest is a tap away.
+function hansAtEnd() {
+  const { game: id, won, hans: { rounds, lies, names, waits } } = ending;
+  const says = T.hans;
+  if (!lies && !rounds.length && !waits) return null;
+  let text = says.looking;
+  let face = 'normal';
+  let more = false;
+  if (lies) {
+    text = says.lies(lies, names);
+    if (lies.impossible) face = 'banuitor';
+    more = lies.list.length > 0;
+  } else if (!waits) {
+    const { rounds: n, clean, worst } = sumUp(rounds);
+    face = worst ? 'banuitor' : 'vesel';
+    text = !worst ? says.clean(won) : [n > 1 && says.rounds(n, clean, id), id === 'douazecisiunu' ? says.worst21(says.at21(worst), worst.deal) : says.worst(worst, n === 1)].filter(Boolean).join(' ');
+    more = !!worst;
+  }
+  return part('hans-says', hansQuote(face, h('span', { role: 'status' }, text)), more && button(signed('carti', says.more[id]), () => open('hans'), 'plaque small'));
 }
 function hansSays(state) {
   if (!think(state)) return null;
@@ -1246,7 +1315,7 @@ function overTime(game, own) {
   const at = columns.find(({ from }) => from === looked.at) ?? columns.findLast(({ played }) => played) ?? columns.at(-1);
   const told = ({ from, won, played }) => `${words[looked.by === 'months' ? 'month' : 'week'](from)}: ${played ? words.won(won, played) : words.nothing}`;
   const bar = (cls, n) => n > 0 && h('i', { class: cls, style: `--part: ${(n / most) * 96}` });
-  const rows = Object.entries(trends).filter(([what, trend]) => trend && (what === 'games' || own));
+  const rows = Object.entries(trends).filter(([what, trend]) => trend && (what === 'games' || (what === 'rounds' ? !game || game in SLIPS : own)));
   const part100 = (n) => `${Math.round(n * 100)}%`;
   return h('section', { class: 'habit' },
     h('h3', {}, words.title),

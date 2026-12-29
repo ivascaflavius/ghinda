@@ -12,7 +12,7 @@ import { chances } from './ai/septic.js';
 import { weighCards } from './ai/saizecisase.js';
 import { profile } from './ai/characters.js';
 import { createRandom, mixSeed } from './random.js';
-import { pointsOf } from './deck.js';
+import { pointsOf, rankOf } from './deck.js';
 
 const hans = profile('hans', 'greu');
 /** This round once more, from before anything was played in it. */
@@ -100,11 +100,27 @@ export async function turningPoint(state) {
   return worst;
 }
 
-export const SLIPS = ['incepi', 'nu_iei', 'iei', 'greu', 'mic'];
-/** What sort of a mistake it was, at Cruce. */
-export function slipOf({ card, instead, view: { trick, trump } }) {
+export const SLIPS = {
+  cruce: ['incepi', 'nu_iei', 'iei', 'greu', 'mic'],
+  saizecisase: ['incepi', 'nu_iei', 'iei', 'greu', 'mic'],
+  septic: ['incepi', 'lasa', 'tine', 'tai', 'nu_tai', 'septar', 'dai', 'pastrezi', 'alta'],
+};
+function slipAtSeptic({ card, instead, view: { trick, options: { players } } }) {
+  if (!card) return 'lasa';
+  if (!instead) return 'tine';
   if (!trick.length) return 'incepi';
-  const takes = (c) => Cruce.winning([...trick, { seat: 0, card: c }], trump).seat === 0;
+  const [did, better] = [card, instead].map((c) => ({ cuts: Septic.cuts(c, trick, players), seven: rankOf(c) === '7', worth: Septic.worth(c) }));
+  if (did.cuts !== better.cuts) return did.cuts ? 'tai' : 'nu_tai';
+  if (did.seven && !better.seven) return 'septar';
+  return did.worth > better.worth ? 'dai' : did.worth < better.worth ? 'pastrezi' : 'alta';
+}
+/** What sort of a mistake it was. */
+export function slipOf(found, game = 'cruce') {
+  if (game === 'septic') return slipAtSeptic(found);
+  const { card, instead, view: { trick, trump } } = found;
+  if (!trick.length) return 'incepi';
+  const { winning } = game === 'cruce' ? Cruce : Sase;
+  const takes = (c) => winning([...trick, { seat: 0, card: c }], trump).seat === 0;
   if (takes(card) !== takes(instead)) return takes(card) ? 'iei' : 'nu_iei';
   return pointsOf(card) > pointsOf(instead) ? 'greu' : 'mic';
 }

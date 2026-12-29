@@ -111,7 +111,12 @@ test('what is noted about the player', async () => {
   assert.deepEqual([bids.n, bids.said, bids.made, bids.kept, bids.verdict], [4, 3, 2, 0, 'mult']);
   assert.deepEqual(mates, [{ id: 'hans', won: 1, played: 2 }]);
   assert.deepEqual([seen, clean, slip, times], [4, 1, 'greu', 3]);
-  for (const what of SLIPS) assert.ok(T.habits.slips[what]);
+  for (const what of Object.values(SLIPS).flat()) assert.ok(T.habits.slips[what], what);
+  // The other games have their own, and leave what's known about Cruce alone.
+  for (const round of ['a', 'b', 'b', 'c']) Habits.noteSlip(round, 'lasa', '2026-12-28', 'septic');
+  Habits.noteSlip('e', null, '2026-12-28', 'saizecisase');
+  assert.deepEqual([Habits.habits('septic').seen, Habits.habits('septic').slip, Habits.habits('saizecisase').clean, Habits.habits().seen], [3, 'lasa', 1, 4]);
+  assert.deepEqual(Habits.gamesPlayed(), []);
   delete globalThis.localStorage;
 });
 

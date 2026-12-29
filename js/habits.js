@@ -1,6 +1,6 @@
 // habits.js
 // "Cum joci tu": what somebody says and what they make at Cruce, with whom
-// they win, and what Hans keeps finding. Saved as sums, never game by game,
+// they win, and what Hans keeps finding at the games of tricks. Saved as sums, never game by game,
 // and since 1.29 also week by week, to see where it's going.
 
 import { load, save } from './settings.js';
@@ -8,7 +8,10 @@ import { weekOf } from './evening.js';
 
 const NAME = 'joc.v1';
 export const ENOUGH = 3; // rounds, before anything is said about them
-const read = () => ({ bids: [0, 0, 0, 0], mates: {}, slips: {}, seen: 0, clean: 0, last: null, weeks: {}, ...load(NAME) });
+const read = () => ({ bids: [0, 0, 0, 0], mates: {}, slips: {}, seen: 0, clean: 0, last: null, weeks: {}, more: {}, ...load(NAME) });
+// What Hans found at Cruce lies where it always has, and at the others in more.
+const eyeOn = (all, game) => (game === 'cruce' ? all : { slips: {}, seen: 0, clean: 0, last: null, ...all.more[game] });
+const roundsOf = (game) => (game === 'cruce' ? 'rounds' : `rounds.${game}`);
 
 const KEPT = 60; // weeks
 // One more in the week of a day. what: a game, or 'bids' and 'rounds' at Cruce.
@@ -38,15 +41,20 @@ export function noteMate(id, won) {
   save(NAME, { ...all, mates: { ...all.mates, [id]: [wins + (won ? 1 : 0), games + 1] } });
 }
 /** What Hans found in a round, or null. Each round counts once. */
-export function noteSlip(round, slip, day) {
+export function noteSlip(round, slip, day, game = 'cruce') {
   const all = read();
-  if (all.last === round) return;
-  save(NAME, { ...all, last: round, seen: all.seen + 1, clean: all.clean + (slip ? 0 : 1), slips: slip ? { ...all.slips, [slip]: (all.slips[slip] ?? 0) + 1 } : all.slips, weeks: inWeek(all, day, 'rounds', !slip) });
+  const { last, seen, clean, slips } = eyeOn(all, game);
+  if (last === round) return;
+  const now = { last: round, seen: seen + 1, clean: clean + (slip ? 0 : 1), slips: slip ? { ...slips, [slip]: (slips[slip] ?? 0) + 1 } : slips };
+  save(NAME, { ...all, ...(game === 'cruce' ? now : { more: { ...all.more, [game]: now } }), weeks: inWeek(all, day, roundsOf(game), !slip) });
 }
 
-/** { bids: null or { n, said, made, kept, verdict }, mates: [{ id, won, played }], seen, clean, slip, times } */
-export function habits() {
-  const { bids: [n, said, made, kept], mates, slips, seen, clean } = read();
+/** { bids: null or { n, said, made, kept, verdict }, mates: [{ id, won, played }], seen, clean, slip, times },
+ *  the last four at one game. */
+export function habits(game = 'cruce') {
+  const all = read();
+  const { bids: [n, said, made, kept], mates } = all;
+  const { slips, seen, clean } = eyeOn(all, game);
   const [slip, times] = Object.entries(slips).sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
   const gap = (made - said) / n;
   return {
@@ -59,7 +67,7 @@ export function habits() {
 export const COLUMNS = 12;
 const RECENT = 4; // columns, against all those before them
 const LEAST = 5; // games on either side, before they're compared
-const notGames = ['bids', 'rounds'];
+const isGame = (what) => what !== 'bids' && !what.startsWith('rounds');
 const before = (monday, n) => { const date = new Date(`${monday}T12:00:00Z`); date.setUTCDate(date.getUTCDate() - 7 * n); return date.toISOString().slice(0, 10); };
 function monthBefore(month, n) {
   const at = Number(month.slice(0, 4)) * 12 + Number(month.slice(5)) - 1 - n;
@@ -77,15 +85,15 @@ export function history(day, by = 'weeks', game = null) {
   const names = Array.from({ length: COLUMNS }, (_, i) => (by === 'months' ? monthBefore(now.slice(0, 7), COLUMNS - 1 - i) : before(now, COLUMNS - 1 - i)));
   const within = names.map((name) => Object.entries(weeks).filter(([week]) => week.startsWith(name)).map(([, sums]) => sums));
   const count = (some) => within.map((list) => add(list.flatMap((sums) => Object.entries(sums).filter(([what]) => some(what)).map(([, pair]) => pair))));
-  const games = count((what) => (game ? what === game : !notGames.includes(what)));
+  const games = count((what) => (game ? what === game : isGame(what)));
   const trend = (list) => {
     const [[a, all], [b, recent]] = [add(list.slice(0, -RECENT)), add(list.slice(-RECENT))];
     return all >= LEAST && recent >= LEAST ? { then: a / all, now: b / recent } : null;
   };
   return {
     columns: names.map((from, i) => ({ from, won: games[i][0], played: games[i][1] })),
-    trends: { games: trend(games), bids: trend(count((what) => what === 'bids')), rounds: trend(count((what) => what === 'rounds')) },
+    trends: { games: trend(games), bids: trend(count((what) => what === 'bids')), rounds: trend(count((what) => (game ? what === roundsOf(game) : what.startsWith('rounds')))) },
   };
 }
 /** Which games there's something about. */
-export const gamesPlayed = () => [...new Set(Object.values(read().weeks).flatMap(Object.keys))].filter((what) => !notGames.includes(what));
+export const gamesPlayed = () => [...new Set(Object.values(read().weeks).flatMap(Object.keys))].filter(isGame);

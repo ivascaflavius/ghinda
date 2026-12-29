@@ -384,6 +384,7 @@ const FILES = [
   'js/games/saizecisase.js',
   'js/games/septic.js',
   'js/habits.js',
+  'js/hans.js',
   'js/hindsight.js',
   'js/holidays.js',
   'js/hosts.js',

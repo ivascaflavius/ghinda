@@ -343,6 +343,41 @@ job('the game of the day', async () => {
   await context.close();
 });
 
+// What Hans says once a game is over, and what's behind it.
+for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [1366, 650, 0]]) {
+  job(`hans at the end ${w}x${hh}`, async () => {
+    for (const [name, id, options, more] of [['Șeptic', 'septic', ['1'], 'Rundă cu rundă'], ['Douăzeci și unu', 'douazecisiunu', [], 'Tură cu tură'], ['Minți!', 'minti', [], 'Minciună cu minciună']]) {
+      const { page, context, look } = await open(w, hh, touch, { speed: 'iute', hints: false, from: 'hans' });
+      await press(page, 'No, dă!');
+      await begin(page, name, null, options);
+      await playOn(page, 'end');
+      const says = page.locator('.hans-says .quote');
+      for (let i = 0; i < 60 && !await says.filter({ hasNotText: 'mai socotește' }).count(); i++) { await page.clock.runFor(100); await new Promise((done) => { setTimeout(done, 60); }); }
+      if (!await says.filter({ hasNotText: 'mai socotește' }).count()) { problems.push(`Hans says nothing at the end of ${id}`); await context.close(); continue; }
+      await says.scrollIntoViewIfNeeded();
+      await look(`hans-${id}`);
+      const button = page.getByRole('button', { name: more, exact: true });
+      if (await button.count()) {
+        await button.click();
+        await look(`hans-${id}-more`);
+        await page.goBack();
+        if (await page.locator('#overlay .sheet').count() || !await page.locator('.screen.end').count()) problems.push(`Back from what Hans saw at ${id} does not go to the end`);
+      }
+      await context.close();
+    }
+    const { page, context, look } = await open(w, hh, touch, { from: 'hans' });
+    await page.evaluate(() => localStorage.setItem('ghinda.joc.v1', JSON.stringify({ bids: [0, 0, 0, 0], mates: {}, slips: { greu: 3 }, seen: 5, clean: 2, last: 'x', weeks: {}, more: { septic: { slips: { lasa: 4 }, seen: 6, clean: 2, last: 'y' }, saizecisase: { slips: {}, seen: 1, clean: 1, last: 'z' } } })));
+    await page.reload();
+    await press(page, 'No, dă!');
+    await press(page, 'Recorduri');
+    await press(page, 'Cum joci tu');
+    await page.locator('.at-game').last().scrollIntoViewIfNeeded();
+    await look('hans-habits');
+    if (await page.locator('.at-game').count() !== 3) problems.push('Hans does not tell the games apart');
+    await context.close();
+  });
+}
+
 // Thrown cards, whoever looks on, the rules of a host and the evening of the week.
 job('the evening', async () => {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'patru', throws: true, hosts: true, partner: 'florea' });

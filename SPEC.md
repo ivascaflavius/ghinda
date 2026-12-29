@@ -277,7 +277,12 @@ Douăzeci și două de crestături pentru isprăvi, în `js/raboj.js`: jocuri c�
 - **Mâna care a costat:** după o rundă pierdută la Cruce sau la 66 se arată mâna cea mai scumpă.
 - **„Ce-ai da tu?”:** butonul rotund cu coțofene, când ești la rând. Răspunde cineva care nu e la masă, după firea lui, și vede doar cărțile tale. Cartea se ridică, cu chenar verde. Nu apare la Popa prostu', la Partida zilei și la șezătoare. Se oprește din Setări.
 - **Unde s-a rupt runda (Cruce, Șeptic și 66):** la „Cum a fost runda”, Hans împarte din nou runda (`js/hindsight.js`) și cântărește fiecare carte a ta numai după ce se vedea atunci. Arată cea mai scumpă alegere, dacă a costat în medie cel puțin 0,6 puncte pe tablă (0,5 la 66). La Șeptic se socotește șansa de a lua runda, de la 18% în sus.
-- **Cum joci tu**, din Recorduri (`js/habits.js`): ultimele 12 săptămâni sau luni, cu partidele câștigate și pierdute, pentru toate jocurile sau pentru unul, și ultimele 4 față de cele dinainte (partide câștigate, licitații ținute, runde fără greșeală), dacă sunt măcar 5 de fiecare parte. Se țin sume pe săptămână, cel mult 60 de săptămâni, de la versiunea 1.29. Apoi cât zici și cât faci la licitația de la Cruce, cu cine câștigi în patru și ce greșeală repeți, după Hans. Verdictele vin abia după câteva runde.
+- **Hans la sfârșitul partidei (Cruce, Șeptic, 66, 21 și Minți!):** două-trei propoziții pe ecranul de la sfârșit, iar restul la o apăsare: „Rundă cu rundă”, „Tură cu tură” sau „Minciună cu minciună”. La Șeptic american lipsește, fiindcă mutările nu se păstrează și norocul la tras contează mult, iar la Popa prostu' fiindcă ține de reflexe.
+  - **Regulile lui:** judecă numai după ce se vedea de pe locul tău, niciodată după cum a ieșit. Dacă ai pierdut fără greșeală, o spune. Vorbește scurt, nu oprește jocul și nu cere nimic.
+  - **Cruce, Șeptic, 66:** câte runde au fost fără greșeală și cartea care a costat cel mai mult, din ce a găsit după fiecare rundă. Se țin cu partida salvată (`game.hans`). Dacă ultima rundă nu e gata, spune că mai socotește.
+  - **21** (`js/hans.js`): pentru fiecare „mai trag” sau „stau” compară, din cărțile nevăzute, cât aduce fiecare în medie, cu banca trăgând până la 17. O spune de la 0,2 din miză în sus. Când ții tu banca, socotește că ceilalți se opresc de la 14 în sus. Miza nu se judecă. Comparat cu mii de ture jucate, iese la câteva sutimi.
+  - **Minți!:** numai fapte, fără note: de câte ori ai mințit și te-au prins, de câte ori ai zis „Minți!” și ai avut dreptate, câte minciuni ai crezut și de la cine. Singura greșeală sigură e să crezi o carte când le-ai văzut deja pe toate patru.
+- **Cum joci tu**, din Recorduri (`js/habits.js`): ultimele 12 săptămâni sau luni, cu partidele câștigate și pierdute, pentru toate jocurile sau pentru unul, și ultimele 4 față de cele dinainte (partide câștigate, licitații ținute, runde fără greșeală), dacă sunt măcar 5 de fiecare parte. Se țin sume pe săptămână, cel mult 60 de săptămâni, de la versiunea 1.29. Apoi cât zici și cât faci la licitația de la Cruce, cu cine câștigi în patru și ce greșeală repeți, după Hans, la Cruce, Șeptic și 66, fiecare cu felurile ei de greșeli (`SLIPS` în `js/hindsight.js`). Verdictele vin abia după câteva runde.
 
 ### Învață cu badea Vasile
 
@@ -478,7 +483,7 @@ js/
   games/         regulile: cruce.js, septic.js, saizecisase.js, apoi american.js, douazecisiunu.js, minti.js, popa.js
   kinds/         ce arată și ce spune masa la fiecare joc; kinds.js le ține pe toate
   ai/            characters.js și câte un fișier pentru fiecare joc
-  hindsight.js   ce vede Hans; habits.js cum joci tu; lesson.js prima rundă; locks.js încuietorile (data/locks.js)
+  hindsight.js   ce vede Hans după rundă; hans.js la 21, la Minți! și la sfârșit; habits.js cum joci tu; lesson.js prima rundă; locks.js încuietorile (data/locks.js)
   ui/table.js    masa; ui/props.js ce mai e pe ea; ui/room.js camera cu lada
   daily.js  holidays.js  raboj.js  share.js
   text/ro.js     toate textele

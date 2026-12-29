@@ -3,6 +3,8 @@
 // "20 de puncte", dar "19 puncte" și "101 puncte".
 const count = (n, one, many) => (n === 1 ? one : `${n} ${n !== 0 && (Math.abs(n) % 100 === 0 || Math.abs(n) % 100 > 19) ? 'de ' : ''}${many}`);
 
+const times = (n) => (n === 1 ? 'o dată' : `de ${count(n, '', 'ori')}`);
+
 const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 const dayName = (day) => `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
 const suits = { ghinda: 'ghindă', verde: 'verde', rosu: 'roșu', duba: 'dubă' };
@@ -496,8 +498,16 @@ export const ro = {
       iei: 'Cel mai des iei mâini pe care era mai bine să le lași.',
       greu: 'Cel mai des dai cărți cu multe puncte când ajungea una mică.',
       mic: 'Cel mai des dai o carte mică în mâini care meritau una cu puncte.',
+      lasa: 'Cel mai des lași mâna prea repede.',
+      tine: 'Cel mai des mai dai o carte când era bine să lași mâna.',
+      tai: 'Cel mai des tai mâini care nu meritau.',
+      nu_tai: 'Cel mai des lași să treacă mâini pe care era bine să le tai.',
+      septar: 'Cel mai des dai șeptarul când ajungea altă carte.',
+      dai: 'Cel mai des dai asul sau zecele când nu era locul lui.',
+      pastrezi: 'Cel mai des ții asul sau zecele când era bine să-l pui.',
+      alta: 'Cel mai des dai altă carte decât cea potrivită.',
     },
-    note: 'Licitația și ce vede Hans sunt numai de la Cruce. Partenerii se socotesc și la Șeptic în patru. Totul rămâne pe dispozitivul tău.',
+    note: 'Licitația e numai de la Cruce, iar Hans se uită la Cruce, Șeptic și 66. Partenerii se socotesc și la Șeptic în patru. Totul rămâne pe dispozitivul tău.',
   },
   // Câte o întâmplare de la fiecare gazdă, născocită de noi.
   stories: {
@@ -958,6 +968,49 @@ export const ro = {
     ended: 'S-a terminat cu un anunț',
     last: (n) => `Ultima mână: încă ${n}`,
     took: (name, mine) => (mine ? 'Ai luat tu' : `A luat ${name}`),
+  },
+  // Ce spune Hans la sfârșitul partidei.
+  hans: {
+    title: 'Ce a văzut Hans',
+    more: { cruce: 'Rundă cu rundă', septic: 'Rundă cu rundă', saizecisase: 'Rundă cu rundă', douazecisiunu: 'Tură cu tură', minti: 'Minciună cu minciună' },
+    note: {
+      cruce: 'Judec numai după ce se vedea atunci, nu după cum a ieșit.',
+      septic: 'Judec numai după ce se vedea atunci, nu după cum a ieșit.',
+      saizecisase: 'Judec numai după ce se vedea atunci, nu după cum a ieșit.',
+      douazecisiunu: 'Judec după cărțile care mai puteau veni, nu după cea care a venit.',
+      minti: 'Aici nu dau note. La Minți! nu se știe ce era bine, se știe doar ce a fost.',
+    },
+    looking: 'Hans mai socotește ultima rundă...',
+    clean: (won) => `N-ai greșit nimic de seamă. ${won ? 'Așa se joacă.' : 'De data asta n-au vrut cărțile.'}`,
+    rounds: (n, clean, game) => `Din ${game === 'douazecisiunu' ? count(n, 'o tură', 'ture') : count(n, 'o rundă', 'runde')}, ${clean === 0 ? 'niciuna' : clean === 1 ? 'una' : clean} fără greșeală.`,
+    worst: ({ deal, at, card, instead }, single) => {
+      const trick = at ? `mâna a ${at + 1}-a` : 'prima mână';
+      const where = single ? '' : ` din ${deal ? `runda a ${deal + 1}-a` : 'prima rundă'}`;
+      return `Cel mai mult te-a costat ${card ? `${theCard(card)}, la ${trick}${where}` : `că ai lăsat ${trick}${where}`}: eu aș fi ${instead ? `dat ${theCard(instead)}` : 'lăsat mâna'}.`;
+    },
+    // La Douăzeci și unu. out: câte din cărțile rămase treceau de 21, din 1.
+    at21: ({ total, drew, out }) => {
+      const ten = Math.min(9, Math.max(1, Math.round(out * 10)));
+      const some = `${ten === 1 ? 'o carte' : `${ten} cărți`} din 10 te ${ten === 1 ? 'scotea' : 'scoteau'}`;
+      if (drew) return `ai tras la ${total}, deși ${out === 1 ? 'orice carte te scotea' : ten >= 5 ? `cam ${some}` : 'era mai bine să rămâi'}.`;
+      return `ai stat la ${total}, deși ${out === 0 ? 'nicio carte nu te scotea' : ten <= 4 ? `numai ${ten === 1 ? '' : 'vreo '}${some}` : 'cu atât câștigi rar'}.`;
+    },
+    worst21: (what, deal) => `Cel mai rău a fost în ${deal ? `tura a ${deal + 1}-a` : 'prima tură'}: ${what}`,
+    round: (n, game) => `${game === 'douazecisiunu' ? 'Tura' : 'Runda'} ${n}`,
+    fine: 'Fără greșeală.',
+    gave: 'Ai dat',
+    left: 'Ai lăsat mâna.',
+    trick: (n) => `Mâna ${n}`,
+    lies: ({ claims, lied, caught, accused, right, believed, from, impossible }, names) => [
+      lied ? `Ai mințit ${times(lied)}${claims > 1 ? ` din ${claims}` : ''} și ${caught ? `te-au prins${lied > 1 ? ` ${times(caught)}` : ''}` : `nu te-au prins${lied > 1 ? ' niciodată' : ''}`}.` : 'N-ai mințit deloc.',
+      !accused ? 'N-ai zis „Minți!” niciodată.' : `Ai zis „Minți!” ${times(accused)}${right === accused ? ' și ai avut dreptate' : right ? ` și ai avut dreptate ${times(right)}` : ', degeaba'}.`,
+      believed > 0 && `Ai crezut ${count(believed, 'o minciună', 'minciuni')}${from ? `, ${from.all ? 'toate' : 'cele mai multe'} de la ${names[from.seat]}` : ''}.`,
+      impossible > 0 && `${believed === 1 ? 'Nici nu se putea' : impossible === 1 ? 'Una nu se putea' : `${impossible} nu se puteau`}: văzuseși deja toate cele patru cărți de felul ăla.`,
+    ].filter(Boolean).join(' '),
+    claim: ({ what, seat, by, rank, card, impossible }, names) => ({
+      who: `${names[seat]}: „${ranks[rank]}”`,
+      text: `${what === 'wrong' ? 'Chiar era' : `Era ${ranks[card.split('-')[1]].toLowerCase()}`}, ${what === 'caught' ? `și te-a prins ${names[by]}` : what === 'wrong' ? 'și ai zis „Minți!”' : 'și ai crezut'}.${impossible ? ' Nu se putea: le văzuseși pe toate patru.' : ''}`,
+    }),
   },
   round: {
     cards: 'Puncte din cărți',
