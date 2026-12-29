@@ -19,10 +19,11 @@ const KERNELS = 7; // from under the bowl, one a day
 const DOUBLE = 3; // the glass after which the cards look double
 
 // The plates, from left to right: where each hangs in the tall and in the wide
-// picture, in percent, and its note. "Melc, melc, codobelc" needs only two.
+// picture, in percent, and its note. How many can be seen depends on the
+// screen, so any few of them will do to call the snail.
 const PLATES = [['mi', 0.7, 17.9], ['sol', 14.7, 26.4], ['mi', 28.8, 34.7], ['la', 43, 42.3], ['sol', 57.4, 50], ['do', 97.6, 57.6], ['mi', null, 66], ['sol', null, 73], ['la', null, 81.3], ['mi', null, 89.5], ['sol', null, 97.1]];
 const NOTES = { mi: 0.841, sol: 1, la: 1.1225, do: 1.3348 }; // against the one that was recorded
-export const SNAIL = ['sol', 'mi', 'sol', 'sol', 'mi'];
+const CALLED = 5; // plates rung before the snail comes
 
 const today = () => dayOf(new Date());
 const left = () => { const saved = load('palinca.v1'); return saved?.day === today() && saved.left >= 0 && saved.left <= FULL ? saved.left : FULL; };
@@ -134,6 +135,7 @@ export function createRoom({ onNotch, say, prize = null, stool = true }) {
       playSound('clink');
       again(jug, 'lifted');
       later(2400, () => jug.classList.remove('lifted'));
+      notch('cana');
       later(600, () => whisper(T.room.under));
       return;
     }
@@ -170,16 +172,14 @@ export function createRoom({ onNotch, say, prize = null, stool = true }) {
   };
 
   // The wall: plates that ring, the lamp, and peppers where there's room.
-  const heard = [];
+  let rung = 0;
   const plates = PLATES.map(([note, tall, wide]) => {
     const el = h('span', { class: `dish${tall === null ? ' far' : ''}`, style: `--tall: ${tall}%; --wide: ${wide}%` });
     el.onclick = () => {
       playSound('blid', 0, NOTES[note]);
       again(el, 'rung');
-      heard.push(note);
-      if (heard.slice(-SNAIL.length).join() !== SNAIL.join()) return;
-      heard.length = 0;
-      notch('blide');
+      if (++rung < CALLED) return;
+      rung = 0;
       whisper(T.room.snail);
       const snail = prop('melc', 'crawls');
       screen()?.querySelector('.furniture').append(snail);

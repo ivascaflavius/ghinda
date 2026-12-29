@@ -314,7 +314,8 @@ function startTable() {
     onPause: pause,
     onHint(id) { hint = id; open('hint'); },
     onLast() { open('last'); },
-    onEaten(id) { notched(Raboj.tasted(id)); },
+    onEaten(what) { if (['cozonac', 'oua'].includes(what)) notched(Raboj.carve('sarbatori')); },
+    onDrunk(ids) { notched(Raboj.toasted(ids)); },
     onStolen() { notched(Raboj.carve('furt')); },
     onFeast(id) { notice({ picture: `images/calendar/${id}.webp`, title: T.calendar.feasts[id][0], text: T.calendar.feasts[id][2], ms: 7000, reply: true, say }); },
     onSaid(id, line) { if (Lexicon.hear(id, line) && Lexicon.countHeard() >= Lexicon.MANY) notched(Raboj.carve('vorbe')); },
@@ -448,7 +449,7 @@ function finish() {
     choose(getSettings().last);
   } else game = null;
   const feast = party === 'targ' && Progress.getFair();
-  const fresh = !counts ? [] : Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0 }), ...(bear ? ['urs'] : []));
+  const fresh = !counts ? [] : Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0 }), ...(bear ? ['urs'] : []), ...(ending.hans.rounds && !ending.hans.waits && Raboj.spotless(ending.hans.rounds) ? ['curat'] : []));
   go('end');
   notched(fresh);
   remindToSave();
@@ -924,7 +925,7 @@ const dialogs = {
         vedere: () => [
           some('litere', T.setting.letters, T.setting.sizes, s.letters, (id) => set({ letters: id })),
           canGoFull() && acorn('ecran', T.setting.full, isFull(), setFull, T.setting.fullNote),
-          some('table/lampa-sus', T.setting.light, T.setting.lights, s.light, (id) => { setLight(id); render(); }),
+          some('table/lampa-sus', T.setting.light, T.setting.lights, s.light, (id) => { setLight(id); render(); if (id === 'stinsa') notched(Raboj.carve('lampa')); }),
           acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
           acorn('litere', [T.setting.old, ' ', h('b', { class: 'old-letters' }, T.setting.oldWord)], s.old, (on) => set({ old: on })),
           pictures('icons/carti', T.setting.pack, Object.entries(T.pack.decks).map(([id, text]) => ({ id, text, src: pictureOf('verde-3', id === 'franceze'), cls: 'back-of' })), s.pack, (id) => { saveSettings({ pack: id }); wear(); redress(document.getElementById('app')); play?.redraw(); render(); }),
@@ -1320,6 +1321,7 @@ function keep(state, note) {
     if (game.slot && game.state.phase !== 'over') save(game.slot, game);
   } else if (ending?.game === state.game && ending.hans.match === state.seed) {
     ending.hans = { ...ending.hans, rounds: add(ending.hans.rounds), waits: false };
+    if (Raboj.spotless(ending.hans.rounds)) notched(Raboj.carve('curat'));
     if (screen === 'end') render();
   }
 }

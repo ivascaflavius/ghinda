@@ -5,7 +5,7 @@ the cards are kept in.
 """
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 from prepare_pictures import ART, OUT, each_on, off_magenta
@@ -53,5 +53,34 @@ def main():
         one.resize((420, round(420 * one.height / one.width)), Image.LANCZOS).save(OUT / 'things' / f'{name}.webp', quality=82, method=6)
 
 
+def notches():
+    """Pictures for the tally stick, from what's already there."""
+    def fan(cards, name, spread=16):
+        img = Image.new('RGBA', (480, 480))
+        for i, card in enumerate(cards):
+            one = Image.open(OUT / 'mari' / f'{card}.webp').convert('RGBA').resize((190, 309), Image.LANCZOS)
+            round_ = Image.new('L', (one.width * 3, one.height * 3), 0)
+            ImageDraw.Draw(round_).rounded_rectangle((0, 0, round_.width - 1, round_.height - 1), 40, fill=255)
+            one.putalpha(round_.resize(one.size, Image.LANCZOS))
+            ImageDraw.Draw(one).rounded_rectangle((0, 0, one.width - 1, one.height - 1), 13, outline=(42, 28, 16, 255), width=4)
+            wide = Image.new('RGBA', (480, 900))
+            wide.paste(one, (145, 60))
+            turned = wide.rotate(-(i - (len(cards) - 1) / 2) * spread, Image.BICUBIC, center=(240, 520))
+            img.alpha_composite(turned.crop((0, 20, 480, 500)))
+        put(img, name)
+
+    def put(img, name):
+        img = img.crop(img.getchannel('A').point(lambda a: 255 if a > 30 else 0).getbbox())
+        img.thumbnail((120, 120), Image.LANCZOS)
+        img.save(OUT / 'raboj' / f'{name}.webp', quality=84, method=6)
+
+    fan(['verde-as', 'rosu-10'], 'opt', 24)
+    fan(['ghinda-2', 'rosu-2', 'duba-2'], 'sase')
+    fan(['verde-9', 'rosu-3', 'ghinda-7', 'duba-2'], 'douazeci', 13)
+    for source, name in (('things/cana', 'cana'), ('maini/toate', 'maini'), ('maini/inchid', 'inchis'), ('maini/minti', 'prinsi'), ('table/cozonac', 'sarbatori'), ('setari/semne', 'curat')):
+        put(Image.open(OUT / f'{source}.webp').convert('RGBA'), name)
+
+
 if __name__ == '__main__':
     main()
+    notches()

@@ -41,7 +41,7 @@ export const signsOn = () => getSettings().signs ?? smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onSaid, onAdvice, remembers, knowsYou, path, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onEaten, onStolen, onFeast, onDrunk, onSaid, onAdvice, remembers, knowsYou, path, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -95,7 +95,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     onRefused: (why) => { if (hurryOn()) return false; table.tell(why); say(why); playSound('no'); return true; },
     onToast: () => toast(),
     onLast,
-    onEaten: (id) => { speak(people.indexOf(id), 'gustare'); onEaten(id); },
+    onEaten: (id, what) => { speak(people.indexOf(id), 'gustare'); onEaten(what); },
     onFeast,
     onSpilt: () => { const seat = 1 + Math.floor(Math.random() * (people.length - 1)); table.speak(seat, T.table.spilt[people[seat]], 'ingrijorat', 3000); },
     onStolen: (id) => { speak(people.indexOf(id), 'pisica'); onStolen(id); },
@@ -128,6 +128,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     glasses++;
     moods();
     speak(1 + Math.floor(Math.random() * (people.length - 1)), 'noroc');
+    onDrunk(people.filter(Boolean));
     return true;
   }
 

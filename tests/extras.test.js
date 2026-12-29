@@ -7,14 +7,13 @@ import { FEASTS, SEASONS, bowlOf, easters, feastOf, seasonOf } from '../js/holid
 import { lightOf, sunOf } from '../js/light.js';
 import { whoGoesBy } from '../js/ui/outside.js';
 import { T } from '../js/text.js';
-import { earnedBy, earnedNow, falseAces } from '../js/raboj.js';
+import { NOTCHES, carve, cut, earnedBy, earnedNow, falseAces, has, spotless, toasted } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 import { KINDS } from '../js/kinds.js';
 import { retell } from '../js/review.js';
 import { createRandom } from '../js/random.js';
 import { pointsOf } from '../js/deck.js';
 import { saveSettings, showsPoints } from '../js/settings.js';
-import { SNAIL } from '../js/ui/room.js';
 
 test('a day always has the same game and people, and all the games come round', () => {
   assert.deepEqual(gameOf('2026-12-26'), gameOf('2026-12-26'));
@@ -63,7 +62,35 @@ test('what earns a notch, and what just misses', () => {
   const log = [{ seat: 0, rank: 'as', by: null }, { seat: 1, rank: 'as', by: null }, { seat: 0, rank: 'as', by: null }, { seat: 0, rank: 'as', by: 2 }];
   assert.equal(falseAces({ log, drawn: [['rosu-9', 'duba-as', 'duba-2']] }), 1);
 });
-test('the plates know the snail song', () => assert.deepEqual(SNAIL, ['sol', 'mi', 'sol', 'sol', 'mi']));
+test('the notches from the games themselves', () => {
+  const over = { phase: 'summary', summary: { change: [1, 0] } };
+  const trick = (winner) => ({ winner, cards: [] });
+  assert.deepEqual(earnedNow({ ...over, game: 'cruce', hands: [[], [], [], []], calls: [], tricks: [trick(0), trick(2)] }), ['maini']);
+  assert.deepEqual(earnedNow({ ...over, game: 'cruce', hands: [[], [], []], calls: [], tricks: [trick(0), trick(2)] }), []);
+  assert.deepEqual(earnedNow({ ...over, game: 'septic', points: [8, 0] }), ['opt']);
+  assert.deepEqual(earnedNow({ ...over, game: 'saizecisase', calls: [], closed: { seat: 0 } }), ['inchis']);
+  assert.deepEqual(earnedNow({ ...over, game: 'saizecisase', calls: [], closed: { seat: 1 } }), []);
+  assert.deepEqual(earnedNow({ game: 'american', owed: 6, pile: [{ seat: 1, card: 'rosu-2' }, { seat: 0, card: 'duba-2' }] }), ['sase']);
+  assert.deepEqual(earnedNow({ game: 'american', owed: 6, pile: [{ seat: 0, card: 'rosu-2' }, { seat: 1, card: 'duba-2' }] }), []);
+  assert.deepEqual(earnedNow({ ...over, game: 'douazecisiunu', hands: [['rosu-9', 'rosu-3', 'duba-7', 'duba-2']] }), ['douazeci']);
+  const lie = { by: 0, lied: true };
+  assert.deepEqual(earnedNow({ ...over, game: 'minti', log: [lie, lie, lie, { by: 0, lied: false }] }), []);
+  assert.deepEqual(earnedNow({ ...over, game: 'minti', log: [lie, lie, lie, lie] }), ['prinsi']);
+  assert.ok(spotless([{ loss: 0 }, { loss: 0 }, { loss: 0 }]) && !spotless([{ loss: 0 }, { loss: 0 }]) && !spotless([{ loss: 0 }, { loss: 1 }, { loss: 0 }]));
+});
+
+test('whoever had the notch for the tune on the plates has the one for the jug', () => {
+  const kept = new Map([['ghinda.raboj.v1', JSON.stringify({ done: { prima: 1, blide: 1 }, food: ['florea', 'hans'] })]]);
+  const before = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); } };
+  assert.ok(has('cana') && !NOTCHES.includes('blide'));
+  assert.equal(cut(), 2);
+  assert.deepEqual(carve('cana', 'zi'), ['zi']);
+  assert.deepEqual(toasted(['florea', 'vasile', 'patru']), []);
+  assert.deepEqual(toasted(['ileana', 'aron']), ['oaspeti']);
+  assert.equal(cut(), 4);
+  globalThis.localStorage = before;
+});
 
 test('the feasts of the village come on their days', () => {
   const on = (text) => feastOf(new Date(`${text}T12:00`));

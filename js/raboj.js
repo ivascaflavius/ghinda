@@ -1,16 +1,22 @@
 // raboj.js
 // The tally stick: a notch for each thing worth telling. What earns one is
-// decided here, from a finished game or from something that just happened.
+// decided here, from a finished game or from something that just happened. Each
+// can be cut on a phone, a tablet and a computer: nothing asks for what only
+// some screens have room for.
 
 import { load, save, getRecord } from './settings.js';
 import { IDS, LEVELS } from './ai/characters.js';
-import { isFire } from './games/douazecisiunu.js';
+import { isFire, total } from './games/douazecisiunu.js';
+import { teamOf } from './games/cruce.js';
+import { rankOf } from './deck.js';
 
 // In the order they're listed. The hidden ones only say so until they're cut.
-export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'licitatie', 'patruzeci', 'zero', 'foc', 'asul', 'popa', 'nunta', 'zi', 'zile', 'oaspeti', 'sticla', 'blide', 'pisica', 'lampa', 'furt', 'urs', 'vorbe', 'boabe'];
+export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'curat', 'licitatie', 'patruzeci', 'zero', 'maini', 'opt', 'inchis', 'sase', 'foc', 'douazeci', 'asul', 'prinsi', 'popa', 'nunta', 'zi', 'zile', 'vorbe', 'oaspeti', 'sarbatori', 'sticla', 'cana', 'pisica', 'lampa', 'furt', 'urs', 'boabe'];
 export const HIDDEN = ['furt', 'urs', 'boabe'];
 
-const all = () => load('raboj.v1') ?? {};
+// Until 2.4 there was one for a tune on the plates, which few screens show. It
+// counts for the jug that took its place.
+const all = () => { const saved = load('raboj.v1') ?? {}; return saved.done?.blide && !saved.done.cana ? { ...saved, done: { ...saved.done, cana: 1 } } : saved; };
 export const has = (id) => !!all().done?.[id];
 export const cut = () => NOTCHES.filter(has).length;
 /** Cuts these, and returns the ones that weren't there yet. */
@@ -20,9 +26,10 @@ export function carve(...ids) {
   return fresh;
 }
 
-// Whose food was eaten up.
-export function tasted(id) {
-  const food = [...new Set([...(all().food ?? []), id])];
+// Whom the player has clinked glasses with. Until 2.4 it was whose food was
+// eaten, and those still count.
+export function toasted(ids) {
+  const food = [...new Set([...(all().food ?? []), ...ids])];
   save('raboj.v1', { ...all(), food });
   return food.length >= IDS.length ? carve('oaspeti') : [];
 }
@@ -52,9 +59,18 @@ export function earnedBy({ state, level, won, best, games, daily = 0, party = nu
 /** What a round, or one move in it, was worth. */
 export function earnedNow(state) {
   const { game } = state;
+  const over = !!state.summary && state.phase === 'summary';
   return Object.entries({
+    maini: game === 'cruce' && over && state.tricks.length > 0 && state.tricks.every(({ winner }) => teamOf(winner, state.hands.length) === 0),
+    opt: game === 'septic' && over && state.points[0] === 8,
+    inchis: game === 'saizecisase' && over && state.closed?.seat === 0 && state.summary.change[0] > 0,
+    sase: game === 'american' && state.owed >= 6 && state.pile.at(-1)?.seat === 0 && rankOf(state.pile.at(-1).card) === '2',
+    douazeci: game === 'douazecisiunu' && over && state.hands[0].length >= 4 && total(state.hands[0]) === 21,
+    prinsi: game === 'minti' && over && state.log.filter((e) => e.by === 0 && e.lied).length >= 4,
     licitatie: game === 'cruce' && !!state.summary && state.bidder === 0 && state.bid >= 4 && state.summary.kept,
     patruzeci: ['cruce', 'saizecisase'].includes(game) && state.calls.some((c) => c.seat === 0 && c.points === 40),
     foc: game === 'douazecisiunu' && isFire(state.hands?.[0] ?? []),
   }).filter(([, yes]) => yes).map(([id]) => id);
 }
+/** A whole game in which Hans found nothing wrong: rounds as he keeps them. */
+export const spotless = (rounds) => rounds.length >= 3 && rounds.every(({ loss }) => !loss);

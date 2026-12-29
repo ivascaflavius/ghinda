@@ -20,7 +20,7 @@ const stages = (name) => (FEAST[name] ?? [name, `${name}-1`, `${name}-2`, `${nam
 const onTable = (name, cls) => prop(name, cls, 'table');
 const show = (img, name) => { img.src = `images/table/${name}.webp`; };
 
-// onToast() -> whether they drank; onEaten(id), onStolen(id): whose food it was;
+// onToast() -> whether they drank; onEaten(id, what), onStolen(id): whose food it was;
 // onFeast(id): what's there for a feast was tapped.
 export function createProps({ people, packed, onToast, onEaten, onStolen, onFeast, onSpilt: speakUp }) {
   const others = people.filter(Boolean);
@@ -63,7 +63,7 @@ export function createProps({ people, packed, onToast, onEaten, onStolen, onFeas
     looks.slice(1).forEach((look) => { new Image().src = `images/table/${look}.webp`; });
     return img;
   }
-  const food = edible(snack, 'snack', snack === 'oua' ? 'ou' : 'musca', () => { leave(['nuci', 'oua'].includes(snack) ? 'coji' : 'firimituri', 'snack'); onEaten(host); });
+  const food = edible(snack, 'snack', snack === 'oua' ? 'ou' : 'musca', () => { leave(['nuci', 'oua'].includes(snack) ? 'coji' : 'firimituri', 'snack'); onEaten(host, snack); });
   const bread = edible('paine', 'paine', 'musca', () => leave('firimituri', 'paine'));
 
   const wine = onTable('ulcior');

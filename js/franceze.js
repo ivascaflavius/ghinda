@@ -31,13 +31,13 @@ const AFTER = [
   [/(dama de \S+\?) Îl luară ei/i, '$1 O luară ei'],
 ];
 const NAMES = [
-  ['pătrarul', 'KING_THE'], ['pătrarii', 'KINGS_THE'], ['pătrar', 'KING'],
-  ['un treiar', 'o damă'], ['treiarul', 'dama'], ['treiarii', 'damele'], ['treiar', 'damă'],
-  ['doiarul', 'valetul'], ['doiarii', 'valeții'], ['doiar', 'valet'],
+  ['pătrarul', 'KING_THE'], ['pătrarii', 'KINGS_THE'], ['pătrari', 'KINGS'], ['pătrar', 'KING'],
+  ['un treiar', 'o damă'], ['treiarul', 'dama'], ['treiarii', 'damele'], ['treiari', 'dame'], ['treiar', 'damă'],
+  ['doiarul', 'valetul'], ['doiarii', 'valeții'], ['doiari', 'valeți'], ['doiar', 'valet'],
   ['ghindă', 'treflă'], ['ghinda', 'trefla'], ['verde', 'pică'], ['roșu', 'cupă'], ['dubă', 'caro'],
 ];
 // At Popa prostu' four "popi" beside the Popa nobody wants would be a muddle.
-const KINGS = { popă: { KING: 'popă', KING_THE: 'popa', KINGS_THE: 'popii' }, rege: { KING: 'rege', KING_THE: 'regele', KINGS_THE: 'regii' } };
+const KINGS = { popă: { KING: 'popă', KING_THE: 'popa', KINGS_THE: 'popii', KINGS: 'popi' }, rege: { KING: 'rege', KING_THE: 'regele', KINGS_THE: 'regii', KINGS: 'regi' } };
 const upper = (word) => word[0].toUpperCase() + word.slice(1);
 const RULES = Object.fromEntries(Object.entries(KINGS).map(([king, words]) => [king, NAMES.flatMap(([from, to]) => {
   const now = words[to] ?? to;
@@ -58,7 +58,7 @@ const all = (what, king) => {
 };
 
 // Where cards are spoken of. The rest has its own green and red.
-export const PARTS = ['suits', 'ranks', 'card', 'lesson', 'hints', 'review', 'hans', 'games', 'table', 'mateSays', 'chibit'];
+export const PARTS = ['suits', 'ranks', 'card', 'raboj', 'lesson', 'hints', 'review', 'hans', 'games', 'table', 'mateSays', 'chibit'];
 const NOT_WORDS = new Set(['cards']); // the cards shown beside a rule
 let kept = null; // [the object, its key, what it held, whether it's about Popa]
 function keep(T) {

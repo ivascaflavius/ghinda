@@ -320,12 +320,14 @@ job('the game of the day', async () => {
   await catHome(page);
   await poke('.stands.pisica', 5);
   for (const i of [1, 0, 1, 1, 0]) await page.evaluate((n) => document.querySelectorAll('.dish')[n].click(), i);
+  if (!await page.locator('.melc').count()) problems.push('five plates do not call the snail');
+  await poke('.stands.cana', 4);
   await poke('.lamp');
   await look('room-dark');
   await poke('.lamp');
   const cut = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ghinda.raboj.v1')).done));
   if (await page.evaluate(() => JSON.parse(localStorage.getItem('ghinda.settings.v1')).light) !== 'zi') problems.push('the lamp does not come back on');
-  for (const id of ['sticla', 'pisica', 'blide', 'lampa', 'zi']) if (!cut.includes(id)) problems.push(`no notch for ${id}`);
+  for (const id of ['sticla', 'pisica', 'cana', 'lampa', 'zi']) if (!cut.includes(id)) problems.push(`no notch for ${id}`);
   await begin(page, 'Cruce', null, ['patru, pe echipe']);
   await playOn(page, 'card');
   // Somebody may take everything at once, so the round can be over early.
