@@ -6,7 +6,7 @@
 
 import { T } from './text.js';
 import { h } from './dom.js';
-import { FIRST, REST } from './pictures.js';
+import { FIRST, NEXT, REST } from './pictures.js';
 import * as Updates from './updates.js';
 
 const PATIENCE = 12000; // then the game starts with what there is
@@ -22,6 +22,15 @@ const fetchPicture = (name) => new Promise((resolve) => {
   kept.push(img);
 });
 
+// While somebody is using the screen, nothing is fetched behind it: on a phone a
+// dialog would have to wait in line with some hundreds of pictures.
+const QUIET = 1800;
+let touched = 0;
+['pointerdown', 'keydown'].forEach((what) => addEventListener(what, () => { touched = performance.now(); }, { capture: true, passive: true }));
+async function untilQuiet() {
+  while (document.hidden || (touched && performance.now() - touched < QUIET)) await wait(300);
+}
+
 // onChange: an update is ready, or installing has become possible.
 export async function boot(onChange) {
   const el = document.getElementById('boot');
@@ -29,12 +38,14 @@ export async function boot(onChange) {
   const show = (part) => { bar.style.setProperty('--at', part); bar.setAttribute('aria-valuenow', Math.round(part * 100)); };
 
   const turned = innerWidth >= innerHeight ? '-tall.' : '-wide.';
-  const now = FIRST.filter((name) => !name.includes(turned));
+  const older = Updates.hasOlder();
+  // Whoever has the game already has the pictures of the dialogs too, so they can
+  // be made ready now. The first time they'd have to be waited for.
+  const now = [...FIRST.filter((name) => !name.includes(turned)), ...(older ? NEXT : [])];
   let moving = false; // to a newer version, which has the bar to itself
   let done = 0;
   const pictures = Promise.all(now.map((name) => fetchPicture(name).then(() => { done++; if (!moving) show(done / now.length); })));
 
-  const older = Updates.hasOlder();
   if (older) {
     await Updates.startUpdates(onChange);
     if (await Updates.isNewer()) {
@@ -65,7 +76,7 @@ export async function boot(onChange) {
   el.classList.add('gone');
   setTimeout(() => el.remove(), 500);
 
-  const rest = [...REST.filter((name) => !name.includes(turned)), ...[...FIRST, ...REST].filter((name) => name.includes(turned))];
-  const next = async () => { while (rest.length) await fetchPicture(rest.shift()); };
-  for (let i = 0; i < 4; i++) next();
+  const rest = [...(older ? [] : NEXT), ...REST.filter((name) => !name.includes(turned)), ...[...FIRST, ...REST].filter((name) => name.includes(turned))];
+  const next = async () => { while (rest.length) { await untilQuiet(); await fetchPicture(rest.shift()); } };
+  for (let i = 0; i < 2; i++) next();
 }

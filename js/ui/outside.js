@@ -11,7 +11,7 @@ import { feastOf, seasonOf } from '../holidays.js';
 // across, and what it sounds like.
 const ANIMALS = {
   gaina: [0.34, 26, 'cotcodac'], oaie: [0.42, 30, 'talanga'], gaste: [0.36, 28, 'gagait'], caruta: [0.6, 22, 'copite'], barza: [0.46, 32, 'clampanit'],
-  bou: [0.6, 34, 'talanga'], caine: [0.4, 18, 'latrat'], iepure: [0.26, 9, null], sanie: [0.56, 16, 'talanga'], urs: [0.5, 30, null],
+  bou: [0.6, 34, 'talanga'], caine: [0.4, 18, 'latrat'], iepure: [0.26, 9, null], sanie: [0.56, 16, 'zurgalai'], urs: [0.5, 30, null],
 };
 const WARM = { florea: ['gaina', 'gaina', 'caine', 'caruta'], vasile: ['oaie', 'oaie', 'caine'], patru: ['gaste', 'gaste', 'caruta', 'gaina'], ileana: ['caruta', 'gaina', 'oaie'], hans: ['gaste', 'caruta', 'caine'], aron: ['urs', 'caine', 'caruta'] };
 const COLD = { florea: ['sanie', 'caine'], vasile: ['iepure', 'caine'], patru: ['sanie', 'iepure'], ileana: ['sanie', 'iepure'], hans: ['iepure', 'sanie'], aron: ['sanie', 'iepure', 'caine'] };

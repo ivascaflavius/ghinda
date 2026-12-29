@@ -14,6 +14,7 @@ const PREFIX = 'ghinda-'; // other apps share this github.io address, and so the
 const CACHE = PREFIX + BUILD;
 const PRINTS = {}; // of what's in each file
 const AT_ONCE = 12;
+const CHECKED_AT_ONCE = 3; // the game may be in use meanwhile, and it reads from the same place
 
 const FILES = [
   './',
@@ -577,6 +578,8 @@ const FILES = [
   'sounds/toarna-1.mp3',
   'sounds/treapta-1.mp3',
   'sounds/treapta-2.mp3',
+  'sounds/zurgalai-1.mp3',
+  'sounds/zurgalai-2.mp3',
 ];
 
 async function printOf(answer) {
@@ -607,9 +610,9 @@ async function fetched(file) {
   return again?.ok ? again : answer;
 }
 
-async function each(list, act) {
+async function each(list, act, atOnce = AT_ONCE) {
   const queue = [...list];
-  await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (queue.length) await act(queue.shift()); }));
+  await Promise.all(Array.from({ length: atOnce }, async () => { while (queue.length) await act(queue.shift()); }));
 }
 
 async function saveBuild() {
@@ -622,7 +625,7 @@ async function saveBuild() {
     const answer = await kept(file, olders);
     if (answer) await cache.put(file, answer);
     else if (FILES.includes(file)) missing.push(file);
-  });
+  }, CHECKED_AT_ONCE);
   let done = 0;
   await each(missing, async (file) => {
     await cache.put(file, await fetched(file));
@@ -649,15 +652,19 @@ self.addEventListener('message', (event) => {
   }));
 });
 
+// Opened once, not again for every picture.
+let opened = null;
+const mine = () => (opened ??= caches.open(CACHE).catch((err) => { opened = null; throw err; }));
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return; // other sites are never saved
-  event.respondWith(caches.open(CACHE)
+  event.respondWith(mine()
     .then((cache) => cache.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true }))
     .then((saved) => saved || fetch(request).then((answer) => {
       // The seasons are many and large, and so are the pictures for large screens:
       // each is kept once it has been seen.
-      if (answer.ok && /\/images\/places\/|-mare\.webp$/.test(new URL(request.url).pathname)) { const copy = answer.clone(); event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy))); }
+      if (answer.ok && /\/images\/places\/|-mare\.webp$/.test(new URL(request.url).pathname)) { const copy = answer.clone(); event.waitUntil(mine().then((cache) => cache.put(request, copy))); }
       return answer;
     })));
 });

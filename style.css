@@ -314,7 +314,11 @@ details .choices { margin-bottom: 12px; }
 @media (min-width: 640px) { .sheet.map .scroll > .soft { padding: 0 84px; } }
 .paper.wide { max-width: 760px; }
 /* Drawn as old maps were: ink, and a wash of colour that's darker at the edge. */
-.region-map { position: relative; flex: none; width: min(100% + 24px, max(440px, (100dvh / var(--zp) - 296px) * 1.115)); margin: 14px -12px 0; align-self: center; }
+.country { margin: 14px -12px 0; flex: none; align-self: center; width: min(100% + 24px, max(400px, (100dvh / var(--zp) - 322px) * .985)); container-type: inline-size; }
+.region-map { position: relative; width: 100%; }
+@media (min-width: 600px) and (orientation: portrait) { .country { width: 95%; } }
+/* Over the part of the map that has faded away already. */
+.country figcaption { display: flex; justify-content: space-between; margin: -3.5cqw 5cqw 0; font: 400 15cqw/1 var(--heads); color: #4d3219; position: relative; }
 .region-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .region-map path { fill: none; stroke: #3b2716; stroke-linecap: round; stroke-linejoin: round; }
 .region { --wash: #c98a2b; }
@@ -328,9 +332,7 @@ details .choices { margin-bottom: 12px; }
 .region-map .frontier { stroke-width: 5.5; }
 .region-map .land { fill: #d9c08a; fill-opacity: .38; stroke: none; }
 .region-map .land-rim { stroke: #a8763c; stroke-width: 30; stroke-opacity: .3; }
-.country-name { font: 400 62px/1 var(--heads); letter-spacing: .34em; text-anchor: middle; fill: #4d3219; opacity: .86; }
 .land-name { font: 400 32px/1 var(--heads); letter-spacing: .12em; text-anchor: middle; fill: #5a3d20; opacity: .9; }
-.land-name.moldova { text-anchor: end; }
 @media (max-width: 479px) { .land-name { font-size: 36px; letter-spacing: .06em; } }
 .region-map .county { stroke-width: 2; stroke-dasharray: 9 8; opacity: .55; }
 .region-map .river { stroke: #46718a; stroke-width: 3.6; opacity: .75; }
@@ -1678,7 +1680,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   .frame.for-map { max-width: 1180px; }
   .sheet.map .scroll:has(.beside) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-content: start; gap: 8px 30px; }
   .sheet.map .scroll:has(.beside) > .soft { grid-column: 1; }
-  .sheet.map .region-map { grid-column: 1; }
+  .sheet.map .country { grid-column: 1; }
   .beside { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; padding-left: 28px; }
   .beside::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 18px; background: linear-gradient(90deg, rgb(70 40 10 / .28), transparent); border-left: 1px solid rgb(70 40 10 / .35); }
   .beside > h3 { color: var(--red); font-size: 1.4rem; }

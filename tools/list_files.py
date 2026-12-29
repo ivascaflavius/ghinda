@@ -30,6 +30,10 @@ rows = lambda some: ''.join(f"  '{f.removeprefix('images/')}',\n" for f in some)
 # its own (arrive in js/main.js), and the rest comes in the order it's likely
 # to be needed.
 COVER = ('images/cover-', 'images/ghinda.webp', 'images/wood/', 'images/things/calendar.webp', 'images/icons/talanga.webp')
+# What the dialogs over the cover show when they open.
+NEXT = ('images/hartie', 'images/setari/', 'images/despre/', 'images/chest/sertar-', 'images/cards/semn-', 'images/cards/patina-', 'images/harta/oi', 'images/harta/ornament',
+        'images/icons/carti', 'images/icons/noroc', 'images/raboj/blide', 'images/raboj/licitatie', 'images/maini/ultima', 'images/maini/trag', 'images/table/lampa-sus.webp',
+        'images/things/bob', 'images/things/cutie.webp', 'images/things/palarie-neagra', 'images/things/pipa')
 FACES = [f for f in pictures if f.startswith('images/people/') and not f.endswith('-normal.webp')]
 BITES = [f for f in pictures if f.startswith(('images/table/', 'images/blid/', 'images/things/')) and re.search(r'-(\d|gol|goala)\.webp$', f)]
 last = lambda f: f.startswith(SOON) or f in FACES or f in BITES
@@ -40,7 +44,9 @@ rank = lambda f: next((i for i, start in enumerate(order) if f.startswith(start)
 
 export const FIRST = [
 {rows(f for f in pictures if f.startswith(COVER))}];
+export const NEXT = [
+{rows(f for f in pictures if f.startswith(NEXT))}];
 export const REST = [
-{rows(sorted((f for f in pictures if not f.startswith(COVER)), key=lambda f: (last(f), rank(f))))}];
+{rows(sorted((f for f in pictures if not f.startswith(COVER + NEXT)), key=lambda f: (last(f), rank(f))))}];
 ''')
 sw.write_text(re.sub(r'FILES = \[[^\]]*\]', lambda _: f'FILES = [\n{lines}]', sw.read_text()))

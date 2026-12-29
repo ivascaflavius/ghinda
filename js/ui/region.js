@@ -24,7 +24,8 @@ function fade(name, along) {
 
 // Small drawings, as on old maps, where there's room between the faces.
 const SMALL = { biserica: [36, 15, 6.5], oi: [66.5, 27, 8.5], cetate: [47, 61, 9], car: [9, 84, 12] }; // from the left, from the top, how wide, in percent
-const BESIDE = { bucovina: [858, 128], moldova: [998, 292], muntenia: [812, 722], oltenia: [512, 722] };
+// Moldova runs along the mountains, where there's more room downwards than across.
+const BESIDE = { bucovina: [858, 128], moldova: [944, 318, 66], muntenia: [812, 742], oltenia: [512, 742] };
 const compass = () => h('div', { class: 'compass', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/busola.webp', alt: '', draggable: 'false' }), T.map.winds.map((letter) => h('span', {}, letter)));
 
 // place(id) -> { picture, name, wins, of, spoken, won, onclick }
@@ -41,9 +42,8 @@ export function regionMap(ids, place) {
       draw('path', { class: 'county', d: OTHERS }),
       draw('path', { class: 'river', d: RIVERS }),
       draw('path', { class: 'frontier', d: COUNTRY }))),
-    draw('text', { class: 'country-name', x: 655, y: 800 }, T.map.country),
     // The old lands next to them, written small: nobody plays there.
-    ...Object.entries(BESIDE).map(([id, [x, y]]) => draw('text', { class: `land-name ${id}`, x, y }, T.map.beside[id])),
+    ...Object.entries(BESIDE).map(([id, [x, y, turn = 0]]) => draw('text', { class: 'land-name', x, y, transform: `rotate(${turn} ${x} ${y})` }, T.map.beside[id])),
     ...places.map(([id, { won }]) => draw('g', { class: `region of-${id}${won ? ' won' : ''}` },
       draw('path', { class: 'wash', d: REGIONS[id] }),
       // Old maps were painted darker along the border, on the inside.
@@ -53,11 +53,14 @@ export function regionMap(ids, place) {
     draw('path', { class: 'tree', d: TREES }),
     ...PEAKS.map((d) => draw('path', { class: 'peak', d })),
     draw('path', { class: 'shade', d: SHADES }));
-  return h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, compass(),
+  // The country's name stands under all of it: it isn't one of the lands beside
+  // the mountains, it's the whole.
+  return h('figure', { class: 'country' }, h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, compass(),
     Object.entries(SMALL).map(([name, [x, y, wide]]) => h('img', { class: 'small-one', src: `images/harta/${name}.webp`, alt: '', draggable: 'false', style: `left: ${x}%; top: ${y}%; width: ${wide}%` })),
     places.map(([id, { picture, name, wins, of, spoken, won, onclick }]) => h('button', {
       type: 'button', class: `spot${won ? ' won' : ''}`, style: `left: ${SPOTS[id][0]}%; top: ${SPOTS[id][1]}%`, 'aria-label': spoken, onclick,
     }, h('img', { class: 'face-of', src: picture, alt: '', draggable: 'false' }),
     of && h('span', { class: 'kernels' }, Array.from({ length: of }, (_, i) => { const one = corn(); one.alt = ''; if (i >= wins) one.classList.add('due'); return one; })),
-    h('b', {}, name.replace(' și ', '\n')))));
+    h('b', {}, name.replace(' și ', '\n'))))),
+  h('figcaption', { 'aria-hidden': 'true' }, [...T.map.country].map((letter) => h('span', {}, letter))));
 }
