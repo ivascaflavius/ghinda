@@ -156,6 +156,7 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 .came .slot:nth-child(4) { animation-delay: .48s; } .came .slot:nth-child(5) { animation-delay: .54s; } .came .slot:nth-child(6) { animation-delay: .6s; }
 @keyframes shut { from { transform: translateY(7px) scale(1.035); filter: brightness(.7); } }
 .came > .paper, .came > .frame { animation: rise .3s ease-out; }
+.screen > .paper { will-change: transform, opacity; }
 
 /* The cover */
 .cover { background: url('images/cover-tall.webp') 66% 45% / cover #1d140c; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: max(22px, var(--top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); position: relative; overflow-y: auto; }
@@ -198,7 +199,10 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 .paper, .sheet { --edge: 24px; width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: var(--edge) solid transparent; position: relative; isolation: isolate; }
 /* The paper and its shadow lie under everything. With the filter on the sheet
    itself the shadow was drawn again with every button under the mouse. */
-.paper::before, .sheet::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--edge) * -1); border: var(--edge) solid transparent; border-image: url('images/hartie.webp') 100 fill / 40px / 5px stretch; background: linear-gradient(var(--paper), var(--paper)) center / calc(100% - 24px) calc(100% - 24px) no-repeat border-box; filter: drop-shadow(0 8px 16px rgb(0 0 0 / .5)); pointer-events: none; }
+.paper::before, .sheet::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--edge) * -1); border: var(--edge) solid transparent; border-image: url('images/hartie.webp') 100 fill / 40px / 5px stretch; background: linear-gradient(var(--paper), var(--paper)) center / calc(100% - 24px) calc(100% - 24px) no-repeat border-box; pointer-events: none; }
+/* The shadow is a plain box behind the torn edge. A filter around the whole paper
+   took a phone's graphics so long that the page beneath showed through. */
+.paper::after, .sheet::after { content: ''; position: absolute; z-index: -2; inset: calc(var(--edge) * -1 + 9px); border-radius: 12px; box-shadow: 0 8px 18px 5px rgb(0 0 0 / .5); pointer-events: none; }
 .paper h2, .sheet h2 { font-size: 1.75rem; }
 .paper > *, .sheet > * { flex: none; }
 .scroll > * { flex: none; }
@@ -393,14 +397,16 @@ details .choices { margin-bottom: 12px; }
 .corn { height: .8em; width: auto; }
 .problem { color: var(--red); font-weight: 700; }
 
-/* Always a layer of its own. Over the cover it was drawn into the cover's, so
-   the whole page was drawn again for every frame, and once more at the end: on
-   a phone the upper half could go dark for a moment. */
-.backdrop { will-change: transform; position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: rgb(20 10 4 / .55); }
-.frame { position: relative; width: 100%; max-width: 500px; max-height: 100%; min-height: 0; display: flex; flex-direction: column; animation: laid .26s cubic-bezier(.2, .8, .3, 1); }
-.falling { animation: dim .22s ease-out; }
-@keyframes dim { from { background-color: transparent; } }
-@keyframes laid { from { transform: translateY(16px) rotate(1.5deg); opacity: 0; } }
+/* What's dimmed, the dialog and its text are layers of their own, and stay so. If
+   the dialog only had one while it moves, all of it was thrown away and drawn
+   again as it came to rest, and on a phone it was gone for a moment. */
+.backdrop { will-change: transform; position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.backdrop::before { content: ''; position: absolute; inset: 0; background: rgb(20 10 4 / .55); will-change: opacity; }
+.frame { will-change: transform, opacity; position: relative; width: 100%; max-width: 500px; max-height: 100%; min-height: 0; display: flex; flex-direction: column; animation: laid .26s cubic-bezier(.2, .8, .3, 1); }
+.falling::before { animation: dim .22s ease-out; }
+@keyframes dim { from { opacity: 0; } }
+/* Only straight up: turned as well, the text under its mask was drawn again at the end. */
+@keyframes laid { from { transform: translateY(16px); opacity: 0; } }
 @keyframes put-away { to { transform: translateY(10px); opacity: 0; } }
 /* Another leaf of the same paper. */
 .turned > * { animation: come .14s ease-out; }
@@ -651,7 +657,7 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* A dialog that has just been closed. */
 #parting { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
 #parting:not(:empty) { animation: parting .18s ease-in both; }
-#parting * { animation: none !important; }
+#parting *, #parting *::before { animation: none !important; }
 #parting .frame { animation: put-away .18s ease-in both !important; }
 @keyframes parting { to { opacity: 0; } }
 .wordlist { list-style: none; text-align: left; }
@@ -1747,4 +1753,4 @@ body:has(.sheet.dev) #dev { display: none; } /* it would lie over the buttons */
 .no-umbre *, .no-umbre *::before, .no-umbre *::after { filter: none !important; box-shadow: none !important; text-shadow: none !important; }
 /* Not 'none': some things are only cleared away once their animation has ended. */
 .no-animatii *, .no-animatii *::before, .no-animatii *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
-.no-straturi * { will-change: auto !important; }
+.no-straturi *, .no-straturi *::before { will-change: auto !important; }
