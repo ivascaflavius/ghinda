@@ -487,6 +487,7 @@ const FILES = [
   'js/ui/props.js',
   'js/ui/region.js',
   'js/ui/room.js',
+  'js/ui/rope.js',
   'js/ui/slate.js',
   'js/ui/table.js',
   'js/updates.js',

@@ -799,15 +799,29 @@ job('the dev slate', async () => {
 });
 
 job('the middle', async () => {
-  // As in Safari: room for the scrollbar on the right only. (Chrome shows none here, so it's made.)
   for (const [width, height] of [[600, 950], [1180, 820], [390, 844], [844, 390]]) {
     const { page, context } = await open(width, height, 1, { hints: false, from: 'florea' });
-    await page.addStyleTag({ content: '.scroll { border-right: 10px solid transparent !important; }' });
     await press(page, 'Despre');
     await page.locator('#overlay .links .btn', { hasText: 'De știut' }).click();
     await page.clock.runFor(600);
     const at = await page.evaluate(() => ['.write', '.scroll', '.foot .btn'].map((what) => { const { x, width } = document.querySelector(`#overlay ${what}`).getBoundingClientRect(); return { middle: x + width / 2, width }; }));
     if (Math.abs(at[0].middle - at[1].middle) > 1) problems.push(`${width}x${height}: the button is ${at[0].middle - at[1].middle} off the middle`);
+    // The acorn beside the page: it goes with it, can be pulled, and stays on the paper.
+    const acorn = page.locator('#overlay .rope i');
+    const top = () => page.locator('#overlay .scroll').evaluate((el) => [el.scrollTop, el.scrollHeight - el.clientHeight]);
+    const first = await acorn.boundingBox();
+    const paper = await page.locator('#overlay .sheet').boundingBox();
+    if (first.x + first.width > paper.x + paper.width - 2) problems.push(`${width}x${height}: the acorn hangs off the paper`);
+    await page.locator('#overlay .scroll').evaluate((el) => { el.scrollTop = 9999; });
+    await page.waitForTimeout(100);
+    const low = await acorn.boundingBox();
+    if (low.y - first.y < 60) problems.push(`${width}x${height}: the acorn doesn't go with the page`);
+    await page.mouse.move(low.x + 9, low.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(low.x + 9, (first.y + low.y) / 2 + 14, { steps: 4 });
+    await page.mouse.up();
+    const [now, all] = await top();
+    if (Math.abs(now / all - 0.5) > 0.04) problems.push(`${width}x${height}: pulled halfway up, the page is at ${now} of ${all}`);
     // On its side the button to close is a small cross at the top.
     if (height < 480 && await page.locator('#overlay .foot .btn .sign-of:visible').count()) problems.push(`${width}x${height}: a sign is squeezed in beside the cross`);
     if (height > 480 && (Math.abs(at[0].middle - at[2].middle) > 1 || Math.abs(at[0].width - at[2].width) > 1)) problems.push(`${width}x${height}: the last two buttons aren't alike: ${JSON.stringify(at)}`);
