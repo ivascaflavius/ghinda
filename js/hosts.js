@@ -1,14 +1,15 @@
 // hosts.js
 // "Acasă la gazdă": the house rules of whoever was asked to the table. They go
-// with what each of them is like, and aren't meant as the rules of a region.
+// with what each of them is like, and aren't meant as the rules of a region. Nobody has `callOn: 'any'`: twenty or forty is called by whoever
+// starts the trick, unless the player chose otherwise.
 
 const HOSTS = {
   florea: { cruce: { bidAfter: 3, maxBid: 6 }, american: { sameRank: true } },
-  vasile: { cruce: { callOn: 'any', mustBeat: false }, american: { sameRank: true, twosDraw: false } },
+  vasile: { cruce: { mustBeat: false }, american: { sameRank: true, twosDraw: false } },
   patru: { cruce: { maxBid: 6, leadByTwo: true }, american: { sameRank: true, sayLast: true } },
   ileana: { cruce: { double: true }, american: { sayLast: true } },
   hans: { cruce: { leadByTwo: true }, american: { sayLast: true, drawUntil: false } },
-  aron: { cruce: { callOn: 'any' }, american: { twosDraw: false } },
+  aron: { cruce: { bidAfter: 3 }, american: { twosDraw: false } },
 };
 
 /** Which rules differ from the usual ones at somebody's house. */
