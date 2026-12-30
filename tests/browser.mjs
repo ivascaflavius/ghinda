@@ -366,6 +366,34 @@ job('another fair', async () => {
   }
 });
 
+// The longest a round of Popa can come to, which the deals above seldom bring.
+job('popa, the longest result', async () => {
+  for (const [language, longest] of [['ro', 'badea Vasile a rămas la urmă și ia o literă. badea Vasile îl avea pe Popa: încă una.'], ['en', 'badea Vasile was last and gets a letter. badea Vasile was holding Popa: one more.']]) {
+    for (const [width, height] of [[320, 568], [568, 320], [744, 1133], [1366, 650]]) {
+      const { page, context } = await open(width, height, 1, { language, hints: false, from: 'hans', ritual: false, games: { popa: { pace: 'tihnit' } } });
+      await press(page, 'No, dă!');
+      await page.locator('.stool .sit').click();
+      await page.locator('#app .foot .red').click();
+      const over = page.locator('.of-popa:has(.backs.open) .panel:not([hidden]) .red:not(.big)');
+      for (let i = 0; i < 500 && !await over.count(); i++) {
+        await page.evaluate(() => (document.querySelector('.panel:not([hidden]) .btn.red') ?? document.querySelector('.hand .card:not(:disabled)'))?.click());
+        await page.clock.runFor(200);
+      }
+      if (!await over.count()) problems.push(`${width}x${height} the round of Popa never ends`);
+      else {
+        const under = await page.evaluate((text) => {
+          const panel = document.querySelector('.panel');
+          panel.querySelector('p').textContent = text;
+          const a = panel.getBoundingClientRect();
+          return [...document.querySelectorAll('.backs.open .card')].filter((card) => { const b = card.getBoundingClientRect(); return b.left < a.right - 1 && b.right > a.left + 1 && b.top < a.bottom - 1 && b.bottom > a.top + 1; }).length;
+        }, longest);
+        if (under) problems.push(`${width}x${height} ${language}: ${under} open cards under the result`);
+      }
+      await context.close();
+    }
+  }
+});
+
 // The game of the day, begun from a link, finished and sent. Then again from the drawer.
 job('the game of the day', async () => {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });

@@ -1171,8 +1171,13 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .panel .true .note { position: absolute; right: -3px; top: -7px; padding: 1px 7px 2px; border-radius: 9px; background: var(--red); color: var(--cream); font-weight: 700; white-space: nowrap; }
 @media (max-height: 620px) { .panel .aside { display: none; } .tile .bit { height: 32px; } .tile .suit { height: 30px; } }
 @media (max-height: 480px) { .panel.wide .row { grid-template-columns: repeat(8, 1fr); } .tile .bit { width: 50px; height: 40px; } .panel.wide .tile { font-size: 1rem; } }
-/* Two lines of a result would reach the open cards of whoever sits across. */
-@media (max-height: 340px) and (min-aspect-ratio: 1/1) { .of-popa .panel .btn { min-height: 44px; } }
+/* What the round came to, beside its button and not above it: the panel would
+   reach the open cards of the others. */
+.of-popa:has(.backs.open) .panel:not([hidden]):has(.red:not(.big)) { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5px 8px 5px 14px; max-width: min(460px, calc(100vw / var(--z) - 16px)); }
+.of-popa:has(.backs.open) .panel:has(.red:not(.big)) p { margin: 0; text-align: left; line-height: 1.2; }
+.of-popa:has(.backs.open) .panel:has(.red:not(.big)) .row { flex: none; }
+@media (max-width: 639px) { .of-popa:has(.backs.open) .panel:has(.red:not(.big)) p { font-size: 1rem; } }
+@media (max-height: 340px) and (min-aspect-ratio: 1/1) { .of-popa:has(.backs.open) .panel:not([hidden]):has(.red:not(.big)) { max-width: calc(100vw - 210px); } }
 @media (max-height: 340px) and (min-aspect-ratio: 1/1) { .panel.wide .tile .bit { height: 25px; } .panel.wide .note { top: -4px; } }
 .panel p { max-width: 430px; margin: 0 auto 4px; }
 .panel .red.big { font-size: 1.5rem; padding: 0 22px; }
