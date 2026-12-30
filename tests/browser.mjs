@@ -829,6 +829,13 @@ job('dialogs over one another', async () => {
   await page.goBack();
   await rest();
   if (await layers() !== ',Despre,') problems.push(`back in About: ${await layers()}`);
+  // While the phone's bars are over the game, all of it is one layer.
+  const kept = () => page.evaluate(() => getComputedStyle(document.querySelector('#overlay .frame')).willChange);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  if (await kept() !== 'auto') problems.push(`layers are kept with the bars over the game: ${await kept()}`);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.clock.runFor(900);
+  if (await kept() === 'auto') problems.push('the layers do not come back');
   await press(page, 'Închide');
   await rest();
   if (await layers() !== ',,') problems.push(`something is left behind: ${await layers()}`);

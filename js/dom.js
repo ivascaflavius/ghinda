@@ -40,7 +40,13 @@ export const prop = (name, cls = '', folder = 'things') => h('img', { class: `pr
 export const stands = (name, onclick) => { const el = h('span', { class: `stands ${name}` }, prop(name)); el.onclick = onclick ?? null; return el; }; // not on the picture, which can't be touched
 
 // A little picture before the words on a button.
-export const signed = (name, label) => [h('img', { class: 'sign-of', src: `images/icons/${name}.webp`, alt: '', draggable: 'false' }), label];
+// The same thing has the same picture on every button.
+const SIGNS = {
+  back: 'icons/usa', play: 'icons/carti', again: 'maini/toate', help: 'icons/carte', settings: 'icons/cheie', about: 'despre/pergament', install: 'setari/casa',
+  chest: 'raboj/toate', send: 'setari/vorba', fine: 'maini/cred', locks: 'despre/lacat', hint: 'setari/indicii', next: 'maini/minti', keep: 'raboj/inchis', take: 'things/cutie-deschisa',
+  news: 'setari/litere', dev: 'despre/scule', restart: 'setari/viteza', box: 'things/cutie', elsewhere: 'harta/busola', home: 'setari/casa', fair: 'targ/ghinda-aur', stool: 'things/scaunel',
+};
+export const signed = (name, label) => [h('img', { class: 'sign-of', src: `images/${name.includes('/') ? name : SIGNS[name] ?? `icons/${name}`}.webp`, alt: '', draggable: 'false' }), label];
 
 // A minus as wide as the plus.
 export const minus = (n) => String(n).replace('-', '−');

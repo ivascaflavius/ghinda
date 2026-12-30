@@ -535,7 +535,7 @@ function gathering(id) {
     h('h2', {}, words.title),
     part('scroll', !(id === 'targ' && on.at > 0) && h('p', {}, words.text),
       on?.at > 0 && h('p', {}, words.score(on.won)),
-      id === 'targ' && beyond(on) && part('beyond', h('p', { class: 'soft' }, words.beyond), button(words.again, anotherFair, 'plaque small')),
+      id === 'targ' && beyond(on) && part('beyond', h('p', { class: 'soft' }, words.beyond), button(signed('again', words.again), anotherFair, 'plaque small')),
       id === 'sezatoare' && part('tonight', games.map((one, i) => part(i < on.at ? 'gone' : '', h('img', { src: `images/chest/sertar-${DRAWERS.indexOf(one) + 1}.webp`, alt: '', width: 500, height: 400 }), h('img', { class: 'who-with', src: portrait(gamesOf(on.week)[i].guest), alt: '', width: 300, height: 300 }), h('b', {}, T.games[one].name)))),
       id === 'targ' && h('ol', { class: 'stalls' }, games.map((one, i) => {
         const took = i < on.at ? on.took?.[i] ?? null : undefined;
@@ -547,7 +547,7 @@ function gathering(id) {
       h('p', { class: 'label' }, words.next(T.games[games[on?.at ?? 0]].name)),
       host && ((kind) => { const at = atStall(kind, host); const other = differing(kind, at, getOptions(kind.id)); return other.length > 0 && h('p', { class: 'soft' }, `${other.map(inWords(kind.id, at)).join('. ')}.`); })(KINDS[games[on.at]]),
       typeof best() === 'number' && best() >= least && h('p', { class: 'soft' }, words.best(best()))),
-    part('row foot', button(T.back, () => go(id === 'targ' ? 'map' : 'cover'), 'quiet away'), button(on?.at > 0 ? words.go : words.start, start, 'red')));
+    part('row foot', button(signed('back', T.back), () => go(id === 'targ' ? 'map' : 'cover'), 'quiet away'), button(signed('play', on?.at > 0 ? words.go : words.start), start, 'red')));
 }
 
 // What's different at somebody's house, to be read and not changed.
@@ -576,11 +576,11 @@ const screens = {
       part('beneath', part('', h('p', {}, T.tagline),
       // Only here, so an update never interrupts anything.
       part('edition', h('small', {}, T.version(APP_VERSION)), otherTongue(), Updates.updateReady() ? button(signed('talanga', T.update), async () => { if (!await Updates.switchToUpdate()) open('tabs'); }, 'plaque small')
-        : hasNews() && button(T.news.title, () => open('news'), 'plaque small'))), canGoFull() && fullToggle())),
+        : hasNews() && button(signed('news', T.news.title), () => open('news'), 'plaque small'))), canGoFull() && fullToggle())),
     part('menu',
       game
-        ? [h('button', { type: 'button', class: 'btn red goes-on', 'aria-label': `${T.resumeGame}: ${T.games[chosen].name}`, onclick: startTable }, h('span', {}, T.resumeGame), h('small', {}, T.games[chosen].name)), button(T.chest.title, enter, 'plaque')]
-        : h('button', { type: 'button', class: 'btn red big goes-on', 'aria-label': T.deal, onclick: enter }, h('span', {}, T.deal), T.dealMeans && h('small', {}, T.dealMeans)),
+        ? [h('button', { type: 'button', class: 'btn red goes-on', 'aria-label': `${T.resumeGame}: ${T.games[chosen].name}`, onclick: startTable }, h('span', { class: 'with-sign' }, signed('play', T.resumeGame)), h('small', {}, T.games[chosen].name)), button(signed('chest', T.chest.title), enter, 'plaque')]
+        : h('button', { type: 'button', class: 'btn red big goes-on', 'aria-label': T.deal, onclick: enter }, h('span', { class: 'with-sign' }, signed('play', T.deal)), T.dealMeans && h('small', {}, T.dealMeans)),
       button(((label) => [h('span', { class: 'sheet-of', 'aria-hidden': 'true', 'data-day': Number(today().slice(8)) }, h('img', { src: 'images/things/calendar.webp', alt: '', draggable: 'false' })), label])(Progress.getDays()?.result?.day === today() ? T.daily.done : T.daily.title), () => { dailyDay = today(); shared = null; open('daily'); }, 'plaque'),
       links()),
   ],
@@ -590,7 +590,7 @@ const screens = {
     h('h2', {}, T.origin.title),
     part('scroll', h('p', { class: 'soft' }, T.origin.note),
       regionMap(IDS, (id) => ({ picture: `images/places/${id}-mic.webp`, name: T.people[id].short ?? T.people[id].place, spoken: T.people[id].place, onclick: () => { settle(id); go('chest'); } }))),
-    part('row foot', button(T.origin.other, () => { settle('other'); go('chest'); }, 'plaque'))),
+    part('row foot', button(signed('elsewhere', T.origin.other), () => { settle('other'); go('chest'); }, 'plaque'))),
 
   chest: () => [
     (room?.leave(), room = createRoom({ stool: !loadGame('popa'), onNotch: notched, say, prize: Progress.getBest().wedding >= PRIZE ? trophy(Progress.getBest().wedding) : null })).wall,
@@ -676,11 +676,11 @@ const screens = {
           h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
           h('p', { class: 'soft' }, T.setup.houseNote),
           kind.house.map(rule),
-          changed.length > 0 && button(T.setup.usual, () => { saveOptions(chosen, Object.fromEntries(kind.house.map((name) => [name, kind.Rules.DEFAULTS[name]]))); render(); }, 'quiet')),
-        button(T.help, () => openHelp(chosen), 'plaque'))),
-      part('row foot', button(T.back, () => go('chest'), 'quiet away'),
-        game && button(T.resumeGame, startTable, 'plaque'),
-        button(game ? T.newGame : T.setup.start, newGame, 'red')));
+          changed.length > 0 && button(signed('home', T.setup.usual), () => { saveOptions(chosen, Object.fromEntries(kind.house.map((name) => [name, kind.Rules.DEFAULTS[name]]))); render(); }, 'quiet')),
+        button(signed('help', T.help), () => openHelp(chosen), 'plaque'))),
+      part('row foot', button(signed('back', T.back), () => go('chest'), 'quiet away'),
+        game && button(signed('play', T.resumeGame), startTable, 'plaque'),
+        button(signed('play', game ? T.newGame : T.setup.start), newGame, 'red')));
   },
 
   locks: () => {
@@ -732,9 +732,9 @@ const screens = {
         shared && h('p', { class: 'sent', role: 'status' }, shared),
         !party && !ending.daily && h('p', { class: 'soft' }, (({ won, played }) => T.end.record(won, played, T.setup.levels[ending.level]))(getRecord(chosen, ending.level)))),
       party
-        ? part('row foot', button(words.leave, () => (party === 'targ' ? go('map') : go('cover')), 'quiet'), button(done ? words.again : words.go, () => (done || party === 'targ' ? go(party) : PARTIES[party].play()), 'red'))
+        ? part('row foot', button(signed('back', words.leave), () => (party === 'targ' ? go('map') : go('cover')), 'quiet'), button(signed('play', done ? words.again : words.go), () => (done || party === 'targ' ? go(party) : PARTIES[party].play()), 'red'))
         : ending.daily ? part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'quiet'),
-          Progress.getDays()?.result?.day === ending.daily ? button(T.daily.share, sendDaily, 'red') : button(T.daily.again, () => playDaily(ending.daily), 'red'))
+          Progress.getDays()?.result?.day === ending.daily ? button(signed('send', T.daily.share), sendDaily, 'red') : button(signed('again', T.daily.again), () => playDaily(ending.daily), 'red'))
         : part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'quiet'), button(signed('carti', T.end.again), newGame, 'red'))));
   },
 };
@@ -742,10 +742,10 @@ const screens = {
 function lockFoot() {
   const last = lockAt === LOCKS.length - 1;
   return part('row lock-foot',
-    button(T.back, () => go('setup'), 'plaque'),
-    button(T.locks.list, () => open('locklist'), 'plaque'),
-    !lockEnd ? button(T.locks.help, () => board.help(), 'plaque') : null,
-    lockEnd && (lockEnd.open && !last ? button(T.locks.next, () => openLock(lockAt + 1), 'red') : button(T.locks.retry, () => openLock(lockAt), 'red')));
+    button(signed('back', T.back), () => go('setup'), 'plaque'),
+    button(signed('locks', T.locks.list), () => open('locklist'), 'plaque'),
+    !lockEnd ? button(signed('hint', T.locks.help), () => board.help(), 'plaque') : null,
+    lockEnd && (lockEnd.open && !last ? button(signed('next', T.locks.next), () => openLock(lockAt + 1), 'red') : button(signed('again', T.locks.retry), () => openLock(lockAt), 'red')));
 }
 function openLock(n) {
   lockAt = n;
@@ -770,11 +770,11 @@ let helped = 'cruce'; // the game that the help is about
 
 // Only for those who knew it before.
 const hasNews = () => { const { news, from } = getSettings(); if (news === T.news.version) return false; if (!from) { saveSettings({ news: T.news.version }); return false; } return true; };
-const links = () => part('row',
-  button(T.help, () => openHelp(chosen), 'quiet light'),
-  button(T.settings, () => open('settings'), 'quiet light'),
-  button(T.about, () => open('about'), 'quiet light'),
-  Updates.canInstall() && button(T.install, () => (Updates.isApple() ? open('install') : Updates.install()), 'quiet light'));
+const links = () => part('row to-read',
+  button(signed('help', T.help), () => openHelp(chosen), 'quiet light'),
+  button(signed('settings', T.settings), () => open('settings'), 'quiet light'),
+  button(signed('about', T.about), () => open('about'), 'quiet light'),
+  Updates.canInstall() && button(signed('install', T.install), () => (Updates.isApple() ? open('install') : Updates.install()), 'quiet light'));
 function openHelp(id) { helped = id; if (dialog) over('help'); else open('help'); }
 function enter() { go(getSettings().from ? 'chest' : 'origin'); }
 // Somebody from the same place is the first to play with.
@@ -820,7 +820,7 @@ const year = () => {
 // them be, and what's on top doesn't jump when the rest gets shorter.
 const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans', 'pack', 'one'];
 
-const afterLesson = () => [button(T.lesson.again, () => startLesson(game.lesson), 'quiet'), button(T.lesson.play, () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')];
+const afterLesson = () => [button(signed('again', T.lesson.again), () => startLesson(game.lesson), 'quiet'), button(signed('play', T.lesson.play), () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')];
 
 // Three leaves of the same book: what was won, what was cut on the stick, and how one plays.
 const results = {
@@ -840,7 +840,7 @@ const results = {
         best.wedding > 0 && h('p', {}, T.fair.best(best.wedding)),
         h('p', { class: 'soft' }, T.records.fileNote),
         problem && h('p', { class: 'problem', role: 'alert' }, problem),
-        part('row', button(T.records.save, saveFile, 'plaque'), button(T.records.load, chooseFile, 'plaque')),
+        part('row', button(signed('keep', T.records.save), saveFile, 'plaque'), button(signed('take', T.records.load), chooseFile, 'plaque')),
       ],
     };
   },
@@ -925,7 +925,7 @@ const dialogs = {
         !kind.house.length && h('p', { class: 'soft' }, T.setup.asUsual),
         part('row', button(signed('carte', T.help), () => openHelp(chosen), 'plaque')),
       ],
-      end: button(T.close, () => open(null), 'red'),
+      end: button(signed('back', T.close), () => open(null), 'red'),
     };
   },
   pause: () => ({
@@ -936,7 +936,7 @@ const dialogs = {
       shared && h('p', { class: 'sent', role: 'status' }, shared),
       h('p', { class: 'soft' }, game.trial ? T.round.trial : game.sent ? T.sent.stay : T.leaveNote, ' ', partyNow() && PARTIES[partyNow()].words.game(PARTIES[partyNow()].get().at + 1), atDaily() && T.daily.title),
     ],
-    end: [button(signed('usa', T.leave), () => leaveTable(atFair() ? 'map' : atEvening() ? 'cover' : atDaily() || game.sent ? 'cover' : 'chest'), 'quiet'), button(T.resume, () => open(null), 'red')],
+    end: [button(signed('usa', T.leave), () => leaveTable(atFair() ? 'map' : atEvening() ? 'cover' : atDaily() || game.sent ? 'cover' : 'chest'), 'quiet'), button(signed('play', T.resume), () => open(null), 'red')],
   }),
   settings: () => {
     const s = getSettings();
@@ -1021,7 +1021,7 @@ const dialogs = {
     const left = Progress.placesLeft();
     const party = Progress.getFair();
     const on = party && party.at < ORDER.length;
-    const fair = button(left ? T.map.fairLocked(left) : on ? T.map.fairOn(party.at + 1) : T.map.fair, () => go('targ'), 'red');
+    const fair = button(signed(left ? 'locks' : 'fair', left ? T.map.fairLocked(left) : on ? T.map.fairOn(party.at + 1) : T.map.fair), () => go('targ'), 'red');
     fair.disabled = left > 0;
     return {
       title: T.map.title,
@@ -1035,7 +1035,7 @@ const dialogs = {
         }),
         isWide() && besideMap(),
       ],
-      end: [button(T.close, () => open(null), 'quiet away'), fair],
+      end: [button(signed('back', T.close), () => open(null), 'quiet away'), fair],
     };
   },
   // Before sitting down with badea Vasile.
@@ -1046,7 +1046,7 @@ const dialogs = {
       part('samples signs', T.lesson.of[learning].cards.map((card) => part('card', cardFace(card)))),
       T.lesson.of[learning].before.map((text) => h('p', {}, text)),
     ],
-    end: [button(T.close, () => open(null), 'quiet away'), button(T.lesson.start, () => startLesson(learning), 'red')],
+    end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('help', T.lesson.start), () => startLesson(learning), 'red')],
   }),
   story: () => ({
     title: T.stories[visited].title,
@@ -1069,7 +1069,7 @@ const dialogs = {
   hint: () => ({
     title: T.hints.title,
     body: [h('p', {}, T.hints.tips[hint])],
-    end: [button(T.hints.off, () => { saveSettings({ hints: false }); open(null); }, 'quiet'), button(T.hints.ok, () => open(null), 'red')],
+    end: [button(signed('hint', T.hints.off), () => { saveSettings({ hints: false }); open(null); }, 'quiet'), button(signed('fine', T.hints.ok), () => open(null), 'red')],
   }),
   round: () => {
     const { state } = game;
@@ -1097,7 +1097,7 @@ const dialogs = {
         !game.lesson && !game.trial && change[0] < Math.max(...change) && button([signOf('maini/iau'), h('span', {}, T.round.again)], tryAgain, 'plaque'),
         game.trial && h('p', { class: 'soft' }, T.round.trial),
       ],
-      end: game.lesson ? afterLesson() : game.trial ? [button(T.round.again, tryAgain, 'quiet'), button(T.round.back, backToGame, 'red')] : [button(last ? T.round.end : T.round.next, () => { if (last) finish(); else { closeAll(); play.nextDeal(); } }, 'red')],
+      end: game.lesson ? afterLesson() : game.trial ? [button(signed('again', T.round.again), tryAgain, 'quiet'), button(signed('play', T.round.back), backToGame, 'red')] : [button(signed('next', last ? T.round.end : T.round.next), () => { if (last) finish(); else { closeAll(); play.nextDeal(); } }, 'red')],
     };
   },
   // The games that show their result at the table have only this left to say.
@@ -1183,7 +1183,7 @@ const dialogs = {
         viewer({ card: pack.at, french: packFrench(), back: verso ? null : `verso-${Progress.currentBack()}`, turned: pack.back, says, next, onTurn: (back) => { pack.back = back; playSound('card'); }, onStep: go }),
         about,
       ],
-      end: [button(says.toPack, () => open(null), 'red')],
+      end: [button(signed('box', says.toPack), () => open(null), 'red')],
     };
   },
   // The whole game once more, from the end screen.
@@ -1227,9 +1227,9 @@ const dialogs = {
           button([signOf('casa'), ((at) => (at ? T.map.eveningOn(at + 1) : T.map.evening))(eveningNow().at)], () => go('sezatoare'), 'plaque')),
       ],
       end: [
-        button(T.close, () => open(null), 'quiet away'),
-        done && button(T.daily.share, sendDaily, 'plaque'),
-        button(done ? T.daily.again : T.daily.play, () => playDaily(dailyDay), 'red'),
+        button(signed('back', T.close), () => open(null), 'quiet away'),
+        done && button(signed('send', T.daily.share), sendDaily, 'plaque'),
+        button(signed('play', done ? T.daily.again : T.daily.play), () => playDaily(dailyDay), 'red'),
       ],
     };
   },
@@ -1278,10 +1278,10 @@ const dialogs = {
         h('p', {}, h('b', {}, name), `. ${about}`),
         h('p', { class: 'soft' }, Progress.hasPlace(id) ? T.map.yours : [Progress.hasBack(id) && `${T.map.onlyBack} `, T.map.locked(Progress.NEEDED - wins, name)].filter(Boolean).join('')),
         Progress.hasPlace(id) && button(signed('carte', T.stories.of(name)), () => over('story'), 'plaque'),
-        Progress.hasBack(id) && button(T.map.back + used(Progress.currentBack() === id), () => set({ back: id }), 'plaque'),
-        Progress.hasPlace(id) && (Progress.currentPlace() === id ? button(T.map.inside, () => set({ place: null }), 'plaque') : button(T.map.table, () => set({ place: id }), 'plaque')),
+        Progress.hasBack(id) && button(signed('play', T.map.back + used(Progress.currentBack() === id)), () => set({ back: id }), 'plaque'),
+        Progress.hasPlace(id) && (Progress.currentPlace() === id ? button(signed('home', T.map.inside), () => set({ place: null }), 'plaque') : button(signed('stool', T.map.table), () => set({ place: id }), 'plaque')),
       ],
-      end: [button(T.close, () => open(null), 'quiet away'), button(T.map.playHere, () => { saveSettings({ partner: id }); go('chest'); }, 'red')],
+      end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('play', T.map.playHere), () => { saveSettings({ partner: id }); go('chest'); }, 'red')],
     };
   },
   records: () => {
@@ -1291,7 +1291,7 @@ const dialogs = {
   replace: () => ({
     title: T.records.load,
     body: [h('p', {}, T.records.sure)],
-    end: [button(T.close, () => open(null), 'quiet away'), button(T.records.replace, () => { Progress.restore(unpacked); location.reload(); }, 'red')],
+    end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('take', T.records.replace), () => { Progress.restore(unpacked); location.reload(); }, 'red')],
   }),
   about: () => ({
     title: T.about,
@@ -1312,7 +1312,7 @@ const dialogs = {
         notice({ picture: 'images/setari/ecran.webp', title: T.dev.title, text: Dev.isDev() ? T.dev.on : T.dev.off, ms: 1800, reply: true, say });
       } }, T.version(APP_VERSION, APP_MONTH)),
       newer(),
-      Dev.isDev() && part('row to-dev', button(T.dev.title, () => over('dev'), 'plaque small')),
+      Dev.isDev() && part('row to-dev', button(signed('dev', T.dev.title), () => over('dev'), 'plaque small')),
     ],
   }),
   // Not found by accident: see js/dev.js.
@@ -1321,10 +1321,10 @@ const dialogs = {
     body: [
       h('p', {}, T.dev.text),
       Dev.devSwitches(acorn, () => render()),
-      part('row', button(T.dev.restart, () => location.reload(), 'plaque small'), button(T.dev.stop, () => { Dev.setDev(false); open(null); }, 'plaque small')),
+      part('row', button(signed('restart', T.dev.restart), () => location.reload(), 'plaque small'), button(signed('back', T.dev.stop), () => { Dev.setDev(false); open(null); }, 'plaque small')),
       h('pre', { class: 'report', tabindex: 0 }),
     ],
-    end: [button(T.close, () => open(null), 'quiet away'), button(T.dev.copy, async () => {
+    end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('news', T.dev.copy), async () => {
       const text = await Dev.report();
       const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false);
       const place = document.querySelector('.report');
@@ -1335,7 +1335,7 @@ const dialogs = {
   news: () => ({
     title: T.news.title,
     body: [T.news.parts.map(([sign, title, text]) => part('fact note', signOf(sign), h('div', {}, h('h3', {}, title), h('p', {}, text))))],
-    end: [button(T.close, () => { saveSettings({ news: T.news.version }); open(null); }, 'red')],
+    end: [button(signed('back', T.close), () => { saveSettings({ news: T.news.version }); open(null); }, 'red')],
   }),
   // Somebody else's game, before sitting down to it.
   given: () => {
@@ -1350,7 +1350,7 @@ const dialogs = {
         h('p', { class: 'label' }, [T.setup.levels[sent.level], ...[...kind.main, ...kind.house].filter((rule) => rule !== 'players' && (kind.main.includes(rule) || sent.options[rule] !== kind.Rules.DEFAULTS[rule])).map((rule) => (sent.options[rule] === true ? rules[rule].label : `${rules[rule].label}: ${rules[rule].values[sent.options[rule]]}`))].join(' · ')),
         h('p', { class: 'soft' }, T.sent.note),
       ],
-      end: [button(T.close, () => open(null), 'quiet away'), button(T.daily.play, playSent, 'red')],
+      end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('play', T.daily.play), playSent, 'red')],
     };
   },
   note: () => ({
@@ -1700,7 +1700,7 @@ function render(fresh = false) {
     const settled = dialog === shown || (swap && !above); // it doesn't come in: it was there all along
     if (!ready) {
     const at = (dialog === shown && !fresh) || again ? overlay.querySelector('.scroll').scrollTop : 0;
-    const { title, leaves, top = leaves && tabs(...leaves), body = [], end = [button(T.close, () => open(null), 'red')] } = dialogs[dialog]();
+    const { title, leaves, top = leaves && tabs(...leaves), body = [], end = [button(signed('back', T.close), () => open(null), 'red')] } = dialogs[dialog]();
     const was = dialog === shown ? switches(overlay) : null;
     const from = dialog === shown && fresh ? overlay.querySelector('.tab[aria-pressed="true"]')?.getBoundingClientRect() : null;
     overlay.replaceChildren(h('div', { class: `backdrop${dialog === shown ? '' : ' falling'}` }, framed(`for-${dialog}${settled ? ' steady' : ''}${TALL.includes(dialog) ? ' tall' : ''}`, dialog, h('div', { class: `sheet ${dialog}${dialog === shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
@@ -1860,12 +1860,12 @@ function seenAgain() {
 }
 function drawLess() {
   clearTimeout(drawnAgain);
-  const [upper, lower] = ['overlay', 'beneath'].map((id) => place(id).querySelector('.frame')?.getBoundingClientRect());
-  list.toggle('unseen', !!upper && !!lower && upper.top <= lower.top + 1 && upper.bottom >= lower.bottom - 1 && upper.left <= lower.left + 1 && upper.right >= lower.right - 1);
+  list.add('unseen');
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) drawLess(); else seenAgain(); });
 addEventListener('blur', drawLess);
 addEventListener('focus', seenAgain);
+addEventListener('pointerdown', () => { if (list.contains('unseen')) seenAgain(); }, { capture: true, passive: true });
 addEventListener('resize', () => { drawLess(); seenAgain(); });
 // Not on 'blur', which also fires for a select, the developer tools or a
 // click on another window.

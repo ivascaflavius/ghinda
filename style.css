@@ -88,7 +88,9 @@ button { font: inherit; color: inherit; }
 .btn.small, .panel .btn, .btn.walnut.plain { --end: 3px; border-width: 3px 3px 4px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
 .panel .btn.red { border-image-source: url('images/wood/rosu-simplu.webp'); }
 .btn.walnut.plain { border-image-source: url('images/wood/nuc-simplu.webp'); }
-.btn > .sign-of { height: 30px; width: auto; margin-right: 8px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
+.with-sign { display: inline-flex; align-items: center; justify-content: center; }
+.big .with-sign > .sign-of { height: 1.1em; }
+:is(.btn, .with-sign) > .sign-of { flex: none; height: 30px; width: auto; max-width: 44px; object-fit: contain; margin-right: 8px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
 /* A hand doing it, over the words. It leans on the plank's grain, so it needs no frame. */
 .panel .btn.handed, .btn.small.handed { flex-direction: column; gap: 1px; padding-top: 3px; padding-bottom: 1px; }
 .hand-of { height: 34px; max-width: 62px; width: auto; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(30 14 4 / .45)); }
@@ -173,6 +175,9 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 @media (min-aspect-ratio: 1/1) { .beneath { justify-content: flex-start; gap: 26px; } }
 .menu .quiet { padding: 8px 10px; }
 .menu .row { gap: 0; }
+.to-read .btn { flex: 1 1 auto; }
+/* Standing up there's no room beside the words, so the sign goes over them. */
+@media (max-aspect-ratio: 1/1) { .to-read .btn { flex-direction: column; gap: 3px; } .to-read .sign-of { margin: 0; } }
 /* Planks alike. The game that's waiting stands under the words, so a long name
    doesn't make its plank any longer. */
 .menu { display: flex; flex-direction: column; align-self: center; align-items: stretch; min-width: 256px; gap: 10px; }
@@ -425,6 +430,9 @@ details .choices { margin-bottom: 12px; }
 #beneath .backdrop { z-index: 19; pointer-events: none; }
 #beneath .backdrop::before { opacity: 0; }
 .unseen #beneath .frame { visibility: hidden; }
+/* While the phone's own bars are over the game it's laid out anew, all layers at
+   once, and Chrome runs out of room for them. As one layer it's drawn whole. */
+.unseen *, .unseen *::before { will-change: auto !important; }
 /* Back to the one beneath: the shade changes hands at once, or it would lie over it. */
 #overlay .backdrop::before, #parting .backdrop::before { transition: none; }
 #parting.onto .backdrop::before { opacity: 0; }
@@ -1799,7 +1807,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 /* The report on a slate of its own, which scrolls by itself: nothing until it's asked for. */
 .report { flex: none; margin: 0; padding: 8px 10px; max-height: min(40dvh, 320px); overflow: auto; overscroll-behavior: contain; border: solid transparent; border-width: 6px 6px 7px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 / 6px 6px 7px stretch; background: linear-gradient(115deg, #343b38, #272c2a 60%, #30363a) padding-box; color: #eef0e6; font: 12px/1.4 ui-monospace, monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #b9beb0 transparent; -webkit-user-select: text; user-select: text; }
 .report:empty { display: none; }
-#dev { position: fixed; z-index: 90; left: max(6px, env(safe-area-inset-left)); bottom: calc(max(6px, env(safe-area-inset-bottom)) + var(--up)); width: max-content; max-width: min(440px, calc(100vw - 12px)); display: flex; flex-direction: column; border: solid transparent; border-width: 6px 6px 7px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 / 6px 6px 7px stretch; background: linear-gradient(115deg, #343b38, #272c2a 60%, #30363a) padding-box; box-shadow: 0 3px 8px rgb(0 0 0 / .5); color: #eef0e6; font: 12px/1.4 ui-monospace, monospace; text-align: left; contain: layout paint; }
+#dev { position: fixed; z-index: 90; left: max(6px, env(safe-area-inset-left)); bottom: calc(max(6px, env(safe-area-inset-bottom)) + var(--up)); width: max-content; max-width: min(440px, calc(100vw - 12px)); display: flex; flex-direction: column; border: solid transparent; border-width: 6px 6px 7px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 / 6px 6px 7px stretch; background: linear-gradient(115deg, #343b38, #272c2a 60%, #30363a) padding-box; box-shadow: 0 3px 8px rgb(0 0 0 / .5); color: #eef0e6; font: 12px/1.4 ui-monospace, monospace; text-align: left; contain: layout; }
 #dev.open { width: min(440px, calc(100vw - 12px)); }
 #dev button { min-height: 32px; padding: 3px 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: ns-resize; touch-action: none; }
 #dev button::after { content: ' ▸'; }
