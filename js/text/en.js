@@ -741,9 +741,14 @@ export const en = {
 
   review: {
     thinking: 'Hans is looking over your round...',
-    fine: 'With the cards you had, you made no mistake to speak of.',
+    fine: 'I found no card that would have changed anything much.',
     instead: (card) => (card ? `I would have played ${theCard(card)}.` : 'I would have let the trick go.'),
-    why: (loss, game) => { if (game === 'septic') return `From what could be seen then, the chance of taking the round was about ${Math.round(loss * 20) * 5}% higher.`; const n = Math.round(loss * 2) / 2; return `From what could be seen then, it came out about ${n === 1 ? 'one point' : `${n} points`} better on the slate, on average.`; },
+    why: (loss, game, whose) => {
+      if (game === 'septic') return `The chance of taking the round was about ${Math.max(1, Math.round(loss * 20)) * 5}% higher.`;
+      const n = Math.max(1, Math.round(loss * 2)) / 2;
+      const many = n === 0.5 ? 'about half a point' : n === 1 ? 'about one point' : `about ${n} points`;
+      return whose === 'mine' ? `On average you took ${many} more on the slate.` : whose === 'theirs' ? `On average the others took ${many} less on the slate.` : `On average the difference on the slate came out ${many} better for you.`;
+    },
     at: (n) => `The round broke at the ${first(n)} trick.`,
     here: 'The round broke here',
     title: 'How the round went',
@@ -757,9 +762,9 @@ export const en = {
     title: 'What Hans saw',
     more: { cruce: 'Round by round', septic: 'Round by round', saizecisase: 'Round by round', douazecisiunu: 'Turn by turn', minti: 'Lie by lie' },
     note: {
-      cruce: 'I judge only by what could be seen then, not by how it turned out.',
-      septic: 'I judge only by what could be seen then, not by how it turned out.',
-      saizecisase: 'I judge only by what could be seen then, not by how it turned out.',
+      cruce: 'I speak only if another card was better by what could be seen then, and would really have changed something, with the cards everybody had.',
+      septic: 'I speak only if another card was better by what could be seen then, and would really have changed something, with the cards everybody had.',
+      saizecisase: 'I speak only if another card was better by what could be seen then, and would really have changed something, with the cards everybody had.',
       douazecisiunu: 'I judge by the cards that could still come, not by the one that came.',
       minti: 'I give no marks here. At Minți! nobody knows what was right, only what was.',
     },

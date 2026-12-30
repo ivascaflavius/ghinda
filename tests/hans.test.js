@@ -5,7 +5,7 @@ import { KINDS } from '../js/kinds.js';
 import { T } from '../js/text.js';
 import { profile } from '../js/ai/characters.js';
 import { createRandom } from '../js/random.js';
-import { SLIPS, slipOf, turningPoint } from '../js/hindsight.js';
+import { SLIPS, choices, slipOf, turningPoint } from '../js/hindsight.js';
 import { draws, sumUp, toldOfLies, turnedAt21 } from '../js/hans.js';
 
 const whole = (text) => { assert.ok(text && text === text.trim()); assert.doesNotMatch(text, /undefined|NaN|null|  | ,|\.\./, text); };
@@ -90,10 +90,10 @@ test('the rounds put together, and every sort of mistake has words', async () =>
   for (const card of ['rosu-as', null]) for (const instead of ['duba-7', null]) for (const at of [0, 2]) for (const single of [true, false]) whole(T.hans.worst({ deal: at, at, card, instead }, single));
   for (const id of ['cruce', 'septic', 'saizecisase']) {
     let slips = 0;
-    for (let seed = 0; seed < 8; seed++) {
+    for (let seed = 0; seed < 24 && slips < 6; seed++) {
       const { Rules } = KINDS[id];
       const random = createRandom(seed);
-      let state = Rules.create({}, seed);
+      let state = Rules.create({ players: 2 }, seed);
       while (state.phase !== 'summary') { const moves = Rules.legalMoves(state, state.turn); state = Rules.apply(state, moves[Math.floor(random() * moves.length)]); }
       const found = await turningPoint(state);
       if (!found) continue;
@@ -101,5 +101,29 @@ test('the rounds put together, and every sort of mistake has words', async () =>
       assert.ok(SLIPS[id].includes(slipOf(found, id)), `${id} ${seed}`);
     }
     assert.ok(slips > 1, id);
+  }
+});
+
+test('Hans speaks only when his card would really have changed the round', async () => {
+  for (const id of ['cruce', 'septic', 'saizecisase']) {
+    const { Rules, chooseMove } = KINDS[id];
+    const toEnd = (state, random) => { while (state.phase === 'play') state = Rules.apply(state, chooseMove(Rules.view(state, state.turn), profile('florea', 'mediu'), random)); return state.summary.change[0] - state.summary.change[1]; };
+    let [said, right] = [0, 0];
+    for (let seed = 0; seed < 60 && said < 8; seed++) {
+      const random = createRandom(seed);
+      let state = Rules.create({ players: 2 }, seed);
+      while (state.phase !== 'summary') { const moves = Rules.legalMoves(state, state.turn); state = Rules.apply(state, state.turn ? chooseMove(Rules.view(state, state.turn), profile('florea', 'mediu'), random) : moves[Math.floor(random() * moves.length)]); }
+      const found = await turningPoint(state);
+      if (!found) continue;
+      said++;
+      assert.ok(['mine', 'theirs', 'both'].includes(found.whose));
+      whole(T.review.why(found.loss, id, found.whose));
+      const { state: then } = choices(state).find((one) => one.view.hand.join() === found.view.hand.join() && one.card === found.card);
+      // Other people, and other luck, than those he tried it with himself.
+      let gain = 0;
+      for (let i = 0; i < 12; i++) gain += [found.instead, found.card].map((card) => toEnd(Rules.apply(then, card ? { type: 'card', card } : { type: 'stop' }), createRandom(i + 5000))).reduce((a, b) => a - b);
+      if (gain > 0) right++;
+    }
+    assert.ok(said >= 5 && right >= said - 1, `${id}: ${right} of ${said}`);
   }
 });

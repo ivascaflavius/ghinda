@@ -256,6 +256,23 @@ for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1
     await context.close();
   });
 }
+// Chrome and Windows both have a setting for larger letters. What's written on a
+// picture has to stay on it.
+job('very large letters', async () => {
+  const { page, context } = await open(1138, 565, false);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '24px'; });
+  const off = () => page.evaluate(() => [...document.querySelectorAll('.sheet-of, .calendar')].filter((leaf) => {
+    const { height } = leaf.querySelector('img').getBoundingClientRect();
+    const letters = parseFloat(leaf.matches('.sheet-of') ? getComputedStyle(leaf, '::after').fontSize : getComputedStyle(leaf.querySelector('b')).fontSize);
+    return letters > height * 0.45;
+  }).map((leaf) => leaf.className));
+  const bad = await off();
+  await page.getByRole('button', { name: 'Partida zilei' }).click();
+  await page.locator('.calendar').waitFor();
+  bad.push(...await off());
+  if (bad.length) problems.push(`very large letters: the day does not fit on ${bad.join(', ')}`);
+  await context.close();
+});
 job('the first language', async () => {
   for (const [locale, timezoneId, wanted] of [['en-GB', 'Europe/London', 'en'], ['en-US', 'Europe/Bucharest', 'ro'], ['ro-RO', 'Europe/Rome', 'ro'], ['de-DE', 'Europe/Berlin', 'en']]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale, timezoneId });

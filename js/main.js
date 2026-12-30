@@ -1214,10 +1214,10 @@ const dialogs = {
         h('ol', { class: 'retold' }, lies ? lies.list.map((one) => {
           const { who, text } = says.claim(one, names);
           return h('li', { class: one.impossible ? 'broke' : '' }, h('p', {}, h('b', {}, who)), part('instead', part('card', cardFace(one.card)), h('p', {}, text)));
-        }) : rounds.map(({ deal, at, card, instead, loss, ...one }) => h('li', {},
+        }) : rounds.map(({ deal, at, card, instead, loss, whose, ...one }) => h('li', {},
           h('p', {}, h('b', {}, says.round(deal + 1, id)), loss > 0 && at !== undefined && h('span', {}, says.trick(at + 1))),
           !loss ? h('p', {}, says.fine) : id === 'douazecisiunu' ? h('p', {}, ((text) => text[0].toUpperCase() + text.slice(1))(says.at21(one)))
-            : [card ? cards([[card, says.gave]]) : h('p', {}, says.left), part('instead', instead && part('card', cardFace(instead)), h('p', {}, `${T.review.instead(instead)} ${T.review.why(loss, id)}`))]))),
+            : [card ? cards([[card, says.gave]]) : h('p', {}, says.left), part('instead', instead && part('card', cardFace(instead)), h('p', {}, `${T.review.instead(instead)} ${T.review.why(loss, id, whose)}`))]))),
       ],
     };
   },
@@ -1399,7 +1399,7 @@ function think(state, real = !game?.lesson && !game?.trial) {
     Object.assign(mine, { found, done: true });
     if (real) {
       Habits.noteSlip(key, found && slipOf(found, state.game), today(), state.game);
-      keep(state, found ? { at: found.at, card: found.card ?? null, instead: found.instead, loss: found.loss } : { loss: 0 });
+      keep(state, found ? { at: found.at, card: found.card ?? null, instead: found.instead, loss: found.loss, whose: found.whose } : { loss: 0 });
     }
     if (thought === mine && dialog === 'review') render();
   });
@@ -1444,7 +1444,7 @@ function hansSays(state) {
   if (!think(state)) return null;
   const { found, done } = thought;
   return h('div', { class: 'quote', role: 'status' }, h('img', { src: portrait('hans', found ? 'banuitor' : done ? 'vesel' : 'normal'), alt: '', width: 300, height: 300 }),
-    h('p', {}, h('b', {}, T.people.hans.name), h('span', {}, !done ? T.review.thinking : found ? `${T.review.at(found.at + 1)} ${T.review.instead(found.instead)} ${T.review.why(found.loss, state.game)}` : T.review.fine)));
+    h('p', {}, h('b', {}, T.people.hans.name), h('span', {}, !done ? T.review.thinking : found ? `${T.review.at(found.at + 1)} ${T.review.instead(found.instead)} ${T.review.why(found.loss, state.game, found.whose)}` : T.review.fine)));
 }
 
 // After a round that went the wrong way: the trick that did the most harm.

@@ -96,10 +96,10 @@ button { font: inherit; color: inherit; }
 .hand-of { height: 34px; max-width: 62px; width: auto; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(30 14 4 / .45)); }
 .btn.small .hand-of { height: 30px; }
 .btn.red.big .hand-of { height: 44px; max-width: 80px; }
-/* The leaf for today. */
+/* The leaf for today. In px, since the picture doesn't grow with the letters. */
 .sheet-of { position: relative; flex: none; margin-right: 8px; }
 .sheet-of img { height: 34px; width: auto; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
-.sheet-of::after { content: attr(data-day); position: absolute; left: 0; right: 4%; top: 50%; font: 400 .9rem/1 var(--title); color: var(--red); text-align: center; }
+.sheet-of::after { content: attr(data-day); position: absolute; left: 0; right: 4%; top: 50%; font: 400 14.4px/1 var(--title); color: var(--red); text-align: center; }
 .btn.big { font-family: var(--heads); font-weight: 400; font-size: 1.6rem; padding: 6px 26px; }
 .btn.quiet, .btn.choice { padding: 8px 14px; border-radius: 10px; }
 .btn.quiet.light { color: var(--cream); text-shadow: 0 1px 3px #000; }
@@ -741,11 +741,11 @@ blockquote.cry cite { display: block; font-size: 1rem; font-style: normal; color
 
 /* The game of the day */
 .today { display: flex; align-items: center; justify-content: center; gap: min(18px, 3vw); }
-@media (max-width: 359px) { .today .what { font-size: 1.2rem; } .today .calendar { width: 88px; } .today .calendar b { font-size: 2.4rem; } }
+@media (max-width: 359px) { .today .what { font-size: 1.2rem; } .today .calendar { width: 88px; } .today .calendar b { font-size: 38.4px; } }
 .calendar { position: relative; width: 104px; flex: none; transform: rotate(-3deg); }
 .calendar img { width: 100%; height: auto; filter: drop-shadow(0 4px 5px rgb(20 10 4 / .4)); }
-.calendar b { position: absolute; left: 0; right: 4%; top: 46%; font: 400 2.9rem/1 var(--title); color: var(--red); }
-.calendar small { position: absolute; left: 0; right: 4%; top: 78%; font-size: .8125rem; font-weight: 700; }
+.calendar b { position: absolute; left: 0; right: 4%; top: 46%; font: 400 46.4px/1 var(--title); color: var(--red); }
+.calendar small { position: absolute; left: 0; right: 4%; top: 78%; font-size: 13px; font-weight: 700; }
 .what { font: 400 1.5rem/1.1 var(--heads); }
 .faces { display: flex; justify-content: center; margin-top: 8px; }
 .today > :last-child { min-width: 0; }

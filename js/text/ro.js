@@ -988,9 +988,15 @@ export const ro = {
 
   review: {
     thinking: 'Hans se uită peste runda ta...',
-    fine: 'La cărțile pe care le-ai avut, n-ai greșit nimic de seamă.',
+    fine: 'N-am găsit nicio carte care să fi schimbat ceva de seamă.',
     instead: (card) => (card ? `Eu aș fi dat ${theCard(card)}.` : 'Eu aș fi lăsat mâna.'),
-    why: (loss, game) => { if (game === 'septic') return `Din ce se vedea atunci, șansa de a lua runda era mai mare cu vreo ${Math.round(loss * 20) * 5}%.`; const n = Math.round(loss * 2) / 2; return `Din ce se vedea atunci, ieșea în medie cu vreo ${n === 1 ? 'un punct' : `${String(n).replace('.', ',')} puncte`} mai bine pe tablă.`; },
+    // whose: ale cui erau punctele. Lipsește la partidele de dinainte.
+    why: (loss, game, whose) => {
+      if (game === 'septic') return `Șansa de a lua runda era mai mare cu vreo ${Math.max(1, Math.round(loss * 20)) * 5}%.`;
+      const n = Math.max(1, Math.round(loss * 2)) / 2;
+      const many = n === 0.5 ? 'cam o jumătate de punct' : n === 1 ? 'cam un punct' : `cam ${String(n).replace('.', ',')} puncte`;
+      return whose === 'mine' ? `Luai în medie ${many} mai mult pe tablă.` : whose === 'theirs' ? `Adversarii luau în medie ${many} mai puțin pe tablă.` : `Diferența pe tablă ieșea în medie cu ${many} mai bună pentru tine.`;
+    },
     at: (n) => `Runda s-a rupt la mâna a ${n}-a.`.replace('mâna a 1-a', 'prima mână'),
     here: 'Aici s-a rupt runda',
     title: 'Cum a fost runda',
@@ -1005,9 +1011,9 @@ export const ro = {
     title: 'Ce a văzut Hans',
     more: { cruce: 'Rundă cu rundă', septic: 'Rundă cu rundă', saizecisase: 'Rundă cu rundă', douazecisiunu: 'Tură cu tură', minti: 'Minciună cu minciună' },
     note: {
-      cruce: 'Judec numai după ce se vedea atunci, nu după cum a ieșit.',
-      septic: 'Judec numai după ce se vedea atunci, nu după cum a ieșit.',
-      saizecisase: 'Judec numai după ce se vedea atunci, nu după cum a ieșit.',
+      cruce: 'Vorbesc numai dacă altă carte era mai bună după ce se vedea atunci și chiar schimba ceva, cu cărțile pe care le aveau toți.',
+      septic: 'Vorbesc numai dacă altă carte era mai bună după ce se vedea atunci și chiar schimba ceva, cu cărțile pe care le aveau toți.',
+      saizecisase: 'Vorbesc numai dacă altă carte era mai bună după ce se vedea atunci și chiar schimba ceva, cu cărțile pe care le aveau toți.',
       douazecisiunu: 'Judec după cărțile care mai puteau veni, nu după cea care a venit.',
       minti: 'Aici nu dau note. La Minți! nu se știe ce era bine, se știe doar ce a fost.',
     },
