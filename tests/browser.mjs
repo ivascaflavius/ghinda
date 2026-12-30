@@ -519,6 +519,31 @@ for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [744, 1133, 1], [136
     if (!await page.locator('.stage.near').evaluate((el) => el.scrollWidth > el.clientWidth * 2)) problems.push('the card does not come closer');
     await press(page, 'Cartea următoare');
     if (!await page.getByText('Rudolf Harras', { exact: true }).count()) problems.push('the next card does not come');
+    // Asked for faster than it moves, and pulled aside: one card is left, in its place.
+    const held = async (what) => {
+      await page.clock.runFor(700);
+      await page.waitForFunction(() => document.querySelectorAll('.slide').length === 1, null, { timeout: 3000 }).catch(() => problems.push(`${what}: more than one card is left`));
+      if (await page.locator('.slide').evaluate((el) => el.style.transform || el.style.opacity)) problems.push(`${what}: the card is left aside`);
+      return page.locator('#overlay h2').textContent();
+    };
+    const pulled = async (by) => {
+      const { x, y, width, height } = await page.locator('.stage').boundingBox();
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await page.mouse.down();
+      await page.mouse.move(x + width / 2 + by, y + height / 2, { steps: 5 });
+      await page.clock.runFor(400);
+      await page.waitForTimeout(300);
+      await page.mouse.up();
+    };
+    const first = await held('next');
+    await page.locator('.viewer .step').last().evaluate((el) => { for (let i = 0; i < 4; i++) el.click(); });
+    const fifth = await held('four at once');
+    await pulled(-40);
+    if (await held('pulled a little') !== fifth) problems.push('a card pulled only a little is gone');
+    await pulled(90);
+    if (await held('pulled back') === fifth) problems.push('a pulled card does not give way');
+    await page.locator('.viewer .step').first().evaluate((el) => { for (let i = 0; i < 3; i++) el.click(); });
+    if (await held('back') !== first) problems.push('the cards do not come back in the same order');
     await page.goBack();
     await press(page, 'Povestea');
     await look('pack-story');
@@ -754,6 +779,7 @@ job('dialogs over one another', async () => {
   if (await page.getByRole('button', { name: 'Amestecă', exact: true }).count()) problems.push('the dialog beneath can be reached');
   await press(page, 'Înapoi la pachet');
   await rest();
+  await page.clock.runFor(100); // the flying card goes two frames after it lands
   const back = await page.evaluate(() => ({ same: document.querySelector('#overlay .sheet').dataset.same, top: document.querySelector('#overlay .scroll').scrollTop, left: document.querySelectorAll('.flying-card, .taken-out').length }));
   if (!back.same || Math.abs(back.top - at) > 2 || back.left) problems.push(`the pack was made anew or moved: ${JSON.stringify(back)}, ${at}`);
   await page.goBack();

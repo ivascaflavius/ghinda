@@ -1162,24 +1162,26 @@ const dialogs = {
     const says = T.pack;
     const verso = pack.at.startsWith('verso-');
     const row = verso ? IDS.map((id) => `verso-${id}`) : pack.order;
-    const go = (step) => { pack = { ...pack, at: row[(row.indexOf(pack.at) + step + row.length) % row.length] }; playSound('card'); render(true); };
-    const [name, text] = verso ? [says.backOf(T.people[pack.at.slice(6)].place), null] : packFrench() && pack.at !== 'popa' ? says.french.who[pack.at] ?? [null, rankOf(pack.at) === 'as' ? says.french.as : says.pips] : says.who[pack.at] ?? (rankOf(pack.at) === '4' ? says.king : [null, says.pips]);
-    const uses = !verso && usesOf(pack.at);
-    const rank = !verso && uses && rankOf(pack.at);
+    const next = (step) => row[(row.indexOf(pack.at) + step + row.length) % row.length];
+    // Only what's told about it is changed: the rest of the page stays as it is.
+    const go = (step) => {
+      pack = { ...pack, at: next(step) };
+      playSound('card');
+      const sheet = document.querySelector('#overlay .sheet.one');
+      const { title, about } = aboutCard();
+      sheet.querySelector('h2').textContent = title;
+      sheet.setAttribute('aria-label', title);
+      const place = sheet.querySelector('.about-card');
+      place.replaceChildren(...about.childNodes);
+      if (!still()) place.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      say(title);
+    };
+    const { title, about } = aboutCard();
     return {
-      title: verso ? name : packName(pack.at),
+      title,
       body: [
-        viewer({ card: pack.at, french: packFrench(), back: verso ? null : `verso-${Progress.currentBack()}`, turned: pack.back, says, onTurn: (back) => { pack.back = back; playSound('card'); }, onStep: go }),
-        part('about-card',
-          !verso && name && h('h3', {}, name), text && h('p', {}, text),
-          uses && h('dl', { class: 'uses' }, [
-            ['cruce', says.points(uses.points)],
-            ['septic', rank === '7' ? says.septic.cuts : rank === '8' ? says.septic.eight : uses.septic ? says.septic.point : says.septic.none],
-            ['american', says.american[rank] ?? says.american.other],
-            ['twentyOne', says.points(uses.twentyOne)],
-            ['minti', says.claims(uses.claim)],
-            ['popa', says.inPopa[uses.popa]],
-          ].map(([id, what]) => [h('dt', {}, says.uses[id]), h('dd', {}, what)]))),
+        viewer({ card: pack.at, french: packFrench(), back: verso ? null : `verso-${Progress.currentBack()}`, turned: pack.back, says, next, onTurn: (back) => { pack.back = back; playSound('card'); }, onStep: go }),
+        about,
       ],
       end: [button(says.toPack, () => open(null), 'red')],
     };
@@ -1592,6 +1594,28 @@ function wear() {
   if (now === worn) return;
   worn = now;
   wearWords(T, isFrench(), chosen === 'popa');
+}
+
+// What's told about the card that's held close.
+function aboutCard() {
+  const says = T.pack;
+  const verso = pack.at.startsWith('verso-');
+  const [name, text] = verso ? [says.backOf(T.people[pack.at.slice(6)].place), null] : packFrench() && pack.at !== 'popa' ? says.french.who[pack.at] ?? [null, rankOf(pack.at) === 'as' ? says.french.as : says.pips] : says.who[pack.at] ?? (rankOf(pack.at) === '4' ? says.king : [null, says.pips]);
+  const uses = !verso && usesOf(pack.at);
+  const rank = !verso && uses && rankOf(pack.at);
+  return {
+    title: verso ? name : packName(pack.at),
+    about: part('about-card',
+      !verso && name && h('h3', {}, name), text && h('p', {}, text),
+      uses && h('dl', { class: 'uses' }, [
+        ['cruce', says.points(uses.points)],
+        ['septic', rank === '7' ? says.septic.cuts : rank === '8' ? says.septic.eight : uses.septic ? says.septic.point : says.septic.none],
+        ['american', says.american[rank] ?? says.american.other],
+        ['twentyOne', says.points(uses.twentyOne)],
+        ['minti', says.claims(uses.claim)],
+        ['popa', says.inPopa[uses.popa]],
+      ].map(([id, what]) => [h('dt', {}, says.uses[id]), h('dd', {}, what)]))),
+  };
 }
 
 // A card taken out of the pack comes up from its place, and goes back there.

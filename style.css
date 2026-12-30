@@ -1754,7 +1754,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .flying-card { position: fixed; z-index: 22; border-radius: 6% / 3.7%; transform-origin: 0 0; will-change: transform; pointer-events: none; box-shadow: 0 6px 16px rgb(0 0 0 / .4); }
 .taken-out { visibility: hidden; }
 /* Only fades in: the card itself comes from its place in the pack. */
-.frame.for-one:not(.steady) { animation: come .2s ease-out; }
+.frame.for-one:not(.steady) { animation: come .3s ease-out; }
+#parting:has(.for-one) { animation-duration: .3s; }
 .laid-out.backs-of { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 @media (min-width: 600px) { .laid-out.backs-of { padding: 0 12%; } }
 .scene { display: flex; flex-direction: column; gap: 6px; text-align: left; }
@@ -1762,10 +1763,12 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .scene h3 { color: var(--red); font-size: 1.375rem; }
 @media (min-width: 1200px) and (min-height: 640px) { .sheet.pack .scroll:has(.scene) { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 36px; align-content: start; } .sheet.pack .scroll:has(.scene) > .soft { grid-column: 1 / -1; } }
 .viewer { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.stage { --high: min(50dvh / var(--zp), 560px); width: calc(var(--high) * .6158); height: var(--high); max-width: 100%; touch-action: pan-y; cursor: zoom-in; perspective: 1400px; -webkit-user-select: none; user-select: none; }
+.stage { --high: min(50dvh / var(--zp), 560px); width: calc(var(--high) * .6158); height: var(--high); max-width: 100%; touch-action: pan-y; cursor: zoom-in; position: relative; -webkit-user-select: none; user-select: none; }
 .stage.near { overflow: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--ink); touch-action: pan-x pan-y; cursor: zoom-out; overscroll-behavior: contain; }
+/* Its layer stays, or Chrome on Android blinks when it's thrown away. */
+.slide { position: absolute; left: 0; top: 0; width: 100%; height: 100%; perspective: 1400px; will-change: transform, opacity; }
 .both { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s; }
-.near .both { width: 230%; height: 230%; }
+.near .slide { width: 230%; height: 230%; }
 .both.turned { transform: rotateY(180deg); }
 .side { position: absolute; inset: 0; border-radius: 6% / 3.7%; overflow: hidden; box-shadow: 0 0 0 1px var(--ink), 0 6px 14px rgb(20 10 4 / .45); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .side.other { transform: rotateY(180deg); }
@@ -1775,7 +1778,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .viewer-does .sign-of { margin: 0; }
 .viewer-does .btn[aria-pressed='true'] { filter: brightness(.82); }
 .viewer-does .step { font: 700 1.9rem/1 sans-serif; }
-.about-card { display: flex; flex-direction: column; gap: 8px; }
+.about-card { will-change: opacity; display: flex; flex-direction: column; gap: 8px; }
 .about-card h3 { color: var(--red); font: 400 1.375rem/1.1 var(--title); }
 .uses { display: grid; grid-template-columns: auto 1fr; margin: 0; text-align: left; }
 .uses dt { font-weight: 700; padding: 5px 0; border-bottom: 1px solid var(--line); }
