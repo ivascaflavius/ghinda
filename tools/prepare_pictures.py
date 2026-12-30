@@ -1,11 +1,10 @@
 """Makes everything in images/ and icons/ except the cards, from art/.
 
-    python3 tools/prepare_pictures.py      (needs pillow, numpy, cairosvg, fonttools, brotli)
+    python3 tools/prepare_pictures.py      (needs pillow, numpy, fonttools, brotli)
 """
 import io
 from pathlib import Path
 
-import cairosvg
 import numpy as np
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -549,10 +548,41 @@ def words(draw, at, text, name, size, fill):
         x += f.getlength(letter)
 
 
+PLATE, MIDDLE = 631, 455  # how far the plate goes from its centre, and its white part
+
+
+def plate(radius, size):
+    """The painted plate the game starts with, cut out of its cloth."""
+    at = 1024
+    whole = Image.open(ART / 'title-plate.jpg').convert('RGB').crop((at - radius, at - radius, at + radius, at + radius)).resize((size, size), Image.LANCZOS)
+    mask = Image.new('L', (size * 4, size * 4), 0)
+    ImageDraw.Draw(mask).ellipse((2, 2, size * 4 - 3, size * 4 - 3), fill=255)
+    whole.putalpha(mask.resize((size, size), Image.LANCZOS))
+    return whole
+
+
 def icons():
+    """A new picture needs a new name: Chrome only offers it to those who have the
+    game installed if the address in the manifest is another."""
     ICONS.mkdir(exist_ok=True)
-    for size in (180, 192, 512):
-        cairosvg.svg2png(url=str(ICONS / 'icon.svg'), write_to=str(ICONS / f'icon-{size}.png'), output_width=size)
+    # Of the app: on cream, with room around, since phones cut the corners off.
+    for size, part in ((180, .86), (192, .78), (512, .78)):
+        n = 1024
+        icon = Image.new('RGBA', (n, n), '#f4e6cb')
+        d = round(n * part)
+        edge = (n - d) // 2
+        shade = Image.new('RGBA', (n, n), (70, 40, 15, 0))
+        ImageDraw.Draw(shade).ellipse((edge, edge + 14, edge + d, edge + d + 14), fill=(70, 40, 15, 150))
+        icon.alpha_composite(shade.filter(ImageFilter.GaussianBlur(14)))
+        icon.alpha_composite(plate(PLATE, d), (edge, edge))
+        icon.convert('RGB').resize((size, size), Image.LANCZOS).quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(ICONS / f'blid-{size}.png', optimize=True)
+    # Of the tab: a larger acorn and a thinner rim, or it couldn't be made out.
+    n = 1024
+    tab = plate(PLATE, n)
+    d = round(n * .84)
+    tab.alpha_composite(plate(MIDDLE, d), ((n - d) // 2, (n - d) // 2))
+    for size in (32, 96):
+        tab.resize((size, size), Image.LANCZOS).save(ICONS / f'tab-{size}.png', optimize=True)
 
 
 if __name__ == '__main__':
