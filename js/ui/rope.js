@@ -5,7 +5,8 @@
 // acorn can be pulled.
 import { h } from '../dom.js';
 
-const ACORN = 28; // as high as it is in the styles
+const ACORN = 34; // as high as it is in the styles
+const [WAVE, BEND] = [120, 2.4]; // the string isn't straight: as it's drawn in tools/prepare_pictures.py
 const FADES = 10; // the page fades at its two ends, and the string stays between them
 const ropes = new WeakMap(); // page → what puts its acorn in its place
 
@@ -15,7 +16,10 @@ function hang(page) {
   page.after(rope);
   let way = 0; // how far the acorn goes
   let long = 0; // and the page meanwhile
-  const follow = () => { acorn.style.transform = `translateY(${long > 0 ? Math.min(1, Math.max(0, page.scrollTop / long)) * way : 0}px)`; };
+  const follow = () => {
+    const y = long > 0 ? Math.min(1, Math.max(0, page.scrollTop / long)) * way : 0;
+    acorn.style.transform = `translate(${(BEND * Math.sin(((y + ACORN / 2) / WAVE) * 2 * Math.PI)).toFixed(2)}px, ${y}px)`;
+  };
   const fit = () => {
     long = page.scrollHeight - page.clientHeight;
     const high = page.offsetHeight - 2 * FADES;

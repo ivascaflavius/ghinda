@@ -220,11 +220,12 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 .paper > *, .sheet > * { flex: none; }
 .scroll > * { flex: none; }
 /* An acorn on a string, in the margin of the paper. A finger may take hold of it a little beside. */
-.rope { position: absolute; z-index: 2; width: 26px; margin-left: -6px; touch-action: none; cursor: pointer; }
+.rope { position: absolute; z-index: 2; width: 26px; margin-left: calc(var(--edge) * .75 - 24px); touch-action: none; cursor: pointer; }
 .rope[hidden] { display: none; }
-.rope::before { content: ''; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: repeating-linear-gradient(155deg, #a98a5a 0 2px, #cdb481 2px 4px); opacity: .6; }
-.rope i { position: absolute; left: 4px; top: 0; width: 18px; height: 28px; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; will-change: transform; cursor: grab; }
-.rope i::before { content: ''; position: absolute; inset: -9px -8px; }
+/* Tied at both ends, and it goes on under them. */
+.rope::before { content: ''; position: absolute; left: 5px; top: -4px; bottom: -4px; width: 16px; background: url('images/setari/nod.webp') 50% 0 / 16px 14px no-repeat, url('images/setari/nod.webp') 50% 100% / 16px 14px no-repeat, url('images/setari/sfoara.webp') 0 4px / 16px 120px repeat-y content-box; padding: 5px 0; }
+.rope i { position: absolute; left: 2px; top: 0; width: 22px; height: 34px; background: url('images/cards/semn-ghinda.webp') center / contain no-repeat; will-change: transform; cursor: grab; }
+.rope i::before { content: ''; position: absolute; inset: -6px; }
 .rope.held, .rope.held i { cursor: grabbing; }
 /* min-height lets it shrink, or it would push the buttons off the screen. What
    goes on above or below fades out. */

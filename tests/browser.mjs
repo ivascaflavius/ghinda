@@ -816,9 +816,9 @@ job('the middle', async () => {
     await page.waitForTimeout(100);
     const low = await acorn.boundingBox();
     if (low.y - first.y < 60) problems.push(`${width}x${height}: the acorn doesn't go with the page`);
-    await page.mouse.move(low.x + 9, low.y + 14);
+    await page.mouse.move(low.x + 9, low.y + 17);
     await page.mouse.down();
-    await page.mouse.move(low.x + 9, (first.y + low.y) / 2 + 14, { steps: 4 });
+    await page.mouse.move(low.x + 9, (first.y + low.y) / 2 + 17, { steps: 4 });
     await page.mouse.up();
     const [now, all] = await top();
     if (Math.abs(now / all - 0.5) > 0.04) problems.push(`${width}x${height}: pulled halfway up, the page is at ${now} of ${all}`);

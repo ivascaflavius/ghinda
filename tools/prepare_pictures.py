@@ -585,6 +585,37 @@ def icons():
         tab.resize((size, size), Image.LANCZOS).save(ICONS / f'tab-{size}.png', optimize=True)
 
 
+def rope():
+    """The twisted string of the scrollbar, one wave of it: it goes on into itself.
+    And the knot at its ends. Drawn four times as large, then made smaller."""
+    import math
+    k, wide, wave, bend = 12, 16, 120, 2.4  # wave and bend are in js/ui/rope.js too
+    strand = 4
+    img = Image.new('RGBA', (wide * k, (wave + 40) * k), (0, 0, 0, 0))
+
+    def bead(at, x, y, long, thick, tilt):
+        for part, colour, move in ((1, '#5e4021', 0), (.8, '#b08a50', 0), (.5, '#d8bb80', -.5), (.2, '#f0dcae', -.85)):
+            n = 14 * k
+            one = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+            a, b = long * k / 2 * (part + .12 * (part < 1)), thick * k / 2 * part
+            ImageDraw.Draw(one).ellipse((n / 2 - a, n / 2 - b + move * k * .5, n / 2 + a, n / 2 + b + move * k * .5), fill=colour)
+            one = one.rotate(tilt, Image.BICUBIC)
+            at.alpha_composite(one, (round(x * k - n / 2), round(y * k - n / 2)))
+
+    for n in range((wave + 24) // strand):
+        y = n * strand + 8
+        turn = 2 * math.pi * (y - 20) / wave
+        x = wide / 2 + bend * math.sin(turn)
+        lean = math.degrees(math.atan(bend * 2 * math.pi / wave * math.cos(turn)))
+        bead(img, x, y, 8.6, 4.9, 33 + lean)
+    tile = img.crop((0, 20 * k, wide * k, (20 + wave) * k)).resize((wide * 4, wave * 4), Image.LANCZOS)
+    tile.save(ROOT / 'images/setari/sfoara.webp', quality=88, method=6)
+    knot = Image.new('RGBA', (wide * k, 14 * k), (0, 0, 0, 0))
+    for x, y, long, thick, tilt in ((8, 9, 11, 7, -24), (8, 5.4, 10.5, 6, 26), (8, 7.4, 12, 4.6, 4)):
+        bead(knot, x, y, long, thick, tilt)
+    knot.resize((wide * 4, 14 * 4), Image.LANCZOS).save(ROOT / 'images/setari/nod.webp', quality=88, method=6)
+
+
 if __name__ == '__main__':
     people()
     tables()
@@ -604,3 +635,4 @@ if __name__ == '__main__':
     fair()
     cover()
     icons()
+    rope()
