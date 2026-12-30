@@ -5,7 +5,7 @@
 const PREFIX = 'ghinda.';
 const DEFAULTS = {
   sound: 80, music: 35, muted: false,
-  speed: 'normal', ritual: true, old: true, chatter: 'molcom',
+  speed: 'normal', ritual: true, old: true, chatter: 'molcom', tongue: 'vorba',
   signs: null, // null: decided by the size of the screen
   taps: null,
   throws: false, // cards can be thrown with a finger

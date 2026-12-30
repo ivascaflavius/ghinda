@@ -9,6 +9,7 @@ import { KINDS } from './kinds.js';
 import { IDS, moodOf, profile, thinking } from './ai/characters.js';
 import { leastUseful, reaction } from './ai/popa.js';
 import { createSpeech, faceFor } from './speech.js';
+import { advice, ofCard } from './tongue.js';
 import { cardName } from './dom.js';
 import { pack } from './games/pack.js';
 import { createTable } from './ui/table.js';
@@ -162,7 +163,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     const view = seen();
     const best = kind.chooseMove(view, profile(watcher, level), createRandom(mixSeed(state.seed ^ 0x9e3779b9, (state.n ?? state.dealNo * 100 + view.tricks.length * 5) + 77)));
     table.advise(best.type === 'card' ? best.card : null);
-    onAdvice(watcher, T.chibit.says[watcher](T.chibit.would(state.game, best, view)));
+    onAdvice(watcher, advice(watcher, T.chibit.would(state.game, best, view)));
   }
 
   const taps = () => (kind.quick ? 'one' : tapsNow());
@@ -623,7 +624,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       const moment = now.glad ? 'runda_buna' : 'runda_rea';
       // The partner may have a word about one card of yours.
       const about = people.length === 4 && now.seat === 2 && getSettings().chatter !== 'tace' && Math.random() < 0.55 && kind.remark?.(state);
-      if (about) return { id, line: T.mateSays[id][about.good ? 'bine' : 'rau'](about.card), face: about.good ? 'vesel' : 'banuitor' };
+      if (about) return { id, line: ofCard(id, about.good ? 'bine' : 'rau', about.card), face: about.good ? 'vesel' : 'banuitor' };
       return { id, line: talk(id, moment, getSettings().chatter), face: faceFor(moment) };
     },
     nextDeal,

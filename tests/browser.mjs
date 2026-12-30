@@ -139,7 +139,7 @@ async function playOn(page, until = 'end', look = null) {
     const now = await wait(page);
     if (look && !looked.has(now)) { looked.add(now); await look(now); }
     if (now === until) return;
-    if (now === 'hint') await press(page, 'Am înțeles');
+    if (now === 'hint') await page.locator('#overlay').getByRole('button', { name: /^(Am înțeles|Got it)$/ }).click();
     else if (now === 'round') await page.locator('#overlay .sheet .foot button').click();
     else if (now === 'bid') {
       const next = page.locator('.panel .red:not(.big)');
@@ -794,6 +794,56 @@ job('the dev slate', async () => {
     await page.mouse.up();
     if (Math.abs(await up() - 72) > 3) problems.push(`${where}: pulled up by 72, it went ${await up()}`);
     if (!await page.locator('#dev.open').count()) problems.push(`${where}: pulling it closed it`);
+    await context.close();
+  }
+});
+
+// People in their own language: what they say fits, with what it means, and the
+// invitation after the first game turns it on.
+job('their own language', async () => {
+  for (const [width, height] of [[320, 568], [568, 320], [390, 844], [1366, 650]]) for (const language of ['ro', 'en']) {
+    const name = `${width}x${height} ${language} tongue`;
+    const { page, context } = await open(width, height, 1, { language, hints: false, from: 'hans', partner: 'aron', chatter: 'slobod', tongue: 'toata' });
+    await press(page, 'No, dă!');
+    await page.locator('.drawer').first().click();
+    await page.locator('.foot .red').click();
+    await page.locator('.table').waitFor();
+    await page.locator('.bubble .means').first().waitFor({ timeout: 30000 }).catch(() => problems.push(`${name}: nobody says anything`));
+    await page.clock.runFor(700);
+    await page.waitForTimeout(400);
+    const out = await page.evaluate(() => {
+      const bubble = document.querySelector('.bubble:not([hidden])');
+      if (!bubble) return [];
+      const longest = [['Tudjátok, ma szerencsém volt. Szép idő van, nem?', 'Știți, am avut noroc azi. Vreme bună, nu? Chiar da']];
+      return longest.filter(([text, means]) => {
+        bubble.querySelector('span').textContent = text;
+        bubble.querySelector('.means').textContent = means;
+        const { left, right, top, bottom } = bubble.getBoundingClientRect();
+        return left < 0 || top < 0 || right > innerWidth || bottom > innerHeight || bubble.scrollWidth > bubble.clientWidth + 1;
+      });
+    });
+    if (out.length) problems.push(`${name}: the longest line does not fit`);
+    if (process.env.SHOTS) await page.screenshot({ path: new URL(`./out/${name.replaceAll(' ', '-')}.png`, import.meta.url).pathname });
+    await context.close();
+  }
+});
+
+job('the invitation to hear them', async () => {
+  for (const language of ['ro', 'en']) {
+    const { page, context, look } = await open(360, 740, 1, { language, speed: 'iute', hints: true, from: 'florea', partner: 'hans', chatter: 'slobod', throws: true, seen: [] });
+    await press(page, 'No, dă!');
+    await begin(page, 'Șeptic', null, ['1']);
+    await playOn(page, 'end');
+    const asked = page.locator('#notch.show').getByText(language === 'ro' ? 'Vrei să-l auzi' : 'Would you like to hear them');
+    for (let i = 0; i < 40 && !await asked.count(); i++) await page.clock.runFor(500);
+    if (!await asked.count()) { problems.push(`${language}: nobody asks`); await context.close(); continue; }
+    if (await page.locator('.said [lang]').count()) problems.push(`${language}: in their own language before it was asked for`);
+    await page.locator('#notch button').click();
+    await page.locator('.said [lang]').first().waitFor();
+    const how = () => page.evaluate(() => Object.values(localStorage).some((one) => /"tongue":"toata"/.test(one)));
+    if (!await how()) problems.push(`${language}: a yes is not kept`);
+    await page.clock.runFor(6000);
+    await look(`invited-${language}`);
     await context.close();
   }
 });

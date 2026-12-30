@@ -697,6 +697,7 @@ export const en = {
     again: 'Tap it once more to play it',
   },
 
+  theCard,
   mateSays: {
     florea: { bine: (card) => `Woohoo, brother, that cut with ${theCard(card)}! They’ll talk about it for years!`, rau: (card) => `Brother, what did you give them ${theCard(card)} for?` },
     vasile: { bine: (card) => `Good cut, that, with ${theCard(card)}.`, rau: (card) => `Well now, ${theCard(card)} was better kept.` },
@@ -933,6 +934,16 @@ export const en = {
   },
   helpWords: 'Tap a line with an underlined word in it to learn what it means. All of them are kept in the lexicon.',
 
+  native: {
+    ask: { aron: 'Would you like to hear them in their own languages?', hans: 'Would you like to hear them in their own languages?' },
+    tip: 'Tap here. The meaning is written underneath.',
+    on: 'They talk like at home',
+    where: 'You can change it in Settings, under Sound & talk.',
+    words: {
+      'Jó napot.': 'good day', 'Nem.': 'no', 'Jó.': 'good', 'Nem baj.': 'no trouble', 'Kész.': 'done', 'Négy.': 'four', 'Lassan.': 'slowly', 'Jól van.': 'all right', 'Tessék.': 'here you are',
+      'Jawohl.': 'yes indeed', 'Nein.': 'no', 'Genau.': 'exactly', 'Moment.': 'one moment', 'Achtung!': 'attention', 'Wunderbar.': 'wonderful', 'Na also.': 'there you are', 'Natürlich.': 'of course', 'Schade.': 'a pity', 'Donnerwetter!': 'good heavens',
+    },
+  },
   setting: {
     parts: 'What shall we set?',
     groups: { joci: 'How you play', ajutor: 'Help', reguli: 'Rules' },
@@ -959,6 +970,9 @@ export const en = {
     dealsNote: 'When it’s your turn, each tap on the pack deals one time round. Hold it down and it goes by itself.',
     chatter: 'How much they talk',
     chatters: { tace: 'Silent', molcom: 'Calm', slobod: 'Chatty' },
+    tongue: 'How much they talk like at home',
+    tongues: { deloc: 'Not at all', vorba: 'A little', toata: 'Like at home' },
+    tongueNote: 'From plain English, through English with words of the place in it, to their own languages with the meaning underneath: Romanian, Hungarian for Áron and German for Hans.',
     pack: 'Which cards you use',
     packNote: 'Rules and points stay the same. King, queen and jack stand for the king, the ober and the unter.',
     cards: 'How old the cards are',

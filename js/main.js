@@ -35,6 +35,7 @@ import { lightOf } from './light.js';
 import { lookOutside } from './ui/outside.js';
 import { share } from './share.js';
 import { GAMES, gamesOf, weekOf } from './evening.js';
+import { hasTongue, remembered, spoken } from './tongue.js';
 import { hangRopes } from './ui/rope.js';
 import { differing, houseAt, rulesAt } from './hosts.js';
 import { SLIPS, again, choices as ownCards, slipOf, turningPoint } from './hindsight.js';
@@ -224,7 +225,7 @@ function remembers() {
   const known = people.map((id, i) => ({ id, seat: i, old: id && !(people.length === 4 && !KINDS[chosen].solo && i === 2) && Progress.lastWith(id) })).filter(({ old }) => old && old.day !== today());
   if (!known.length || Math.random() < 0.15) return null;
   const { id, seat: at, old } = known.find((k) => k.id === game.guest) ?? known[0];
-  const { batut, pierdut, serie } = T.people[id].tine;
+  const { batut, pierdut, serie } = remembered(id);
   const when = old.day === dayBefore(today()) ? T.when.yesterday : T.when.before;
   const line = old.won ? (old.row >= 3 ? serie(old.row) : batut(when)) : pierdut(when);
   return { seat: at, line, face: old.won ? 'banuitor' : 'siret' };
@@ -350,7 +351,7 @@ function startTable() {
     onDrunk(ids) { notched(Raboj.toasted(ids)); },
     onStolen() { notched(Raboj.carve('furt')); },
     onFeast(id) { notice({ picture: `images/calendar/${id}.webp`, title: T.calendar.feasts[id][0], text: T.calendar.feasts[id][2], ms: 7000, reply: true, say }); },
-    onSaid(id, line) { if (Lexicon.hear(id, line) && Lexicon.countHeard() >= Lexicon.MANY) notched(Raboj.carve('vorbe')); },
+    onSaid(id, line) { if (Lexicon.hear(id, spoken(id, line).text) && Lexicon.countHeard() >= Lexicon.MANY) notched(Raboj.carve('vorbe')); },
     onAdvice(id, line) { notice({ picture: portrait(id), face: true, title: T.chibit.title(T.people[id].name), text: line, reply: true, say }); },
     remembers,
     path: () => game.path?.points,
@@ -470,6 +471,18 @@ function finish() {
   go('end');
   notched(fresh);
   remindToSave();
+  // Said once, after the first game with one of them. A tap is a yes, and the
+  // lines on this page are at once in the other language.
+  const other = ending.lines.map(({ id }) => id).find(hasTongue);
+  if (other && getSettings().hints && getSettings().tongue === 'vorba' && getSettings().chatter !== 'tace' && !getSettings().seen.includes('tongue')) {
+    saveSettings({ seen: [...getSettings().seen, 'tongue'] });
+    notice({ picture: portrait(other, 'vesel'), face: true, title: T.native.ask[other] ?? T.native.ask.aron, text: T.native.tip, ms: 8000, say, onclick: () => {
+      saveSettings({ tongue: 'toata' });
+      if (screen === 'end' && !dialog) render();
+      notice({ picture: portrait(other, 'vesel'), face: true, title: T.native.on, text: T.native.where, reply: true, say });
+    } });
+    return;
+  }
   // Said once, to whoever has played a little and may not have looked for it.
   const { throws, hints, seen: tips } = getSettings();
   if (!throws && hints && !tips.includes('throws') && ORDER.reduce((sum, id) => sum + Object.keys(LEVELS).reduce((n, one) => n + getRecord(id, one).played, 0), 0) >= 3) {
@@ -724,7 +737,7 @@ const screens = {
         ending.path && pathSlate(ending.path),
         hansAtEnd(),
         h('ul', { class: 'said' }, ending.lines.map(({ id, face, line }) => h('li', {}, h('img', { src: portrait(id, face), alt: '', width: 300, height: 300 }),
-          h('p', {}, h('b', {}, T.people[id].name), line && h('span', {}, line))))),
+          h('p', {}, h('b', {}, T.people[id].name), line && inTongue(id, line))))),
         ending.cry && (ending.cry.text
           ? h('blockquote', { class: 'cry' }, h('p', {}, ending.cry.text), ending.cry.id && h('cite', {}, T.people[ending.cry.id].name))
           : part('cries', h('p', { class: 'label' }, T.strigaturi.pick), ending.cry.choice.map((text) => button(text, () => { ending.cry = { text }; playSound('good'); render(); }, 'cry')))),
@@ -990,6 +1003,8 @@ const dialogs = {
           ...volumes(['efecte', 'muzica']),
           acorn('fara', T.mute, s.muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); }),
           some('vorba', T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
+          some('litere', T.setting.tongue, T.setting.tongues, s.tongue, (id) => set({ tongue: id })),
+          h('p', { class: 'soft' }, T.setting.tongueNote),
         ] }[tab]().filter(Boolean),
       ],
     };
@@ -1081,7 +1096,7 @@ const dialogs = {
     return {
       title,
       body: [
-        mood?.line && part('quote', h('img', { src: portrait(mood.id, mood.face), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[mood.id].name), h('span', {}, mood.line))),
+        mood?.line && part('quote', h('img', { src: portrait(mood.id, mood.face), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[mood.id].name), inTongue(mood.id, mood.line))),
         intro && h('p', {}, intro),
         h('table', {},
           h('thead', {}, h('tr', {}, h('td', {}), play.sides.map((name) => h('th', { scope: 'col' }, name)))),
@@ -1508,6 +1523,12 @@ function dress() {
   el.style.setProperty('--place', picture(seasonOf(new Date()).name));
   el.style.setProperty('--soon', picture('mic'));
   lookOutside(el, place);
+}
+
+// A line of somebody's, with what it means under it if it's in their own language.
+function inTongue(id, line) {
+  const { text, means, lang } = spoken(id, line);
+  return h('span', {}, h('span', { lang: lang ?? null }, text), means && h('small', { class: 'means' }, means));
 }
 
 // For screen readers: what changed by itself, or as a result. The element is

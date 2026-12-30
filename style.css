@@ -1062,6 +1062,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .tag.high { background: var(--red); }
 .bubble { position: absolute; z-index: 6; width: max-content; max-width: min(56vw / var(--z), 250px); min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 16px; background: var(--cream); font-size: 1.0625rem; line-height: 1.2; text-align: left; cursor: pointer; animation: pop .16s ease-out; box-shadow: 0 3px 8px rgb(0 0 0 / .4); }
 .bubble small { display: block; margin-top: 4px; color: var(--red); font-size: .9375rem; }
+.means { display: block; margin-top: 2px; font-size: .9375rem; line-height: 1.2; opacity: .8; }
+.bubble .means { color: inherit; }
 .bubble u { text-decoration-style: dotted; text-underline-offset: 3px; }
 .top .bubble { max-width: min(calc(50vw / var(--z) - 26px), 250px); left: calc(var(--face) / var(--z) + 6px); top: 0; border-bottom-left-radius: 3px; }
 .left .bubble { left: 4px; bottom: calc(100% + 8px); border-bottom-left-radius: 3px; }

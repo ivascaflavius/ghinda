@@ -943,6 +943,7 @@ export const ro = {
   },
 
   // Partenerul, după rundă, despre o carte anume a ta.
+  theCard,
   mateSays: {
     florea: { bine: (card) => `Aieee, frace, cu ${theCard(card)} i-ai tăiat de-o mărs vestea!`, rau: (card) => `Frace, da' ${theCard(card)} de ce li l-ai dat?` },
     vasile: { bine: (card) => `No, bine ai tăiat cu ${theCard(card)}.`, rau: (card) => `D-apăi, ${theCard(card)} mai bine-l țineai.` },
@@ -1270,6 +1271,17 @@ export const ro = {
   },
   helpWords: 'Atinge o replică în care apare un cuvânt subliniat și afli ce înseamnă. Toate vorbele stau în lexicon.',
 
+  // Vorbele lui Áron și ale lui Hans (text/native.js) și invitația să-i auzi pe limba lor.
+  native: {
+    ask: { aron: 'Vrei să-l auzi pe Áron în maghiară?', hans: 'Vrei să-l auzi pe Hans în germană?' },
+    tip: 'Atinge aici. Traducerea stă dedesubt.',
+    on: 'Vorbesc ca acasă',
+    where: 'Se schimbă din Setări, la Sunet și vorbă.',
+    words: {
+      'Jó napot.': 'bună ziua', 'Nem.': 'nu', 'Jó.': 'bun', 'Nem baj.': 'nu-i bai', 'Kész.': 'gata', 'Négy.': 'patru', 'Lassan.': 'încet', 'Jól van.': 'e bine', 'Tessék.': 'poftim',
+      'Jawohl.': 'întocmai', 'Nein.': 'nu', 'Genau.': 'exact', 'Moment.': 'o clipă', 'Achtung!': 'atenție', 'Wunderbar.': 'minunat', 'Na also.': 'ei, vezi', 'Natürlich.': 'firește', 'Schade.': 'păcat', 'Donnerwetter!': 'măi să fie',
+    },
+  },
   setting: {
     parts: 'Ce setăm?',
     groups: { joci: 'Cum joci', ajutor: 'Ajutor', reguli: 'Reguli' },
@@ -1297,6 +1309,9 @@ export const ro = {
     dealsNote: 'Când e rândul tău, fiecare atingere a pachetului dă câte un rând. Ținut apăsat, merge singur.',
     chatter: 'Cât vorbesc la masă',
     chatters: { tace: 'Tace', molcom: 'Molcom', slobod: 'Slobod la gură' },
+    tongue: 'Cât vorbesc ca acasă',
+    tongues: { deloc: 'Deloc', vorba: 'Câte puțin', toata: 'Ca acasă' },
+    tongueNote: 'De la româna din cărți până la graiul fiecăruia, cu vorbele explicate dedesubt. Ca acasă, Áron vorbește maghiară și Hans germană, cu traducere.',
     pack: 'Cu ce cărți joci',
     packNote: 'Regulile și punctele rămân la fel. Popă, damă și valet țin locul pătrarului, treiarului și doiarului, iar la Popa prostu\' popii se cheamă regi.',
     cards: 'Cât de vechi sunt cărțile',

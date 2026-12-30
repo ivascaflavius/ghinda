@@ -8,6 +8,7 @@ import { backImage, button, cardBack, cardFace, cardName, corn, h, minus, suitIm
 import { letterOf, pictureOf } from '../franceze.js';
 import { portrait } from '../speech.js';
 import { rareWords } from '../lexicon.js';
+import { spoken } from '../tongue.js';
 import { currentBack } from '../progress.js';
 import { getSettings, pace } from '../settings.js';
 import { away, glide, middleIn, shake, still } from './motion.js';
@@ -495,13 +496,16 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     s.bubble.hidden = true;
     s.face.src = portrait(people[seat]);
   }
-  function speak(seat, text, face = 'normal', ms = 3200) {
+  function speak(seat, line, face = 'normal', ms = 3200) {
     const s = seats[seat];
     seats.forEach((other, i) => { if (other && i !== seat && !other.bubble.hidden) quiet(i); });
     clearTimeout(s.timer);
     s.face.src = portrait(people[seat], face);
-    const words = rareWords(text);
-    s.bubble.replaceChildren(...text.split(/([a-záéüăâîșț]+)/i).map((bit) => ((found) => (found ? h('u', { title: found[1] }, bit) : bit))(words.find(([w]) => w === bit.toLowerCase()))));
+    // In a language of their own it's told at once what it means.
+    const { text, means, lang } = spoken(people[seat], line);
+    const words = means ? [] : rareWords(text); // these are explained by a tap
+    const marked = (what) => what.split(/([a-záéüăâîșț]+)/i).map((bit) => ((found) => (found ? h('u', { title: found[1] }, bit) : bit))(words.find(([w]) => w === bit.toLowerCase())));
+    s.bubble.replaceChildren(...(lang ? [h('span', { lang }, text)] : marked(text)), ...(means ? [h('small', { class: 'means' }, means)] : []));
     s.bubble.hidden = false;
     s.bubble.classList.remove('meaning');
     s.bubble.onclick = () => {
@@ -511,7 +515,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       clearTimeout(s.timer);
       s.timer = setTimeout(() => quiet(seat), 6000);
     };
-    s.timer = setTimeout(() => quiet(seat), ms);
+    s.timer = setTimeout(() => quiet(seat), ms + (means ? 900 : 0));
   }
 
   const hush = () => seats.forEach((s, i) => { if (s && !s.bubble.hidden) quiet(i); });
