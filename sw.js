@@ -541,6 +541,7 @@ const FILES = [
   'sounds/good-1.mp3',
   'sounds/harghita.mp3',
   'sounds/honest-1.mp3',
+  'sounds/iarmaroc.mp3',
   'sounds/knuckles-1.mp3',
   'sounds/knuckles-2.mp3',
   'sounds/knuckles-3.mp3',

@@ -187,6 +187,7 @@ export const fair = {
   prize: (n, first) => (n >= 7 ? 'Seven out of seven: the acorn gets a ribbon as well.' : n < 4 ? 'The Golden Acorn takes four. The fair is on whenever you like.' : first ? 'From now on it stands on the chest, next to the cat.' : 'Once again! The ribbon takes all seven.'),
   best: (n) => `Best fair: ${n} of 7`,
   again: 'Another fair',
+  beyond: 'The Golden Acorn is out of reach. Play on, or start another fair.',
   leave: 'To the map',
 };
 

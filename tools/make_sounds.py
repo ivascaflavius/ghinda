@@ -598,6 +598,31 @@ def loop(x, seconds):
     return x[:n]
 
 
+def fairground(seconds=17):
+    """People talking all round, none of them near enough to be understood."""
+    n = seconds + 2
+    x = silence(n)
+    vowels = [(690, 1200), (480, 1750), (320, 2100), (500, 900), (340, 780)]
+    for _ in range(16):
+        pitch = rng.choice([near(118, 0.14), near(205, 0.14)])
+        far, at = rng.uniform(0.25, 1), rng.uniform(0, 1.5)
+        while at < n - 1:
+            for _ in range(rng.integers(3, 12)):  # a few syllables, then a breath
+                long = rng.uniform(0.09, 0.24)
+                if at + long > n - 0.2:
+                    break
+                t = np.arange(int(long * SR)) / SR
+                own = near(pitch, 0.09)
+                push = np.exp(-7 * ((own * (1 + rng.uniform(-0.15, 0.1) * t / long) * t) % 1)) - 0.14 + rng.normal(0, 0.05, len(t))
+                a, b = vowels[rng.integers(len(vowels))]
+                said = band(push, a * 0.75, a * 1.3) + 0.45 * band(push, b * 0.8, b * 1.2)
+                put(x, said * np.hanning(len(t)) ** 0.6, at, far * rng.uniform(0.5, 1))
+                at += long * rng.uniform(0.85, 1.15)
+            at += rng.exponential(1.1) + 0.2
+    x = lowpass(in_room(x, 0.9, 1.2)[:n * SR], 1700)
+    return loop(x / np.abs(x).max(), seconds)
+
+
 def stove(seconds=17):
     n = seconds + 1
     x = lowpass(np.cumsum(noise(n)) * 0.002, 260)
@@ -1035,6 +1060,7 @@ if __name__ == '__main__':
         old.unlink()
     effects()
     write('soba', stove(), 0.5, '56k')
+    write('iarmaroc', fairground(), 0.2, '40k') # well under the music
     write('ceas', in_room(clock(), 0.25, 0.4)[:8 * SR], 0.5, '56k')
     for name, (sections, mix) in TUNES.items():
         for text, _, beats, _, _ in sections:  # every bar has to be full

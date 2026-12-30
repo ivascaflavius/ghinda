@@ -20,7 +20,7 @@ import { retell } from './review.js';
 import { createSlate } from './ui/slate.js';
 import * as Lexicon from './lexicon.js';
 import { regionMap } from './ui/region.js';
-import { fetchFirstSounds, playSound, setMusic, startAudio, updateSound } from './audio.js';
+import { fetchFirstSounds, playSound, programOf, setMusic, startAudio, updateSound } from './audio.js';
 import * as Updates from './updates.js';
 import { boot, fetchedSoFar } from './boot.js';
 import * as Dev from './dev.js';
@@ -239,6 +239,16 @@ function fairNow() {
   const again = guests.slice(0, -1).reduce((a, b) => (Progress.winsWith(b) > Progress.winsWith(a) ? b : a));
   return { at: 0, won: 0, guests: [...guests, again], took: [] };
 }
+// Four stalls lost, and the golden acorn is out of reach: there may be another fair.
+const beyond = (party) => party.at < ORDER.length && party.at - party.won > ORDER.length - PRIZE;
+function anotherFair() {
+  const party = Progress.getFair();
+  Progress.noteBest('wedding', party.won);
+  save(FAIR, null); // the one left halfway isn't lost, it's only gone
+  Progress.setFair(null);
+  fair = null;
+  render(true);
+}
 const hostAt = (party, i) => party.guests[i % party.guests.length];
 function fairGame() {
   const party = fair ?? fairNow();
@@ -304,7 +314,6 @@ function startTable() {
   preload(KINDS[chosen].deck, game.people.slice(1));
   play = startPlay(game, {
     onChange(state) {
-      if (state.dealNo !== game.state.dealNo) nextTune();
       const settled = state.phase === 'summary' && game.state.phase !== 'summary';
       game = { ...game, cuts: cutsOf(game, state), state, path: follow(game.path, state) };
       if (settled && state.game === 'douazecisiunu' && !game.lesson) game.hans = [...(game.hans ?? []), { deal: state.dealNo, loss: 0, ...turnedAt21(state) }];
@@ -338,29 +347,14 @@ function startTable() {
     onEnd: finish,
     say,
   });
-  band = { from: 0, since: performance.now() };
   go('play');
   // Nobody deals before the cards are here.
   const table = play;
   arrived.then(() => { if (play === table) table.begin(); });
 }
 
-// Whoever was chosen plays first, then the others by turns: with a new deal,
-// but only once a tune has been heard for a while.
-let band = { from: 0, since: 0 };
-const TURN = 45000;
-function tuneNow() {
-  if (screen !== 'play') return null;
-  if (atFair()) return 'targ';
-  const others = [game.guest, ...game.people.filter((id) => id !== game.guest)].filter(Boolean);
-  return others[band.from % others.length];
-}
-function nextTune() {
-  if (performance.now() - band.since < TURN) return;
-  band = { from: band.from + 1, since: performance.now() };
-  setMusic(tuneNow());
-  if (screen !== 'play' && document.readyState === 'complete') warmUp();
-}
+// Whoever was chosen plays first, then the others by turns.
+const tuneNow = () => (screen !== 'play' ? null : programOf(atFair() ? { hosts: PARTIES.targ.now().guests, at: PARTIES.targ.now().at } : { guest: game.guest, people: game.people, from: getSettings().from }));
 
 function noteRound(state) {
   if (game.trial) return;
@@ -520,6 +514,7 @@ function gathering(id) {
     h('h2', {}, words.title),
     part('scroll', !(id === 'targ' && on.at > 0) && h('p', {}, words.text),
       on?.at > 0 && h('p', {}, words.score(on.won)),
+      id === 'targ' && beyond(on) && part('beyond', h('p', { class: 'soft' }, words.beyond), button(words.again, anotherFair, 'plaque small')),
       id === 'sezatoare' && part('tonight', games.map((one, i) => part(i < on.at ? 'gone' : '', h('img', { src: `images/chest/sertar-${DRAWERS.indexOf(one) + 1}.webp`, alt: '', width: 500, height: 400 }), h('img', { class: 'who-with', src: portrait(gamesOf(on.week)[i].guest), alt: '', width: 300, height: 300 }), h('b', {}, T.games[one].name)))),
       id === 'targ' && h('ol', { class: 'stalls' }, games.map((one, i) => {
         const took = i < on.at ? on.took?.[i] ?? null : undefined;
@@ -1635,6 +1630,7 @@ function render(fresh = false) {
   (next || (dialog ? buttons.at(-1) : document.querySelector('.screen'))).focus({ preventScroll: true });
   keepAwake(screen === 'play' && !dialog ? 5 : 0);
   setMusic(tuneNow());
+  if (screen !== 'play' && document.readyState === 'complete') warmUp();
   navigation.refresh();
 }
 

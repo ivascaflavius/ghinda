@@ -311,6 +311,7 @@ export const ro = {
     prize: (n, first) => (n >= 7 ? 'Șapte din șapte: ghinda are și panglică.' : n < 4 ? 'Pentru Ghinda de aur trebuie patru. Târgul se ține oricând mai vrei.' : first ? 'De acum stă pe ladă, lângă pisică.' : 'Încă o dată! Pentru panglică trebuie toate șapte.'),
     best: (n) => `Cel mai bun târg: ${n} din 7`,
     again: 'Încă un târg',
+    beyond: 'Ghinda de aur nu mai iese. Joacă mai departe sau începe alt târg.',
     leave: 'La hartă',
   },
   // Prima rundă de Cruce, cu badea Vasile. Sfaturile sunt în ordinea alegerilor

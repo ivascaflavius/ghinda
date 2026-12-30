@@ -342,6 +342,30 @@ job('the fair', async () => {
   await context.close();
 });
 
+// Four stalls lost: the golden acorn is out of reach, so another fair is offered.
+job('another fair', async () => {
+  for (const [width, height] of [[320, 568], [568, 320], [1366, 650]]) {
+    const { page, context, look } = await open(width, height, 1, { hints: false, from: 'patru' });
+    const set = (took) => page.evaluate((took) => {
+      localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3, vasile: 3, patru: 3, ileana: 4, hans: 3, aron: 3 }));
+      localStorage.setItem('ghinda.wedding.v1', JSON.stringify({ at: took.length, won: took.filter(Boolean).length, guests: ['florea', 'vasile', 'patru', 'ileana', 'hans', 'aron', 'ileana'], took }));
+    }, took);
+    const offered = () => page.getByRole('button', { name: 'Încă un târg', exact: true }).count();
+    const visit = async (table) => { await page.reload(); await press(page, 'No, dă!'); await press(page, 'Harta'); await press(page, `Târgul: masa ${table} din 7`); await page.locator('.stalls').waitFor(); };
+    await set([true, false, false, false]);
+    await visit(5);
+    if (await offered()) problems.push('another fair is offered while four can still be won');
+    await set([true, false, false, false, false]);
+    await visit(6);
+    await look('fair-beyond');
+    await press(page, 'Încă un târg');
+    await look('fair-anew');
+    if (await offered() || await page.locator('.stalls .won, .stalls .lost').count()) problems.push('the new fair is not new');
+    if (!await page.getByText('Cel mai bun târg: 1 din 7').count()) problems.push('what was won at the old fair is forgotten');
+    await context.close();
+  }
+});
+
 // The game of the day, begun from a link, finished and sent. Then again from the drawer.
 job('the game of the day', async () => {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });
