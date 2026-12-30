@@ -798,6 +798,23 @@ job('the dev slate', async () => {
   }
 });
 
+job('the middle', async () => {
+  // As in Safari: room for the scrollbar on the right only. (Chrome shows none here, so it's made.)
+  for (const [width, height] of [[600, 950], [1180, 820], [390, 844], [844, 390]]) {
+    const { page, context } = await open(width, height, 1, { hints: false, from: 'florea' });
+    await page.addStyleTag({ content: '.scroll { border-right: 10px solid transparent !important; }' });
+    await press(page, 'Despre');
+    await page.locator('#overlay .links .btn', { hasText: 'De știut' }).click();
+    await page.clock.runFor(600);
+    const at = await page.evaluate(() => ['.write', '.scroll', '.foot .btn'].map((what) => { const { x, width } = document.querySelector(`#overlay ${what}`).getBoundingClientRect(); return { middle: x + width / 2, width }; }));
+    if (Math.abs(at[0].middle - at[1].middle) > 1) problems.push(`${width}x${height}: the button is ${at[0].middle - at[1].middle} off the middle`);
+    // On its side the button to close is a small cross at the top.
+    if (height < 480 && await page.locator('#overlay .foot .btn .sign-of:visible').count()) problems.push(`${width}x${height}: a sign is squeezed in beside the cross`);
+    if (height > 480 && (Math.abs(at[0].middle - at[2].middle) > 1 || Math.abs(at[0].width - at[2].width) > 1)) problems.push(`${width}x${height}: the last two buttons aren't alike: ${JSON.stringify(at)}`);
+    await context.close();
+  }
+});
+
 job('dialogs over one another', async () => {
   const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea' });
   const layers = () => page.evaluate(() => ['beneath', 'overlay', 'parting'].map((id) => document.querySelector(`#${id} h2`)?.textContent ?? '').join());

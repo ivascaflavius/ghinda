@@ -217,6 +217,7 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 .paper h2, .sheet h2 { font-size: 1.75rem; }
 .paper > *, .sheet > * { flex: none; }
 .scroll > * { flex: none; }
+.scroll { border-left: var(--even, 0px) solid transparent; }
 /* min-height lets it shrink, or it would push the buttons off the screen. What
    goes on above or below fades out. */
 .paper > .foot, .sheet > .foot { position: relative; z-index: 1; }
@@ -536,8 +537,9 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .links .sign-of { width: 36px; height: 36px; object-fit: contain; flex: none; }
 .divider { display: block; width: min(78%, 330px); height: auto; margin: 0 auto; }
 .fact { display: flex; align-items: center; gap: 12px; text-align: left; }
-.write { min-width: 176px; }
-.sheet.note > .foot > .btn:only-child { min-width: 176px; }
+/* One above the other at the end of a page: alike, and not tight around the words. */
+.write, .sheet > .foot > .btn:only-child, :is(.newer, .to-dev, .to-pack) > .btn { min-width: min(100%, 220px); }
+:is(.newer, .to-dev, .to-pack) > .btn { padding-inline: 10px; }
 .fact.note { align-items: flex-start; margin-bottom: 14px; }
 .fact.note h3 { margin: 0 0 2px; text-align: left; }
 .fact.note > :is(.sign-of, .sign-for) { width: 46px; height: 46px; object-fit: contain; object-position: 50% 0; flex: none; }
@@ -1400,6 +1402,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
   /* What puts a paper away is always a cross in the same corner, after whatever
      else there is. */
   :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away, .tall > .sheet > .foot > .btn:only-child { order: 9; flex: none; width: 44px; min-width: 44px; min-height: 44px; border-radius: 5px; background: #93352a border-box; color: #fff6e0; border: solid transparent; width: 44px; min-width: 44px; padding: 0; font-size: 0; border-width: 3px 3px 4px; border-image: url('images/wood/rosu-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
+  :is(:is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away, .tall > .sheet > .foot > .btn:only-child) > .sign-of { display: none; }
   :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away::after, .tall > .sheet > .foot > .btn:only-child::after { content: '✕'; content: '✕' / ''; font: 700 1.25rem/1 sans-serif; }
   .tall .tabs, .tall .tabs.many { grid-area: leaves; align-self: stretch; flex-direction: column; gap: 5px; width: 158px; margin: 0; padding: 2px 0; overflow: hidden auto; scrollbar-width: none; -webkit-mask: none; mask: none; }
   .tall .tabs::before, .tall .tabs::after { display: none; }
@@ -1803,7 +1806,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 @media (max-height: 480px) { .stage { --high: calc(100dvh / var(--zp) - 130px); } .viewer { flex-direction: row; } .viewer-does { flex-direction: column; } .viewer-does .btn { flex: none; min-height: 44px; } }
 
 /* js/dev.js: what the game is doing, and leaving one thing out at a time. */
-.newer { align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; min-height: 48px; }
+.newer { flex-direction: column; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; min-height: 48px; }
 /* The report on a slate of its own, which scrolls by itself: nothing until it's asked for. */
 .report { flex: none; margin: 0; padding: 8px 10px; max-height: min(40dvh, 320px); overflow: auto; overscroll-behavior: contain; border: solid transparent; border-width: 6px 6px 7px; border-image: url('images/wood/stejar-simplu.webp') 12 12 14 / 6px 6px 7px stretch; background: linear-gradient(115deg, #343b38, #272c2a 60%, #30363a) padding-box; color: #eef0e6; font: 12px/1.4 ui-monospace, monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #b9beb0 transparent; -webkit-user-select: text; user-select: text; }
 .report:empty { display: none; }

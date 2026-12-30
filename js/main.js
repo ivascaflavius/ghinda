@@ -1660,6 +1660,18 @@ function liftCard(from, to) {
 }
 
 // fresh: something else is shown in the same place, so start at its top.
+// Safari leaves room for the scrollbar on its own side only, whatever it's asked,
+// and what's in the middle there isn't above what's in the middle under it.
+function evenOut() {
+  document.querySelectorAll('.scroll').forEach((el) => {
+    el.style.removeProperty('--even');
+    const left = el.clientLeft;
+    const more = el.offsetWidth - el.clientWidth - 2 * left;
+    if (more > 0) el.style.setProperty('--even', `${more}px`);
+  });
+}
+addEventListener('resize', evenOut);
+
 function render(fresh = false) {
   wear();
   const app = document.getElementById('app');
@@ -1719,6 +1731,7 @@ function render(fresh = false) {
     if (flight) flight(overlay);
   } else { letGo(); lower = null; }
   makeRoom();
+  evenOut();
   const closed = shown && !dialog;
   if (dialog && dialog !== shown) Dev.opened(dialog, overlay);
   const same = screen === seen;
