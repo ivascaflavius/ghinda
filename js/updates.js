@@ -60,6 +60,17 @@ export async function builds() {
 
 export const lookForUpdate = () => registration?.update().catch(() => {});
 
+// Asked for by hand, so it says how it went: ready, none or failed.
+export const canLook = () => !!registration;
+export async function lookNow(onStep) {
+  if (updateReady()) return 'ready';
+  const found = await Promise.race([registration.update().then(() => true, () => false), wait(15000)]);
+  if (!found) return 'failed';
+  if (!registration.installing) return updateReady() ? 'ready' : 'none';
+  await untilFetched(onStep);
+  return updateReady() ? 'ready' : 'failed';
+}
+
 // Reloads the page into the new version. False if another tab is in the way.
 export async function switchToUpdate() {
   const { waiting } = registration;

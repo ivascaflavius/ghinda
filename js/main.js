@@ -1311,6 +1311,7 @@ const dialogs = {
         if (Dev.isDev()) setTimeout(() => document.querySelector('.to-dev')?.scrollIntoView({ block: 'end', behavior: still() ? 'auto' : 'smooth' }), 800);
         notice({ picture: 'images/setari/ecran.webp', title: T.dev.title, text: Dev.isDev() ? T.dev.on : T.dev.off, ms: 1800, reply: true, say });
       } }, T.version(APP_VERSION, APP_MONTH)),
+      newer(),
       Dev.isDev() && part('row to-dev', button(T.dev.title, () => over('dev'), 'plaque small')),
     ],
   }),
@@ -1603,6 +1604,31 @@ function wear() {
   wearWords(T, isFrench(), chosen === 'popa');
 }
 
+// Next to the version: is there a newer one? It's looked for by itself too, but
+// only when the game is opened or somebody comes back to the cover.
+let looking = null; // null | 'looking' | 'ready' | 'none' | 'failed', or how much of it has come
+const switchNow = async () => { if (!await Updates.switchToUpdate()) open('tabs'); };
+function newer() {
+  if (!Updates.canLook()) return null;
+  if (shown !== 'about' && typeof looking !== 'number' && looking !== 'looking') looking = null;
+  const row = part('row newer');
+  const show = () => {
+    const ready = looking === 'ready' || Updates.updateReady();
+    const busy = !ready && (looking === 'looking' || typeof looking === 'number');
+    const told = ready ? T.look.ready : typeof looking === 'number' ? T.look.coming(Math.round(looking * 100)) : looking ? T.look[looking] : '';
+    row.replaceChildren(...[
+      told && h('p', { class: 'soft', role: 'status' }, told),
+      !busy && (ready ? button(signed('talanga', T.update), switchNow, 'plaque small') : button(signed('talanga', T.look.up), look, 'plaque small')),
+    ].filter(Boolean));
+  };
+  const step = (now) => { looking = now; showNewer(); document.querySelector('#overlay .newer')?.scrollIntoView({ block: 'end' }); };
+  const look = async () => { step('looking'); step(await Updates.lookNow(step)); };
+  showNewer = show;
+  show();
+  return row;
+}
+let showNewer = () => {};
+
 // What's told about the card that's held close.
 function aboutCard() {
   const says = T.pack;
@@ -1823,16 +1849,24 @@ watchTouches();
 startFullscreen(() => { if (dialog === 'settings' || screen === 'cover') render(); });
 startAudio();
 Dev.startDev(fetchedSoFar);
-// Android takes the drawn pages away from an app that isn't looked at. Back in it,
-// what can be seen is drawn first, and a dialog hidden under another one after it.
+// Android takes the drawn pages away from an app that isn't looked at, and all of
+// them are drawn again when its bars come over the game. What can be seen goes
+// first then, and a dialog hidden under another one only after it.
 let drawnAgain;
-document.addEventListener('visibilitychange', () => {
+const list = document.documentElement.classList;
+function seenAgain() {
   clearTimeout(drawnAgain);
-  const list = document.documentElement.classList;
-  if (!document.hidden) { drawnAgain = setTimeout(() => list.remove('unseen'), 700); return; }
+  drawnAgain = setTimeout(() => { if (!document.hidden && document.hasFocus()) list.remove('unseen'); }, 700);
+}
+function drawLess() {
+  clearTimeout(drawnAgain);
   const [upper, lower] = ['overlay', 'beneath'].map((id) => place(id).querySelector('.frame')?.getBoundingClientRect());
   list.toggle('unseen', !!upper && !!lower && upper.top <= lower.top + 1 && upper.bottom >= lower.bottom - 1 && upper.left <= lower.left + 1 && upper.right >= lower.right - 1);
-});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) drawLess(); else seenAgain(); });
+addEventListener('blur', drawLess);
+addEventListener('focus', seenAgain);
+addEventListener('resize', () => { drawLess(); seenAgain(); });
 // Not on 'blur', which also fires for a select, the developer tools or a
 // click on another window.
 document.addEventListener('visibilitychange', () => {

@@ -763,6 +763,41 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
 
 // A dialog opened from another one lies over it, and the lower one is still the
 // same when somebody comes back, read as far as it was.
+// The slate of the dev mode: it opens, goes up out of the way, scrolls, and lets
+// the screen rest when nothing happens.
+job('the dev slate', async () => {
+  for (const [width, height] of [[320, 568], [844, 390]]) {
+    const { page, context } = await open(width, height, 1, { hints: false, from: 'florea' });
+    const where = `${width}x${height} dev`;
+    await press(page, 'Despre');
+    const version = page.locator('#overlay').getByText(/^\D*\d+\.\d+\.\d+/).last();
+    for (let i = 0; i < 7; i++) await version.click();
+    const slate = page.locator('#dev');
+    await slate.waitFor();
+    await press(page, 'Închide');
+    await press(page, 'No, dă!');
+    await page.locator('.screen.chest').waitFor();
+    await page.clock.runFor(1000);
+    await page.clock.runFor(9000);
+    if (await slate.locator('button').textContent() !== 'repaus') problems.push(`${where}: frames are counted while nothing moves`);
+    await slate.locator('button').click();
+    await page.clock.runFor(600);
+    if (!/pierdute \d/.test(await slate.locator('pre').textContent())) problems.push(`${where}: nothing on the slate`);
+    // At once, before the log is written over it.
+    if (!await slate.locator('pre').evaluate((el) => { el.textContent = 'x\n'.repeat(60); return el.scrollHeight > el.clientHeight + 100; })) problems.push(`${where}: the slate doesn't scroll`);
+    await page.clock.runFor(1200); // the log is back, and as high as it was
+    const up = () => slate.evaluate((el) => parseFloat(el.style.getPropertyValue('--up')));
+    const before = await slate.locator('button').boundingBox();
+    await page.mouse.move(before.x + 20, before.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(before.x + 20, before.y - 60, { steps: 4 });
+    await page.mouse.up();
+    if (Math.abs(await up() - 72) > 3) problems.push(`${where}: pulled up by 72, it went ${await up()}`);
+    if (!await page.locator('#dev.open').count()) problems.push(`${where}: pulling it closed it`);
+    await context.close();
+  }
+});
+
 job('dialogs over one another', async () => {
   const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea' });
   const layers = () => page.evaluate(() => ['beneath', 'overlay', 'parting'].map((id) => document.querySelector(`#${id} h2`)?.textContent ?? '').join());

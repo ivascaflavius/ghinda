@@ -33,6 +33,14 @@ export const en = {
   back: 'Back',
   boot: { table: 'Setting the table', fetching: 'Fetching the new version', starting: 'Here it comes', play: 'Play now' },
   update: 'Update',
+  look: {
+    up: 'Check for updates',
+    looking: 'Checking…',
+    coming: (n) => `Fetching the new version: ${n}%`,
+    ready: 'A new version is ready.',
+    none: 'You have the newest version.',
+    failed: 'Couldn’t check. Please try again.',
+  },
   install: 'Install',
   installApple: 'In the Share menu, choose Add to Home Screen.',
   otherTab: 'Close the other tabs with Ghindă, then try again.',
@@ -838,6 +846,7 @@ export const en = {
   },
   dev: {
     title: 'Dev mode',
+    rests: 'idle',
     text: 'Turn on one switch, close this and try again. When the problem goes away, the last one you turned on shows where it is.',
     switches: {
       istoric: ['Back through the history', 'As it was up to 2.4. Needs a restart.'],

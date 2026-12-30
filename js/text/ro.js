@@ -28,6 +28,14 @@ export const ro = {
   back: 'Înapoi',
   boot: { table: 'Se pregătește masa', fetching: 'Aduc versiunea nouă', starting: 'Gata, o pornesc', play: 'Joacă acum' },
   update: 'Actualizează',
+  look: {
+    up: 'Caută actualizări',
+    looking: 'Caut…',
+    coming: (n) => `Aduc versiunea nouă: ${n}%`,
+    ready: 'E gata o versiune nouă.',
+    none: 'Ai cea mai nouă versiune.',
+    failed: 'N-am putut căuta. Mai încearcă o dată.',
+  },
   install: 'Instalează',
   installApple: 'Din meniul Partajează, alege Adaugă pe ecranul principal.',
   otherTab: 'Închide celelalte file cu Ghindă, apoi încearcă din nou.',
@@ -1174,6 +1182,7 @@ export const ro = {
   // Pentru cine caută o problemă pe un dispozitiv anume.
   dev: {
     title: 'Mod dev',
+    rests: 'repaus',
     text: 'Pornește câte un comutator, închide și încearcă din nou. Când problema dispare, ultimul pornit arată unde e.',
     switches: {
       istoric: ['Înapoi prin istoric', 'Ca până la 2.4. Cere repornire.'],
