@@ -9,7 +9,7 @@ import { IDS, LEVELS } from './ai/characters.js';
 import { backImage, button, cardBack, cardFace, corn, h, link, minus, prop, signed, stands, suitImage } from './dom.js';
 import * as Progress from './progress.js';
 import { portrait, createSpeech, faceFor } from './speech.js';
-import { startPlay, signsOn, tapsNow } from './play.js';
+import { startPlay, signsHelp, signsOn, tapsNow } from './play.js';
 import { preload, warm } from './ui/table.js';
 import { backAction, backWatcher, createNavigation } from './navigation.js';
 import { hasKeys, startKeys } from './keys.js';
@@ -328,18 +328,40 @@ function tellRules() {
     ms: 6500, here: true, say, onclick: () => open('rules') });
 }
 
+// Said once, when the first cards are in the hand and they're small. A tap is a
+// yes. It lets a first look at the cards, and whatever else is explained, go first.
+let asking = null;
+function askSigns() {
+  const wanted = () => getSettings().hints && signsHelp() && !getSettings().seen.includes('signs') && game?.state.game !== 'minti' && ['bid', 'play'].includes(game?.state.phase) && game.state.turn === 0 && game.state.cut !== null;
+  clearTimeout(asking);
+  if (wanted()) asking = setTimeout(() => { if (wanted() && play && screen === 'play' && !dialog) askNow(); }, 1500);
+}
+function askNow() {
+  saveSettings({ seen: [...getSettings().seen, 'signs'] });
+  notice({ picture: 'images/setari/semne.webp', title: T.setting.signsAsk, text: T.setting.signsTip, ms: 9000, here: true, say, onclick: () => { saveSettings({ signs: true }); play?.redraw(); } });
+}
+
+// What somebody said was told in the player's own language.
+function explained() {
+  if (!game?.alone) return;
+  game = { ...game, alone: false };
+  if (game.slot && loadGame(game.state.game, game.slot)) save(game.slot, game);
+}
+
 function startTable() {
   wear();
   play?.stop();
   mood = null;
   const { slot } = game;
   preload(KINDS[chosen].deck, game.people.slice(1));
+  game.alone ??= getSettings().tongue === 'singur'; // until something is explained
   play = startPlay(game, {
     onChange(state) {
       const settled = state.phase === 'summary' && game.state.phase !== 'summary';
       game = { ...game, cuts: cutsOf(game, state), state, path: follow(game.path, state) };
       if (settled && state.game === 'douazecisiunu' && !game.lesson) game.hans = [...(game.hans ?? []), { deal: state.dealNo, loss: 0, ...turnedAt21(state) }];
       if (game.lesson || game.trial) return;
+      askSigns();
       if (!game.daily || game.daily === today()) notched(Raboj.carve(...Raboj.earnedNow(state)));
       save(slot, state.phase === 'over' ? null : game);
     },
@@ -352,6 +374,7 @@ function startTable() {
     onStolen() { notched(Raboj.carve('furt')); },
     onFeast(id) { notice({ picture: `images/calendar/${id}.webp`, title: T.calendar.feasts[id][0], text: T.calendar.feasts[id][2], ms: 7000, reply: true, say }); },
     onSaid(id, line) { if (Lexicon.hear(id, spoken(id, line).text) && Lexicon.countHeard() >= Lexicon.MANY) notched(Raboj.carve('vorbe')); },
+    onMeant: explained,
     onAdvice(id, line) { notice({ picture: portrait(id), face: true, title: T.chibit.title(T.people[id].name), text: line, reply: true, say }); },
     remembers,
     path: () => game.path?.points,
@@ -395,7 +418,7 @@ function noteRound(state) {
 }
 
 function finish() {
-  const { state, level, people, hans } = game;
+  const { state, level, people, hans, alone } = game;
   const { winner, score } = state;
   const { kind, sides, names } = play;
   const won = kind.won ? kind.won(state) : winner === 0;
@@ -467,7 +490,7 @@ function finish() {
     choose(getSettings().last);
   } else game = null;
   const feast = party === 'targ' && Progress.getFair();
-  const fresh = !counts ? [] : Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0 }), ...(bear ? ['urs'] : []), ...(ending.hans.rounds && !ending.hans.waits && Raboj.spotless(ending.hans.rounds) ? ['curat'] : []));
+  const fresh = !counts ? [] : Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0 }), ...(bear ? ['urs'] : []), ...(ending.hans.rounds && !ending.hans.waits && Raboj.spotless(ending.hans.rounds) ? ['curat'] : []), ...(Raboj.understood({ won, alone, chatter: getSettings().chatter, foreign: ending.lines.some(({ id }) => hasTongue(id)) }) ? ['talmaci'] : []));
   go('end');
   notched(fresh);
   remindToSave();
@@ -956,6 +979,7 @@ const dialogs = {
     const s = getSettings();
     const set = (change) => { saveSettings(change); play?.redraw(); render(); };
     const some = (sign, label, options, now, pick) => setting(sign, label, planks(options, now, pick));
+    const inPairs = (el) => { el.classList.add('pairs'); return el; }; // on a phone
     const pictures = (sign, label, options, now, pick) => setting(sign, label, part('pictures', options.map(({ id, text, src, cls = '' }) => {
       const el = h('button', { type: 'button', class: `picture ${cls}`, 'aria-pressed': String(id === now), onclick: () => pick(id) }, src && h('img', { src, alt: '', draggable: 'false' }), h('span', {}, text));
       return el;
@@ -1003,7 +1027,7 @@ const dialogs = {
           ...volumes(['efecte', 'muzica']),
           acorn('fara', T.mute, s.muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); }),
           some('vorba', T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
-          some('litere', T.setting.tongue, T.setting.tongues, s.tongue, (id) => set({ tongue: id })),
+          inPairs(some('litere', T.setting.tongue, T.setting.tongues, s.tongue, (id) => { if (id !== 'singur') explained(); set({ tongue: id }); })),
           h('p', { class: 'soft' }, T.setting.tongueNote),
         ] }[tab]().filter(Boolean),
       ],
@@ -1527,7 +1551,11 @@ function dress() {
 
 // A line of somebody's, with what it means under it if it's in their own language.
 function inTongue(id, line) {
-  const { text, means, lang } = spoken(id, line);
+  const { text, means, hidden, lang } = spoken(id, line);
+  if (hidden) {
+    const el = h('span', {}, h('button', { type: 'button', class: 'sealed', onclick: () => { el.replaceChildren(h('span', { lang: lang ?? null }, text), h('small', { class: 'means', role: 'status' }, hidden)); explained(); } }, h('span', { lang: lang ?? null }, text)));
+    return el;
+  }
   return h('span', {}, h('span', { lang: lang ?? null }, text), means && h('small', { class: 'means' }, means));
 }
 

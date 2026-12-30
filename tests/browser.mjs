@@ -845,6 +845,49 @@ job('their own language', async () => {
   }
 });
 
+// The same without its meaning, until it's asked for: at the table and at the end.
+job('no interpreter', async () => {
+  for (const language of ['ro', 'en']) {
+    const { page, context, look } = await open(360, 740, 1, { language, speed: 'iute', hints: false, from: 'florea', partner: 'hans', chatter: 'slobod', tongue: 'singur' });
+    const alone = () => page.evaluate(() => Object.values(localStorage).filter((one) => /"alone":true/.test(one)).length);
+    await press(page, 'No, dă!');
+    await begin(page, 'Șeptic', null, ['1']);
+    const said = page.locator('.bubble.sealed:not([hidden])');
+    for (let i = 0; i < 60 && !await said.count(); i++) { await page.clock.runFor(200); await page.waitForTimeout(20); }
+    if (!await said.count()) { problems.push(`${language}: nobody says anything in their own language`); await context.close(); continue; }
+    if (await said.locator('.means').count()) problems.push(`${language}: it is told before it is asked for`);
+    if (await said.first().evaluate((el) => getComputedStyle(el).backgroundColor) === 'rgba(0, 0, 0, 0)') problems.push(`${language}: the bubble has no paper`);
+    await said.first().click();
+    if (!await page.locator('.bubble.sealed .means').count()) problems.push(`${language}: a tap does not tell what it means`);
+    if (await alone()) problems.push(`${language}: still counted as understood after a tap`);
+    await look(`sealed-${language}`);
+    await playOn(page, 'end');
+    const line = page.locator('button.sealed').first();
+    await look(`sealed-end-${language}`);
+    await line.click();
+    if (!await page.locator('.said .means').count()) problems.push(`${language}: at the end a tap does not tell what it means`);
+    await context.close();
+  }
+});
+
+job('the question about large signs', async () => {
+  for (const [width, height, small] of [[390, 844, true], [844, 390, true], [1366, 768, false]]) {
+    const { page, context, look } = await open(width, height, small, { speed: 'iute', hints: true, from: 'florea', rules: 'deloc', chatter: 'tace', seen: [] });
+    await press(page, 'No, dă!');
+    await begin(page, 'Cruce', null, []);
+    const asked = page.locator('#notch.show').getByText('Se văd bine cărțile?');
+    for (let i = 0; i < 60 && !await asked.count(); i++) { const ok = page.getByRole('button', { name: 'Am înțeles', exact: true }); if (await ok.isVisible()) await ok.click(); else if (await page.getByRole('button', { name: 'Bat', exact: true }).isVisible()) await press(page, 'Bat'); await page.clock.runFor(200); await page.waitForTimeout(20); }
+    if (!!await asked.count() !== small) problems.push(`${width}x${height}: ${small ? 'nobody asks' : 'asked'} about large signs`);
+    if (await page.locator('.table.signs').count()) problems.push(`${width}x${height}: large signs without being asked for`);
+    if (small) {
+      await look('signs-asked');
+      await page.locator('#notch button').click();
+      await page.locator('.table.signs').waitFor().catch(() => problems.push(`${width}x${height}: a yes changes nothing`));
+    }
+    await context.close();
+  }
+});
+
 job('the invitation to hear them', async () => {
   for (const language of ['ro', 'en']) {
     const { page, context, look } = await open(360, 740, 1, { language, speed: 'iute', hints: true, from: 'florea', partner: 'hans', chatter: 'slobod', throws: true, seen: [] });

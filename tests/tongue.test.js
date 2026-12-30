@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NATIVE, NOW_AND_THEN, TONGUES } from '../js/text/native.js';
 import { PLAIN, PLAIN_WITH } from '../js/text/plain.js';
+import { understood } from '../js/raboj.js';
 import { spoken } from '../js/tongue.js';
 import { T, TEXTS, language } from '../js/text.js';
 
@@ -72,13 +73,22 @@ test('a little: a word of Áron or Hans in at most a line in four, explained in 
   }
 });
 
-test('the three ways of saying a line', () => {
+test('the four ways of saying a line', () => {
   assert.equal(language, 'ro');
   const { florea, hans } = T.people;
   assert.deepEqual(spoken('florea', florea.lines.licitez[0], 'deloc'), { text: 'Zic și eu ceva, că nu pot să tac.' });
   assert.deepEqual(spoken('florea', florea.lines.licitez[0], 'vorba'), { text: florea.lines.licitez[0] });
   assert.match(spoken('florea', florea.lines.licitez[0], 'toata').means, /zâc = zic/);
   assert.deepEqual(spoken('hans', hans.lines.ia[3], 'toata'), { text: 'Ordnung.', means: 'Ordine.', lang: 'de' });
+  assert.deepEqual(spoken('hans', hans.lines.ia[3], 'singur'), { text: 'Ordnung.', hidden: 'Ordine.', lang: 'de' });
+  assert.match(spoken('florea', florea.lines.licitez[0], 'singur').hidden, /zâc = zic/);
+  assert.deepEqual(spoken('hans', 'Altceva.', 'singur'), { text: 'Altceva.' });
   assert.deepEqual(spoken('hans', 'Altceva.', 'toata'), { text: 'Altceva.' });
   assert.equal(spoken('hans', null, 'toata').text, null);
+});
+
+test('the notch for understanding them', () => {
+  const all = { won: true, alone: true, chatter: 'molcom', foreign: true };
+  assert.ok(understood(all));
+  for (const no of [{ won: false }, { alone: false }, { alone: undefined }, { chatter: 'tace' }, { foreign: false }]) assert.ok(!understood({ ...all, ...no }), JSON.stringify(no));
 });

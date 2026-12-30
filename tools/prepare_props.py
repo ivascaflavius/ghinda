@@ -7,7 +7,7 @@ empty bottle, a cat with one eye open. The rest is cut out of its sheets.
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage
 
 from prepare_pictures import ART, OUT, save
@@ -323,6 +323,15 @@ def settings():
         save(one, f'setari/{name}', 84)
         if name == 'vorba':
             save(one, 'raboj/vorbe', 84)  # magpies on the tally stick as well
+    # And the left one by itself, with the branch broken off after it.
+    pair = list(from_grid('settings', 4, 3, gaps=False))[-1]
+    w, h = pair.size
+    keep_in = Image.new('L', pair.size, 0)
+    ImageDraw.Draw(keep_in).polygon([(0, 0), (.505 * w, 0), (.505 * w, .5 * h), (.55 * w, .57 * h), (.535 * w, .63 * h), (.555 * w, .66 * h), (.54 * w, .72 * h), (.5 * w, h), (0, h)], 255)
+    pair.putalpha(ImageChops.multiply(pair.getchannel('A'), keep_in.filter(ImageFilter.GaussianBlur(1.2))))
+    alone = pair.crop(pair.getbbox())
+    alone.thumbnail((120, 120), Image.LANCZOS)
+    save(alone, 'raboj/talmaci', 84)
 
 
 def hands():

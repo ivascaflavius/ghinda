@@ -120,6 +120,7 @@ export const raboj = {
     zi: 'A game of the day played to the end',
     zile: 'The game of the day, three days in a row',
     vorbe: 'You’ve heard twenty words from our parts',
+    talmaci: 'Won a game with “No interpreter” on, without tapping a single line',
     oaspeti: 'You’ve clinked glasses with all six of them',
     sarbatori: 'You’ve tasted cozonac at Christmas or red eggs at Easter',
     sticla: 'You’ve emptied the bottle on the chest',

@@ -6,7 +6,7 @@ const PREFIX = 'ghinda.';
 const DEFAULTS = {
   sound: 80, music: 35, muted: false,
   speed: 'normal', ritual: true, old: true, chatter: 'molcom', tongue: 'vorba',
-  signs: null, // null: decided by the size of the screen
+  signs: null, // null: off, and asked about once where the cards are small
   taps: null,
   throws: false, // cards can be thrown with a finger
   deals: false, // the player deals packet by packet when it's their turn to

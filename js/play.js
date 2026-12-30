@@ -38,11 +38,13 @@ const DEALING = { florea: 0.72, vasile: 1.5, patru: 0.95, ileana: 0.85, hans: 1.
 const NEAR = 0.6; // of the way to the target, from where every blow counts
 
 const smallScreen = () => Math.min(innerWidth, innerHeight) < 600;
-export const signsOn = () => getSettings().signs ?? smallScreen();
+export const signsOn = () => !!getSettings().signs;
+/** Whether the player hasn't said yet, on a screen where the cards are small. */
+export const signsHelp = () => getSettings().signs === null && smallScreen();
 export const tapsNow = () => getSettings().taps ?? 'one';
 
 // game: { state, people: [null, ...ids by seat], level }
-export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onRules, onEaten, onStolen, onFeast, onDrunk, onSaid, onAdvice, remembers, knowsYou, path, say }) {
+export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, onHint, onLast, onRules, onEaten, onStolen, onFeast, onDrunk, onSaid, onMeant, onAdvice, remembers, knowsYou, path, say }) {
   const { people, level } = game;
   let { state } = game;
   const kind = KINDS[state.game];
@@ -95,7 +97,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     // Whether it was a refusal: the same tap may only be in a hurry.
     onRefused: (why) => { if (hurryOn()) return false; table.tell(why); say(why); playSound('no'); return true; },
     onToast: () => toast(),
-    onLast, onRules,
+    onLast, onRules, onMeant,
     onEaten: (id, what) => { speak(people.indexOf(id), 'gustare'); onEaten(what); },
     onFeast,
     onSpilt: () => { const seat = 1 + Math.floor(Math.random() * (people.length - 1)); table.speak(seat, T.table.spilt[people[seat]], 'ingrijorat', 3000); },
@@ -183,7 +185,8 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   const waiting = () => ['bid', 'bet', 'play'].includes(state.phase) && (state.cut === null || dealing);
 
   function draw() {
-    table.el.classList.toggle('signs', signsOn());
+    // The first round is there to learn the cards by.
+    table.el.classList.toggle('signs', signsOn() || (!!game.lesson && signsHelp()));
     table.el.classList.toggle('throws', getSettings().throws);
     table.el.classList.toggle('lesson', !!game.lesson);
     if (!looking && !waiting()) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: paused, ask: mayAsk() });

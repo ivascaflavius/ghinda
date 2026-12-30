@@ -110,6 +110,7 @@ button { font: inherit; color: inherit; }
 .choices .row { gap: 10px; }
 /* Many of them stand in columns of one width. */
 .choices .row > .btn { min-width: 64px; }
+@media (max-width: 639px) { .setting.pairs .row { display: grid; grid-template-columns: 1fr 1fr; } .setting.pairs .row > .btn { min-width: 0; width: auto; } }
 .choices .row:has(> :nth-child(5)) { display: grid; grid-template-columns: 1fr 1fr; padding: 0 3px; }
 .choices .row:has(> :nth-child(5)) > .btn { padding: 4px 1px; min-width: 0; }
 .choices .row:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
@@ -1064,7 +1065,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .bubble small { display: block; margin-top: 4px; color: var(--red); font-size: .9375rem; }
 .means { display: block; margin-top: 2px; font-size: .9375rem; line-height: 1.2; opacity: .8; }
 .bubble .means { color: inherit; }
-.bubble u { text-decoration-style: dotted; text-underline-offset: 3px; }
+.bubble u, .sealed > span { text-decoration: underline dotted; text-underline-offset: 3px; }
+button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
 .top .bubble { max-width: min(calc(50vw / var(--z) - 26px), 250px); left: calc(var(--face) / var(--z) + 6px); top: 0; border-bottom-left-radius: 3px; }
 .left .bubble { left: 4px; bottom: calc(100% + 8px); border-bottom-left-radius: 3px; }
 .right .bubble { right: 4px; bottom: calc(100% + 8px); border-bottom-right-radius: 3px; }

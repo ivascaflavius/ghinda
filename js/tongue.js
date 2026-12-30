@@ -2,7 +2,8 @@
 // How people at the table talk: as anybody would ('deloc'), with a little of the
 // place in it ('vorba', the lines as they are in ro.js and en-people.js), or as
 // they do at home ('toata'): the dialect with its words explained, Hungarian for
-// Áron, German for Hans, and in English Romanian for the others.
+// Áron, German for Hans, and in English Romanian for the others. Or like that
+// too, with what it means told only by a tap ('singur').
 
 import { NATIVE, NOW_AND_THEN, TONGUES } from './text/native.js';
 import { PLAIN, PLAIN_WITH } from './text/plain.js';
@@ -24,8 +25,10 @@ const bare = (text) => text.replace(/^Hát(\.\.\.|,) (.)/, (all, dots, first) =>
 const plain = (id, moment, i, line) => PLAIN[language][id]?.[`${moment}.${i}`] ?? bare(line);
 
 /** How somebody says a line: { text }, and with it, if it needs saying, what it
- *  means. lang: when it's all in another language than the game. */
+ *  means, or hidden, if that's only told when asked. lang: when it's all in
+ *  another language than the game. */
 export function spoken(id, line, how = getSettings().tongue) {
+  if (how === 'singur') { const { means, ...said } = spoken(id, line, 'toata'); return means ? { ...said, hidden: means } : said; }
   const [moment, i] = (line && places[id]?.get(line)) || [];
   if (how === 'deloc') return { text: moment ? plain(id, moment, i, line) : line };
   if (how === 'toata') {

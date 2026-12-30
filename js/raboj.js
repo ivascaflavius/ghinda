@@ -11,7 +11,7 @@ import { teamOf } from './games/cruce.js';
 import { rankOf } from './deck.js';
 
 // In the order they're listed. The hidden ones only say so until they're cut.
-export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'curat', 'licitatie', 'patruzeci', 'zero', 'maini', 'opt', 'inchis', 'sase', 'foc', 'douazeci', 'asul', 'prinsi', 'popa', 'nunta', 'zi', 'zile', 'vorbe', 'oaspeti', 'sarbatori', 'sticla', 'cana', 'pisica', 'lampa', 'furt', 'urs', 'boabe'];
+export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'curat', 'licitatie', 'patruzeci', 'zero', 'maini', 'opt', 'inchis', 'sase', 'foc', 'douazeci', 'asul', 'prinsi', 'popa', 'nunta', 'zi', 'zile', 'vorbe', 'talmaci', 'oaspeti', 'sarbatori', 'sticla', 'cana', 'pisica', 'lampa', 'furt', 'urs', 'boabe'];
 export const HIDDEN = ['furt', 'urs', 'boabe'];
 
 // Until 2.4 there was one for a tune on the plates, which few screens show. It
@@ -72,5 +72,7 @@ export function earnedNow(state) {
     foc: game === 'douazecisiunu' && isFire(state.hands?.[0] ?? []),
   }).filter(([, yes]) => yes).map(([id]) => id);
 }
+/** Won against people whose own language was never explained. */
+export const understood = ({ won, alone, chatter, foreign }) => !!(won && alone && foreign && chatter !== 'tace');
 /** A whole game in which Hans found nothing wrong: rounds as he keeps them. */
 export const spotless = (rounds) => rounds.length >= 3 && rounds.every(({ loss }) => !loss);

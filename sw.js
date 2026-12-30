@@ -291,6 +291,7 @@ const FILES = [
   'images/raboj/sase.webp',
   'images/raboj/serie.webp',
   'images/raboj/sticla.webp',
+  'images/raboj/talmaci.webp',
   'images/raboj/toate.webp',
   'images/raboj/urs.webp',
   'images/raboj/vorbe.webp',

@@ -342,6 +342,7 @@ export const REST = [
   'raboj/sase.webp',
   'raboj/serie.webp',
   'raboj/sticla.webp',
+  'raboj/talmaci.webp',
   'raboj/toate.webp',
   'raboj/urs.webp',
   'raboj/vorbe.webp',

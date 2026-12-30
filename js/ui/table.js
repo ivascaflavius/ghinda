@@ -23,7 +23,7 @@ const handed = (sign, label) => [h('img', { class: 'hand-of', src: `images/${sig
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onSpilt, onLast, onRules, onAsk, onHurry, onPick, onHand, onTally, onBack, marked = null, told = null }) {
+export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onSpilt, onLast, onRules, onAsk, onHurry, onPick, onHand, onTally, onBack, onMeant, marked = null, told = null }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   // On the planks at the top there's room for "Vasile", not for "badea Vasile".
   const calls = names.map((name) => name.split(' ').at(-1));
@@ -502,20 +502,22 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     clearTimeout(s.timer);
     s.face.src = portrait(people[seat], face);
     // In a language of their own it's told at once what it means.
-    const { text, means, lang } = spoken(people[seat], line);
-    const words = means ? [] : rareWords(text); // these are explained by a tap
+    const { text, means, hidden, lang } = spoken(people[seat], line);
+    const words = means || hidden ? [] : rareWords(text); // these are explained by a tap
     const marked = (what) => what.split(/([a-záéüăâîșț]+)/i).map((bit) => ((found) => (found ? h('u', { title: found[1] }, bit) : bit))(words.find(([w]) => w === bit.toLowerCase())));
     s.bubble.replaceChildren(...(lang ? [h('span', { lang }, text)] : marked(text)), ...(means ? [h('small', { class: 'means' }, means)] : []));
     s.bubble.hidden = false;
     s.bubble.classList.remove('meaning');
+    s.bubble.classList.toggle('sealed', !!hidden);
     s.bubble.onclick = () => {
-      if (!words.length || s.bubble.classList.contains('meaning')) { quiet(seat); return; }
+      if (!(words.length || hidden) || s.bubble.classList.contains('meaning')) { quiet(seat); return; }
       s.bubble.classList.add('meaning');
-      s.bubble.append(h('small', {}, words.map(([w, m]) => `${w} = ${m}`).join(', ')));
+      s.bubble.append(h('small', hidden ? { class: 'means' } : {}, hidden ?? words.map(([w, m]) => `${w} = ${m}`).join(', ')));
+      if (hidden) onMeant?.();
       clearTimeout(s.timer);
       s.timer = setTimeout(() => quiet(seat), 6000);
     };
-    s.timer = setTimeout(() => quiet(seat), ms + (means ? 900 : 0));
+    s.timer = setTimeout(() => quiet(seat), ms + (means || hidden ? 900 : 0));
   }
 
   const hush = () => seats.forEach((s, i) => { if (s && !s.bubble.hidden) quiet(i); });
