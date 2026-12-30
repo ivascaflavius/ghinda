@@ -60,6 +60,13 @@ export const ro = {
     usual: 'Pune-le ca la început',
     start: 'No, dă!',
   },
+  // Regulile după care se joacă la masa asta.
+  house: {
+    title: 'Regulile mesei',
+    differs: 'Aici se joacă altfel',
+    other: 'altfel decât joci tu',
+    unusual: 'altfel decât de obicei',
+  },
   chest: {
     cover: 'Înapoi la copertă',
     title: 'Ce jucăm?',
@@ -1272,6 +1279,8 @@ export const ro = {
     chibitNote: 'Cineva care nu joacă îți spune ce ar da el. Nu și la Partida zilei sau la șezătoare.',
     hosts: 'Acasă la gazdă',
     hostsNote: 'Cruce și Șeptic american se joacă după regulile celui pe care îl alegi la masă.',
+    tellRules: 'Spune regulile la început',
+    tellRulesWhen: { difera: 'Când diferă', mereu: 'Mereu', deloc: 'Deloc' },
     learns: 'Învață cum joci',
     learnsNote: 'Dacă zici des mai mult decât faci, Hans și Ileana te lasă să duci licitația la Cruce.',
     ritual: 'Se taie și se împarte',

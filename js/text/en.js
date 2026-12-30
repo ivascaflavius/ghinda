@@ -63,6 +63,12 @@ export const en = {
     asUsual: 'Here it’s played the usual way.',
     usual: 'Put them back as they were',
   },
+  house: {
+    title: 'Rules at this table',
+    differs: 'It’s played differently here',
+    other: 'not how you play it',
+    unusual: 'not the usual way',
+  },
   chest: {
     cover: 'Back to the start',
     title: 'What shall we play?',
@@ -935,6 +941,8 @@ export const en = {
     chibitNote: 'Somebody who isn’t playing tells you what they’d do. Not in the Game of the day or at the șezătoare.',
     hosts: 'At the host’s house',
     hostsNote: 'Cruce and Șeptic american are played by the rules of whoever you choose for the table.',
+    tellRules: 'Tell me the rules at the start',
+    tellRulesWhen: { difera: 'When they differ', mereu: 'Always', deloc: 'Never' },
     learns: 'They learn how you play',
     learnsNote: 'If you often say more than you make, Hans and Ileana let you have the bid at Cruce.',
     ritual: 'Cutting and dealing',

@@ -22,7 +22,7 @@ const handed = (sign, label) => [h('img', { class: 'hand-of', src: `images/${sig
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onSpilt, onLast, onAsk, onHurry, onPick, onHand, onTally, onBack, marked = null, told = null }) {
+export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onSpilt, onLast, onRules, onAsk, onHurry, onPick, onHand, onTally, onBack, marked = null, told = null }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   // On the planks at the top there's room for "Vasile", not for "badea Vasile".
   const calls = names.map((name) => name.split(' ').at(-1));
@@ -35,7 +35,16 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
 
   // Tapped five times, somebody has a look at it.
   let taps5 = 0;
-  const score = h('p', { class: 'score', onclick: () => { taps5++; if (taps5 === 5) onTally(); } });
+  // One tap on the slate shows the rules. Many quick ones, and Hans asks to be left alone.
+  let ruled = null;
+  function slateTapped() {
+    clearTimeout(ruled);
+    taps5++;
+    if (taps5 === 5) onTally();
+    const first = taps5 === 1;
+    ruled = setTimeout(() => { taps5 = 0; if (first) onRules(); }, 330);
+  }
+  const score = h('p', { class: 'score' });
   const line = h('p', { class: 'line' });
   const boxes = part('boxes');
   const status = h('p', { class: 'status' });
@@ -102,7 +111,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   const el = part(`table${two ? ' two' : ''}${people.length === 3 ? ' three' : ''} of-${kind.id}`,
     h('header', { class: 'bar' },
       h('button', { type: 'button', class: 'icon', 'aria-label': T.table.pause, onclick: onPause }, h('img', { src: 'images/icons/clepsidra.webp', alt: '', width: 79, height: 132, draggable: 'false' })),
-      part('slate', score, line, rounds), boxes),
+      h('div', { class: 'slate', onclick: slateTapped }, score, line, rounds), boxes),
     seats.map((s) => s?.el),
     part('middle', trick, deckEl, !two && stock, last, banner), two && stock, taken,
     part('mine-side', panel, strip, part('words', part('by-left', myPack, leds[0]), part('middle-words', status, back), part('by-right', mine, asker)), hand));
@@ -110,7 +119,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   const props = createProps({ people, packed, onToast, onEaten, onStolen, onFeast, onSpilt });
   el.prepend(props.el);
   // A tap anywhere that isn't for something else: no need to wait any longer.
-  el.addEventListener('click', (e) => { if (!e.target.closest('button, .prop')) onHurry(); });
+  el.addEventListener('click', (e) => { if (!e.target.closest('button, .prop, .slate')) onHurry(); });
   // Twice on the bare table, or the wheel turned back: what was there before.
   const before = () => { if (!last.hidden) onLast(); };
   el.addEventListener('dblclick', (e) => { if (!e.target.closest('button, .prop, .hand, .slate')) before(); });

@@ -35,7 +35,7 @@ import { lightOf } from './light.js';
 import { lookOutside } from './ui/outside.js';
 import { share } from './share.js';
 import { GAMES, gamesOf, weekOf } from './evening.js';
-import { houseAt, rulesAt } from './hosts.js';
+import { differing, houseAt, rulesAt } from './hosts.js';
 import { SLIPS, again, choices as ownCards, slipOf, turningPoint } from './hindsight.js';
 import * as Habits from './habits.js';
 import { sumUp, toldOfLies, turnedAt21 } from './hans.js';
@@ -250,6 +250,8 @@ function anotherFair() {
   render(true);
 }
 const hostAt = (party, i) => party.guests[i % party.guests.length];
+// By the host's rules, only shorter.
+const atStall = (kind, host) => ({ ...kind.Rules.DEFAULTS, ...rulesAt(host, kind.id), ...kind.short });
 function fairGame() {
   const party = fair ?? fairNow();
   Progress.setFair(party);
@@ -257,7 +259,8 @@ function fairGame() {
   game = loadGame(chosen, FAIR);
   if (game) { startTable(); return; }
   const kind = KINDS[chosen];
-  begin(chosen, hostAt(party, party.at), { ...kind.Rules.DEFAULTS, ...kind.short }, FAIR);
+  const host = hostAt(party, party.at);
+  begin(chosen, host, atStall(kind, host), FAIR);
 }
 
 // Once a week: three short games, the same for everybody. One that's begun is
@@ -306,6 +309,23 @@ function leaveTable(to) {
   go(to);
 }
 
+// One rule in a few words: "La iber: nu".
+const inWords = (id, options) => (name) => { const { label, values } = T.games[id].rules[name]; const value = String(values[options[name] ?? KINDS[id].Rules.DEFAULTS[name]]); return name === 'target' ? `${label} ${value.split(',')[0]}` : `${label.split(':')[0]}: ${value}`; };
+// Said as a game begins, once: only if it isn't the way they play it themselves,
+// unless they asked for it always, or never.
+function tellRules() {
+  const { rules } = getSettings();
+  if (rules === 'deloc' || game.told || game.lesson || game.trial) return;
+  game.told = true;
+  const kind = KINDS[chosen];
+  const { options } = game.state;
+  const other = differing(kind, options, rules === 'mereu' ? {} : getOptions(chosen));
+  if (rules !== 'mereu' && !other.length) return;
+  const inside = inWords(chosen, options);
+  notice({ picture: 'images/setari/casa.webp', title: rules === 'mereu' ? T.house.title : T.house.differs, text: [...(kind.main.includes('target') ? [inside('target')] : []), ...(other.length ? other.map(inside) : [T.setup.asUsual.replace(/\.$/, '')])].join('. ') + '.',
+    ms: 6500, here: true, say, onclick: () => open('rules') });
+}
+
 function startTable() {
   wear();
   play?.stop();
@@ -324,6 +344,7 @@ function startTable() {
     onPause: pause,
     onHint(id) { hint = id; open('hint'); },
     onLast() { open('last'); },
+    onRules() { open('rules'); },
     onEaten(what) { if (['cozonac', 'oua'].includes(what)) notched(Raboj.carve('sarbatori')); },
     onDrunk(ids) { notched(Raboj.toasted(ids)); },
     onStolen() { notched(Raboj.carve('furt')); },
@@ -350,7 +371,7 @@ function startTable() {
   go('play');
   // Nobody deals before the cards are here.
   const table = play;
-  arrived.then(() => { if (play === table) table.begin(); });
+  arrived.then(() => { if (play === table) { table.begin(); tellRules(); } });
 }
 
 // Whoever was chosen plays first, then the others by turns.
@@ -524,6 +545,7 @@ function gathering(id) {
       })),
       host && part('quote', h('img', { src: portrait(host, on.at === 6 ? 'siret' : 'vesel'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[host].name), h('span', {}, (on.at === 6 ? words.again7 : words.welcome)[host]))),
       h('p', { class: 'label' }, words.next(T.games[games[on?.at ?? 0]].name)),
+      host && ((kind) => { const at = atStall(kind, host); const other = differing(kind, at, getOptions(kind.id)); return other.length > 0 && h('p', { class: 'soft' }, `${other.map(inWords(kind.id, at)).join('. ')}.`); })(KINDS[games[on.at]]),
       typeof best() === 'number' && best() >= least && h('p', { class: 'soft' }, words.best(best()))),
     part('row foot', button(T.back, () => go(id === 'targ' ? 'map' : 'cover'), 'quiet away'), button(on?.at > 0 ? words.go : words.start, start, 'red')));
 }
@@ -881,10 +903,35 @@ function besideMap() {
 }
 
 const dialogs = {
+  // What's played by at this table. Only to be read: they don't change halfway.
+  rules: () => {
+    const kind = KINDS[chosen];
+    const { options } = game.state;
+    // Next to how they play it themselves, or at a table of their own, to how it usually is.
+    const mine = differing(kind, options, getOptions(chosen));
+    const other = mine.length ? mine : differing(kind, options, {});
+    const home = getSettings().hosts && kind.house.length > 0 && !atDaily() && !partyNow() && !game.sent && !game.lesson;
+    const row = (name) => {
+      const { label, note, values } = T.games[chosen].rules[name];
+      return h('li', { class: other.includes(name) ? 'other' : null }, signOf(RULE_SIGNS[name]),
+        h('div', {}, h('p', {}, h('span', {}, label), h('b', {}, values[options[name] ?? kind.Rules.DEFAULTS[name]])),
+          other.includes(name) && h('em', {}, mine.length ? T.house.other : T.house.unusual), note && h('small', {}, note)));
+    };
+    return {
+      title: T.house.title,
+      body: [
+        h('p', { class: 'label' }, atFair() ? `${T.fair.title}: ${T.people[game.guest].name}` : home ? T.setup.at(T.people[game.guest].name) : T.games[chosen].name),
+        h('ul', { class: 'house-rules' }, [...kind.main.filter((name) => name !== 'players'), ...other, ...kind.house.filter((name) => !other.includes(name))].map(row)),
+        !kind.house.length && h('p', { class: 'soft' }, T.setup.asUsual),
+        part('row', button(signed('carte', T.help), () => openHelp(chosen), 'plaque')),
+      ],
+      end: button(T.close, () => open(null), 'red'),
+    };
+  },
   pause: () => ({
     title: T.paused,
     body: [
-      button(signed('carte', T.help), () => openHelp(chosen), 'plaque'), button(signed('cheie', T.settings), () => over('settings'), 'plaque'), hasKeys() && button([signOf('atingere'), T.keys.title], () => over('keys'), 'plaque'), mute(),
+      button(signed('carte', T.help), () => openHelp(chosen), 'plaque'), button([signOf('casa'), T.house.title], () => over('rules'), 'plaque'), button(signed('cheie', T.settings), () => over('settings'), 'plaque'), hasKeys() && button([signOf('atingere'), T.keys.title], () => over('keys'), 'plaque'), mute(),
       !partyNow() && !atDaily() && !game.lesson && codeOf(game) && button([signOf('vorba'), T.sent.send], () => sendGame(codeOf(game), T.games[chosen].name), 'plaque'),
       shared && h('p', { class: 'sent', role: 'status' }, shared),
       h('p', { class: 'soft' }, game.trial ? T.round.trial : game.sent ? T.sent.stay : T.leaveNote, ' ', partyNow() && PARTIES[partyNow()].words.game(PARTIES[partyNow()].get().at + 1), atDaily() && T.daily.title),
@@ -918,6 +965,7 @@ const dialogs = {
           acorn('puncte', T.setting.points, showsPoints(screen === 'play' ? game.level : s.level), (on) => set({ points: on }), T.setting.pointsNote),
           // Asking for the tips again starts them from the beginning.
           acorn('indicii', T.setting.hints, s.hints, (on) => set({ hints: on, seen: [] })),
+          some('casa', T.setting.tellRules, T.setting.tellRulesWhen, s.rules, (id) => set({ rules: id })),
           acorn('raboj/licitatie', T.setting.learns, s.learns, (on) => set({ learns: on }), T.setting.learnsNote),
           h('h3', { class: 'group-of' }, T.setting.groups.reguli),
           acorn('casa', T.setting.hosts, s.hosts, (on) => set({ hosts: on }), T.setting.hostsNote),

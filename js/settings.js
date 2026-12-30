@@ -12,6 +12,7 @@ const DEFAULTS = {
   deals: false, // the player deals packet by packet when it's their turn to
   learns: true, // some of the others take note of how the player bids
   chibit: true, // somebody looking on can be asked
+  rules: 'difera', // when the rules are told as a game begins: difera | mereu | deloc
   hosts: false, // the house rules of whoever is asked to the table
   points: null, // of the round: null is decided by the level
   hints: true, seen: [],

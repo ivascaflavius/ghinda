@@ -13,5 +13,7 @@ const HOSTS = {
 
 /** Which rules differ from the usual ones at somebody's house. */
 export const rulesAt = (id, game) => HOSTS[id]?.[game] ?? {};
+/** Which of the house rules a game is played with aren't the ones in `than`. */
+export const differing = (kind, options, than) => kind.house.filter((name) => (options[name] ?? kind.Rules.DEFAULTS[name]) !== (than[name] ?? kind.Rules.DEFAULTS[name]));
 /** All the house rules there: the usual ones, with theirs on top. */
 export const houseAt = (id, kind) => Object.fromEntries(kind.house.map((name) => [name, rulesAt(id, kind.id)[name] ?? kind.Rules.DEFAULTS[name]]));

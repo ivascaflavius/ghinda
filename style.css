@@ -392,6 +392,15 @@ details .choices { margin-bottom: 12px; }
 .tonight img { width: 100%; height: auto; }
 .tonight .who-with { position: absolute; right: 0; top: -8px; width: 42%; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px #5b3b1e; }
 .tonight .gone { opacity: .45; }
+.slate { cursor: pointer; }
+.house-rules { list-style: none; display: grid; gap: 4px; text-align: left; }
+.house-rules li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 8px 6px; border-bottom: 1px solid rgb(120 84 40 / .25); }
+.house-rules li:last-child { border-bottom: 0; }
+.house-rules p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+.house-rules b { margin-left: auto; text-align: right; }
+.house-rules small, .house-rules em { display: block; font-size: .9375rem; line-height: 1.25; opacity: .8; }
+.house-rules em { color: var(--red); font-style: normal; font-weight: 700; opacity: 1; }
+.house-rules .other { background: rgb(158 43 34 / .07); border-radius: 8px; }
 .at-host { text-align: left; display: grid; gap: 6px; }
 .at-host .label { display: flex; align-items: center; gap: 12px; }
 .at-host ul { list-style: none; display: grid; gap: 6px; }
@@ -1257,7 +1266,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 @media (min-aspect-ratio: 1/1) {
   .table { grid-template: 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding-left: max(3.5vw, env(safe-area-inset-left), 50vw - 92dvh); padding-right: max(3.5vw, env(safe-area-inset-right), 50vw - 92dvh); /* on a very wide one they'd sit too far apart */ }
   .bar { position: absolute; left: max(12px, env(safe-area-inset-left), 50vw / var(--z) - 92dvh / var(--z)); right: max(12px, env(safe-area-inset-right), 50vw / var(--z) - 92dvh / var(--z)); top: max(10px, var(--top)); pointer-events: none; }
-  .icon { pointer-events: auto; }
+  .icon, .slate { pointer-events: auto; }
   .boxes { justify-content: flex-end; }
   .box:last-child { margin-left: 0; }
   .seat.top { margin-top: 2px; }

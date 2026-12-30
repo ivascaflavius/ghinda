@@ -342,6 +342,51 @@ job('the fair', async () => {
   await context.close();
 });
 
+// What's played by at a table: told at the start if it isn't the usual, on the
+// slate and in the pause, and at the fair before sitting down.
+job('the rules of the table', async () => {
+  for (const [width, height, language] of [[320, 568, 'ro'], [568, 320, 'en'], [390, 844, 'en'], [1366, 650, 'ro']]) {
+    const where = `${width}x${height} rules`;
+    const { page, context, look } = await open(width, height, 1, { language, hints: false, from: 'patru', seen: [] });
+    const [title, close, differs, map, stall, sit] = language === 'ro'
+      ? ['Regulile mesei', 'Închide', 'Aici se joacă altfel', 'Harta', 'Târgul: masa 1 din 7', 'Hai la prima masă']
+      : ['Rules at this table', 'Close', 'It’s played differently here', 'Map', 'The fair: table 1 of 7', 'To the first table'];
+    const sheet = page.locator('#overlay .house-rules');
+    await page.evaluate(() => {
+      localStorage.setItem('ghinda.wins.v1', JSON.stringify({ florea: 3, vasile: 3, patru: 3, ileana: 4, hans: 3, aron: 3 }));
+      localStorage.setItem('ghinda.wedding.v1', JSON.stringify({ at: 0, won: 0, guests: ['vasile', 'florea', 'patru', 'ileana', 'hans', 'aron', 'ileana'], took: [] }));
+    });
+    await page.reload();
+    await press(page, 'No, dă!');
+    await press(page, map);
+    await press(page, stall);
+    await page.locator('.stalls').waitFor();
+    await look('rules-fair');
+    await press(page, sit);
+    await page.locator('.table').waitFor();
+    await page.locator('#notch.show').getByText(differs).waitFor();
+    await look('rules-told');
+    await page.clock.runFor(7000);
+    await wait(page);
+    await page.locator('.slate').click();
+    await page.clock.runFor(400);
+    await sheet.waitFor();
+    if (!await sheet.locator('.other').count()) problems.push(`${where}: nothing is marked as different`);
+    await look('rules-sheet');
+    await press(page, close);
+    for (let i = 0; i < 5; i++) await page.locator('.slate').click();
+    await page.clock.runFor(400);
+    if (await sheet.count()) problems.push(`${where}: five taps on the slate opened the rules`);
+    await page.locator('.play .icon').first().click();
+    await look('rules-pause');
+    await page.locator('#overlay').getByRole('button', { name: title }).click();
+    await sheet.waitFor();
+    await press(page, close);
+    await page.locator('#overlay').getByRole('button', { name: title }).waitFor();
+    await context.close();
+  }
+});
+
 // Four stalls lost: the golden acorn is out of reach, so another fair is offered.
 job('another fair', async () => {
   for (const [width, height] of [[320, 568], [568, 320], [1366, 650]]) {
