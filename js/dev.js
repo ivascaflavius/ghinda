@@ -4,6 +4,7 @@
 // Turned on by tapping the version in About seven times, which leaves a button
 // there, and off by tapping it once more. Does nothing until then.
 
+import { AROUND, missed, paceOf } from './frames.js';
 import { h } from './dom.js';
 import { T } from './text.js';
 import { load, save } from './settings.js';
@@ -13,7 +14,7 @@ import * as Updates from './updates.js';
 const KEPT = 40;
 const state = { on: false, off: [], ...load('dev') };
 const log = []; // what was opened and how long it took, the newest last
-const frames = { fps: 0, lost: 0, longest: 0 };
+const frames = { fps: 0, screen: 0, lost: 0, longest: 0 };
 let queue = () => null; // what's still being fetched
 let el = null;
 let tapped = 0;
@@ -45,19 +46,26 @@ function apply() {
   if (state.on && !without('cadre') && !ticking) { ticking = true; requestAnimationFrame(tick); }
 }
 
+let gaps = [];
+
 let before = 0;
 let second = { from: 0, n: 0 };
 function tick(now) {
-  if (!state.on || without('cadre')) { ticking = false; before = 0; frames.fps = 0; return; }
+  if (!state.on || without('cadre')) { ticking = false; before = 0; gaps = []; frames.fps = 0; return; }
   const gap = before ? now - before : 0;
   before = now;
   second.n++;
   // A page that was hidden isn't a page that was slow.
-  if (gap > 1000) second = { from: now, n: 0 };
-  else if (gap > 34) { // more than two frames of a slow screen
-    frames.lost += Math.round(gap / 16.7) - 1;
-    frames.longest = Math.max(frames.longest, Math.round(gap));
+  if (gap > 1000) { second = { from: now, n: 0 }; gaps = []; }
+  else if (gap) {
     if (gap > 100) note(`cadru lung ${Math.round(gap)} ms`);
+    gaps = [...gaps, gap].slice(-AROUND);
+    if (gaps.length === AROUND) {
+      frames.screen = paceOf(gaps);
+      const late = missed(gaps);
+      frames.lost += late;
+      if (late) frames.longest = Math.max(frames.longest, Math.round(gaps[AROUND >> 1]));
+    }
   }
   if (now - second.from >= 1000) { frames.fps = Math.round(second.n * 1000 / (now - second.from)); second = { from: now, n: 0 }; }
   requestAnimationFrame(tick);
@@ -81,7 +89,7 @@ function lines() {
   const left = queue();
   const { shown, step } = Updates.workerNow();
   return [
-    `${APP_VERSION}  ${without('cadre') ? '' : `${frames.fps} fps  pierdute ${frames.lost}  max ${frames.longest} ms`}`,
+    `${APP_VERSION}  ${without('cadre') ? '' : `${frames.fps} fps  ecran ${frames.screen} Hz  pierdute ${frames.lost}  max ${frames.longest} ms`}`,
     `poze ${left ? `${left.done}/${left.all}` : '-'}  sw ${shown}${step ? ` ${step}` : ''}`,
     `${performance.memory ? `js ${megabytes(performance.memory.usedJSHeapSize)} MB  ` : ''}elemente ${document.getElementsByTagName('*').length}`,
     ...(state.off.length ? [`fără: ${state.off.join(', ')}`] : []),

@@ -428,6 +428,7 @@ const FILES = [
   'js/dom.js',
   'js/errors.js',
   'js/evening.js',
+  'js/frames.js',
   'js/franceze.js',
   'js/games/american.js',
   'js/games/cruce.js',
