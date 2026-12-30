@@ -1558,7 +1558,14 @@ function letGo() {
   call(under_, 'overlay');
   call(free, 'beneath');
   const gone = old.firstElementChild;
-  old.addEventListener('animationend', () => { if (old.firstElementChild === gone && old.id === 'parting') old.replaceChildren(); }, { once: true });
+  old.classList.toggle('onto', !!dialog);
+  // Its own fading, not that of something in it.
+  const done = (e) => {
+    if (e.target !== old) return;
+    old.removeEventListener('animationend', done);
+    if (old.firstElementChild === gone && old.id === 'parting') old.replaceChildren();
+  };
+  old.addEventListener('animationend', done);
   const ready = !!dialog && lower?.dialog === dialog && KEEP.includes(dialog) && lower.made === snapshot();
   if (!dialog) under_.replaceChildren();
   return ready;
@@ -1816,6 +1823,16 @@ watchTouches();
 startFullscreen(() => { if (dialog === 'settings' || screen === 'cover') render(); });
 startAudio();
 Dev.startDev(fetchedSoFar);
+// Android takes the drawn pages away from an app that isn't looked at. Back in it,
+// what can be seen is drawn first, and a dialog hidden under another one after it.
+let drawnAgain;
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(drawnAgain);
+  const list = document.documentElement.classList;
+  if (!document.hidden) { drawnAgain = setTimeout(() => list.remove('unseen'), 700); return; }
+  const [upper, lower] = ['overlay', 'beneath'].map((id) => place(id).querySelector('.frame')?.getBoundingClientRect());
+  list.toggle('unseen', !!upper && !!lower && upper.top <= lower.top + 1 && upper.bottom >= lower.bottom - 1 && upper.left <= lower.left + 1 && upper.right >= lower.right - 1);
+});
 // Not on 'blur', which also fires for a select, the developer tools or a
 // click on another window.
 document.addEventListener('visibilitychange', () => {

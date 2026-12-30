@@ -782,6 +782,15 @@ job('dialogs over one another', async () => {
   await page.clock.runFor(100); // the flying card goes two frames after it lands
   const back = await page.evaluate(() => ({ same: document.querySelector('#overlay .sheet').dataset.same, top: document.querySelector('#overlay .scroll').scrollTop, left: document.querySelectorAll('.flying-card, .taken-out').length }));
   if (!back.same || Math.abs(back.top - at) > 2 || back.left) problems.push(`the pack was made anew or moved: ${JSON.stringify(back)}, ${at}`);
+  // The card's buttons keep a layer of their own, and the shade doesn't lie over the pack on the way back.
+  await page.locator('#overlay [data-card="duba-as"] button').click();
+  if (await page.locator('.stage').evaluate((el) => getComputedStyle(el).visibility) !== 'visible') problems.push('the card is not drawn until it lands');
+  await rest();
+  await page.evaluate(() => { [...document.querySelectorAll('#overlay .red')].at(-1).click(); });
+  const shade = await page.evaluate(() => ['overlay', 'parting'].map((id) => getComputedStyle(document.querySelector(`#${id} .backdrop`), '::before').opacity).join());
+  if (shade !== '1,0') problems.push(`the shade over the pack on the way back: ${shade}`);
+  await rest();
+  await page.clock.runFor(100);
   await page.goBack();
   await rest();
   if (await layers() !== ',Despre,') problems.push(`back in About: ${await layers()}`);
