@@ -1148,6 +1148,12 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .purse { display: flex; align-items: center; gap: 5px; padding: 0 9px; border-radius: 10px; background: var(--walnut); color: var(--chalk); font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .score .corn { align-self: center; }
 .three .right, .three .left { margin-top: -6dvh; }
+/* On a short phone there's no room over them, under the slate, for a long line. */
+@media (max-aspect-ratio: 1/1) and (max-height: 680px) {
+  .three .seat.left .bubble, .three .seat.right .bubble { top: 0; bottom: auto; max-width: 52vw; }
+  .three .seat.left .bubble { left: calc(var(--face) + 6px); }
+  .three .seat.right .bubble { right: calc(var(--face) + 6px); }
+}
 @media (min-aspect-ratio: 1/1) { .three .right, .three .left { margin-top: 4dvh; } }
 .backs.open { display: flex; justify-content: center; max-width: 34vw; }
 /* On a large screen they grow less than the words around them. */
