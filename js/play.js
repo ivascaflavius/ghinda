@@ -98,6 +98,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     onRefused: (why) => { if (hurryOn()) return false; table.tell(why); say(why); playSound('no'); return true; },
     onToast: () => toast(),
     onLast, onRules, onMeant,
+    sorts: () => getSettings().sorts || !!game.lesson,
     onEaten: (id, what) => { speak(people.indexOf(id), 'gustare'); onEaten(what); },
     onFeast,
     onSpilt: () => { const seat = 1 + Math.floor(Math.random() * (people.length - 1)); table.speak(seat, T.table.spilt[people[seat]], 'ingrijorat', 3000); },

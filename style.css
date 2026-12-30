@@ -1288,6 +1288,8 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .asker { flex: none; margin: -4px 0; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 2px solid #5b3b1e; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px rgb(20 10 4 / .6); cursor: pointer; pointer-events: auto; }
 .asker img { width: 34px; height: auto; }
 .asker:active { scale: .93; }
+.tidy img { width: 32px; }
+.words:has(.tidy:not([hidden])) { grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr); }
 .held:focus-visible { z-index: 3; transform: translateY(-20px); }
 .held.lifted { transform: translateY(-24px); z-index: 2; box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgb(0 0 0 / .5); }
 .held.pair::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--gold); border-radius: inherit; }

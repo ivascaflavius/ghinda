@@ -23,7 +23,7 @@ const handed = (sign, label) => [h('img', { class: 'hand-of', src: `images/${sig
 
 export const placesFor = (count) => ({ 2: ['me', 'top'], 3: ['me', 'left', 'right'] })[count] ?? ['me', 'left', 'top', 'right'];
 
-export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onSpilt, onLast, onRules, onAsk, onHurry, onPick, onHand, onTally, onBack, onMeant, marked = null, told = null }) {
+export function createTable({ kind, people, target, size = 1, onMove, onPause, onRefused, onToast, onEaten, onStolen, onFeast, onSpilt, onLast, onRules, onAsk, onHurry, onPick, onHand, onTally, onBack, onMeant, sorts = () => true, marked = null, told = null }) {
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   // On the planks at the top there's room for "Vasile", not for "badea Vasile".
   const calls = names.map((name) => name.split(' ').at(-1));
@@ -79,6 +79,9 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   const mine = h('span', { class: 'tag' });
   // Somebody looking on, who may be asked what they would do.
   const asker = h('button', { type: 'button', class: 'asker', 'aria-label': T.chibit.ask, title: T.chibit.ask, hidden: true, onclick: () => onAsk() }, h('img', { src: 'images/setari/vorba.webp', alt: '', draggable: 'false' }));
+  // For whoever keeps their cards as they came: puts them in order this once.
+  const tidy = h('button', { type: 'button', class: 'asker tidy', 'aria-label': T.table.tidy, title: T.table.tidy, hidden: true, onclick: () => { if (!shownLast) return; arranged = inOrder(shownLast[0]); showHand(...shownLast); } }, h('img', { src: 'images/icons/carti.webp', alt: '', draggable: 'false' }));
+  const inOrder = (view) => kind.sort(view.hand, view.trump);
   // For a moment, on the easiest level.
   const back = h('button', { type: 'button', class: 'take-back', hidden: true, onclick: () => onBack() }, h('img', { src: 'images/maini/iau.webp', alt: '', draggable: 'false' }), T.table.takeBack);
   let advised = null;
@@ -115,7 +118,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       h('div', { class: 'slate', onclick: slateTapped }, score, line, rounds), boxes),
     seats.map((s) => s?.el),
     part('middle', trick, deckEl, !two && stock, last, banner), two && stock, taken,
-    part('mine-side', panel, strip, part('words', part('by-left', myPack, leds[0]), part('middle-words', status, back), part('by-right', mine, asker)), hand));
+    part('mine-side', panel, strip, part('words', part('by-left', myPack, leds[0], tidy), part('middle-words', status, back), part('by-right', mine, asker)), hand));
 
   const props = createProps({ people, packed, onToast, onEaten, onStolen, onFeast, onSpilt });
   el.prepend(props.el);
@@ -302,7 +305,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   function throwable(item, card, allowed, give) {
     let from = null;
     const drop = () => { from = null; item.style.translate = ''; item.classList.remove('dragged', 'moved'); };
-    const aside = (e) => !hand.classList.contains('many') && !hand.classList.contains('down') && !kind.still && Math.abs(e.clientX - from.x) > Math.abs(e.clientY - from.y) * 1.2;
+    const aside = (e) => !hand.classList.contains('down') && !kind.still && Math.abs(e.clientX - from.x) > Math.abs(e.clientY - from.y) * 1.2;
     item.onpointerdown = (e) => {
       if (e.button || hand.children.length < 2 && !getSettings().throws) return;
       from = { x: e.clientX, y: e.clientY, last: [], way: null };
@@ -319,7 +322,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       }
       item.classList.add('dragged');
       item.classList.toggle('moved', from.way === 'aside');
-      item.style.translate = from.way === 'aside' ? `${x}px -14px` : `${x}px ${y}px`;
+      item.style.translate = from.way === 'aside' && !hand.classList.contains('many') ? `${x}px -14px` : `${x}px ${y}px`;
     };
     item.onpointercancel = drop;
     item.onpointerup = (e) => {
@@ -337,7 +340,13 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       setTimeout(() => { delete item.dataset.moved; }, 0);
       if (way === 'up') { if (up > 50) give(speed > 1.1, speed > 2.6); return; }
       const others = [...hand.children].filter((c) => c !== item);
-      const at = others.filter((c) => { const b = c.getBoundingClientRect(); return b.left + b.width / 2 < box.left + box.width / 2; }).length;
+      // On two rows it goes to the one it was put down on.
+      const two = hand.classList.contains('many');
+      const at = others.filter((c) => {
+        const b = c.getBoundingClientRect();
+        const rows = two ? Math.round((b.top - box.top) / (c.offsetHeight * 0.6)) : 0;
+        return rows ? rows < 0 : b.left + b.width / 2 < box.left + box.width / 2;
+      }).length;
       const order = others.map((c) => c.dataset.card);
       order.splice(at, 0, card);
       arranged = order;
@@ -345,6 +354,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     };
   }
   let shownLast = null;
+  let wasOwn = false;
 
   // loose: as they came from the pack, before they're put in order.
   // packAt: where the pack is, if cards may have been drawn from it.
@@ -352,10 +362,14 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     const { taps, busy, loose, packAt } = how;
     shownLast = [view, { ...how, packAt: null }];
     if (loose) arranged = null;
+    const own = !sorts();
+    if (wasOwn && !own) arranged = null; // switched on again
+    wasOwn = own;
     // What's been drawn since goes where it belongs, by the others.
     if (arranged) arranged = [...arranged.filter((card) => view.hand.includes(card)), ...view.hand.filter((card) => !arranged.includes(card))];
     hand.classList.toggle('down', !!loose && view.hand.length > 0 && !kind.live);
-    const cards = loose ? [...view.hand] : arranged ?? kind.sort(view.hand, view.trump);
+    const cards = loose ? [...view.hand] : arranged ?? (own ? [...view.hand] : inOrder(view));
+    tidy.hidden = !own || !!loose || cards.length < 3 || cards.join() === inOrder(view).join();
     const were = [...hand.children].map((c) => c.dataset.card);
     const changed = hand.offsetWidth > 0 && were.join() !== cards.join();
     const places = changed && new Map([...hand.children].map((c) => { const [x, y] = away(c); return [c, [c.offsetLeft + x, c.offsetTop + y]]; }));

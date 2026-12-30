@@ -996,6 +996,7 @@ const dialogs = {
           some('viteza', T.setting.speed, T.setting.speeds, s.speed, (id) => set({ speed: id })),
           some('atingere', T.setting.tap, T.setting.taps, tapsNow(), (id) => set({ taps: id })),
           acorn('maini/ultima', T.setting.throws, s.throws, (on) => set({ throws: on }), T.setting.throwsNote),
+          acorn('icons/carti', T.setting.sorts, s.sorts, (on) => set({ sorts: on }), T.setting.sortsNote),
           acorn('taiat', T.setting.ritual, s.ritual, (on) => set({ ritual: on })),
           s.ritual && acorn('maini/trag', T.setting.deals, s.deals, (on) => set({ deals: on }), T.setting.dealsNote),
           h('h3', { class: 'group-of' }, T.setting.groups.ajutor),

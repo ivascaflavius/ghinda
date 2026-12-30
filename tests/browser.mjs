@@ -888,6 +888,40 @@ job('the question about large signs', async () => {
   }
 });
 
+job('cards left as they came', async () => {
+  for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [844, 390, 1], [1366, 650, 0]]) for (const [name, options] of [['Cruce', ['patru, pe echipe']], ['Cruce', ['trei']], ['Șeptic american', ['doi']]]) {
+    const what = `${width}x${height} ${name} ${options}`;
+    const { page, context, look } = await open(width, height, touch, { speed: 'iute', hints: false, from: 'florea', ritual: false, chatter: 'tace', sorts: false });
+    await press(page, 'No, dă!');
+    await begin(page, name, null, options);
+    const held = () => page.evaluate(() => [...document.querySelectorAll('.hand .held')].map((c) => c.dataset.card).join());
+    const dealt = () => page.evaluate(() => { for (const one of Object.values(localStorage)) try { const { state } = JSON.parse(one); if (state?.hands) return state.hands[0].join(); } catch { /* another */ } return null; });
+    const tidy = page.locator('.tidy');
+    for (let i = 0; i < 80 && !(await page.locator('.hand .held.can').count() || await page.locator('.panel:not([hidden]) .btn').count()); i++) { await page.clock.runFor(200); await page.waitForTimeout(10); }
+    await page.clock.runFor(1500);
+    if (await held() !== await dealt()) problems.push(`${what}: ${await held()} was dealt as ${await dealt()}`);
+    await look(`loose-${name}${options}`);
+    // One is dragged to the front.
+    const box = await page.locator('.hand .held').nth(2).boundingBox();
+    const first = await page.locator('.hand .held').first().boundingBox();
+    const moved = (await held()).split(',')[2];
+    await page.mouse.move(box.x + 12, box.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 10, box.y + 30, { steps: 3 });
+    await page.mouse.move(first.x - 14, first.y + 30, { steps: 4 });
+    await page.mouse.up();
+    if ((await held()).split(',')[0] !== moved) problems.push(`${what}: ${moved} was not moved to the front: ${await held()}`);
+    if (await tidy.isVisible()) {
+      await tidy.click();
+      await page.clock.runFor(900);
+      if (await tidy.isVisible()) problems.push(`${what}: still not in order`);
+      const suits = (await held()).split(',').map((card) => card.split('-')[0]);
+      if (suits.filter((suit, i) => suit !== suits[i - 1]).length !== new Set(suits).size) problems.push(`${what}: not by suits: ${suits}`);
+    } else problems.push(`${what}: nothing to put them in order with`);
+    await context.close();
+  }
+});
+
 job('the invitation to hear them', async () => {
   for (const language of ['ro', 'en']) {
     const { page, context, look } = await open(360, 740, 1, { language, speed: 'iute', hints: true, from: 'florea', partner: 'hans', chatter: 'slobod', throws: true, seen: [] });

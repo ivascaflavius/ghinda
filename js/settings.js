@@ -9,6 +9,7 @@ const DEFAULTS = {
   signs: null, // null: off, and asked about once where the cards are small
   taps: null,
   throws: false, // cards can be thrown with a finger
+  sorts: true, // the hand puts itself in order
   deals: false, // the player deals packet by packet when it's their turn to
   learns: true, // some of the others take note of how the player bids
   chibit: true, // somebody looking on can be asked

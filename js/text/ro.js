@@ -909,6 +909,7 @@ export const ro = {
     glimpsed: (card) => `Am zărit ceva la tăiat: ${theCard(card)}. Țin minte.`,
     explains: { trump: 'Tromful bate orice altă culoare.', bid: 'Fiecare punct promis înseamnă 33 de puncte din cărți.' },
     takeBack: 'O iau înapoi',
+    tidy: 'Aranjează cărțile',
     takeIt: { florea: 'No, ie-o, frace. Da\' numa\' o dată!', vasile: 'No, ie-o. Cugetă în pace.', patru: 'Ie-o, măi, că-s domn.', ileana: 'No, ie-o, mă. Data asta.', hans: 'Se poate. O singură dată pe rundă.', aron: 'Hm. Ie-o.' },
     tally: 'Am socotit și eu. Scorul e corect. Nu mai bate în tăblă.',
     laugh: 'Ha.',
@@ -1302,6 +1303,8 @@ export const ro = {
     oldWord: 'vechi', // scris chiar cu ele
     throws: 'Trântești tu cartea',
     throwsTip: 'O poți și arunca pe masă, cu degetul. Atinge aici ca să pornești.',
+    sorts: 'Aranjează cărțile singur',
+    sortsNote: 'Le pune în ordine cum le primești. Altfel rămân cum au venit. Oricum, le poți muta și tu, trăgându-le la stânga sau la dreapta.',
     throwsNote: 'O arunci în sus cu degetul. Dacă o arunci tare, bubuie masa. Merge și din atingere, ca înainte.',
     chibit: '„Ce-ai da tu?”',
     chibitNote: 'Cineva care nu joacă îți spune ce ar da el. Nu și la Partida zilei sau la șezătoare.',
