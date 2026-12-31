@@ -344,10 +344,7 @@ details .choices { margin-bottom: 12px; }
 .region-map { position: relative; width: 100%; }
 @media (min-width: 600px) and (orientation: portrait) { .country { width: 89%; } }
 /* Two lines as wide as each other, beside the framed one. */
-.names-over { display: grid; grid-template-columns: 30cqw 1fr; gap: 4cqw; align-items: center; margin: 0 4cqw 2cqw 4cqw; }
-/* The frame is seen between the ends of the towel. */
-.draped { position: relative; pointer-events: none; padding: 1.4cqw 3.65cqw 1cqw; }
-.draped img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 1.5px rgb(40 22 6 / .5)); }
+.names-over { display: grid; grid-template-columns: 28cqw 1fr; gap: 5cqw; align-items: center; margin: 0 4cqw -3cqw 3cqw; }
 .whole, .broad { display: flex; justify-content: space-between; font: 400 11cqw/1 var(--heads); word-spacing: normal; color: #4d3219; position: relative; }
 .broad { font-size: 7.4cqw; margin-top: 2.2cqw; color: var(--red); }
 .region-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -573,14 +570,15 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .credits dt { font-weight: 700; }
 .credits dd { margin: 0; color: var(--soft); }
 /* The map: the whole country above it, a compass where there's nothing else, and flowers in the corners. */
-.inset { border: 5px solid transparent; border-image: url('images/wood/stejar-simplu.webp') 12 / 5px stretch; background: #f3e6c4 padding-box; border-radius: 6px; box-shadow: 0 2px 5px rgb(40 22 6 / .45); }
-.inset svg { display: block; width: 100%; height: auto; }
-.inset path { fill: none; stroke-width: 16; stroke-linejoin: round; }
-.inset .all { fill: #e6d3a3; stroke: none; }
-.inset .here path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
-.inset .edge { stroke: #4d3219; }
-.inset .seen { fill: rgb(96 64 28 / .3); stroke: #3a2410; stroke-width: 14; }
-.compass { position: absolute; left: 5%; top: 7%; width: 10%; pointer-events: none; }
+.blid-map { position: relative; pointer-events: none; }
+.blid-map img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgb(40 22 6 / .45)); }
+.blid-map svg { position: absolute; left: 15.4%; top: 18.7%; width: 69.2%; height: auto; }
+.blid-map :is(path, rect) { fill: none; stroke-width: 17; stroke-linejoin: round; }
+.blid-map .all { fill: #e3c98e; stroke: none; }
+.blid-map .here path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
+.blid-map .edge { stroke: #4d3219; }
+.blid-map .seen { stroke: #2f5a3c; stroke-width: 20; }
+.compass { position: absolute; left: 5%; top: 9.5%; width: 10%; pointer-events: none; }
 .compass img { width: 100%; height: auto; display: block; }
 .compass span { position: absolute; font: 400 clamp(.75rem, 2.6vmin, 1.15rem)/1 var(--title); color: var(--ink); transform: translate(-50%, -50%); }
 .compass span:nth-of-type(1) { left: 50%; top: -9%; } .compass span:nth-of-type(2) { left: 109%; top: 50%; } .compass span:nth-of-type(3) { left: 50%; top: 110%; } .compass span:nth-of-type(4) { left: -8%; top: 50%; }

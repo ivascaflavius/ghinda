@@ -28,15 +28,15 @@ const SMALL = { biserica: [36, 15, 6.5], oi: [66.5, 27, 8.5], cetate: [47, 61, 9
 const BESIDE = { bucovina: [858, 128], moldova: [918, 300, 66], muntenia: [812, 742], oltenia: [512, 742] };
 const compass = () => h('div', { class: 'compass', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/busola.webp', alt: '', draggable: 'false' }), T.map.winds.map((letter) => h('span', {}, letter)));
 
-// The whole country, small, in a frame with a towel over it, as pictures were
-// hung in the good room, with what the map below shows of it.
-const wholeCountry = (ids) => h('div', { class: 'draped', 'aria-hidden': 'true' }, h('div', { class: 'inset' }, draw('svg', { viewBox: '-110 -80 1610 1130' },
-  draw('path', { class: 'all', d: COUNTRY }),
-  draw('g', { class: 'here' }, ...ids.map((id) => draw('path', { d: REGIONS[id] }))),
-  draw('path', { class: 'edge', d: COUNTRY }),
-  // The part of it that the large map shows.
-  draw('path', { class: 'seen', 'fill-rule': 'evenodd', d: `M-110 -80h1610v1130h-1610zM-18 -10h${SIZE[0] + 18}v${SIZE[1] + 20}h${-SIZE[0] - 18}z` }))),
-  h('img', { src: 'images/harta/stergar.webp', alt: '', width: 660, height: 430, draggable: 'false' }));
+// The whole country, small, painted on the plate from the game's sign, with a
+// line around the part that the large map shows.
+const [CX, CY, R] = [640, 474, 800];
+const wholeCountry = (ids) => h('div', { class: 'blid-map', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/blid.webp', alt: '', width: 413, height: 460, draggable: 'false' }),
+  draw('svg', { viewBox: `${CX - R} ${CY - R} ${2 * R} ${2 * R}` },
+    draw('path', { class: 'all', d: COUNTRY }),
+    draw('g', { class: 'here' }, ...ids.map((id) => draw('path', { d: REGIONS[id] }))),
+    draw('path', { class: 'edge', d: COUNTRY }),
+    draw('rect', { class: 'seen', x: -14, y: -4, width: SIZE[0] + 14, height: SIZE[1] + 14, rx: 90 })));
 
 // place(id) -> { picture, name, wins, of, spoken, won, onclick }
 export function regionMap(ids, place) {

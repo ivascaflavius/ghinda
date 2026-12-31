@@ -470,29 +470,54 @@ def chest():
     save(Image.open(ART / 'dulap.jpg').convert('RGB').crop((240, 899, 840, 935)), 'chest/lemn', 70)
 
 
-def towel():
-    """The towel over the framed country. Its ends and its fold are pressed
-    narrower, so the picture shows, and its three threads are drawn out wider."""
-    img = off_magenta('stergar-tablou').astype(float)
-    wide = img.shape[1] / 2212  # measured on a sheet of that width
-    band = slice(round(935 * wide), round(1062 * wide))
-    part = img[band, :, :3]
-    grey = part.mean(2, keepdims=True)
-    strong = np.clip((np.ptp(part, axis=2)[..., None] - 55) / 40, 0, 1)
-    part += (part - grey) * strong * .45
-    img[:, :, :3] *= img[:, :, 3:] / 255
-    # Where each part of the sheet goes, three times as large as it's kept.
-    across = np.interp(np.arange(0, 1981), [0, 360, 1620, 1980], [70, 548, 1665, 2143])
-    down = np.interp(np.arange(0, 1291), [0, 250, 540, 800, 1290], [84, 590, 945, 1048, 1582])
-    across, down = [ndimage.gaussian_filter1d(way, 14, mode='nearest') * wide for way in (across, down)]
-    y, x = np.meshgrid(down, across, indexing='ij')
-    # Wider, the threads would wave more than cloth does.
-    wave = np.interp(x / wide, [145, 230, 340, 400, 525, 1685, 1800, 1870, 1980, 2065], [972, 990, 1020, 1025, 1020, 1020, 1025, 1020, 990, 972]) - 1008
-    at = y + wave * wide * .7 * np.exp(-((y / wide - 1000) / 75) ** 2), x
-    out = np.dstack([ndimage.map_coordinates(img[:, :, c], at, order=1) for c in range(4)])
-    out[:, :, :3] /= np.maximum(out[:, :, 3:], 1) / 255
-    out = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
-    save(out.resize((660, 430), Image.LANCZOS), 'harta/stergar', 84)
+def painted_plate():
+    """The plate and towel from the game's sign, for the country to be painted
+    on: no acorn, a wider bottom, and the three colours around it and in the cloth."""
+    img = np.array(Image.open(OUT / 'ghinda.webp').convert('RGBA')).astype(float)
+    y, x = np.mgrid[:img.shape[0], :img.shape[1]]
+    cx, cy, rim, well = 206.5, 229.5, 159, 121
+    far = np.hypot(x - cx, y - cy)
+    # The bottom without the acorn: its own glaze, spread inwards.
+    glaze = (far < well - 3) & (img[:, :, :3].min(2) > 188)
+    glaze = ndimage.binary_erosion(glaze, iterations=3)
+    around = [ndimage.gaussian_filter(np.where(glaze, img[:, :, c], 0), 26) for c in range(3)]
+    share = np.maximum(ndimage.gaussian_filter(glaze.astype(float), 26), 1e-4)
+    clean = np.dstack([one / share for one in around])
+    stem = ndimage.binary_dilation((far < well + 4) & (np.abs(x - cx) < 34) & (y > cy) & (img[:, :, :3].min(2) < 176), iterations=4)
+    inside = np.maximum(np.clip((well - 5 - far) / 5, 0, 1), ndimage.gaussian_filter(stem.astype(float), 1.5))[..., None]
+    whole = img.copy()
+    whole[:, :, :3] = clean * inside + img[:, :, :3] * (1 - inside)
+    # Three threads, along the edge of what's sewn on each end.
+    out = img.copy()
+    for n, thread in enumerate(((44, 84, 150), (242, 196, 48), (192, 44, 40))):
+        for side in (x, 2 * cx - x):
+            line = 317 + n * 7 + .25 * (side - 12)
+            on = np.clip(line + 3.5 - y + .5, 0, 1) * np.clip(y - line + 3.5 + .5, 0, 1) * (side < 170) * (img[:, :, :3].min(2) > 110)
+            tint = img[:, :, :3] / 240 * np.array(thread)
+            out[:, :, :3] = out[:, :, :3] * (1 - on[..., None]) + tint * on[..., None]
+    # The plate itself, larger than on the sign, with a narrower rim.
+    new_rim, new_well = 178, 146
+    back = np.interp(far, [0, new_well, new_rim], [0, well, rim])
+    way = back / np.maximum(far, .01)
+    at = [cy + (y - cy) * way, cx + (x - cx) * way]
+    dish = np.dstack([ndimage.map_coordinates(whole[:, :, c], at, order=1) for c in range(3)])
+    # Around it, three rings instead of the dots, painted by hand: the brush
+    # wavers, and lays the colour thicker here and thinner there.
+    turn = np.arctan2(y - cy, x - cx)
+    waver = far + .5 * np.sin(turn * 7 + 1) + .4 * np.sin(turn * 17)
+    grain = ndimage.gaussian_filter(np.random.default_rng(4).standard_normal(far.shape), 1.6)
+    paint = 1 + .055 * np.sin(turn * 5 + far * .1) + .05 * np.sin(turn * 23 + far * .6) + .16 * grain
+    light = 1.06 - .16 * np.clip((x - cx + y - cy) / (2 * rim), -1, 1)
+    for low, colour in ((165.5, (48, 82, 134)), (156.5, (230, 184, 62)), (147.5, (176, 48, 40))):
+        ring = np.clip(waver - low, 0, 1) * np.clip(low + 8.2 - waver, 0, 1)
+        ring = ring[..., None] * .96
+        dish = dish * (1 - ring) + np.clip(np.array(colour) * (paint * light)[..., None], 0, 255) * ring
+    shade = 1 - .4 * np.clip(1 - (np.hypot(x - cx, y - cy - 5) - new_rim) / 12, 0, 1)
+    out[:, :, :3] *= shade[..., None]
+    on = np.clip(new_rim - far, 0, 1)[..., None]
+    out[:, :, :3] = dish * on + out[:, :, :3] * (1 - on)
+    out[:, :, 3] = np.maximum(out[:, :, 3], on[..., 0] * 255)
+    save(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA'), 'harta/blid', 86)
 
 
 # Who is from where.
@@ -640,7 +665,7 @@ if __name__ == '__main__':
     room()
     old_font()
     chest()
-    towel()
+    painted_plate()
     places()
     fair()
     cover()
