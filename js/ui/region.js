@@ -61,16 +61,15 @@ export function regionMap(ids, place) {
     draw('path', { class: 'tree', d: TREES }),
     ...PEAKS.map((d) => draw('path', { class: 'peak', d })),
     draw('path', { class: 'shade', d: SHADES }));
-  // The country's name stands under all of it: it isn't one of the lands beside
-  // the mountains, it's the whole.
+  // The country first, with its own small map, then what the coloured ones make
+  // together: the title of the map below.
   const spread = (cls, name) => h('div', { class: cls, 'aria-hidden': 'true' }, [...name].map((letter) => h('span', {}, letter)));
-  // And over it what the coloured ones make together.
-  return h('figure', { class: 'country' }, spread('broad', T.map.broad), h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, wholeCountry(ids), compass(),
+  return h('figure', { class: 'country' }, h('div', { class: 'names-over' }, wholeCountry(ids), h('div', {}, spread('whole', T.map.country), spread('broad', T.map.broad))), h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, compass(),
     Object.entries(SMALL).map(([name, [x, y, wide]]) => h('img', { class: 'small-one', src: `images/harta/${name}.webp`, alt: '', draggable: 'false', style: `left: ${x}%; top: ${y}%; width: ${wide}%` })),
     places.map(([id, { picture, name, wins, of, spoken, won, onclick }]) => h('button', {
       type: 'button', class: `spot${won ? ' won' : ''}`, style: `left: ${SPOTS[id][0]}%; top: ${SPOTS[id][1]}%`, 'aria-label': spoken, onclick,
     }, h('img', { class: 'face-of', src: picture, alt: '', draggable: 'false' }),
     of && h('span', { class: 'kernels' }, Array.from({ length: of }, (_, i) => { const one = corn(); one.alt = ''; if (i >= wins) one.classList.add('due'); return one; })),
     h('b', {}, name.replace(' ', '\n'))))),
-  h('figcaption', {}, spread('whole', T.map.country), h('small', { class: 'guide' }, T.map.guide)));
+  h('figcaption', {}, h('small', { class: 'guide' }, T.map.guide)));
 }

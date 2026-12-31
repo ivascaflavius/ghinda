@@ -1471,7 +1471,7 @@ const dialogs = {
   note: () => ({
     title: T.note.title,
     body: [
-      T.note.parts.map(([sign, title, text]) => part('fact note', aboutSign(sign, ['boabe', 'talmaci'].includes(sign) ? 'raboj' : 'harta'), h('div', {}, h('h3', {}, title), h('p', {}, text)))),
+      T.note.parts.map(([sign, title, text]) => part('fact note', aboutSign(sign, ['boabe', 'sticla', 'talmaci'].includes(sign) ? 'raboj' : 'harta'), h('div', {}, h('h3', {}, title), h('p', {}, text)))),
       h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       h('p', {}, T.note.mistake),
       part('row', h('a', { class: 'btn plaque write', href: `${REPOSITORY}/issues`, target: '_blank', rel: 'noopener' }, aboutSign('indicator'), T.note.write)),

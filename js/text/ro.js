@@ -1448,6 +1448,7 @@ export const ro = {
     parts: [
       ['oi', 'Făcut din pasiune', 'Ghindă e un joc făcut în timpul liber, din drag pentru jocurile de cărți și pentru locurile din care vin, nu o lucrare de istorie sau de etnografie.'],
       ['boabe', 'Fără bani', 'Jocul nu încurajează pariurile, păcănelele sau jocurile de noroc pe bani. Aici se joacă pe boabe de porumb, iar ele nu se cumpără și nu se schimbă în nimic. Am vrut să prind spiritul și plăcerea jocului de cărți: râsul, vorbele și oamenii strânși la masă.'],
+      ['sticla', 'Cu măsură', 'Pălinca și vinul din joc țin de ospitalitatea locului. Jocul nu încurajează consumul de alcool în exces, iar alcoolul nu e pentru minori. Consumul excesiv de alcool dăunează grav sănătății.'],
       ['biserica', 'Poate avea greșeli', 'Unele lucruri pot fi incomplete, simplificate sau greșite, iar altele lipsesc. Obiceiurile, vorbele și regulile se schimbă de la un sat la altul, iar personajele sunt inventate.'],
       ['cetate', 'Fără politică', 'Jocul nu susține nicio idee separatistă, iredentistă sau îndreptată împotriva cuiva. Harta e un desen: arată de unde sunt cei de la masă, nu trasează granițe.'],
       ['car', 'La aceeași masă', 'Ardealul, Banatul, Crișana și Maramureșul fac parte din România și au o cultură bogată, făcută împreună de români, maghiari, secui, sași, șvabi, romi, evrei, sârbi, ucraineni și alții. Jocul vrea să arate conviețuirea lor și lucrurile bune pe care le împart: o masă, o vorbă, o partidă de cărți.'],

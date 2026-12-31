@@ -38,7 +38,7 @@ Regulile și tot ce e hotărât sunt în [SPEC.md](SPEC.md).
 
 ## Bine de știut
 
-Partida și setările rămân doar pe dispozitivul tău, iar din Recorduri le poți salva într-un fișier. Nu există conturi, reclame, bani sau urmărire. Jocul nu încurajează pariurile sau jocurile de noroc pe bani: se joacă pe boabe de porumb, de plăcere.
+Partida și setările rămân doar pe dispozitivul tău, iar din Recorduri le poți salva într-un fișier. Nu există conturi, reclame, bani sau urmărire. Jocul nu încurajează pariurile sau jocurile de noroc pe bani: se joacă pe boabe de porumb, de plăcere. Nu încurajează nici consumul de alcool în exces.
 
 ## Pentru cine vrea să umble la cod
 

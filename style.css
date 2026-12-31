@@ -343,10 +343,10 @@ details .choices { margin-bottom: 12px; }
 .country { margin: 14px -12px 0; flex: none; align-self: center; width: min(100% + 24px, max(380px, (100dvh / var(--zp) - 342px) * .92)); container-type: inline-size; }
 .region-map { position: relative; width: 100%; }
 @media (min-width: 600px) and (orientation: portrait) { .country { width: 89%; } }
-/* Over the part of the map that has faded away already. */
-.whole, .broad { display: flex; justify-content: space-between; font: 400 15cqw/1 var(--heads); word-spacing: normal; color: #4d3219; position: relative; }
-.whole { margin: -3.5cqw 5cqw 0; }
-.broad { font-size: 7.4cqw; margin: 0 9cqw 3.2cqw 27cqw; color: var(--red); }
+/* Two lines as wide as each other, beside the framed one. */
+.names-over { display: grid; grid-template-columns: 24cqw 1fr; gap: 5cqw; align-items: center; margin: 0 5cqw 2cqw 3cqw; }
+.whole, .broad { display: flex; justify-content: space-between; font: 400 11cqw/1 var(--heads); word-spacing: normal; color: #4d3219; position: relative; }
+.broad { font-size: 7.4cqw; margin-top: 2.2cqw; color: var(--red); }
 .region-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .region-map path { fill: none; stroke: #3b2716; stroke-linecap: round; stroke-linejoin: round; }
 .region { --wash: #c98a2b; }
@@ -365,7 +365,7 @@ details .choices { margin-bottom: 12px; }
 .region-map .old-border { stroke-width: 2.6; stroke-dasharray: 11 9; opacity: .7; }
 .region-map .river { stroke: #46718a; stroke-width: 3.6; opacity: .75; }
 .region-map .olt { stroke-width: 5; opacity: .9; }
-.country .guide { display: block; margin: 8px 12px 0; font-size: .8125rem; line-height: 1.25; text-align: center; text-wrap: balance; color: var(--soft); }
+.country .guide { display: block; margin: -2cqw 12px 0; font-size: .8125rem; line-height: 1.25; text-align: center; text-wrap: balance; color: var(--soft); }
 /* Under the map at the very start: what each of them takes in. */
 .spans { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px 14px; }
 .spans button { width: 100%; min-height: 48px; padding: 5px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; line-height: 1.2; cursor: pointer; }
@@ -570,14 +570,14 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .credits dt { font-weight: 700; }
 .credits dd { margin: 0; color: var(--soft); }
 /* The map: the whole country above it, a compass where there's nothing else, and flowers in the corners. */
-.inset { position: absolute; left: 3%; top: -12%; width: 22.5%; pointer-events: none; border: 5px solid transparent; border-image: url('images/wood/stejar-simplu.webp') 12 / 5px stretch; background: #f3e6c4 padding-box; border-radius: 6px; box-shadow: 0 2px 5px rgb(40 22 6 / .45); }
-.inset svg { position: static; display: block; height: auto; }
-.region-map .inset path { stroke-width: 16; }
-.region-map .inset .all { fill: #e6d3a3; stroke: none; }
-.region-map .inset .here path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
-.region-map .inset .edge { stroke: #4d3219; }
-.region-map .inset .seen { fill: rgb(96 64 28 / .3); stroke: #3a2410; stroke-width: 14; }
-.compass { position: absolute; left: 4.6%; top: 12%; width: 10%; pointer-events: none; }
+.inset { pointer-events: none; border: 5px solid transparent; border-image: url('images/wood/stejar-simplu.webp') 12 / 5px stretch; background: #f3e6c4 padding-box; border-radius: 6px; box-shadow: 0 2px 5px rgb(40 22 6 / .45); }
+.inset svg { display: block; width: 100%; height: auto; }
+.inset path { fill: none; stroke-width: 16; stroke-linejoin: round; }
+.inset .all { fill: #e6d3a3; stroke: none; }
+.inset .here path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
+.inset .edge { stroke: #4d3219; }
+.inset .seen { fill: rgb(96 64 28 / .3); stroke: #3a2410; stroke-width: 14; }
+.compass { position: absolute; left: 5%; top: 7%; width: 10%; pointer-events: none; }
 .compass img { width: 100%; height: auto; display: block; }
 .compass span { position: absolute; font: 400 clamp(.75rem, 2.6vmin, 1.15rem)/1 var(--title); color: var(--ink); transform: translate(-50%, -50%); }
 .compass span:nth-of-type(1) { left: 50%; top: -9%; } .compass span:nth-of-type(2) { left: 109%; top: 50%; } .compass span:nth-of-type(3) { left: 50%; top: 110%; } .compass span:nth-of-type(4) { left: -8%; top: 50%; }
