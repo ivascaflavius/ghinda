@@ -1055,6 +1055,13 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .top .backs:not(.open) { justify-content: flex-start; }
 .back { width: calc(var(--face) * .21); height: calc(var(--face) * .34); flex: none; border-radius: 2px; box-shadow: 0 0 0 .5px var(--ink), 0 1px 2px rgb(0 0 0 / .5); }
 .back + .back { margin-left: calc(var(--face) * -.075); }
+/* More than four don't fit beside a small table: four of them, and how many there are. */
+@media not all and (min-width: 1200px) and (min-height: 640px) {
+  .backs:not(.open) { position: relative; min-width: calc(var(--back) * (1 + .643 * (min(var(--dealt, 1), 4) - 1))); }
+  .backs:not(.open) .back:nth-child(n + 5) { display: none; }
+  .backs:not(.open, [data-count=''])[data-count]::after { content: attr(data-count); position: absolute; left: calc(var(--back) * 1.465); top: 50%; translate: -50% -50%; min-width: 26px; padding: 0 7px 1px; border-radius: 12px; background: var(--walnut); color: var(--chalk); box-shadow: 0 0 0 2px var(--cream); font-weight: 700; font-size: .9375rem; line-height: 1.35; text-align: center; }
+  .left .backs:not(.open, [data-count=''])::after, .right .backs:not(.open, [data-count=''])::after { left: 50%; }
+}
 .dealer { position: absolute; left: -9px; bottom: 3px; width: 22px; height: 34px; transform: rotate(-9deg); }
 .dealer[hidden] { display: none; }
 .dealer .back { position: absolute; inset: 0; width: 100%; height: auto; margin: 0; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--cream), 0 0 0 2.5px var(--ink), 0 2px 4px rgb(0 0 0 / .5); }
@@ -1162,6 +1169,8 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .two > .middle { grid-column: 1 / -1; }
 .two > .stock { grid-area: left; align-self: center; min-width: calc(var(--sw) * 1.3); padding-left: 6px; }
 .middle > .stock { --pw: calc(var(--sw) * .5); position: absolute; left: 4px; bottom: 6px; }
+/* Clear of what's asked in the middle, which has a button for it. */
+@media (max-aspect-ratio: 1/1) { .of-american .middle > .stock { left: -30px; } }
 .of-douazecisiunu .middle > .stock { left: 50%; bottom: 50%; transform: translate(-50%, 50%); }
 .pile { position: relative; width: var(--pw); height: calc(var(--pw) * 1.625); }
 .pile.empty { visibility: hidden; }
@@ -1194,6 +1203,9 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 /* On a large screen they grow less than the words around them. */
 .backs.open .card { width: calc(var(--face) * .46 * (.6 + .4 * var(--z)) / var(--z)); flex: none; }
 .backs.open .card + .card { margin-left: calc(var(--face) * -.14); }
+/* Two rows of them, or they'd go past the edge of a phone. */
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .backs.open.many .card + .card { margin-left: calc(var(--face) * -.26); } }
+@media (max-aspect-ratio: 1/1) and (min-height: 641px) { .backs.open.many { flex-wrap: wrap; justify-content: flex-start; row-gap: 3px; padding-left: calc(var(--face) * .14); } .backs.open.many .card { margin-left: calc(var(--face) * -.14); } }
 .backs.open .back { width: 100%; height: 100%; margin: 0; }
 .backs.open .sign { display: flex; min-width: 62cqw; padding: 4cqw 5cqw 7cqw; }
 .backs.open .sign b { font-size: 48cqw; }

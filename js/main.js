@@ -578,7 +578,7 @@ const packs = (after = () => {}) => pictures('icons/carti', T.setting.pack, Obje
 });
 const corners = (after = () => {}) => pictures('semne', T.setting.signs, Object.entries(T.setting.corners).map(([id, text]) => ({ id: id === 'mari', text, cls: 'back-of', face: h('span', { class: `card${id === 'mari' ? ' signs' : ''}` }, cardFace('rosu-2', '')) })), signsOn(), (on) => { saveSettings({ signs: on }); after(); render(); });
 // What stands beside each rule. An ace and a two say it best themselves.
-const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', sayLast: 'vorba', sameRank: 'icons/carti', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2', gathered: 'taiat', onSnow: 'cards/verso-hans', double: 'icons/carti' };
+const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', sayLast: 'vorba', toTheEnd: 'raboj/toate', sameRank: 'icons/carti', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2', gathered: 'taiat', onSnow: 'cards/verso-hans', double: 'icons/carti' };
 
 // Before the next game of a fair, or of an evening.
 // A game as a small drawer without its plate: its name is written beside it.

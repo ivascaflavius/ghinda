@@ -91,7 +91,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   const whose = (step) => step.seat ?? state.turn;
 
   const table = createTable({
-    told: path, kind, people, target: state.options.target, size: Math.max(...state.hands.map((hand) => hand.length)), onPause, onMove: (step, how) => { if (step.type === 'next') proceed(); else if (lesson || !tooLate(step)) move(step, how); },
+    told: path, kind, people, target: state.options.target, size: Math.max(...state.hands.map((hand) => hand.length)), onPause, onMove: (step, how) => { if (step.type === 'next') proceed(); else if (step.type === 'finish') finishRound(); else if (lesson || !tooLate(step)) move(step, how); },
     marked, onTally: () => { if (people.includes('hans')) table.speak(people.indexOf('hans'), T.table.tally, 'banuitor', 3600); else onAdvice('hans', T.table.tally); }, onBack: takeBack,
     onAsk: advise, onHurry: hurryOn, onPick: () => picked?.(), onHand: () => handed?.(),
     // Whether it was a refusal: the same tap may only be in a hurry.
@@ -256,16 +256,34 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       }, DRUMS);
       return;
     }
+    const { step, ms } = decide();
+    later(undo ? Math.max(ms, REGRET / Math.min(1, pace(1))) : ms, () => move(step));
+  }
+
+  // What whoever's on turn does, and how long they'd think about it.
+  function decide(quick = false) {
     const { turn } = state;
-    const mind = profiles[turn];
+    const mind = quick ? { ...profiles[turn], tries: Math.min(24, profiles[turn].tries) } : profiles[turn];
     // A chance of its own for each decision, so a game can be played again.
     const n = state.n !== undefined ? state.n : state.dealNo * 1000 + state.tricks.length * 40 + state.trick.length * 4 + turn + (state.phase === 'bid' ? 500 : 0);
     mind.note.doubt = undefined;
     // They've made up their mind at once, but it's shown after as long as it
     // would have taken. Where it could give a lie away, it only goes by chance.
     const step = kind.chooseMove(Rules.view(state, turn), mind, createRandom(mixSeed(state.seed ^ 0x5bd1e995, n)));
-    const ms = THINK * thinking(mind.id, kind.tells ? 0.4 : mind.note.doubt, Math.random());
-    later(undo ? Math.max(ms, REGRET / Math.min(1, pace(1))) : ms, () => move(step));
+    // Whoever's out only watches, so the others don't take their time.
+    const ms = THINK * thinking(mind.id, kind.tells ? 0.4 : mind.note.doubt, Math.random()) * (state.out?.includes(0) ? 0.5 : 1);
+    return { step, ms };
+  }
+
+  // The others play the round to its end at once, for whoever is out and doesn't
+  // want to watch. They think less, or a phone would stand still meanwhile.
+  function finishRound() {
+    if (paused || !kind.watching?.(seen())) return;
+    clearTimeout(timer);
+    undo = null;
+    while (state.phase === 'play') state = Rules.apply(state, decide(true).step);
+    onChange(state);
+    roundIsOver();
   }
 
   // The table with nothing dealt yet, or only some of it.
@@ -575,18 +593,20 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
         counts: still.counts.map((n, i) => (i === seat && step.card ? n - 1 : n)),
       }, { plays: last.cards, busy: true, showPoints: showsPoints(level), slam, dull: state.phase === 'summary' && people[seat] && last.winner !== seat && !kind.big([step.card]) && Math.random() < 0.4 ? step.card : null });
     } else if (slam) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: true, slam });
-    if (state.phase === 'summary' && kind.solo && !looking) {
-      hush();
-      table.countdown(0);
-      const gain = state.summary.change[0];
-      const good = kind.live ? !gain : gain > 0;
-      playSound(gain || kind.live ? (good ? 'good' : 'bad') : 'chalk');
-      const after = kind.afterwards?.(state);
-      if (after) later(700, () => speak(after.seat, after.moment));
-      draw();
-      return;
-    }
+    if (state.phase === 'summary' && kind.solo && !looking) { roundIsOver(); return; }
     carryOn();
+  }
+
+  // Where the result is told at the table.
+  function roundIsOver() {
+    hush();
+    table.countdown(0);
+    const gain = state.summary.change[0];
+    const good = kind.live ? !gain : gain > 0;
+    playSound(gain || kind.live ? (good ? 'good' : 'bad') : 'chalk');
+    const after = kind.afterwards?.(state);
+    if (after) later(700, () => speak(after.seat, after.moment));
+    draw();
   }
 
   function nextDeal() {

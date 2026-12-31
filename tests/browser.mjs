@@ -605,6 +605,31 @@ job('touched twice', async () => {
   await context.close();
 });
 
+// Out of cards while the others go on: the rest can be watched, or skipped.
+job('until one is left', async () => {
+  const American = await import('../js/games/american.js');
+  const { DECK_32 } = await import('../js/deck.js');
+  for (const [w, h] of [[320, 568], [844, 390], [1366, 768]]) {
+    const { page, context, look } = await open(w, h, 1, { hints: false, from: 'hans', last: 'american' });
+    const deck = DECK_32.filter((card) => card !== 'verde-8' && card !== 'verde-9');
+    const hands = [['verde-8'], deck.splice(0, 9), [], deck.splice(0, 3)];
+    const state = { ...American.create({ players: 4, toTheEnd: true }, 5), cut: 0, n: 9, hands, stock: deck, pile: [{ seat: 3, card: 'verde-9' }], suit: 'verde', turn: 0, out: [2], pot: 9 };
+    await page.evaluate((saved) => localStorage.setItem('ghinda.game.american.v1', JSON.stringify(saved)), { people: [null, 'ileana', 'hans', 'vasile'], level: 'mediu', state });
+    await page.reload();
+    await page.locator('.goes-on').click();
+    await wait(page);
+    if (w < 1200 && await page.locator('.left .backs').getAttribute('data-count') !== '9') problems.push(`${w}x${h} it does not say how many cards there are`);
+    await page.locator('.held.can').first().click({ position: { x: 14, y: 40 }, force: true });
+    await page.clock.runFor(700);
+    await look('watching');
+    await press(page, 'Vezi rezultatul');
+    await page.clock.runFor(400);
+    await look('until-one');
+    if (!await page.locator('.panel').getByText('Tu ai ieșit pe locul 2 și iei 2 boabe.').count()) problems.push(`${w}x${h} the round is not finished at once`);
+    await context.close();
+  }
+});
+
 // The same games with French-suited cards, chosen from the settings and back.
 job('the french pack', async () => {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });

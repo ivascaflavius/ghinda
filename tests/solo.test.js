@@ -233,3 +233,45 @@ test('a forced card comes sooner than a hard choice, and moods stay small', asyn
     assert.ok(Math.abs(moodOf(id, { lost: 9, glasses: 9 })) <= 0.3);
   }
 });
+
+test('american: until one is left, those who are out are passed over and get what is due', () => {
+  const options = { players: 4, toTheEnd: true, aceSkips: true, twosDraw: true, target: 15 };
+  const start = { ...American.create(options, 3), turn: 0, suit: 'verde', pile: [{ seat: 3, card: 'verde-9' }], hands: [['verde-8'], ['verde-10', 'rosu-3'], ['duba-as', 'duba-10', 'duba-8'], ['verde-3']] };
+  const play = (state, card) => American.apply(state, { type: 'card', card });
+  const one = play(start, 'verde-8');
+  assert.deepEqual([one.phase, one.out, one.pot, one.turn], ['play', [0], 6, 1]);
+  assert.deepEqual(American.legalMoves(one, 0), []);
+  const two = play({ ...one, turn: 3 }, 'verde-3');
+  assert.deepEqual([two.out, two.turn], [[0, 3], 1]); // over the player who's out
+  // An ace as the last card still makes one wait, if somebody else can play.
+  const ace = play({ ...start, hands: [['verde-as'], ...start.hands.slice(1)] }, 'verde-as');
+  assert.equal(ace.turn, 2);
+  const last = play({ ...two, hands: [[], ['verde-10'], ['duba-as'], []] }, 'verde-10');
+  assert.equal(last.phase, 'summary');
+  assert.deepEqual(last.summary, { change: [6, 1, 0, 2], winner: 0, order: [0, 3, 1, 2] });
+  assert.equal(play({ ...start, options: { ...options, toTheEnd: false } }, 'verde-8').phase, 'summary');
+});
+
+test('american: whole games until one is left always end, with everybody in their place', () => {
+  for (const players of [2, 3, 4]) for (let seed = 1; seed <= 12; seed++) {
+    let state = American.create({ players, toTheEnd: true, sameRank: seed % 2 === 0, sayLast: seed % 3 === 0, drawUntil: seed % 4 !== 0, target: 10 }, seed);
+    const random = createRandom(seed);
+    let steps = 0;
+    while (state.phase !== 'over') {
+      assert.ok(++steps < 6000, `${players} players, seed ${seed}`);
+      const moves = American.legalMoves(state, state.turn);
+      // Whoever never says it's their last never finishes.
+      const good = moves.at(-1).type === 'last' ? moves.slice(-1) : moves.filter((m) => m.type === 'card');
+      state = American.apply(state, some(good.length ? good : moves, random));
+      if (state.phase === 'play' && !state.choosing) assert.ok(!state.out.includes(state.turn)); // out with a seven, they still ask for a suit
+      if (state.phase === 'summary' && players > 2) assert.deepEqual([...state.summary.order].sort(), [...Array(players).keys()]);
+    }
+  }
+});
+
+test('american: they also play a round until one is left', () => {
+  let state = American.create({ players: 4, toTheEnd: true }, 5);
+  const random = createRandom(8);
+  for (let i = 0; i < 400 && state.phase === 'play'; i++) state = American.apply(state, KINDS.american.chooseMove(American.view(state, state.turn), profile(IDS[state.turn], 'mediu'), random));
+  assert.equal(state.phase, 'summary');
+});

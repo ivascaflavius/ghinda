@@ -16,13 +16,26 @@ const lastly = (v) => (Rules.movesFor(v, v.hand).some((m) => m.type === 'last') 
 
 // What everybody has to know once somebody's cards are down.
 function told(before, after, seat, names) {
-  const { players, aceSkips } = after.options;
   if (after.forgot === seat) return W.forgot(names[seat], seat === 0);
-  if (!aceSkips || rankOf(Rules.topOf(after)) !== 'as' || after.phase !== 'play') return null;
+  if (!after.options.aceSkips || rankOf(Rules.topOf(after)) !== 'as' || after.phase !== 'play') return null;
   const aces = before.more ? (before.run ?? 0) + (after.pile.length > before.pile.length ? 1 : 0) : 1;
-  const out = Rules.sitOut(aces, players);
-  const who = (seat + 1) % players;
+  const out = Rules.waiting(after, seat, aces);
+  const who = Rules.nextTo(after, seat);
   return out > 1 ? W.waitMany(out) : W.waits(names[who], who === 0);
+}
+
+// Out of cards, while the others still play.
+const watching = (v) => v.phase === 'play' && v.turn !== 0 && Rules.isOut(v, 0);
+
+// Somebody has just got rid of the last card, and the others go on.
+const gone = (after, seat, names) => (after.phase === 'play' && after.out?.at(-1) === seat ? W.isOut(names[seat], after.out.length, seat === 0) : null);
+
+// Who finished first, and how it went for the player.
+function result({ summary: { winner, change, order } }, names) {
+  return {
+    title: winner === 0 ? W.youWon(change[0]) : W.won(names[winner], change[winner]),
+    note: order && winner !== 0 ? (change[0] ? W.alsoYou(order.indexOf(0) + 1, change[0]) : W.youWereLast) : null,
+  };
 }
 
 export default {
@@ -35,7 +48,7 @@ export default {
   deck: DECK_32,
   packets: [3, 2], // how many cards at a time
   main: ['players', 'target'],
-  house: ['sameRank', 'sayLast', 'drawUntil', 'aceSkips', 'twosDraw'],
+  house: ['sameRank', 'sayLast', 'toTheEnd', 'drawUntil', 'aceSkips', 'twosDraw'],
   short: { target: 5 },
   seats: ({ players }) => players,
   sort: sortCards,
@@ -52,13 +65,16 @@ export default {
   boxes: (v) => [{ label: W.suit, suit: v.suit }],
   line: () => null,
   tag: (v, seat) => {
-    if (v.phase === 'summary') return seat === v.summary.winner ? { text: `+${v.summary.change[seat]}`, high: true } : null;
+    if (v.phase === 'summary') return seat === v.summary.winner || (v.summary.order && v.summary.change[seat]) ? { text: `+${v.summary.change[seat]}`, high: seat === v.summary.winner } : null;
+    if (Rules.isOut(v, seat)) return { text: W.place(v.out.indexOf(seat) + 1) };
     return v.counts[seat] === 1 || (v.said && v.turn === seat) ? { text: W.last } : null;
   },
   pile: (v) => ({ count: v.left }),
   actions: (v) => (!v.choosing && !v.more && !v.drawn && !v.owed && canPlay(v).length ? [...lastly(v), { label: W.draw, sign: 'trag', move: { type: 'draw' } }] : []),
+  watching,
   panel(v, names) {
-    if (v.phase === 'summary') return { title: v.summary.winner === 0 ? W.youWon(v.summary.change[0]) : W.won(names[v.summary.winner], v.summary.change[v.summary.winner]), buttons: [next(v)] };
+    if (watching(v)) return { title: W.watching(v.out.indexOf(0) + 1), buttons: [{ label: W.finish, sign: 'icons/clepsidra', move: { type: 'finish' }, kind: 'pass' }] };
+    if (v.phase === 'summary') return { ...result(v, names), buttons: [next(v)] };
     if (v.choosing) return { title: W.choose, buttons: Rules.movesFor(v, v.hand).map((move) => ({ label: T.suits[move.suit], suit: move.suit, note: W.have(v.hand.filter((card) => suitOf(card) === move.suit).length), move })) };
     if (v.more) return { title: W.more(T.ranks[v.more]), buttons: [...lastly(v), { label: W.enough, sign: 'stau', move: { type: 'stop' }, kind: 'pass' }] };
     if (v.owed) return { title: W.owed(v.owed), buttons: [{ label: W.take(v.owed), sign: 'iau', move: { type: 'draw' }, kind: 'pass' }, ...lastly(v)] };
@@ -87,10 +103,11 @@ export default {
     return { say: W.passes(names[seat]) };
   },
   // Said about a card, besides who played it.
-  called: (before, after, seat, card, names) => (after.more ? null : told(before, after, seat, names)),
+  called: (before, after, seat, card, names) => (after.more ? null : [gone(after, seat, names), told(before, after, seat, names)].filter(Boolean).join('. ') || null),
   moment: (before, after, seat, step) => {
     if (after.phase === 'summary') return seat ? 'runda_buna' : null;
     if (!['card', 'stop'].includes(step.type) || after.more) return null;
+    if (seat && Rules.isOut(after, seat)) return 'runda_buna';
     return after.hands[seat].length === 1 && !before.options.sayLast ? 'ultima' : null;
   },
 };

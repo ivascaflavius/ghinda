@@ -24,11 +24,12 @@ function habit(state, random) {
 }
 
 // A seven, or whatever does something to the next one.
-function look({ hand, counts, seat, options }, { type, card, suit }) {
+function look(view, { type, card, suit }) {
+  const { hand, counts, seat, options } = view;
   if (type !== 'card') return { stop: type === 'stop', high: type === 'suit' ? count(hand, suit) / 5 : 0, rich: 0 };
   const rank = rankOf(card);
-  const next = counts[(seat + 1) % counts.length];
-  return { high: count(hand, suitOf(card)) / 5, rich: 0, seven: rank === '7', special: (rank === 'as' && options.aceSkips) || (rank === '2' && options.twosDraw), takes: next <= 2, late: 1 - Math.min(...counts) / 5 };
+  const next = counts[Rules.nextTo(view, seat)];
+  return { high: count(hand, suitOf(card)) / 5, rich: 0, seven: rank === '7', special: (rank === 'as' && options.aceSkips) || (rank === '2' && options.twosDraw), takes: next <= 2, late: 1 - Math.min(...counts.filter((_, i) => !Rules.isOut(view, i))) / 5 };
 }
 
 export function chooseMove(view, profile, random) {

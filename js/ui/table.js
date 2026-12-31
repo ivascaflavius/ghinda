@@ -195,6 +195,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
       while (seat.backs.children.length > count) seat.backs.lastChild.remove();
       while (seat.backs.children.length < count) seat.backs.append(cardBack());
       if (seat.backs.dataset.fan !== String(count)) { seat.backs.dataset.fan = count; [...seat.backs.children].forEach((back, i) => back.style.setProperty('--turn', i - (count - 1) / 2)); }
+      seat.backs.dataset.count = count > 4 ? count : '';
       seat.backs.setAttribute('aria-label', T.cardsLeft(count));
     });
   }
@@ -205,6 +206,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     if (backs.dataset.now === now) return;
     backs.dataset.now = now;
     backs.classList.add('open');
+    backs.classList.toggle('many', cards.length > 6);
     backs.setAttribute('role', 'img');
     backs.setAttribute('aria-label', cards.map((card) => (card ? cardName(card) : T.table.faceDown)).join(', '));
     backs.replaceChildren(...cards.map((card) => h('div', { class: 'card' }, card ? cardFace(card, '') : cardBack())));
@@ -438,7 +440,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   }
 
   function showPanel(view, busy) {
-    const mineNow = (view.turn === 0 && ['bid', 'bet', 'play'].includes(view.phase)) || (kind.solo && view.phase === 'summary') || (kind.live && ['play', 'knock'].includes(view.phase));
+    const mineNow = (view.turn === 0 && ['bid', 'bet', 'play'].includes(view.phase)) || (kind.solo && view.phase === 'summary') || kind.watching?.(view) || (kind.live && ['play', 'knock'].includes(view.phase));
     const now = !busy && mineNow ? kind.panel(view, names) : null;
     panel.hidden = !now;
     if (!now) { panel.replaceChildren(); panel.dataset.now = ''; return; }

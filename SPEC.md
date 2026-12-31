@@ -121,6 +121,7 @@ Doi până la patru jucători, 32 de cărți, câte 5 în mână.
 - Dacă nu poți da, tragi până găsești una care se potrivește. Pe aceea o poți da imediat.
 - Când se termină pachetul, se amestecă toate cărțile jucate, în afară de cea de sus.
 - La ultima carte personajul strigă. Pentru jucător anunțul e automat, dacă nu e pornită regula casei „Zici singur «ultima»”: atunci se zice înainte de a da penultima carte, iar cine uită trage una. Uită uneori și personajele. Altă regulă a casei, „Dai mai multe deodată”: cărțile de același fel se pot da pe toate în aceeași tură; culoarea e a ultimei, fiecare doiar adaugă două cărți, fiecare as mai ține pe cineva o tură.
+- Regulă a casei, oprită din start: „Jucați până la ultimul”, în trei sau patru. Cine scapă de cărți iese, iar ceilalți continuă. Primul ia boabele ca de obicei, câte cărți aveau ceilalți în clipa aceea, iar următorii câte un bob pentru fiecare om rămas după ei: în patru, 2 și 1. Ultima carte își face efectul ca oricare alta. După ce ieși, ceilalți joacă de două ori mai repede. „Vezi rezultatul” termină runda pe loc; atunci se gândesc mai puțin, ca telefonul să nu stea.
 - Cine termină primul primește câte un punct pentru fiecare carte rămasă la ceilalți. Se joacă până la 15, sau 10 ori 30.
 
 **Regulile casei [de confirmat]:** tragi până poți da (implicit da, de la 2.0.5). La as, următorul stă o tură (implicit da); în doi vine tot rândul tău, deci acoperi asul. Doiarul dă două cărți următorului (implicit da); dacă răspunde cu alt doiar, cel de după ia patru, apoi șase.

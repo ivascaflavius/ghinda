@@ -6,8 +6,8 @@ import { DECK_32, rankOf, suitOf, SUITS } from '../deck.js';
 import { createRandom, mixSeed, shuffle } from '../random.js';
 import { pack } from './pack.js';
 
-export const OPTIONS = { players: [4, 2, 3], target: [15, 5, 10, 30], drawUntil: [false, true], aceSkips: [false, true], twosDraw: [false, true], sayLast: [false, true], sameRank: [false, true] };
-export const DEFAULTS = { players: 4, target: 15, drawUntil: true, aceSkips: true, twosDraw: true, sayLast: false, sameRank: false };
+export const OPTIONS = { players: [4, 2, 3], target: [15, 5, 10, 30], drawUntil: [false, true], aceSkips: [false, true], twosDraw: [false, true], sayLast: [false, true], sameRank: [false, true], toTheEnd: [false, true] };
+export const DEFAULTS = { players: 4, target: 15, drawUntil: true, aceSkips: true, twosDraw: true, sayLast: false, sameRank: false, toTheEnd: false };
 const HAND = 5;
 
 export const teamOf = (seat) => seat;
@@ -31,6 +31,8 @@ function deal(state) {
     said: false, // with sayLast: whoever's on turn has said that it's their last
     more: null, // with sameRank: the rank that may still be added in this turn
     run: 0, // cards played in this turn
+    out: [], // with toTheEnd: who has got rid of their cards, the first one first
+    pot: 0, // with toTheEnd: what the first one out gets
     forgot: null, // who has just been made to take a card for not saying it
     summary: null,
   };
@@ -91,20 +93,47 @@ function takeOne(state, seat) {
   return { ...state, stock: rest, pile, hands: state.hands.map((hand, i) => (i === seat ? [...hand, card] : hand)) };
 }
 
-const goOn = (state, steps = 1) => ({ ...state, drawn: null, choosing: false, more: null, run: 0, said: false, turn: (state.turn + steps) % state.options.players });
+// Whoever plays after a seat, without those who are out. A game saved before
+// anybody could be out doesn't know the word.
+export const isOut = (state, seat) => !!state.out?.includes(seat);
+export function nextTo(state, seat, steps = 1) {
+  let at = seat;
+  for (let left = steps; left;) {
+    at = (at + 1) % state.options.players;
+    if (!isOut(state, at)) left--;
+  }
+  return at;
+}
+const others = (state, seat) => state.options.players - (state.out ?? []).filter((s) => s !== seat).length - 1;
+const goOn = (state, steps = 1) => ({ ...state, drawn: null, choosing: false, more: null, run: 0, said: false, turn: nextTo(state, state.turn, steps) });
+
+// With toTheEnd: the first one out gets what the others still held then, as
+// always, and the next ones a kernel for each of those left behind them.
+function finishAll(state, order, pot) {
+  const change = state.hands.map(() => 0);
+  order.forEach((seat, i) => { change[seat] = i ? order.length - 1 - i : pot; });
+  const score = state.score.map((s, i) => s + change[i]);
+  const best = order.reduce((a, b) => (score[b] > score[a] ? b : a));
+  return { ...state, phase: 'summary', drawn: null, choosing: false, more: null, run: 0, summary: { change, winner: order[0], order }, score, winner: score[best] >= state.options.target ? best : null };
+}
+const held = (state, except) => state.hands.reduce((sum, hand, i) => sum + (i === except ? 0 : hand.length), 0);
 
 // What the cards of a turn bring, once no more are added to them.
 function settle(state, seat) {
   const rank = rankOf(topOf(state));
   const { options, run } = state;
-  let after = { ...state, more: null };
-  if (options.sayLast && !state.said && after.hands[seat].length === 1) after = { ...takeOne(after, seat), forgot: seat };
-  if (rank === '7') return { ...after, choosing: true };
-  if (options.twosDraw && rank === '2') return goOn({ ...after, owed: (state.owed ?? 0) + 2 * run });
-  return goOn(after, options.aceSkips && rank === 'as' ? 1 + sitOut(run, options.players) : 1);
+  let now = { ...state, more: null };
+  if (options.sayLast && !state.said && now.hands[seat].length === 1) now = { ...takeOne(now, seat), forgot: seat };
+  if (rank === '7') return { ...now, choosing: true };
+  if (options.twosDraw && rank === '2') return goOn({ ...now, owed: (state.owed ?? 0) + 2 * run });
+  return goOn(now, options.aceSkips && rank === 'as' ? 1 + waiting(state, seat, run) : 1);
 }
-// Each ace makes one more sit out, though never whoever played them.
-export const sitOut = (aces, players) => Math.min(aces, players - 1);
+// Each ace makes one more sit out, though never whoever played them. If they've
+// just gone out themselves, somebody still has to play.
+export const waiting = (state, seat, aces) => Math.min(aces, others(state, seat) - (isOut(state, seat) ? 1 : 0));
+
+// With two there's nobody to go on with.
+const goesOn = ({ options }) => options.toTheEnd && options.players > 2;
 
 export function apply(state, move) {
   const legal = legalMoves(state, state.turn).some((m) => m.type === move.type && m.card === move.card && m.suit === move.suit);
@@ -119,11 +148,14 @@ export function apply(state, move) {
   if (move.type === 'stop') return settle(s, seat);
   if (move.type === 'suit') return goOn({ ...s, suit: move.suit });
   if (move.type === 'pass') {
-    const after = goOn({ ...s, passes: state.passes + 1 });
-    if (after.passes < state.options.players || canDraw(after)) return after;
+    const now = goOn({ ...s, passes: state.passes + 1 });
+    const out = state.out ?? [];
+    if (now.passes < state.options.players - out.length || canDraw(now)) return now;
     // Nobody can do anything: the fewest cards win.
     const counts = state.hands.map((hand) => hand.length);
-    return finish(s, counts.indexOf(Math.min(...counts)));
+    if (!goesOn(state)) return finish(s, counts.indexOf(Math.min(...counts)));
+    const order = [...out, ...counts.map((_, i) => i).filter((i) => !out.includes(i)).sort((a, b) => counts[a] - counts[b])];
+    return finishAll(s, order, out.length ? state.pot : held(state, order[0]));
   }
   if (move.type === 'draw') {
     if (state.owed) {
@@ -142,7 +174,13 @@ export function apply(state, move) {
     ...s, passes: 0, drawn: null, run: (state.run ?? 0) + 1, suit: suitOf(card), pile: [...state.pile, { seat, card }],
     hands: state.hands.map((hand, i) => (i === seat ? hand.filter((c) => c !== card) : hand)),
   };
-  if (!after.hands[seat].length) return finish(after, seat);
+  if (!after.hands[seat].length) {
+    if (!goesOn(state)) return finish(after, seat);
+    const out = [...(state.out ?? []), seat];
+    const now = { ...after, out, pot: out.length === 1 ? held(after, seat) : state.pot };
+    const last = after.hands.findIndex((_, i) => !out.includes(i));
+    return out.length === state.options.players - 1 ? finishAll(now, [...out, last], now.pot) : settle(now, seat);
+  }
   if (state.options.sameRank && after.hands[seat].some((c) => rankOf(c) === rankOf(card))) return { ...after, more: rankOf(card) };
   return settle(after, seat);
 }
