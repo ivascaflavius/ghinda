@@ -29,10 +29,12 @@ const BESIDE = { bucovina: [858, 128], moldova: [918, 300, 66], muntenia: [812, 
 const compass = () => h('div', { class: 'compass', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/busola.webp', alt: '', draggable: 'false' }), T.map.winds.map((letter) => h('span', {}, letter)));
 
 // The whole country in a corner, small, with what the map below shows of it.
-const wholeCountry = (ids) => h('div', { class: 'inset', 'aria-hidden': 'true' }, draw('svg', { viewBox: '-30 -30 1438 1040' },
+const wholeCountry = (ids) => h('div', { class: 'inset', 'aria-hidden': 'true' }, draw('svg', { viewBox: '-60 -50 1500 1080' },
   draw('path', { class: 'all', d: COUNTRY }),
   draw('g', { class: 'here' }, ...ids.map((id) => draw('path', { d: REGIONS[id] }))),
-  draw('path', { class: 'edge', d: COUNTRY })));
+  draw('path', { class: 'edge', d: COUNTRY }),
+  // The part of it that the large map shows.
+  draw('path', { class: 'seen', 'fill-rule': 'evenodd', d: `M-60 -50h1500v1080h-1500zM-18 -10h${SIZE[0] + 18}v${SIZE[1] + 20}h${-SIZE[0] - 18}z` })));
 
 // place(id) -> { picture, name, wins, of, spoken, won, onclick }
 export function regionMap(ids, place) {
