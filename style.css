@@ -390,6 +390,8 @@ details .choices { margin-bottom: 12px; }
 .spot:active { filter: brightness(1.1); }
 @media (max-width: 359px) { .spot { --f: 38px; } .spot b { font-size: .8125rem; } .old .spot b { font-size: .6875rem; } .kernels .corn { height: 7px; } }
 @media (min-width: 560px) and (min-height: 560px) { .spot { --f: 76px; } .spot b, .old .spot b { font-size: 1.3rem; } .kernels .corn { height: 13px; } }
+/* A large window may still have a small map, beside what's told about a place. */
+@media (min-width: 560px) and (min-height: 560px) { @container (max-width: 460px) { .spot { --f: 48px; } .spot b { font-size: .9375rem; } .old .spot b { font-size: .8125rem; } .kernels .corn { height: 8px; } } }
 .host { position: absolute; right: 2px; top: 6px; width: 34% !important; aspect-ratio: 1; margin: 0 !important; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e; transform: scale(.86); }
 .sight { position: relative; }
 .sight > img:first-child { width: 100%; height: auto; border-radius: 10px; }
@@ -557,8 +559,8 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .divider { display: block; width: min(78%, 330px); height: auto; margin: 0 auto; }
 .fact { display: flex; align-items: center; gap: 12px; text-align: left; }
 /* One above the other at the end of a page: alike, and not tight around the words. */
-.write, .sheet > .foot > .btn:only-child, :is(.newer, .to-dev, .to-pack) > .btn { min-width: min(100%, 220px); }
-:is(.newer, .to-dev, .to-pack) > .btn { padding-inline: 10px; }
+.write, .sheet > .foot > .btn:only-child, :is(.newer, .to-history, .to-dev, .to-pack) > .btn { min-width: min(100%, 220px); }
+:is(.newer, .to-history, .to-dev, .to-pack) > .btn { padding-inline: 10px; }
 .fact.note { align-items: flex-start; margin-bottom: 14px; }
 .fact.note h3 { margin: 0 0 2px; text-align: left; }
 .fact.note > :is(.sign-of, .sign-for) { width: 46px; height: 46px; object-fit: contain; object-position: 50% 0; flex: none; }
@@ -567,8 +569,14 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .credits { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; text-align: left; line-height: 1.25; }
 .credits dt { font-weight: 700; }
 .credits dd { margin: 0; color: var(--soft); }
-/* The map: a compass where there's nothing else, and flowers in the corners. */
-.compass { position: absolute; left: 5%; top: 1.5%; width: 16.5%; pointer-events: none; }
+/* The map: the whole country above it, a compass where there's nothing else, and flowers in the corners. */
+.inset { position: absolute; left: 1.5%; top: -11%; width: 25%; pointer-events: none; }
+.inset svg { position: static; display: block; height: auto; }
+.region-map .inset path { stroke-width: 16; }
+.region-map .inset .all { fill: #e6d3a3; stroke: none; }
+.region-map .inset .here path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
+.region-map .inset .edge { stroke: #4d3219; }
+.compass { position: absolute; left: 4.5%; top: 78%; width: 11%; pointer-events: none; }
 .compass img { width: 100%; height: auto; display: block; }
 .compass span { position: absolute; font: 400 clamp(.75rem, 2.6vmin, 1.15rem)/1 var(--title); color: var(--ink); transform: translate(-50%, -50%); }
 .compass span:nth-of-type(1) { left: 50%; top: -9%; } .compass span:nth-of-type(2) { left: 109%; top: 50%; } .compass span:nth-of-type(3) { left: 50%; top: 110%; } .compass span:nth-of-type(4) { left: -8%; top: 50%; }

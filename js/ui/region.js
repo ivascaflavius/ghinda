@@ -23,10 +23,16 @@ function fade(name, along) {
 }
 
 // Small drawings, as on old maps, where there's room between the faces.
-const SMALL = { biserica: [36, 15, 6.5], oi: [66.5, 27, 8.5], cetate: [47, 61, 9], car: [9, 84, 12] }; // from the left, from the top, how wide, in percent
+const SMALL = { biserica: [36, 15, 6.5], oi: [66.5, 27, 8.5], cetate: [47, 61, 9] }; // from the left, from the top, how wide, in percent
 // Moldova runs along the mountains, where there's more room downwards than across.
 const BESIDE = { bucovina: [858, 128], moldova: [918, 300, 66], muntenia: [812, 742], oltenia: [512, 742] };
 const compass = () => h('div', { class: 'compass', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/busola.webp', alt: '', draggable: 'false' }), T.map.winds.map((letter) => h('span', {}, letter)));
+
+// The whole country in a corner, small, with what the map below shows of it.
+const wholeCountry = (ids) => h('div', { class: 'inset', 'aria-hidden': 'true' }, draw('svg', { viewBox: '-30 -30 1438 1040' },
+  draw('path', { class: 'all', d: COUNTRY }),
+  draw('g', { class: 'here' }, ...ids.map((id) => draw('path', { d: REGIONS[id] }))),
+  draw('path', { class: 'edge', d: COUNTRY })));
 
 // place(id) -> { picture, name, wins, of, spoken, won, onclick }
 export function regionMap(ids, place) {
@@ -57,7 +63,7 @@ export function regionMap(ids, place) {
   // the mountains, it's the whole.
   const spread = (cls, name) => h('div', { class: cls, 'aria-hidden': 'true' }, [...name].map((letter) => h('span', {}, letter)));
   // And over it what the coloured ones make together.
-  return h('figure', { class: 'country' }, spread('broad', T.map.broad), h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, compass(),
+  return h('figure', { class: 'country' }, spread('broad', T.map.broad), h('div', { class: 'region-map', style: `aspect-ratio: ${SIZE.join(' / ')}` }, svg, wholeCountry(ids), compass(),
     Object.entries(SMALL).map(([name, [x, y, wide]]) => h('img', { class: 'small-one', src: `images/harta/${name}.webp`, alt: '', draggable: 'false', style: `left: ${x}%; top: ${y}%; width: ${wide}%` })),
     places.map(([id, { picture, name, wins, of, spoken, won, onclick }]) => h('button', {
       type: 'button', class: `spot${won ? ' won' : ''}`, style: `left: ${SPOTS[id][0]}%; top: ${SPOTS[id][1]}%`, 'aria-label': spoken, onclick,

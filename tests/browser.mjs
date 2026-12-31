@@ -198,7 +198,7 @@ for (const [width, height, touch] of SIZES) {
     await look('cover');
     for (const name of ['Cum se joacă', 'Setări', 'Despre']) { await press(page, name); await look(name); if (name === 'Setări') for (const part of ['Înfățișare', 'Sunet și vorbă', 'La masă']) { await press(page, part); await look(part); } await press(page, 'Închide'); }
     await press(page, 'Partida zilei'); await look('daily'); await press(page, 'Închide');
-    await press(page, 'Despre'); await press(page, 'De știut'); await look('note'); await press(page, 'Închide'); await press(page, 'Istoricul versiunilor'); await look('history'); await press(page, 'Închide'); await press(page, 'Locuri și oameni'); await look('region'); if (await page.locator('#overlay .tab').count() !== 3) problems.push(`${width}x${height} the places are not a leaf of the map`); await press(page, 'Închide'); await press(page, 'Închide');
+    await press(page, 'Despre'); await press(page, 'De știut'); await look('note'); await press(page, 'Închide'); const wide = await page.locator('#overlay :is(.newer, .to-history) > .btn').evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().width))); if (new Set(wide).size !== 1) problems.push(`${width}x${height} the last buttons in About are ${wide} wide`); await press(page, 'Istoricul versiunilor'); await look('history'); await press(page, 'Închide'); await press(page, 'Locuri și oameni'); await look('region'); if (await page.locator('#overlay .tab').count() !== 3) problems.push(`${width}x${height} the places are not a leaf of the map`); await press(page, 'Închide'); await press(page, 'Închide');
     await press(page, 'No, dă!');
     await look('origin');
     await page.locator('.spot').nth(4).click();

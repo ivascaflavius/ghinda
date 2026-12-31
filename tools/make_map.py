@@ -22,7 +22,7 @@ rng = np.random.default_rng(1886)
 SZEKLER = [(25.40, 46.70), (25.10, 46.68), (24.92, 46.66), (24.76, 46.58), (24.70, 46.50), (24.74, 46.42), (24.82, 46.36), (25.05, 46.34)]
 MURES, OLT = 23, 22  # among the rivers
 # Where the portraits go, in degrees.
-AT = {'florea': (21.88, 46.82), 'vasile': (23.88, 47.0), 'patru': (21.75, 45.45), 'ileana': (23.85, 47.83), 'hans': (24.68, 45.76), 'aron': (25.72, 46.5)}
+AT = {'florea': (22.02, 47.17), 'vasile': (23.7, 46.86), 'patru': (21.75, 45.45), 'ileana': (23.85, 47.83), 'hans': (24.75, 45.74), 'aron': (25.72, 46.5)}
 # Towns that show whether the borders are where they should be.
 TOWNS = {
     'florea': {'Arad': (21.32, 46.18), 'Oradea': (21.92, 47.06), 'Carei': (22.47, 47.69), 'Negrești-Oaș': (23.44, 47.87), 'Șimleu': (22.80, 47.23), 'Brad': (22.79, 46.13)},

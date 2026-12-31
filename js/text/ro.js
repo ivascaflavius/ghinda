@@ -1553,7 +1553,7 @@ export const ro = {
 
   people: {
     florea: {
-      name: 'Florea', from: 'din Crișana', place: 'Crișana și Sătmar', short: 'Crișana', about: 'Gălăgios și curajos. Licitează mult.',
+      name: 'Florea', from: 'din Crișana', place: 'Crișana și Sătmar', about: 'Gălăgios și curajos. Licitează mult.',
       lines: {
         start: ['No, servus! Dă cărțile, că nu stăm pân\' mâne.', 'Amu-i amu! Să videm ce știți.', 'No, hai, frace, că mă mănâncă palmele.', 'Așezați-vă, că vă bat pe tăți.'],
         licitez: ['Zâc și io ceva, că nu pot tăce.', 'Tulai, da\' ce-oi face amu!', 'No, asta o duc io.', 'Cine nu riscă nu bea pălincă!'],
@@ -1587,7 +1587,7 @@ export const ro = {
       },
     },
     vasile: {
-      name: 'badea Vasile', from: 'din Ardealul de mijloc', place: 'Ardealul de mijloc', short: 'Ardeal', about: 'Molcom și sigur. Când zice, face.',
+      name: 'badea Vasile', from: 'din Ardealul de mijloc', place: 'Ardealul de mijloc', about: 'Molcom și sigur. Când zice, face.',
       lines: {
         start: ['No, apăi, să fie într-un ceas bun.', 'No, hai să jucăm, că-i vreme.', 'Apăi, cu voie bună, zic.', 'Stați oleacă, să-mi pun ochelarii.'],
         licitez: ['Apăi, parcă aș zice ceva.', 'No, atâta pot, atâta zic.', 'Am cugetat și zic.', 'Încet, da\' sigur.'],

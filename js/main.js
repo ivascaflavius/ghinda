@@ -1016,7 +1016,7 @@ const dialogs = {
     const set = (change) => { saveSettings(change); play?.redraw(); render(); };
     const some = (sign, label, options, now, pick) => setting(sign, label, planks(options, now, pick));
     const inPairs = (el) => { el.classList.add('pairs'); return el; }; // on a phone
-    const nameOf = (id) => T.people[id].short ?? T.people[id].place;
+    const nameOf = (id) => T.people[id].place;
     const backs = IDS.filter(Progress.hasBack);
     const places = IDS.filter(Progress.hasPlace);
     return {
@@ -1310,7 +1310,7 @@ const dialogs = {
   // Only as a leaf of the map.
   region: () => ({
     title: T.region.title,
-    leaves: [T.region.pick, null, { toate: T.region.all, ...Object.fromEntries(IDS.map((id) => [id, T.people[id].short ?? T.people[id].place])), an: T.region.year }, toured, (id) => { toured = id; }],
+    leaves: [T.region.pick, null, { toate: T.region.all, ...Object.fromEntries(IDS.map((id) => [id, T.people[id].place])), an: T.region.year }, toured, (id) => { toured = id; }],
     body: toured === 'an' ? year() : [
       toured === 'toate' ? [
         T.region.intro.map((text) => h('p', { class: 'telling' }, text)),
@@ -1391,7 +1391,7 @@ const dialogs = {
         notice({ picture: 'images/setari/ecran.webp', title: T.dev.title, text: Dev.isDev() ? T.dev.on : T.dev.off, ms: 1800, reply: true, say });
       } }, T.version(APP_VERSION, APP_MONTH)),
       newer(),
-      part('row', button(signed('news', T.history.title), () => over('history'), 'plaque small')),
+      part('row to-history', button(signed('news', T.history.title), () => over('history'), 'plaque small')),
       Dev.isDev() && part('row to-dev', button(signed('dev', T.dev.title), () => over('dev'), 'plaque small')),
     ],
   }),
@@ -1723,7 +1723,7 @@ function newer() {
       !busy && (ready ? button(signed('talanga', T.update), switchNow, 'plaque small') : button(signed('talanga', T.look.up), look, 'plaque small')),
     ].filter(Boolean));
   };
-  const step = (now) => { looking = now; showNewer(); document.querySelector('#overlay .newer')?.scrollIntoView({ block: 'end' }); };
+  const step = (now) => { looking = now; showNewer(); document.querySelector('#overlay .to-history')?.scrollIntoView({ block: 'end' }); };
   const look = async () => { step('looking'); step(await Updates.lookNow(step)); };
   showNewer = show;
   show();
