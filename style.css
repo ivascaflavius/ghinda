@@ -1874,6 +1874,9 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .uses dt { font-weight: 700; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .uses dd { margin: 0; padding: 5px 0 5px 14px; border-bottom: 1px solid var(--line); text-align: right; }
 @media (min-width: 700px) { .sheet.one .scroll { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: start; align-content: start; } .stage { --high: min(60dvh / var(--zp), 600px); } }
+/* Nothing's told about a back, so it has the whole page: in the middle. */
+.about-card:empty { display: none; }
+.sheet.one .scroll:has(.about-card:empty) { grid-template-columns: auto; justify-content: center; align-content: safe center; }
 @media (max-height: 480px) { .stage { --high: calc(100dvh / var(--zp) - 130px); } .viewer { flex-direction: row; } .viewer-does { flex-direction: column; } .viewer-does .btn { flex: none; min-height: 44px; } }
 
 /* js/dev.js: what the game is doing, and leaving one thing out at a time. */

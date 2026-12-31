@@ -571,6 +571,12 @@ for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [744, 1133, 1], [136
     await page.locator('.viewer .step').first().evaluate((el) => { for (let i = 0; i < 3; i++) el.click(); });
     if (await held('back') !== first) problems.push('the cards do not come back in the same order');
     await page.goBack();
+    // A back has nothing told about it, so it stands in the middle.
+    await page.locator('[data-card^="verso-"] .card').first().click();
+    await look('pack-back');
+    const aside = await page.locator('#overlay .sheet.one').evaluate((el) => { const [a, b] = [el, el.querySelector('.viewer')].map((one) => one.getBoundingClientRect()); return Math.abs(a.left + a.width / 2 - b.left - b.width / 2); });
+    if (aside > 12) problems.push(`${w}x${hh} the back of a card stands ${Math.round(aside)} px aside`);
+    await page.goBack();
     await press(page, 'Povestea');
     await look('pack-story');
     await page.goBack();
