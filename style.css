@@ -1347,7 +1347,7 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
   .menu > .red, .menu > .row, .menu > .btn:nth-child(2):nth-last-child(2) { grid-column: 1 / -1; }
   .menu > .row { margin: 0; justify-content: space-between; }
   .goes-on { flex-direction: row; gap: 10px; }
-  .left .bubble, .right .bubble { top: -20px; padding: 4px 10px; font-size: 1rem; }
+  .left .bubble, .right .bubble { top: -10px; padding: 4px 10px; font-size: 1rem; } /* clear of the slate */
   .three .left .bubble, .three .right .bubble { top: 2px; }
   .paper, .frame, .frame.for-end { max-width: 660px; }
   .paper, .sheet { --edge: 18px; gap: 6px; }
