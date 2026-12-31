@@ -1338,6 +1338,8 @@ export const ro = {
     tongue: 'Cât vorbesc ca acasă',
     tongues: { deloc: 'Deloc', vorba: 'Câte puțin', toata: 'Ca acasă', singur: 'Fără tălmaci' },
     tongueNote: 'De la româna din cărți până la graiul fiecăruia, cu vorbele explicate dedesubt. Ca acasă, Áron vorbește maghiară și Hans germană, cu traducere. „Fără tălmaci”, afli ce înseamnă numai dacă atingi replica.',
+    haptics: 'Vibrații',
+    hapticsNote: 'La pumnul în masă, la cartea trântită și când nu se poate. Merg și fără sunet.',
     pack: 'Cu ce cărți joci',
     packNote: 'Regulile și punctele rămân la fel. Popă, damă și valet țin locul pătrarului, treiarului și doiarului, iar la Popa prostu\' popii se cheamă regi.',
     cards: 'Cât de vechi sunt cărțile',

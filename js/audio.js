@@ -107,10 +107,22 @@ const takes = (name) => Array.from({ length: EFFECTS[name] }, (_, i) => `${name}
 
 let played = 0; // how many effects so far
 
+// What's felt as well, on a phone, in milliseconds: on, off, on. It has a setting
+// of its own, so a phone without sound can still be felt.
+const FELT = { pound: [28], slam: [12], no: [8, 45, 8] };
+export const canFeel = () => 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches;
+/** On until it's switched off, unless the device asks for less motion. */
+export const feels = () => getSettings().haptics ?? !still();
+export function feel(name, wait = 0) {
+  if (!FELT[name] || !touched || document.hidden || !canFeel() || !feels()) return;
+  setTimeout(() => navigator.vibrate(FELT[name]), wait * 1000);
+}
+
 // wait: seconds until it's heard, such as while a card is still in the air.
 // rate: how fast it's played, for one that makes several notes.
 // loud: of what the setting says, for something far away.
 export async function playSound(name, wait = 0, rate = 0, loud = 1) {
+  feel(name, wait);
   const { muted, sound } = getSettings();
   if (!touched || muted || !sound || document.hidden || !start()) return;
   played++;
@@ -120,9 +132,6 @@ export async function playSound(name, wait = 0, rate = 0, loud = 1) {
   const others = takes(name).filter((take, i, all) => all.length === 1 || take !== before?.take);
   const take = others[Math.floor(Math.random() * others.length)];
   last[name] = { at, take };
-  // Felt too, where the device can. The setting for effects covers it,
-  // and so does asking for less motion.
-  if (name === 'pound' && !still()) setTimeout(() => navigator.vibrate?.(28), wait * 1000);
   sleepSoon();
   const buffer = await fetched(take);
   if (!buffer || ctx.currentTime > at + 0.25) return; // too late is worse than never

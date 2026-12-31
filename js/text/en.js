@@ -996,6 +996,8 @@ export const en = {
     tongue: 'How much they talk like at home',
     tongues: { deloc: 'Not at all', vorba: 'A little', toata: 'Like at home', singur: 'No interpreter' },
     tongueNote: 'From plain English, through English with words of the place in it, to their own languages with the meaning underneath: Romanian, Hungarian for Áron and German for Hans. With no interpreter, you’re told what it means only if you tap the line.',
+    haptics: 'Vibration',
+    hapticsNote: 'For a fist on the table, a slammed card and a card you can’t play. It works without sound too.',
     pack: 'Which cards you use',
     packNote: 'Rules and points stay the same. King, queen and jack stand for the king, the ober and the unter.',
     cards: 'How old the cards are',

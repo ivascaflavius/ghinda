@@ -20,7 +20,7 @@ import { retell } from './review.js';
 import { createSlate } from './ui/slate.js';
 import * as Lexicon from './lexicon.js';
 import { regionMap } from './ui/region.js';
-import { fetchFirstSounds, playSound, programOf, setMusic, startAudio, updateSound } from './audio.js';
+import { canFeel, feel, feels, fetchFirstSounds, playSound, programOf, setMusic, startAudio, updateSound } from './audio.js';
 import * as Updates from './updates.js';
 import { boot, fetchedSoFar } from './boot.js';
 import * as Dev from './dev.js';
@@ -1045,6 +1045,7 @@ const dialogs = {
         sunet: () => [
           ...volumes(['efecte', 'muzica']),
           acorn('fara', T.mute, s.muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); }),
+          canFeel() && acorn('maini/bat', T.setting.haptics, feels(), (on) => { set({ haptics: on }); feel('pound'); }, T.setting.hapticsNote),
           some('vorba', T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
           inPairs(some('litere', T.setting.tongue, T.setting.tongues, s.tongue, (id) => { if (id !== 'singur') explained(); set({ tongue: id }); })),
           h('p', { class: 'soft' }, T.setting.tongueNote),

@@ -5,6 +5,7 @@
 const PREFIX = 'ghinda.';
 const DEFAULTS = {
   sound: 80, music: 35, muted: false,
+  haptics: null, // null: on, unless the device asks for less motion
   speed: 'normal', ritual: true, old: true, chatter: 'molcom', tongue: 'vorba',
   signs: null, // null: off, and asked about once where the cards are small
   taps: null,

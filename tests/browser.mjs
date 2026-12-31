@@ -909,6 +909,31 @@ job('how the cards are liked, on the first visit', async () => {
   }
 });
 
+job('what is felt', async () => {
+  for (const [touch, reduced] of [[1, 'no-preference'], [1, 'reduce'], [0, 'no-preference']]) {
+    const { page, context, look } = await open(390, 844, touch, { from: 'hans', muted: true });
+    const where = `touch ${touch}, motion ${reduced}`;
+    await page.emulateMedia({ reducedMotion: reduced });
+    await page.evaluate(() => { window.felt = []; Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (what) => { window.felt.push(what.join()); return true; } }); });
+    const feltNow = async () => { await page.evaluate(async () => { const { playSound } = await import('./js/audio.js'); playSound('slam'); playSound('card'); }); await page.clock.runFor(50); return page.evaluate(() => window.felt.splice(0).join(' ')); };
+    await press(page, 'Setări');
+    await press(page, 'Sunet și vorbă');
+    const toggle = page.getByRole('switch', { name: 'Vibrații' });
+    if (await toggle.count() !== touch) problems.push(`${where}: the setting is there ${await toggle.count()} times`);
+    const before = await feltNow();
+    if (before !== (touch && reduced !== 'reduce' ? '12' : '')) problems.push(`${where}: at first "${before}" is felt`);
+    if (touch) {
+      await toggle.click();
+      await page.clock.runFor(50);
+      const [atOnce, after] = [await page.evaluate(() => window.felt.splice(0).join(' ')), await feltNow()];
+      if (`${atOnce}|${after}` !== (reduced === 'reduce' ? '28|12' : '|')) problems.push(`${where}: switched, "${atOnce}|${after}" is felt`);
+      await toggle.scrollIntoViewIfNeeded();
+      await look(`felt-${reduced}`);
+    }
+    await context.close();
+  }
+});
+
 job('starting all over', async () => {
   for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1], [1366, 650, 0]]) for (const [language, records, start, close, all] of [['ro', 'Recorduri', 'Ia-o de la început', 'Închide', 'Șterge tot'], ['en', 'Records', 'Start all over', 'Close', 'Delete everything']]) {
     const { page, context, look } = await open(width, height, touch, { language, from: 'hans', v: 3 });
