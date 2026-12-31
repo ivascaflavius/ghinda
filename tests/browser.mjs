@@ -785,6 +785,11 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
       await page.locator('.stands.cutie').click();
       await page.clock.runFor(600); // its lid goes up first
       if (!await page.getByRole('dialog', { name: 'Pachetul' }).count()) problems.push(`${w}x${h} the box on the chest does not open the pack`);
+      // Its button with two names keeps its picture where it is.
+      const at = async () => (await page.locator('.pack-does .btn:nth-child(4) img').boundingBox()).x;
+      const before = await at();
+      await page.locator('.pack-does .btn:nth-child(4)').click();
+      if (Math.abs(await at() - before) > .5) problems.push(`${w}x${h} the button that turns the pack moves its picture`);
     } else if (h > 480) problems.push(`${w}x${h} the box is not on the chest`);
     await context.close();
   });

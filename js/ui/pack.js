@@ -80,7 +80,7 @@ export function viewer({ card, french, back, turned, says, next, onTurn, onStep 
   let now = slide(card, turned);
   const stage = h('div', { class: 'stage' }, now);
   const faces = () => now.firstElementChild;
-  const act = (cls, label, sign, onclick) => h('button', { type: 'button', class: `btn plaque ${cls}`, 'aria-label': label, title: label, onclick }, sign);
+  const act = (cls, label, sign, onclick) => h('button', { type: 'button', class: `btn plaque small ${cls}`, 'aria-label': label, title: label, onclick }, sign);
   const icon = (name) => h('img', { class: 'sign-of', src: `images/${name}.webp`, alt: '', draggable: 'false' });
   const turn = () => onTurn(faces().classList.toggle('turned'));
   const ahead = () => fetchAhead([next(1), next(-1)], french);

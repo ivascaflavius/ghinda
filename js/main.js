@@ -28,6 +28,7 @@ import * as Dev from './dev.js';
 import * as Raboj from './raboj.js';
 import { createRoom } from './ui/room.js';
 import { still } from './ui/motion.js';
+import { watchPresses } from './ui/press.js';
 import { hushHere, notice } from './ui/notice.js';
 import { dayBefore, dayOf, finishDay, gameOf, isDay, NO_DAYS, streakOn } from './daily.js';
 import { FEASTS, feastOf, seasonOf } from './holidays.js';
@@ -1249,7 +1250,7 @@ const dialogs = {
         part('pack-does', button([signOf('maini/toate'), h('span', {}, says.shuffle)], () => lay(shuffled(pack.order, Math.random), 'shuffle'), 'plaque small'),
           button([signOf('setari/taiat'), h('span', {}, says.cut)], () => lay(cutAt(pack.order, 6 + Math.floor(Math.random() * 20)), 'cut'), 'plaque small'),
           button([signOf('icons/carti'), h('span', {}, says.sort)], () => { pack.down = false; lay([...IN_ORDER], 'sort'); render(); }, 'plaque small'),
-          button([signOf('maini/schimb'), h('span', {}, pack.down ? says.up : says.down)], () => { pack = { ...pack, down: !pack.down }; playSound('card'); render(); }, 'plaque small')),
+          button([signOf('maini/schimb'), h('span', { class: 'either', 'data-other': pack.down ? says.down : says.up }, pack.down ? says.up : says.down)], () => { pack = { ...pack, down: !pack.down }; playSound('card'); render(); }, 'plaque small')),
         h('p', { class: 'soft' }, says.note, packFrench() && ` ${says.french.note}`),
         h('ul', { class: 'laid-out', 'data-own-pack': true }, pack.order.map((card, i) => h('li', { 'data-card': card }, h('button', { type: 'button', class: 'card', 'aria-label': pack.down ? says.hidden(i + 1) : packName(card), onclick: () => { pack = { ...pack, at: card, back: pack.down }; playSound('card'); over('one'); } }, pack.down ? cardBack() : cardFace(card, '', packFrench()))))),
         h('h3', {}, says.backs),
@@ -1994,6 +1995,7 @@ function drawLess() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) drawLess(); else seenAgain(); });
 addEventListener('blur', drawLess);
 addEventListener('focus', seenAgain);
+watchPresses();
 addEventListener('pointerdown', () => { if (list.contains('unseen')) seenAgain(); }, { capture: true, passive: true });
 addEventListener('resize', () => { drawLess(); seenAgain(); });
 // Not on 'blur', which also fires for a select, the developer tools or a

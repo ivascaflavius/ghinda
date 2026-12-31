@@ -63,7 +63,7 @@ h1, h2, h3, p, ul { margin: 0; padding: 0; }
 .title h1 { display: flex; align-items: center; gap: .14em; }
 .title h1 img { height: 1.28em; width: auto; margin: -.14em 0; filter: drop-shadow(0 0 7px rgb(255 205 120 / .35)) drop-shadow(0 2px 5px rgb(0 0 0 / .65)); }
 .title h1 { line-height: 1.15; }
-h1, h2, h3 { font-family: var(--heads); font-weight: 400; line-height: 1.1; }
+h1, h2, h3 { font-family: var(--heads); font-weight: 400; line-height: 1.1; word-spacing: .08em; }
 img { display: block; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; }
 /* Buttons: carved oak, and painted red for the main step. Small ones and those
    in a row at the table are plain planks. The colour under the wood hides the
    hairlines some screens show between the parts of a border image. */
-.btn { min-height: 48px; min-width: 48px; border: 0; background: none; font-weight: 700; font-size: 1.125rem; line-height: 1.15; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: transform .08s; }
+.btn { min-height: 48px; min-width: 48px; border: 0; background: none; font-weight: 700; font-size: 1.125rem; line-height: 1.15; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
 .btn.plaque, .btn.red, .btn.pass, .btn.walnut { position: relative; border: solid transparent; border-width: 3px 20px 4px; border-image: url('images/wood/stejar.webp') 12 88 14 fill / 3px 20px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 2px 6px; isolation: isolate; box-shadow: 0 2px 3px rgb(20 10 4 / .5); }
 /* The light on them comes at once, and their shadow is no filter: what fades or
    is filtered gets a layer of its own in Safari, and the planks beside it are
@@ -128,8 +128,10 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 .scroll::-webkit-scrollbar { display: none; }
 .person[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red); font-weight: 700; }
 .btn:disabled { opacity: .42; cursor: default; }
-.btn:active:not(:disabled) { transform: translateY(2px); }
-.btn.quiet:active:not(:disabled) { background-color: color-mix(in srgb, currentcolor 16%, transparent); transform: scale(.97); }
+/* Every button goes down alike; js/ui/press.js brings it back up. What's lifted,
+   turned or slid by the hand answers in its own way. */
+button:active:not(:disabled, .card, .held, .sit, .haul, .bubble, .acorn, .tab), a.btn:active, .tab:active > * { translate: 0 2px; }
+.btn.quiet:active:not(:disabled) { background-color: color-mix(in srgb, currentcolor 16%, transparent); }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 
 /* The loading screen: a groove that fills with corn. */
@@ -275,10 +277,9 @@ details .choices { margin-bottom: 12px; }
 .lid { height: calc(var(--dw) * .24); }
 .feet { height: calc(var(--dw) * .28); }
 .drawers { display: grid; grid-template-columns: repeat(2, var(--dw)); gap: 7px; padding: 7px; background: #7a4d2a url('images/chest/lemn.webp') 0 0 / 300px 18px; box-shadow: inset 0 0 0 2px #14100b; }
-.drawer { position: relative; container-type: inline-size; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 5 / 4; box-shadow: 0 0 0 2px #14100b; transition: transform .12s, filter .12s; }
+.drawer { position: relative; container-type: inline-size; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 5 / 4; box-shadow: 0 0 0 2px #14100b; transition: filter .12s; }
 .drawer > img { width: 100%; height: 100%; }
 .drawer:disabled { cursor: default; filter: brightness(.55) saturate(.7); }
-.drawer:active:not(:disabled) { transform: translateY(3px) scale(1.02); }
 .plate { position: absolute; left: 11%; right: 11%; top: 70.5%; height: 18.5%; display: grid; place-items: center; color: var(--ink); font: 400 12cqw/1 var(--heads); text-align: center; white-space: nowrap; }
 .plate.long { font-size: 10cqw; }
 .old .plate { font-size: 11.6cqw; } .old .plate.long { font-size: 7.7cqw; word-spacing: -.25em; }
@@ -332,7 +333,6 @@ details .choices { margin-bottom: 12px; }
 
 .home { position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(6px, var(--top)); min-width: 48px; height: 48px; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 7px; border: 0; background: none; cursor: pointer; z-index: 3; color: var(--cream); font-weight: 700; font-size: 1.125rem; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
 .home img { height: 42px; width: auto; filter: drop-shadow(0 2px 3px #000); }
-.home:active { transform: scale(.93); }
 /* On a phone the title is beside it, so the word goes under. */
 @media (max-width: 479px), (min-aspect-ratio: 1/1) and (max-width: 699px) { .home { flex-direction: column; justify-content: center; gap: 3px; padding: 0 4px; font-size: .8125rem; line-height: 1; } .home img { height: 31px; } }
 
@@ -528,7 +528,6 @@ details .choices { margin-bottom: 12px; }
 .before > .shelf { -webkit-mask: linear-gradient(90deg, transparent 12px, #000 34px); mask: linear-gradient(90deg, transparent 12px, #000 34px); }
 .after > .shelf { -webkit-mask: linear-gradient(270deg, transparent 12px, #000 34px); mask: linear-gradient(270deg, transparent 12px, #000 34px); }
 .before.after > .shelf { -webkit-mask: linear-gradient(90deg, transparent 12px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 12px)); mask: linear-gradient(90deg, transparent 12px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 12px)); }
-.tab:active span, .picture:active { transform: translateY(2px); }
 .setting { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 4px 12px; width: 100%; padding: 0 0 12px; text-align: left; border-bottom: 1px solid var(--line); }
 /* A taste of them, switched on or not. */
 .old-letters { font: 400 1.15em/1 'Arhaic Romanesc', var(--title); -webkit-text-stroke: .022em currentcolor; }
@@ -833,7 +832,6 @@ blockquote.cry cite { display: block; font-size: 1rem; font-style: normal; color
 .taken .back + .back { margin: 0; transform: rotate(98deg) translate(1px, -2px); }
 /* A question for the player comes first. */
 .table:has(.panel:not([hidden])) .taken { visibility: hidden; }
-.taken:active { transform: scale(.93); }
 .of-septic.two .taken { left: auto; right: 4px; margin: 0; }
 @media (min-aspect-ratio: 1/1) { .taken { left: calc(50% + min(var(--tw) * 1.45, 24vw)); bottom: 4px; margin: 0; } }
 
@@ -844,7 +842,6 @@ blockquote.cry cite { display: block; font-size: 1rem; font-style: normal; color
 .again { position: absolute; z-index: 2; right: 0; top: 0; width: 46px; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; }
 .again span { position: absolute; right: 5px; top: 5px; width: 31px; height: 31px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--cream), 0 2px 4px rgb(0 0 0 / .7); }
 .again span::after { content: ''; position: absolute; left: 12px; top: 8.5px; border: solid transparent; border-width: 7px 0 7px 11px; border-left-color: var(--cream); }
-.again:active span { transform: scale(.9); }
 hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 
 /* The bear, crossing in front of the gate. */
@@ -1025,7 +1022,6 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .icon, .slate, .box { border: solid transparent; border-width: 3px 3px 4px; border-image: url('images/wood/nuc-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #5f3a22 border-box; border-radius: 5px; color: var(--chalk); text-shadow: 0 1px 2px #1a0d04; filter: drop-shadow(0 2px 3px rgb(20 10 4 / .6)); }
 .icon { width: 50px; min-height: 50px; padding: 0; display: grid; place-items: center; cursor: pointer; flex: none; }
 .icon img { height: 34px; width: auto; }
-.icon:active { transform: translateY(2px); }
 .slate, .box { padding: 2px 9px; display: flex; flex-direction: column; justify-content: center; line-height: 1.15; }
 .score span { font-family: var(--heads); font-size: 1.0625rem; }
 .score { display: flex; align-items: baseline; gap: 5px; }
@@ -1327,7 +1323,6 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .held.moved { box-shadow: 0 10px 18px rgb(0 0 0 / .5); }
 .asker { flex: none; margin: -4px 0; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 2px solid #5b3b1e; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px rgb(20 10 4 / .6); cursor: pointer; pointer-events: auto; }
 .asker img { width: 34px; height: auto; }
-.asker:active { scale: .93; }
 .tidy img { width: 32px; }
 .words:has(.tidy:not([hidden])) { grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr); }
 .held:focus-visible { z-index: 3; transform: translateY(-20px); }
@@ -1404,7 +1399,7 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .broken { position: fixed; inset: 0; z-index: 100; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; text-align: center; background: var(--paper); }
 /* Only with a mouse: on a touch screen a highlight would stay behind after a tap. */
 @media (hover: hover) and (pointer: fine) {
-  .drawer:hover:not(:disabled, :active) { transform: translateY(2px) scale(1.015); filter: brightness(1.12); }
+  .drawer:hover:not(:disabled) { filter: brightness(1.12); }
   .sit:hover:not(:active) { transform: scale(1.04); filter: brightness(1.12); }
   .spot:hover .face-of { filter: brightness(1.08); }
   /* Light falls on the wood. It stays where it is and isn't drawn again, or its grain would seem to move. */
@@ -1836,6 +1831,9 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .pack-does { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pack-does .btn { padding: 0 6px; white-space: normal; line-height: 1.05; }
 .pack-does .btn .sign-for { margin-right: 6px; flex: none; }
+/* As wide as the longer of its two names, so its picture stays where it is. */
+.either { display: inline-grid; }
+.either::after { content: attr(data-other); content: attr(data-other) / ''; height: 0; overflow: hidden; visibility: hidden; }
 @media (min-width: 560px) { .pack-does { grid-template-columns: repeat(4, auto); justify-content: center; } .pack-does .btn { padding: 0 12px; white-space: nowrap; } }
 .laid-out { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 600px) { .laid-out { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
@@ -1872,7 +1870,7 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .viewer-does .btn[aria-pressed='true'] { filter: brightness(.82); }
 .viewer-does .step { font: 700 1.9rem/1 sans-serif; }
 .about-card { will-change: opacity; display: flex; flex-direction: column; gap: 8px; }
-.about-card h3 { color: var(--red); font: 400 1.375rem/1.1 var(--title); }
+.about-card h3 { color: var(--red); font-size: 1.375rem; }
 .uses { display: grid; grid-template-columns: auto 1fr; margin: 0; text-align: left; }
 .uses dt { font-weight: 700; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .uses dd { margin: 0; padding: 5px 0 5px 14px; border-bottom: 1px solid var(--line); text-align: right; }

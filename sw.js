@@ -520,6 +520,7 @@ const FILES = [
   'js/ui/notice.js',
   'js/ui/outside.js',
   'js/ui/pack.js',
+  'js/ui/press.js',
   'js/ui/props.js',
   'js/ui/region.js',
   'js/ui/room.js',
