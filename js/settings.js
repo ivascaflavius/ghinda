@@ -54,6 +54,13 @@ export function everything() {
   try { return Object.entries(localStorage).filter(([name]) => name.startsWith(PREFIX)).sort(); } catch (err) { return Math.random(); }
 }
 
+/** Nothing is left of what was saved, as on the first visit. Only the language stays. */
+export function wipe() {
+  const { language } = settings;
+  try { Object.keys(localStorage).filter((name) => name.startsWith(PREFIX)).forEach((name) => localStorage.removeItem(name)); } catch (err) { return; }
+  if (language) save('settings.v1', { v: settings.v, language });
+}
+
 const saved = load('settings.v1');
 let settings = fit(saved, DEFAULTS);
 // Until version 1 the music started switched off, so a zero from then was

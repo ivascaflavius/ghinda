@@ -606,12 +606,20 @@ export const ro = {
     sure: 'Ce ai acum pe acest dispozitiv va fi înlocuit.',
     replace: 'Înlocuiește',
     bad: 'Fișierul nu e de la Ghindă sau e stricat.',
+    wipe: 'Ia-o de la început',
+    wipeSure: 'Se șterge tot ce e salvat pe dispozitivul ăsta: recordurile, harta, răbojul, partidele începute și setările.',
+    wipeNote: 'Nu se poate da înapoi. Dacă vrei să păstrezi ceva, salvează întâi într-un fișier. Partidele începute nu intră în el.',
+    wipeAll: 'Șterge tot',
   },
   unlocked: (place) => `Ai câștigat verso-ul și locul: ${place}!`,
   origin: {
     title: 'De unde ești?',
     note: 'Îți găsim pe cineva de-acolo la masă.',
     other: 'De altundeva',
+  },
+  looks: {
+    title: 'Cum îți plac cărțile?',
+    note: 'Le schimbi oricând din Setări.',
   },
 
   // Jocurile din ladă, și Popa de pe scăunel.
@@ -1326,7 +1334,8 @@ export const ro = {
     packNote: 'Regulile și punctele rămân la fel. Popă, damă și valet țin locul pătrarului, treiarului și doiarului, iar la Popa prostu\' popii se cheamă regi.',
     cards: 'Cât de vechi sunt cărțile',
     ages: { noi: 'Noi', purtate: 'Purtate', vechi: 'Vechi' },
-    signs: 'Semne mari pe cărți',
+    signs: 'Semnele din colțuri',
+    corners: { simple: 'Simple', mari: 'Mari' },
     signsAsk: 'Se văd bine cărțile?',
     signsTip: 'Atinge aici și pun semne mari în colțuri. Le schimbi oricând din Setări.',
     tap: 'Dai o carte din',
@@ -1361,6 +1370,7 @@ export const ro = {
       ['biserica', 'Poate avea greșeli', 'Unele lucruri pot fi incomplete, simplificate sau greșite, iar altele lipsesc. Obiceiurile, vorbele și regulile se schimbă de la un sat la altul, iar personajele sunt inventate.'],
       ['cetate', 'Fără politică', 'Jocul nu susține nicio idee separatistă, iredentistă sau îndreptată împotriva cuiva. Harta e un desen: arată de unde sunt cei de la masă, nu trasează granițe.'],
       ['car', 'La aceeași masă', 'Ardealul, Banatul, Crișana și Maramureșul fac parte din România și au o cultură bogată, făcută împreună de români, maghiari, secui, sași, șvabi, romi, evrei, sârbi, ucraineni și alții. Jocul vrea să arate conviețuirea lor și lucrurile bune pe care le împart: o masă, o vorbă, o partidă de cărți.'],
+      ['talmaci', 'Cu respect', 'Glumele țin de firea fiecărui personaj, nu de neamul sau de graiul lui, și nu vrem să jignim pe nimeni. Áron și Hans vorbesc maghiara și germana standard, nu graiurile secuiești sau săsești, fiindcă sunt mai ușor de recunoscut și de înțeles. Dacă ceva sună greșit sau supără, scrie-mi.'],
     ],
     mistake: 'Ai găsit o greșeală sau lipsește ceva? Scrie-mi pe GitHub.',
     write: 'Scrie-mi',

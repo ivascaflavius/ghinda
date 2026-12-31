@@ -3,7 +3,7 @@
 
 import { APP_MONTH, APP_VERSION } from './version.js';
 import { T, language } from './text.js';
-import { everything, addRecord, gamesPlayed, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints } from './settings.js';
+import { everything, addRecord, gamesPlayed, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints, wipe } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
 import { backImage, button, cardBack, cardFace, corn, h, link, minus, prop, signed, stands, suitImage } from './dom.js';
@@ -43,7 +43,7 @@ import * as Habits from './habits.js';
 import { sumUp, toldOfLies, turnedAt21 } from './hans.js';
 import { IN_ORDER, SCENES, cutAt, shuffled, usesOf } from './pachet.js';
 import { fly, gather, viewer } from './ui/pack.js';
-import { isFrench, nameIn, pictureOf, redress, wearWords } from './franceze.js';
+import { isFrench, nameIn, pictureOf, redress, signImage, wearWords } from './franceze.js';
 import { LESSONS } from './lesson.js';
 import { DEALT_AGAIN, decode, encode } from './sent.js';
 import { LOCKS } from './data/locks.js';
@@ -54,10 +54,10 @@ import { LEVEL } from './games/cruce.js';
 const PROFILE = 'https://github.com/ivascaflavius';
 const REPOSITORY = `${PROFILE}/ghinda`;
 
-let screen = 'cover'; // cover | origin | chest | setup | play | end | map | targ | sezatoare | locks
+let screen = 'cover'; // cover | origin | looks | chest | setup | play | end | map | targ | sezatoare | locks
 let toured = 'toate'; // what's shown in Locuri și oameni: a place, all of them, or the year
 let group = 'oameni'; // of the words in the lexicon
-let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | last | daily | lexicon | review | lesson | taught | story | locklist | given | news
+let dialog = null; // pause | settings | help | about | note | install | tabs | hint | round | visit | records | replace | wipe | last | daily | lexicon | review | lesson | taught | story | locklist | given | news
 let under = []; // dialogs waiting beneath the one that's open
 let shown = null; // the dialog on screen, which only slides in once
 let seen = null; // the screen that was drawn last
@@ -558,6 +558,19 @@ const setting = (sign, label, what, note) => h('div', { class: 'setting', role: 
 // button is called never changes and it keeps the focus.
 const acorn = (sign, label, on, change, note) => h('button', { type: 'button', class: 'setting acorn', role: 'switch', 'aria-checked': String(!!on), onclick: () => change(!on) }, signOf(sign), named(label, note), h('i', { 'data-word': on ? T.setting.yes : T.setting.no }));
 const planks = (options, now, pick) => part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(now), () => pick(id))));
+// Chosen by how they look. face: a card drawn as it is at the table, in place of a picture.
+const pictures = (sign, label, options, now, pick) => setting(sign, label, part('pictures', options.map(({ id, text, src, face, cls = '' }) => h('button', { type: 'button', class: `picture ${cls}`, 'aria-pressed': String(id === now), onclick: () => pick(id) },
+  face, src && h('img', { src, alt: '', draggable: 'false' }), h('span', {}, text)))));
+// Which pack, and whether its cards have large signs. Asked on the first visit
+// and in the settings. after: what else has to be drawn again.
+const packs = (after = () => {}) => pictures('icons/carti', T.setting.pack, Object.entries(T.pack.decks).map(([id, text]) => ({ id, text, src: pictureOf('verde-3', id === 'franceze'), cls: 'back-of' })), getSettings().pack, (id) => {
+  saveSettings({ pack: id });
+  wear();
+  redress(document.getElementById('app'));
+  after();
+  render();
+});
+const corners = (after = () => {}) => pictures('semne', T.setting.signs, Object.entries(T.setting.corners).map(([id, text]) => ({ id: id === 'mari', text, cls: 'back-of', face: h('span', { class: `card${id === 'mari' ? ' signs' : ''}` }, cardFace('rosu-2', '')) })), signsOn(), (on) => { saveSettings({ signs: on }); after(); render(); });
 // What stands beside each rule. An ace and a two say it best themselves.
 const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', sayLast: 'vorba', sameRank: 'icons/carti', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2', gathered: 'taiat', onSnow: 'cards/verso-hans', double: 'icons/carti' };
 
@@ -626,8 +639,14 @@ const screens = {
   origin: () => part('paper wide',
     h('h2', {}, T.origin.title),
     part('scroll', h('p', { class: 'soft' }, T.origin.note),
-      regionMap(IDS, (id) => ({ picture: `images/places/${id}-mic.webp`, name: T.people[id].short ?? T.people[id].place, spoken: T.people[id].place, onclick: () => { settle(id); go('chest'); } }))),
-    part('row foot', button(signed('elsewhere', T.origin.other), () => { settle('other'); go('chest'); }, 'plaque'))),
+      regionMap(IDS, (id) => ({ picture: `images/places/${id}-mic.webp`, name: T.people[id].short ?? T.people[id].place, spoken: T.people[id].place, onclick: () => { settle(id); go('looks'); } }))),
+    part('row foot', button(signed('elsewhere', T.origin.other), () => { settle('other'); go('looks'); }, 'plaque'))),
+  // Then what the cards look like. There's an answer already, so it can be passed
+  // by. Whoever was here isn't asked about the signs again at the table.
+  looks: () => part('paper wide',
+    h('h2', {}, T.looks.title),
+    part('scroll', h('p', { class: 'soft' }, T.looks.note), packs(), corners()),
+    part('row foot', button(signed('play', T.deal), () => { saveSettings({ seen: [...new Set([...getSettings().seen, 'signs'])] }); go('chest'); }, 'red'))),
 
   chest: () => [
     (room?.leave(), room = createRoom({ stool: !loadGame('popa'), onNotch: notched, say, prize: Progress.getBest().wedding >= PRIZE ? trophy(Progress.getBest().wedding) : null })).wall,
@@ -878,6 +897,7 @@ const results = {
         h('p', { class: 'soft' }, T.records.fileNote),
         problem && h('p', { class: 'problem', role: 'alert' }, problem),
         part('row', button(signed('keep', T.records.save), saveFile, 'plaque'), button(signed('take', T.records.load), chooseFile, 'plaque')),
+        part('row', button(signed('restart', T.records.wipe), () => over('wipe'), 'plaque small')),
       ],
     };
   },
@@ -980,10 +1000,6 @@ const dialogs = {
     const set = (change) => { saveSettings(change); play?.redraw(); render(); };
     const some = (sign, label, options, now, pick) => setting(sign, label, planks(options, now, pick));
     const inPairs = (el) => { el.classList.add('pairs'); return el; }; // on a phone
-    const pictures = (sign, label, options, now, pick) => setting(sign, label, part('pictures', options.map(({ id, text, src, cls = '' }) => {
-      const el = h('button', { type: 'button', class: `picture ${cls}`, 'aria-pressed': String(id === now), onclick: () => pick(id) }, src && h('img', { src, alt: '', draggable: 'false' }), h('span', {}, text));
-      return el;
-    })));
     const nameOf = (id) => T.people[id].short ?? T.people[id].place;
     const backs = IDS.filter(Progress.hasBack);
     const places = IDS.filter(Progress.hasPlace);
@@ -1015,10 +1031,10 @@ const dialogs = {
           some('litere', T.setting.letters, T.setting.sizes, s.letters, (id) => set({ letters: id })),
           canGoFull() && acorn('ecran', T.setting.full, isFull(), setFull, T.setting.fullNote),
           some('table/lampa-sus', T.setting.light, T.setting.lights, s.light, (id) => { setLight(id); render(); if (id === 'stinsa') notched(Raboj.carve('lampa')); }),
-          acorn('semne', T.setting.signs, signsOn(), (on) => set({ signs: on })),
           acorn('litere', [T.setting.old, ' ', h('b', { class: 'old-letters' }, T.setting.oldWord)], s.old, (on) => set({ old: on })),
-          pictures('icons/carti', T.setting.pack, Object.entries(T.pack.decks).map(([id, text]) => ({ id, text, src: pictureOf('verde-3', id === 'franceze'), cls: 'back-of' })), s.pack, (id) => { saveSettings({ pack: id }); wear(); redress(document.getElementById('app')); play?.redraw(); render(); }),
+          packs(() => play?.redraw()),
           h('p', { class: 'soft' }, T.setting.packNote),
+          corners(() => play?.redraw()),
           pictures('icons/carti', T.setting.cards, Object.entries(T.setting.ages).map(([id, text]) => ({ id, text, src: `images/setari/carti-${id}.webp` })), s.cards, (id) => set({ cards: id })),
           pictures('casa', T.setting.from, [...IDS.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` })), { id: 'other', text: T.origin.other, cls: 'plain' }], s.from, (id) => { settle(id); render(); }),
           backs.length > 1 && pictures('icons/carti', T.setting.backs, backs.map((id) => ({ id, text: nameOf(id), src: backImage(id), cls: 'back-of' })), Progress.currentBack(), (id) => set({ back: id })),
@@ -1329,6 +1345,11 @@ const dialogs = {
     const has = { records: 'raboj/prima', tally: 'icons/raboj', habits: 'setari/indicii' };
     return { ...results[leaf](), top: tabs(T.records.title, has, { records: T.records.title, tally: T.raboj.title, habits: T.habits.title }, leaf, (id) => { leaf = id; problem = null; }) };
   },
+  wipe: () => ({
+    title: T.records.wipe,
+    body: [h('p', {}, T.records.wipeSure), h('p', { class: 'soft' }, T.records.wipeNote), part('row', button(signed('keep', T.records.save), saveFile, 'plaque'))],
+    end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('restart', T.records.wipeAll), () => { play?.stop(); play = null; wipe(); location.reload(); }, 'red')],
+  }),
   replace: () => ({
     title: T.records.load,
     body: [h('p', {}, T.records.sure)],
@@ -1397,7 +1418,7 @@ const dialogs = {
   note: () => ({
     title: T.note.title,
     body: [
-      T.note.parts.map(([sign, title, text]) => part('fact note', aboutSign(sign, sign === 'boabe' ? 'raboj' : 'harta'), h('div', {}, h('h3', {}, title), h('p', {}, text)))),
+      T.note.parts.map(([sign, title, text]) => part('fact note', aboutSign(sign, ['boabe', 'talmaci'].includes(sign) ? 'raboj' : 'harta'), h('div', {}, h('h3', {}, title), h('p', {}, text)))),
       h('img', { class: 'divider', src: 'images/harta/ornament.webp', alt: '', draggable: 'false' }),
       h('p', {}, T.note.mistake),
       part('row', h('a', { class: 'btn plaque write', href: `${REPOSITORY}/issues`, target: '_blank', rel: 'noopener' }, aboutSign('indicator'), T.note.write)),
@@ -1811,7 +1832,7 @@ addEventListener('resize', makeRoom);
 
 // Everything on paper sounds like it: a page turned as it opens, or put away.
 // A result has a sound of its own, and so has a drawer.
-const PAGES = ['locks', 'origin', 'targ', 'sezatoare'];
+const PAGES = ['locks', 'origin', 'looks', 'targ', 'sezatoare'];
 function rustle(fresh) {
   if (dialog !== shown) {
     if (dialog === 'round') return;
@@ -1843,6 +1864,7 @@ async function arrive(el) {
 }
 
 const warmUp = () => warm([
+  ...(screen === 'origin' || screen === 'looks' ? [true, false].flatMap((french) => [pictureOf('verde-3', french), pictureOf('rosu-2', french), signImage('rosu', french)]) : []),
   ...(screen === 'cover' ? [`images/room-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp`, 'images/grinda.webp', 'images/hartie.webp', 'images/chest/capac.webp', 'images/chest/picioare.webp', ...DRAWERS.map((id, i) => `images/chest/sertar-${i + 1}.webp`)] : []),
   ...(['chest', 'setup'].includes(screen) ? [backImage(Progress.currentBack()), ...KINDS[chosen].deck.map((card) => pictureOf(card))] : []),
 ]);

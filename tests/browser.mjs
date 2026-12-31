@@ -52,6 +52,13 @@ const check = (touch) => {
       if (!el.contains(hit) && !hit?.contains(el)) bad.push(`${name} is covered by ${hit?.className || hit?.tagName}`);
     }
   }
+  // Buttons in twos: one that's left over takes the whole row.
+  for (const group of top.querySelectorAll('.ways, .links, .pairs .row, .choices .row')) {
+    const boxes = [...group.children].map((el) => el.getBoundingClientRect()).filter((box) => box.width);
+    const last = boxes.at(-1);
+    const beside = (box) => boxes.filter((one) => Math.abs(one.top - box.top) < 4).length;
+    if (boxes.length > 2 && beside(boxes[0]) === 2 && beside(last) === 1 && last.width < boxes[0].width * 1.8) bad.push(`"${group.lastElementChild.textContent.slice(0, 20)}" is alone in half a row`);
+  }
   // What people need to see: nothing at the table lies over it.
   const over = (a, b) => { const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()]; return p.width && q.width && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3; };
   const said = (el) => `.${[...el.classList].join('.')}`;
@@ -195,6 +202,8 @@ for (const [width, height, touch] of SIZES) {
     await press(page, 'No, dă!');
     await look('origin');
     await page.locator('.spot').nth(4).click();
+    await look('looks');
+    await press(page, 'No, dă!');
     await look('chest');
     for (const [name, options] of [['Cruce', ['patru, pe echipe']], ['Cruce', ['doi']], ['Cruce', ['trei']], ['Șeptic', ['patru, pe echipe']], ['Șeptic', ['trei']], ['Șeptic', ['doi']], ['Șaizeci și șase', []], ['Șeptic american', ['patru']], ['Șeptic american', ['trei']], ['Douăzeci și unu', ['patru']], ['Minți!', ['patru']], ['Popa', []]]) {
       const label = `${name}${options[0] ?? ''}`.slice(0, 10);
@@ -866,6 +875,57 @@ job('no interpreter', async () => {
     await look(`sealed-end-${language}`);
     await line.click();
     if (!await page.locator('.said .means').count()) problems.push(`${language}: at the end a tap does not tell what it means`);
+    await context.close();
+  }
+});
+
+job('how the cards are liked, on the first visit', async () => {
+  for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1], [844, 390, 1], [1366, 650, 0]]) for (const [language, french, large, other] of [['ro', 'Franțuzești', 'Mari', 'De altundeva'], ['en', 'French', 'Large', 'Somewhere else']]) {
+    const { page, context, look } = await open(width, height, touch, { language });
+    const where = `${language} ${width}x${height}`;
+    await press(page, 'No, dă!');
+    await press(page, other);
+    await look(`looks-${language}`);
+    // Passed by, everything stays as it was, and nobody asks later.
+    const saved = () => page.evaluate(() => { const { pack, signs, seen } = JSON.parse(localStorage.getItem('ghinda.settings.v1')); return JSON.stringify([pack, signs, seen]); });
+    await press(page, 'No, dă!');
+    await page.locator('.screen.chest').waitFor();
+    if (await saved() !== '["ardelenesti",null,["signs"]]') problems.push(`${where}: passed by, there is ${await saved()}`);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    if (language === 'en') { await page.evaluate(() => localStorage.setItem('ghinda.settings.v1', JSON.stringify({ v: 3, language: 'en' }))); await page.reload(); }
+    await press(page, 'No, dă!');
+    await press(page, other);
+    await page.locator('.screen.looks').getByRole('button', { name: new RegExp(`^${french}`) }).click();
+    await page.locator('.screen.looks').getByRole('button', { name: large, exact: true }).click();
+    await look(`looks-chosen-${language}`);
+    const faces = await page.evaluate(() => [...document.querySelectorAll('.looks .card')].map((card) => [card.querySelector('img').getAttribute('src'), getComputedStyle(card.querySelector('.sign')).display].join()));
+    if (faces.join(' ') !== 'images/franceze/rosu-2.webp,none images/franceze/rosu-2.webp,flex') problems.push(`${where}: shown are ${faces}`);
+    await press(page, 'No, dă!');
+    if (await saved() !== '["franceze",true,["signs"]]') problems.push(`${where}: chosen, there is ${await saved()}`);
+    await context.close();
+  }
+});
+
+job('starting all over', async () => {
+  for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1], [1366, 650, 0]]) for (const [language, records, start, close, all] of [['ro', 'Recorduri', 'Ia-o de la început', 'Închide', 'Șterge tot'], ['en', 'Records', 'Start all over', 'Close', 'Delete everything']]) {
+    const { page, context, look } = await open(width, height, touch, { language, from: 'hans', v: 3 });
+    const where = `${language} ${width}x${height}`;
+    await page.evaluate(() => { localStorage.setItem('ghinda.wins.v1', '{"hans":3}'); localStorage.setItem('other.app', 'stays'); });
+    await page.reload();
+    await press(page, 'No, dă!');
+    await press(page, records);
+    await press(page, start);
+    await look(`wipe-${language}`);
+    await press(page, close);
+    if (!await page.evaluate(() => localStorage.getItem('ghinda.wins.v1'))) problems.push(`${where}: closing deletes`);
+    await press(page, start);
+    await press(page, all);
+    await page.locator('.screen.cover').waitFor();
+    const left = await page.evaluate(() => JSON.stringify([localStorage.getItem('ghinda.wins.v1'), localStorage.getItem('other.app'), JSON.parse(localStorage.getItem('ghinda.settings.v1')).language, JSON.parse(localStorage.getItem('ghinda.settings.v1')).from ?? null]));
+    if (left !== `[null,"stays","${language}",null]`) problems.push(`${where}: what is left is ${left}`);
+    await press(page, 'No, dă!');
+    await page.locator('.screen.origin').waitFor();
     await context.close();
   }
 });

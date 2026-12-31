@@ -371,12 +371,20 @@ export const en = {
     sure: 'What’s on this device now will be replaced.',
     replace: 'Replace',
     bad: 'The file isn’t from Ghindă, or it’s damaged.',
+    wipe: 'Start all over',
+    wipeSure: 'Everything saved on this device is deleted: records, the map, the tally stick, games in progress and settings.',
+    wipeNote: 'This can’t be undone. If there’s anything you’d like to keep, save it to a file first. Games in progress aren’t part of it.',
+    wipeAll: 'Delete everything',
   },
   unlocked: (place) => `You’ve won the card back and the place: ${place}!`,
   origin: {
     title: 'Where are you from?',
     note: 'We’ll find you somebody from there. From further away? Pick the place you like, or the button below.',
     other: 'Somewhere else',
+  },
+  looks: {
+    title: 'How do you like your cards?',
+    note: 'You can change them in Settings at any time.',
   },
 
   games: {
@@ -985,7 +993,8 @@ export const en = {
     packNote: 'Rules and points stay the same. King, queen and jack stand for the king, the ober and the unter.',
     cards: 'How old the cards are',
     ages: { noi: 'New', purtate: 'Worn', vechi: 'Old' },
-    signs: 'Large signs on the cards',
+    signs: 'Signs in the corners',
+    corners: { simple: 'Plain', mari: 'Large' },
     signsAsk: 'Can you see the cards well?',
     signsTip: 'Tap here for large signs in the corners. You can change it in Settings.',
     tap: 'Play a card with',
@@ -1020,6 +1029,7 @@ export const en = {
       ['biserica', 'There may be mistakes', 'Some things may be incomplete, simplified or wrong, and others are missing. Customs, words and rules change from one village to the next, and the characters are made up.'],
       ['cetate', 'No politics', 'The game doesn’t support any separatist or irredentist idea, or any aimed against anybody. The map is a drawing: it shows where the people at the table are from, it doesn’t draw borders.'],
       ['car', 'At the same table', 'Transylvania, Banat, Crișana and Maramureș are part of Romania and have a rich culture, made together by Romanians, Hungarians, Szeklers, Saxons, Swabians, Roma, Jews, Serbs, Ukrainians and others. The game wants to show them living side by side, and the good things they share: a table, a word, a game of cards.'],
+      ['talmaci', 'With respect', 'The jokes are about what each character is like, not about their people or the way they speak, and we don’t mean to offend anybody. Áron and Hans speak standard Hungarian and German, not the Szekler or Saxon dialects, since the standard languages are easier to recognise and to understand. If anything sounds wrong or hurts, write to me.'],
     ],
     mistake: 'Found a mistake, or is something missing? Write to me on GitHub.',
     write: 'Write to me',

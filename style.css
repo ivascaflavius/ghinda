@@ -109,14 +109,14 @@ button { font: inherit; color: inherit; }
 .btn.choice[aria-pressed='true']::before { content: ''; position: absolute; right: -7px; top: -14px; width: 25px; height: 31px; background: url('images/things/bob.webp') center / contain no-repeat; rotate: 24deg; filter: drop-shadow(0 0 1px #2a1408) drop-shadow(0 2px 2px rgb(20 10 4 / .7)); }
 .choices .row { gap: 10px; }
 /* Many of them stand in columns of one width. */
-.choices .row > .btn { min-width: 64px; }
+.choices .row > .btn { min-width: 64px; flex-grow: 1; }
 @media (max-width: 639px) { .setting.pairs .row { display: grid; grid-template-columns: 1fr 1fr; } .setting.pairs .row > .btn { min-width: 0; width: auto; } }
 .choices .row:has(> :nth-child(5)) { display: grid; grid-template-columns: 1fr 1fr; padding: 0 3px; }
 .choices .row:has(> :nth-child(5)) > .btn { padding: 4px 1px; min-width: 0; }
-.choices .row:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+.choices .row:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 640px) {
   .choices .row:has(> :nth-child(5)) { grid-template-columns: repeat(3, 1fr); }
-  .choices .row:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
+  .choices .row:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: auto; }
   .choices .row:has(> :nth-child(5)) > :last-child:nth-child(3n + 1) { grid-column: 2; }
 }
 .keys { display: grid; grid-template-columns: 146px 1fr; gap: 9px 16px; align-items: center; text-align: left; margin: 0; }
@@ -209,7 +209,7 @@ kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: lin
 
 /* Paper: set-up, the end, and every dialog. The title and the last buttons
    stay put; what's between them scrolls. */
-.setup, .end, .origin, .sezatoare { background: url('images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.setup, .end, .origin, .looks, .sezatoare { background: url('images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 .paper, .sheet { --edge: 24px; width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: var(--edge) solid transparent; position: relative; isolation: isolate; }
 /* The paper and its shadow lie under everything. With the filter on the sheet
    itself the shadow was drawn again with every button under the mouse. */
@@ -572,6 +572,16 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .picture { position: relative; min-width: 0; min-height: 44px; padding: 0 0 5px; border: 2px solid #a98a5a; border-radius: 6px; background: linear-gradient(#fbf3da, #ecdcb2); color: var(--ink); cursor: pointer; line-height: 1.15; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
 .picture img { width: 100%; height: 54px; object-fit: cover; margin-bottom: 4px; }
 .picture.back-of img { height: 84px; object-fit: contain; padding-top: 5px; }
+.picture > .card { height: 79px; width: auto; margin: 5px 0 4px; flex: none; }
+.picture.back-of > .card > img { width: 100%; height: 100%; margin: 0; padding: 0; }
+.picture > .card .sign img { width: auto; height: 24cqw; margin: 2cqw 0 0; padding: 0; }
+/* The first questions about the cards: only two of each, so they can be larger. */
+.looks .pictures { grid-template-columns: 1fr 1fr; }
+.looks .picture.back-of > img { height: 128px; }
+.looks .picture > .card { height: 123px; }
+@media (min-aspect-ratio: 1/1) { .looks .scroll { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; align-items: start; } .looks .scroll > .soft { grid-column: 1 / -1; } .looks .setting { border: 0; padding-bottom: 0; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 419px), (max-aspect-ratio: 1/1) and (max-height: 639px) { .looks .picture.back-of > img { height: 84px; } .looks .picture > .card { height: 79px; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 339px), (max-aspect-ratio: 1/1) and (max-height: 599px) { .looks .picture.back-of > img { height: 64px; } .looks .picture > .card { height: 59px; } .looks .scroll { gap: 8px 20px; } }
 @media (max-width: 359px) { .picture { font-size: .875rem; } .pictures { gap: 7px; } }
 .picture.plain { grid-column: 1 / -1; padding: 5px; justify-content: center; }
 .picture[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red), 0 0 0 1px var(--red); font-weight: 700; color: var(--red); }
@@ -950,8 +960,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 .out body::after { background: rgb(12 6 2 / .34); }
 .lamplit body:has(.backdrop, .screen:not(.play, .chest))::after { opacity: 1; }
 /* What a paper lies on is darker still. The shadow goes over the picture, and under what's on it. */
-.lamplit :is(.setup, .end, .origin, .sezatoare) { box-shadow: inset 0 0 0 100vmax rgb(16 7 1 / .45); }
-.out :is(.setup, .end, .origin, .sezatoare, .targ, .locks) { box-shadow: inset 0 0 0 100vmax rgb(9 6 8 / .66); }
+.lamplit :is(.setup, .end, .origin, .looks, .sezatoare) { box-shadow: inset 0 0 0 100vmax rgb(16 7 1 / .45); }
+.out :is(.setup, .end, .origin, .looks, .sezatoare, .targ, .locks) { box-shadow: inset 0 0 0 100vmax rgb(9 6 8 / .66); }
 .out .chest > :is(h2, .places-to-go, .home) { filter: brightness(.7) saturate(.8); }
 .lamplit { --air: rgb(70 32 6 / .26); }
 
@@ -972,11 +982,11 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-event
 
 /* The table */
 .play { background: url('images/table-tall.webp') center / 100% 100%; }
-@media (min-aspect-ratio: 1/1) { .play, .setup, .end, .origin { background-image: url('images/table-wide.webp'); } }
+@media (min-aspect-ratio: 1/1) { .play, .setup, .end, .origin, .looks { background-image: url('images/table-wide.webp'); } }
 /* Larger ones for large screens. They're fetched only there, and the ordinary
    one stays underneath, for when there's no connection. */
 @media (min-aspect-ratio: 1/1) and (min-width: 2100px) {
-  .play, .setup, .end, .origin { background-image: url('images/table-wide-mare.webp'), url('images/table-wide.webp'); }
+  .play, .setup, .end, .origin, .looks { background-image: url('images/table-wide-mare.webp'), url('images/table-wide.webp'); }
   .cover { background-image: url('images/cover-wide-mare.webp'), url('images/cover-wide.webp'); }
 }
 .table { position: relative; height: 100%; overflow: clip; display: grid; grid-template: 'bar bar bar' auto 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding: max(6px, var(--top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
@@ -1463,7 +1473,10 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 
 /* Other ways into a game: a lesson, and at Cruce the locks. */
 /* One by itself is as wide as its words where there's room to spare. */
-.ways > :only-child { grid-column: 1 / -1; }
+/* In twos, one that's left over takes the whole row. */
+:is(.ways, .links, .pairs .row) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.links > .btn.small:last-child:nth-child(odd) { justify-content: center; }
+@media (min-width: 780px) and (min-aspect-ratio: 1/1) { .sheet .ways:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); } .sheet .ways > :nth-child(3):last-child { grid-column: auto; } }
 @media (min-width: 640px), (min-aspect-ratio: 1/1) { .scroll > .btn.plaque, .how-hard > .btn.plaque, .ways > :only-child { align-self: center; justify-self: center; min-width: min(100%, 280px); } }
 /* In the pause menu the sound is one more in the column of planks. */
 @media (min-width: 640px), (min-aspect-ratio: 1/1) { .sheet.pause .scroll > .setting { align-self: center; width: min(100%, 280px); border-bottom: 0; } }
