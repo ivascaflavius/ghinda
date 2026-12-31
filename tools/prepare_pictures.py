@@ -470,6 +470,31 @@ def chest():
     save(Image.open(ART / 'dulap.jpg').convert('RGB').crop((240, 899, 840, 935)), 'chest/lemn', 70)
 
 
+def towel():
+    """The towel over the framed country. Its ends and its fold are pressed
+    narrower, so the picture shows, and its three threads are drawn out wider."""
+    img = off_magenta('stergar-tablou').astype(float)
+    wide = img.shape[1] / 2212  # measured on a sheet of that width
+    band = slice(round(935 * wide), round(1062 * wide))
+    part = img[band, :, :3]
+    grey = part.mean(2, keepdims=True)
+    strong = np.clip((np.ptp(part, axis=2)[..., None] - 55) / 40, 0, 1)
+    part += (part - grey) * strong * .45
+    img[:, :, :3] *= img[:, :, 3:] / 255
+    # Where each part of the sheet goes, three times as large as it's kept.
+    across = np.interp(np.arange(0, 1981), [0, 360, 1620, 1980], [70, 548, 1665, 2143])
+    down = np.interp(np.arange(0, 1291), [0, 250, 540, 800, 1290], [84, 590, 945, 1048, 1582])
+    across, down = [ndimage.gaussian_filter1d(way, 14, mode='nearest') * wide for way in (across, down)]
+    y, x = np.meshgrid(down, across, indexing='ij')
+    # Wider, the threads would wave more than cloth does.
+    wave = np.interp(x / wide, [145, 230, 340, 400, 525, 1685, 1800, 1870, 1980, 2065], [972, 990, 1020, 1025, 1020, 1020, 1025, 1020, 990, 972]) - 1008
+    at = y + wave * wide * .7 * np.exp(-((y / wide - 1000) / 75) ** 2), x
+    out = np.dstack([ndimage.map_coordinates(img[:, :, c], at, order=1) for c in range(4)])
+    out[:, :, :3] /= np.maximum(out[:, :, 3:], 1) / 255
+    out = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
+    save(out.resize((660, 430), Image.LANCZOS), 'harta/stergar', 84)
+
+
 # Who is from where.
 PLACES = {'florea': 'crisana', 'vasile': 'stana', 'patru': 'banat', 'ileana': 'maramures', 'hans': 'sibiu', 'aron': 'harghita'}
 
@@ -615,6 +640,7 @@ if __name__ == '__main__':
     room()
     old_font()
     chest()
+    towel()
     places()
     fair()
     cover()

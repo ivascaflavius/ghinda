@@ -174,6 +174,7 @@ const FILES = [
   'images/harta/colt.webp',
   'images/harta/oi.webp',
   'images/harta/ornament.webp',
+  'images/harta/stergar.webp',
   'images/hartie.webp',
   'images/icons/carte.webp',
   'images/icons/carti.webp',

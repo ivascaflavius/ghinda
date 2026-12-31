@@ -285,6 +285,7 @@ export const REST = [
   'harta/car.webp',
   'harta/cetate.webp',
   'harta/colt.webp',
+  'harta/stergar.webp',
   'muzeu/bucate-aron.webp',
   'muzeu/bucate-florea.webp',
   'muzeu/bucate-hans.webp',
