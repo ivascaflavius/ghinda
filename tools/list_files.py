@@ -23,7 +23,7 @@ sw = ROOT / 'sw.js'
 
 # What's fetched before the cover is shown, and what follows while somebody is
 # already looking round.
-SOON = ('images/franceze/', 'images/pachet/', 'images/muzeu/', 'images/obiceiuri/', 'images/calendar/', 'images/afara/', 'images/harta/', 'images/despre/', 'images/raboj/', 'images/places/', 'images/targ/')
+SOON = ('images/franceze/', 'images/pachet/', 'images/muzeu/', 'images/obiceiuri/', 'images/tari/', 'images/calendar/', 'images/afara/', 'images/harta/', 'images/despre/', 'images/raboj/', 'images/places/', 'images/targ/')
 pictures = [f for f in files if f.startswith('images/') and f not in LATER]
 rows = lambda some: ''.join(f"  '{f.removeprefix('images/')}',\n" for f in some)
 # Only what the cover is made of is waited for. Every other screen waits for

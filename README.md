@@ -30,7 +30,7 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 - **Partida zilei**, aceeași pentru toată lumea, cu rezultatul de trimis prietenilor
 - **Încă o dată**: o rundă pierdută se poate juca din nou cu aceleași cărți, iar o partidă întreagă se poate trimite cu un link
 - **Răbojul**, cu treizeci și una de isprăvi de crestat, și o cameră în care merită să atingi lucrurile
-- **Locuri și oameni**, pe scurt despre Ardeal, Banat, Crișana și Maramureș
+- **Locuri și oameni**, pe scurt despre Ardeal, Banat, Crișana și Maramureș, cu „țările” lor: Oașul, Moții, Hațegul, Almăjul, Făgărașul și altele
 - Trei niveluri și „regulile casei”, pentru că nu se joacă peste tot la fel
 - Calculatorul nu trișează: fiecare adversar știe doar ce ar vedea un om de pe locul lui
 

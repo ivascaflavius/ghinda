@@ -35,7 +35,7 @@ export const NATIVE = {
     bezna: ['Sötét van. Várjatok.'],
   },
   hans: {
-    start: ['Gut. Wir beginnen pünktlich.', 'Die Regeln kennen hoffentlich alle.', 'Die Kreide ist auch schon gespitzt.', 'Guten Tag. Die Karten sind gezählt.'],
+    start: ['Gut. Wir beginnen pünktlich.', 'Die Regeln kennen hoffentlich alle.', 'Die Kreide ist auch schon gespitzt.', 'Guten Tag. Die Karten sind gezählt.', 'Wir waren einmal viele. Jetzt zähle ich schneller.'],
     licitez: ['Nach meiner Rechnung so viel.', 'Ich habe gerechnet. Es geht.', 'Nicht mehr und nicht weniger.', 'Die Chancen stehen gut.'],
     pas: ['Die Rechnung geht nicht auf.', 'Ich passe. Ganz ohne Gefühle.', 'Ich warte auf bessere Daten.', 'Das lohnt sich nicht.'],
     anunt: ['Bitte notieren.', 'Ganz nach der Regel.', 'Genau zur rechten Zeit.', 'Die Punkte werden sofort eingetragen.'],
@@ -52,7 +52,7 @@ export const NATIVE = {
     bravo: ['Note eins.', 'Sehr ordentlich gespielt.', 'Genau das hätte ich auch getan.', 'Man merkt, dass du geübt hast.'],
     noroc: ['Prosit. Ein Glas, nicht zwei.', 'Zum Wohl. Auch das ist notiert.', 'Der Korken kommt wieder drauf.', 'Die Stärke stimmt.'],
     grabeste: ['Wir haben alle Zeit. Fast alle.', 'Die Glocke hat schon geläutet.', 'Kann ich beim Rechnen helfen?', 'Ich notiere auch die Zeit.'],
-    runda_buna: ['Ordnung. So hatte ich es berechnet.', 'Fehlerfrei.', 'Die Mathematik lügt nicht.', 'Ein sauberes Ergebnis.'],
+    runda_buna: ['Ordnung. So hatte ich es berechnet.', 'Fehlerfrei.', 'Die Mathematik lügt nicht.', 'Ein sauberes Ergebnis.', 'Wir sind nur noch wenige. Darum zähle ich.'],
     runda_rea: ['Ich berichtige und wiederhole.', 'Ein Rundungsfehler.', 'Meine Schuld. Notiert.', 'Nächstes Mal zähle ich auch die Pausen.'],
     castiga: ['Danke. Die Stunde ist beendet.', 'Das Ergebnis stimmt, ich habe es geprüft.', 'Ein Punkt mehr wäre möglich gewesen.', 'Fürs nächste Mal: Hausaufgaben.'],
     pierde: ['Glückwunsch. Der Punktestand stimmt.', 'Ich gehe und rechne alles noch einmal.', 'Heute war ich der Schüler.', 'Gut gespielt. Objektiv gesehen.'],

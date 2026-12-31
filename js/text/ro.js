@@ -28,6 +28,7 @@ export const ro = {
   back: 'Înapoi',
   boot: { table: 'Se pregătește masa', fetching: 'Aduc versiunea nouă', starting: 'Gata, o pornesc', play: 'Joacă acum' },
   update: 'Actualizează',
+  history: { title: 'Istoricul versiunilor', note: 'Pe scurt, ce a adus fiecare versiune. Micile reparații nu sunt trecute.', day: (date) => `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}` },
   look: {
     up: 'Caută actualizări',
     looking: 'Caut…',
@@ -136,7 +137,7 @@ export const ro = {
       vasile: 'Podiș cu sate pe văi și stâne pe înălțimi. Primăvara, la măsuriș, se mulg oile și se socotește câtă brânză primește fiecare gospodar peste vară. Se scria pe răboj.',
       patru: 'Între munte și câmpie, cu români, sârbi, șvabi, maghiari, bulgari și slovaci. La rugă, sărbătoarea satului, se cântă la taragot și se joacă până dimineața.',
       ileana: 'Porți înalte de lemn și biserici cu turnuri subțiri, dintre care opt sunt în patrimoniul UNESCO. Femeile țes la război covoare de lână vopsită cu plante.',
-      hans: 'Sașii au venit aici în secolul al XII-lea și și-au întărit bisericile cu ziduri și turnuri. Iarna, la Agnita, ies lolele: oameni cu măști, panglici și tălăngi, care alungă frigul. În germană, Ardealul se cheamă Siebenbürgen.',
+      hans: 'Între Carpați și Târnave, cu sate de oieri, cetăți și biserici cu ziduri groase. Primăvara, în Duminica Tomii, Junii Brașovului coboară călare în cetate.',
       aron: 'Brazi, izvoare de apă minerală și ierni lungi. Aici trăiesc mai ales secui, de aceea locului, cu o parte din Mureș, i se mai zice Secuime. Porțile lor de lemn sculptat sunt înalte cât să treacă un car cu fân și au sus loc pentru porumbei.',
     },
     pick: 'Alege un loc',
@@ -149,7 +150,7 @@ export const ro = {
       vasile: 'Femeile poartă două cătrințe, una în față și una în spate, peste poale albe. Bărbații, cămașă lungă peste cioareci, strânsă cu un șerpar lat de piele.',
       patru: 'Opregul e o bucată țesută din care atârnă ciucuri lungi, roșii și aurii. Pe cap, nevestele poartă ceapsă, o scufie cusută cu fir.',
       ileana: 'Zadiile au dungi late, iar după culori se cunoaște din ce sat e femeia. La gât, zgardă de mărgele roșii. Bărbații poartă clop de paie, gaci largi și opinci.',
-      hans: 'Cilindrul de catifea neagră, cu panglici cusute, se numește Borten și îl purtau fetele nemăritate. Pe piept se prinde Heftel, o pafta rotundă de argint.',
+      hans: 'În Mărginime, portul e alb cu negru. Cămășile mai vechi erau colorate, cusute cu mătase.',
       aron: 'Bărbații poartă harisnya, pantaloni albi de lână, strânși pe picior și cusuți cu șnur. Femeile, fustă de lână cu dungi roșii și negre.',
     },
     bucate: {
@@ -157,7 +158,7 @@ export const ro = {
       vasile: 'Balmoșul se face la stână: mălai fiert încet în smântână, cu brânză, până lasă unt.',
       patru: 'Crofnele sunt gogoși pufoase, cu gem de caise. Numele vine prin sârbă, din germanul „Krapfen”.',
       ileana: 'Coleșa e mămăligă pusă în straturi cu brânză de oaie și jumări. Deasupra merge groștior, adică smântână.',
-      hans: 'Hencleșul, „Hanklich” pe săsește, e o plăcintă dospită, cu smântână, unt și ouă. Se cocea la sărbători și la nunți.',
+      hans: 'Brânză frământată, ținută în coajă de brad. Coaja îi dă gust de rășină.',
       aron: 'Kürtőskalács, colacul secuiesc: aluat înfășurat pe un sul de lemn, dat prin zahăr și copt la jar. „Kürtő” înseamnă horn.',
     },
     obiecte: {
@@ -165,7 +166,7 @@ export const ro = {
       vasile: 'Căucul e cana ciobanului, cioplită dintr-o singură bucată de lemn. Se purta agățat la brâu.',
       patru: 'Taragotul are sunet cald, între clarinet și saxofon. În Banat s-a răspândit după Primul Război Mondial, iar Luță Ioviță l-a făcut vestit.',
       ileana: 'Straița e o traistă de lână țesută în carouri. Se poartă pe umăr, la câmp și la târg.',
-      hans: 'Lada de zestre, pictată cu lalele și garoafe. În ea strângea fata hainele și pânzeturile pentru casa ei.',
+      hans: 'Icoană pictată pe sticlă, pe dos, ca să se vadă prin geam. La Sibiel e un muzeu numai cu ele.',
       aron: 'Cană de la Corund, satul olarilor din Harghita, cu flori și păsări albastre pe fond alb.',
     },
     grai: 'Graiul',
@@ -174,7 +175,7 @@ export const ro = {
       vasile: 'Nu e un singur grai, ci multe, de la o vale la alta. Au și lucruri comune: vocala accentuată se zice mai lung, „câine” e câne, iar la unele verbe accentul vine mai devreme. De pildă, „eu măsor” e eu măsur, apăsat la început.',
       patru: 'Se cunoaște repede: „ce faci” e șe fași, iar „frunte” se aude frunce. De acolo și vorba „Tot Banatu-i fruncea”. S-a păstrat vechiul „dz”: dzâc, brândză. „Am văzut” și „am zis” se spun des vădzui și dzâsăi. Printre vorbe sunt multe germane și sârbești: farbă e vopseaua, șnaidăr e croitorul.',
       ileana: 'Vorbele se scurtează: „a fost” e o fo, iar Gheorghe e Gheo. „Bine” se aude bdine, iar „mic”, mnic. Copilul e cocon, șarpele e zierme, iar farmacia e potică. „Mă dusesem” se spune m-am fost dus.',
-      hans: 'Sașii vorbesc între ei săsește, un grai german vechi, înrudit cu cel din Luxemburg, care se schimba de la un sat la altul. Azi îl mai știu puțini. Hans vorbește româna ca la carte, că e dascăl, și îi mai scapă câte o vorbă nemțească.',
+      hans: 'Românii de aici au un grai ardelenesc, apropiat de cel din mijloc. Hans vorbește ca la carte, că e dascăl, și îi mai scapă câte o vorbă nemțească.',
       aron: 'Secuii vorbesc maghiara, cu vorbe și melodie ale locului. Româna, Áron a învățat-o după limba de acasă, așa că mai zice hát înainte să înceapă. De vorbit puțin, vorbește puțin în amândouă. Așa e el.',
     },
     // Ce se vede în desene, pentru cititoare de ecran.
@@ -183,11 +184,76 @@ export const ro = {
       vasile: 'Un cioban presează brânza la stână',
       patru: 'Trei muzicanți cântă la taragot, vioară și acordeon',
       ileana: 'O femeie țese la război, pe prispă',
-      hans: 'Oameni cu măști și tălăngi joacă în zăpadă, în fața unei biserici fortificate',
+      hans: 'Trei juni călare coboară pe o stradă din Șchei, primăvara',
       aron: 'Un meșter sculptează un stâlp de poartă',
     },
     cards: 'Cărțile',
     aboutCards: 'Ghinda, verdele, roșul și duba sunt semne vechi, din lumea germană. Desenul de azi a apărut la Pesta, în jurul anului 1835. Treiarii și doiarii sunt personaje din piesa „Wilhelm Tell” a lui Schiller, iar așii sunt cele patru anotimpuri.',
+    // „Țările” din fiecare: [nume, un singur lucru, cel mai al ei, desenul dacă are].
+    lands: {
+      florea: [
+        ['Țara Beiușului', 'La Budureasa se fac și azi lăzi de zestre din lemn de fag, crestate de mână. Ajungeau prin târguri până departe.', 'beius'],
+        ['Țara Zarandului', 'La Hălmagiu se ținea primăvara târgul sărutului. Nevestele tinere dădeau vin cunoscuților și primeau un sărut și un dar.', 'zarand'],
+        ['Țara Oașului', 'Vioara, adică cetera, sună ascuțit, iar peste ea se strigă țâpurituri, cât îi ține pe oameni glasul. E punte între Sătmar și Maramureș.', 'oas'],
+        ['Țara Codrului', 'Stă pe o culme cu păduri, unde se întâlnesc Sătmarul, Maramureșul și Sălajul. Se cunoaște după șurile ei de lemn, împodobite cu crestături.'],
+      ],
+      ileana: [
+        ['Maramureșul istoric', 'Pe Cosău, la Sârbi, apa învârte moara, piua și vâltoarea. În vâltoare se spală cergile, numai cu apă.', 'maramures'],
+        ['Țara Lăpușului', 'Pomenită încă din 1291. La Rogoz stă una dintre bisericile de lemn din patrimoniul UNESCO.', 'lapus'],
+        ['Țara Chioarului', 'Între Lăpuș și Someș, casele se tencuiau și se văruiau în culori deschise, altfel decât cele de lemn din munte.'],
+      ],
+      vasile: [
+        ['Țara Moților', 'Tulnicul, din lemn de molid, are până la trei metri. Cu el se chemau oamenii de pe un munte pe altul. Azi cântă mai ales femeile. Vorba seamănă cu cea din Crișana.', 'moti'],
+        ['Țara Hațegului', 'Biserica de la Densuș e făcută din pietre aduse din ruinele capitalei romane, Ulpia Traiana Sarmizegetusa. Și acoperișul e de piatră.', 'hateg'],
+        ['Ținutul Pădurenilor', 'Peste 40 de sate pe dealurile din Poiana Ruscă. La brâu, femeile purtau podoabe de metal, cu lanțuri, inele și chei.', 'padureni'],
+        ['Țara Năsăudului', 'Feciorii poartă clop cu roată din pene de păun. Una cu cinci rânduri cere vreo 400 de pene.', 'nasaud'],
+        ['Țara Călatei', 'În satele maghiare din jurul Huedinului, modelul se desenează întâi cu mâna liberă, apoi se coase cu roșu. De aceea se cheamă cusătură pe scrisoare.', 'calata'],
+      ],
+      patru: [
+        ['Țara Almăjului', 'La Rudăria merg 22 de mori de apă, cu roata culcată. Familiile le folosesc cu rândul, de aceea li se zice rândași.', 'almaj'],
+        ['Clisura Dunării', 'Dunărea trece printre stânci, la Cazane. Români și sârbi trăiesc aici din pescuit și din livezi, iar la Svinița se coc smochine.', 'clisura'],
+        ['Câmpia Banatului', 'Fântâna cu cumpănă se vedea de departe, că dealuri nu-s.', 'campie'],
+      ],
+      hans: [
+        ['Mărginimea Sibiului', 'Optsprezece sate de sub munte. Ciobanii coborau toamna cu oile până în Banat și în Dobrogea și se întorceau primăvara.', 'marginime'],
+        ['Țara Făgărașului', 'Aici se cresc și azi mulți bivoli. Laptele lor e gras și bun de brânză.', 'fagaras'],
+        ['Țara Bârsei', 'În Șcheii Brașovului s-a învățat pentru prima dată în românește, în 1583. Școala e azi muzeu.', 'barsa'],
+      ],
+      aron: [
+        ['Odorheiul', 'Porțile de lemn sunt cât un car cu fân, cu loc de porumbei sub acoperiș.', 'odorhei'],
+        ['Ciucul', 'Apa minerală iese din pământ la marginea pădurii. I se zice borviz, iar lumea vine după ea cu ulcioarele.', 'ciuc'],
+        ['Trei Scaune', 'Scaunul era un ținut cu judecata lui. Aici au fost trei: Sepsi, Kézdi și Orbai.'],
+        ['Valea Nirajului', 'Miercurea Nirajului își trage numele de la târgul de miercuri.'],
+      ],
+    },
+    landsTitle: '„Țările” de aici',
+    // Cine mai trăiește aici, pe lângă cei despre care e pagina.
+    othersTitle: 'Cine mai trăiește aici',
+    others: {
+      florea: 'Maghiari, romi, slovaci, mai ales la Șinteu și Nădlac, și șvabi, în jurul Careiului.',
+      ileana: 'Ucraineni, maghiari și romi. Au trăit aici și mulți evrei: la Sighet s-a născut scriitorul Elie Wiesel, care a primit Premiul Nobel pentru Pace.',
+      vasile: 'Maghiari și romi. La Gherla s-au așezat armeni, iar la Bistrița, sași.',
+      patru: 'Sârbi, maghiari, șvabi, bulgari, slovaci, cehi, ucraineni și romi.',
+      aron: 'Români și romi. În Trei Scaune, satele românești au de mult bisericile și școlile lor.',
+    },
+    // Pe pagina lui Hans, cu desenele din images/*/*sasi.webp.
+    saxons: {
+      title: 'Moștenirea săsească',
+      text: 'Sașii au venit în secolul al XII-lea și au ridicat orașe și biserici cu ziduri. Vorbesc săsește, un grai german vechi, înrudit cu cel din Luxemburg, care se schimba de la un sat la altul. Iarna, la Agnita, ies lolele: oameni cu măști, panglici și tălăngi, care alungă frigul. În germană, Ardealul se cheamă Siebenbürgen.',
+      scene: 'Oameni cu măști și tălăngi joacă în zăpadă, în fața unei biserici fortificate',
+      port: 'Cilindrul de catifea neagră, cu panglici cusute, se numește Borten și îl purtau fetele nemăritate. Pe piept se prinde Heftel, o pafta rotundă de argint.',
+      bucate: 'Hencleșul, „Hanklich” pe săsește, e o plăcintă dospită, cu smântână, unt și ouă. Se cocea la sărbători și la nunți.',
+      obiecte: 'Lada de zestre, pictată cu lalele și garoafe. În ea strângea fata hainele și pânzeturile pentru casa ei.',
+    },
+    // Rândul mic de la „De unde ești?”.
+    spans: {
+      florea: 'Bihor, Arad, Zarand, Oaș, Codru',
+      vasile: 'Cluj, Alba, Hațeg, Năsăud',
+      patru: 'Timișoara, Reșița, Lipova, Orșova',
+      ileana: 'Sighet, Baia Mare, Chioar, Lăpuș',
+      hans: 'Sibiu, Făgăraș, Brașov',
+      aron: 'Ciuc, Odorhei, Trei Scaune, Niraj',
+    },
   },
   // Sărbătorile și muncile de peste an, în ordinea din js/holidays.js.
   calendar: {
@@ -278,6 +344,7 @@ export const ro = {
     country: 'România',
     broad: 'Transilvania', // în înțelesul larg, cu Banat, Crișana și Maramureș
     beside: { bucovina: 'Bucovina', moldova: 'Moldova', muntenia: 'Muntenia', oltenia: 'Oltenia' },
+    guide: 'Hotarele sunt orientative. Lumea a umblat mereu peste ele.',
     winds: ['N', 'E', 'S', 'V'],
     note: 'Câștigă de trei ori cu cineva la masă și primești verso-ul și locul lui. Cu toate șase, ești chemat la târg.',
     winsSpoken: (n) => (n >= 3 ? 'câștigate' : `${n} din 3 câștigate`),
@@ -1193,14 +1260,16 @@ export const ro = {
   },
   news: {
     title: 'Ce e nou',
-    version: '3.0',
+    version: '4.0',
     parts: [
+      ['icons/harta', 'Harta', 'Hotarele sunt acum cele ale regiunilor vechi, nu ale județelor. Sătmarul și-a găsit locul.'],
+      ['tari/moti', '„Țările”', 'Oașul, Moții, Hațegul, Almăjul și altele, fiecare cu ce are mai al ei. Le găsești pe hartă, la Locuri.'],
+      ['obiceiuri/hans', 'Sudul Ardealului', 'Mărginimea, Făgărașul și Brașovul, lângă moștenirea sașilor.'],
       ['vorba', 'Și în engleză', 'Dacă ai un prieten din altă țară, apasă „EN” pe ecranul de pornire. Se schimbă și din Setări, la Înfățișare. Numele jocurilor rămân ale noastre.'],
       ['icons/carti', 'Pachetul', 'Toate cărțile, de amestecat, de întors și de văzut de aproape, cu povestea lor. Îl găsești în „Cum se joacă” și la Despre.'],
       ['franceze/semn-rosu', 'Cărți franțuzești', 'Dacă la voi se joacă cu ele, le alegi din Setări, la Înfățișare. Sunt desenate cu oameni de pe la noi.'],
       ['semne', 'Ce a văzut Hans', 'La sfârșitul partidei îți spune cum ai jucat: la Cruce, Șeptic, Șaizeci și șase, Douăzeci și unu și Minți!'],
       ['icons/raboj', 'Răbojul', 'Treizeci și una de crestături, multe din momente de joc. Toate se pot face pe orice ecran.'],
-      ['icons/harta', 'Harta', 'S-au scris pe ea și Bucovina, Moldova, Muntenia și Oltenia.'],
     ],
   },
 
@@ -1393,7 +1462,7 @@ export const ro = {
     ['Imaginile', 'generate cu AI, alese de Flavius'],
     ['Vorbele', 'după dicționarele de pe dexonline'],
     ['Graiurile', 'după articolele din Wikipedia despre graiurile din Crișana, Ardeal, Banat și Maramureș'],
-    ['Harta', 'granițe din Natural Earth'],
+    ['Harta', 'granițe din Natural Earth, hotare vechi după o hartă de pe Wikimedia Commons'],
     ['Fonturile', 'Abril Fatface și Alegreya Sans, licența OFL'],
     ['Literele vechi', 'Arhaic Romanesc, font gratuit de Liviu (Zamolxis), 2004'],
   ],
@@ -1484,7 +1553,7 @@ export const ro = {
 
   people: {
     florea: {
-      name: 'Florea', from: 'din Crișana', place: 'Crișana', about: 'Gălăgios și curajos. Licitează mult.',
+      name: 'Florea', from: 'din Crișana', place: 'Crișana și Sătmar', short: 'Crișana', about: 'Gălăgios și curajos. Licitează mult.',
       lines: {
         start: ['No, servus! Dă cărțile, că nu stăm pân\' mâne.', 'Amu-i amu! Să videm ce știți.', 'No, hai, frace, că mă mănâncă palmele.', 'Așezați-vă, că vă bat pe tăți.'],
         licitez: ['Zâc și io ceva, că nu pot tăce.', 'Tulai, da\' ce-oi face amu!', 'No, asta o duc io.', 'Cine nu riscă nu bea pălincă!'],
@@ -1586,9 +1655,9 @@ export const ro = {
       },
     },
     hans: {
-      name: 'Hans', from: 'din Sibiu', place: 'Sibiu și Brașov', about: 'Dascăl. Numără tot și joacă la sigur.',
+      name: 'Hans', from: 'din Sibiu', place: 'Sudul Ardealului', about: 'Dascăl sas, dintre cei rămași. Numără tot și joacă la sigur.',
       lines: {
-        start: ['Bun. Începem la timp.', 'Regulile le știm toți, sper.', 'Am ascuțit și creta.', 'Guten Tag. Cărțile sunt numărate.'],
+        start: ['Bun. Începem la timp.', 'Regulile le știm toți, sper.', 'Am ascuțit și creta.', 'Guten Tag. Cărțile sunt numărate.', 'Eram mulți la masă. Acum socotesc mai repede.'],
         licitez: ['După socoteala mea, atât.', 'Am calculat. Merge.', 'Nici mai mult, nici mai puțin.', 'Șansele sunt bune.'],
         pas: ['Nu iese la socoteală.', 'Pas. Fără emoții.', 'Aștept date mai bune.', 'Nu e rentabil.'],
         anunt: ['Vă rog să notați.', 'Conform regulii.', 'Exact la timp.', 'Punctele se trec imediat.'],
@@ -1605,7 +1674,7 @@ export const ro = {
         bravo: ['Nota zece.', 'Foarte ordonat jucat.', 'Exact ce aș fi făcut și eu.', 'Se vede că ai exersat.'],
         noroc: ['Prosit. Un pahar, nu două.', 'Noroc. L-am notat și pe acesta.', 'Dopul se pune la loc.', 'Tăria e corectă.'],
         grabeste: ['Avem tot timpul. Dar nu chiar tot.', 'Clopotul a bătut deja.', 'Pot să ajut la calcul?', 'Notez și timpul, să știi.'],
-        runda_buna: ['Ordnung. Așa am socotit și eu.', 'Fără greșeală.', 'Matematica nu minte.', 'Un rezultat curat.'],
+        runda_buna: ['Ordnung. Așa am socotit și eu.', 'Fără greșeală.', 'Matematica nu minte.', 'Un rezultat curat.', 'Am rămas puțini. De aceea țin socoteala.'],
         runda_rea: ['Corectez și repet lecția.', 'O eroare de rotunjire.', 'Vina e a mea. Notez.', 'Data viitoare număr și pauzele.'],
         castiga: ['Mulțumesc. Lecția s-a încheiat.', 'Rezultatul e corect, am verificat.', 'Se putea și cu un punct mai mult.', 'Pentru data viitoare: tema de casă.'],
         pierde: ['Felicitări. Scorul e corect.', 'Mă duc să refac calculele.', 'Azi am fost eu elevul.', 'Bine jucat. Obiectiv vorbind.'],
@@ -1620,7 +1689,7 @@ export const ro = {
       },
     },
     aron: {
-      name: 'Áron', from: 'din Harghita', place: 'Harghita și Covasna', about: 'Tăcut și răbdător. Lovește la final.',
+      name: 'Áron', from: 'din Harghita', place: 'Secuime', about: 'Tăcut și răbdător. Lovește la final.',
       lines: {
         start: ['Hát... să jucăm.', 'Bun. Dă.', 'Am venit.', 'No. Cărți.'],
         licitez: ['Da.', 'Atât.', 'Hát, atât.', 'Zic.'],

@@ -86,7 +86,7 @@ export const people = {
     },
   },
   vasile: {
-    from: 'from the middle of Transylvania', place: 'The middle of Transylvania', about: '“Badea” is “uncle”, said with respect. Calm and steady. When he says it, he does it.',
+    from: 'from the middle of Transylvania', place: 'Central Transylvania', about: '“Badea” is “uncle”, said with respect. Calm and steady. When he says it, he does it.',
     lines: {
       start: ['Apăi, may it be a good hour.', 'Let’s play, there’s time enough.', 'Apăi, in good spirits, I say.', 'Wait oleacă, let me put my glasses on.'],
       licitez: ['Apăi, I might just say something.', 'I say what I can, no more.', 'I’ve thought it over, and I’ll say.', 'Slowly, but surely.'],
@@ -152,9 +152,9 @@ export const people = {
     },
   },
   hans: {
-    from: 'from Sibiu', place: 'Sibiu and Brașov', about: 'A schoolmaster. Counts everything and plays it safe.',
+    from: 'from Sibiu', place: 'Southern Transylvania', about: 'A Saxon schoolmaster, one of those who stayed. Counts everything and plays it safe.',
     lines: {
-      start: ['Good. We begin on time.', 'We all know the rules, I trust.', 'I have even sharpened the chalk.', 'Guten Tag. The cards have been counted.'],
+      start: ['Good. We begin on time.', 'We all know the rules, I trust.', 'I have even sharpened the chalk.', 'Guten Tag. The cards have been counted.', 'We were many at the table. I count faster now.'],
       licitez: ['By my reckoning, this much.', 'I have calculated. It works.', 'No more and no less.', 'The odds are good.'],
       pas: ['The sums do not work out.', 'Pass. No emotions.', 'I am waiting for better data.', 'It is not economical.'],
       anunt: ['Kindly take note.', 'According to the rules.', 'Exactly on time.', 'The points are entered at once.'],
@@ -171,7 +171,7 @@ export const people = {
       bravo: ['Ten out of ten.', 'Very tidily played.', 'Exactly what I would have done.', 'One can see you have practised.'],
       noroc: ['Prosit. One glass, not two.', 'Cheers. I have noted that one too.', 'The cork goes back in.', 'The strength is correct.'],
       grabeste: ['We have all the time in the world. Well, not all.', 'The bell has already rung.', 'May I help with the calculation?', 'I note the time as well, you know.'],
-      runda_buna: ['Ordnung. Just as I reckoned.', 'Without a mistake.', 'Mathematics does not lie.', 'A clean result.'],
+      runda_buna: ['Ordnung. Just as I reckoned.', 'Without a mistake.', 'Mathematics does not lie.', 'A clean result.', 'Few of us are left. That is why I keep count.'],
       runda_rea: ['I shall correct it and repeat the lesson.', 'A rounding error.', 'The fault is mine. Noted.', 'Next time I shall count the pauses too.'],
       castiga: ['Thank you. The lesson is over.', 'The result is correct, I checked.', 'One more point was possible.', 'For next time: homework.'],
       pierde: ['Congratulations. The score is correct.', 'I am off to redo the calculations.', 'Today I was the pupil.', 'Well played. Objectively speaking.'],
@@ -185,7 +185,7 @@ export const people = {
     },
   },
   aron: {
-    from: 'from Harghita', place: 'Harghita and Covasna', about: 'Silent and patient. Strikes at the end.',
+    from: 'from Harghita', place: 'Szekler Land', about: 'Silent and patient. Strikes at the end.',
     lines: {
       start: ['Hát... let’s play.', 'Good. Deal.', 'I’m here.', 'Well. Cards.'],
       licitez: ['Yes.', 'That much.', 'Hát, that much.', 'I say.'],

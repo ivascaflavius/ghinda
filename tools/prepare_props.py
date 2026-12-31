@@ -408,6 +408,8 @@ def feasts():
 
 
 def museum():
+    # Hans's land is shown with what the Romanians there wear, eat and make, and
+    # what was on the sheets for it is under the Saxons' own heading.
     # The same places in the same order as the customs.
     # In the food the only big gap is the one under the handle.
     for sheet, size, back in (('port', (420, 440), False), ('bucate', (460, 330), 9000), ('obiecte', (420, 340), True)):
@@ -417,7 +419,12 @@ def museum():
                 one = on_white('vioara-cu-goarna', None)
                 one = one.crop(one.getbbox())
             one.thumbnail(size, Image.LANCZOS)
-            save(one, f'muzeu/{sheet}-{name}', 84)
+            save(one, f'muzeu/{sheet}-{"sasi" if name == "hans" else name}', 84)
+    for source, sheet, size in (('port-marginime', 'port', (420, 440)), ('branza-in-coaja', 'bucate', (460, 330)), ('icoana-pe-sticla', 'obiecte', (420, 340))):
+        one = on_white(source, None, 9000 if sheet == 'port' else False)
+        one = one.crop(one.getbbox())
+        one.thumbnail(size, Image.LANCZOS)
+        save(one, f'muzeu/{sheet}-hans', 84)
 
 
 def map_and_about():
@@ -491,28 +498,48 @@ def bowls():
     save(stool, 'things/scaunel', 84)
 
 
+def scene(one, size):
+    """A scene with uneven edges. Only the white around it goes, not the snow."""
+    dark = np.array(one).min(-1) < 232
+    rows, columns = np.nonzero(dark.mean(1) > .02)[0], np.nonzero(dark.mean(0) > .02)[0]
+    one = one.crop((columns[0], rows[0], columns[-1] + 1, rows[-1] + 1))
+    one = ImageOps.expand(one, 6, (255, 255, 255))
+    pixels = np.array(one).astype(float)
+    names, _ = ndimage.label(ndimage.binary_erosion(pixels.min(-1) > 238, iterations=3, border_value=1))
+    out = ndimage.binary_dilation(names == names[0, 0], iterations=4)
+    # The snow runs into the white, so gaps in it are closed again.
+    whole = np.pad(~out, 80)
+    near = ndimage.distance_transform_edt(~whole) <= 45
+    keep_ = ndimage.binary_fill_holes(ndimage.distance_transform_edt(near) > 45)[80:-80, 80:-80] | ~out
+    alpha = np.clip(ndimage.gaussian_filter(keep_.astype(float), 2.2) * 2 - 1, 0, 1)
+    one = Image.fromarray(np.dstack([pixels, alpha * 255]).astype(np.uint8), 'RGBA')
+    one.thumbnail((size, size), Image.LANCZOS)
+    return one
+
+
 def customs():
-    """Scenes with uneven edges. Only the white around them goes, not the snow."""
     img = Image.open(ART / 'customs.jpg').convert('RGB')
     w, h = img.width / 3, img.height / 2
-    for i, name in enumerate(['florea', 'vasile', 'patru', 'ileana', 'hans', 'aron']):
+    for i, name in enumerate(['florea', 'vasile', 'patru', 'ileana', 'sasi', 'aron']):
         x, y = i % 3 * w, i // 3 * h
-        one = img.crop((round(x), round(y), round(x + w), round(y + h)))
-        dark = np.array(one).min(-1) < 232
-        rows, columns = np.nonzero(dark.mean(1) > .02)[0], np.nonzero(dark.mean(0) > .02)[0]
-        one = one.crop((columns[0], rows[0], columns[-1] + 1, rows[-1] + 1))
-        one = ImageOps.expand(one, 6, (255, 255, 255))
-        pixels = np.array(one).astype(float)
-        names, _ = ndimage.label(ndimage.binary_erosion(pixels.min(-1) > 238, iterations=3, border_value=1))
-        out = ndimage.binary_dilation(names == names[0, 0], iterations=4)
-        # The snow runs into the white, so gaps in it are closed again.
-        whole = np.pad(~out, 80)
-        near = ndimage.distance_transform_edt(~whole) <= 45
-        keep_ = ndimage.binary_fill_holes(ndimage.distance_transform_edt(near) > 45)[80:-80, 80:-80] | ~out
-        alpha = np.clip(ndimage.gaussian_filter(keep_.astype(float), 2.2) * 2 - 1, 0, 1)
-        one = Image.fromarray(np.dstack([pixels, alpha * 255]).astype(np.uint8), 'RGBA')
-        one.thumbnail((460, 460), Image.LANCZOS)
-        save(one, f'obiceiuri/{name}', 76)
+        save(scene(img.crop((round(x), round(y), round(x + w), round(y + h))), 460), f'obiceiuri/{name}', 76)
+    junii = Image.open(ART / 'junii.jpg').convert('RGB')
+    junii.thumbnail((900, 900), Image.LANCZOS)
+    save(scene(junii, 460), 'obiceiuri/hans', 76)
+
+
+# The smaller lands, in the order they are on the sheets.
+LANDS = [['beius', 'zarand', 'oas', 'almaj', 'clisura', 'campie'], ['maramures', 'lapus', 'marginime', 'fagaras', 'barsa', 'odorhei'], ['moti', 'hateg', 'padureni', 'nasaud', 'calata', 'ciuc']]
+
+
+def small_lands():
+    for number, names in enumerate(LANDS, 1):
+        img = Image.open(ART / f'tari-{number}.jpg').convert('RGB')
+        # The gaps between them aren't quite at a third of the sheet.
+        across = [round(img.width * at) for at in (0, .3435, .6563, 1)]
+        for i, name in enumerate(names):
+            x, y = i % 3, i // 3 * img.height // 2
+            save(scene(img.crop((across[x], y, across[x + 1], y + img.height // 2)), 320), f'tari/{name}', 78)
 
 
 if __name__ == '__main__':
@@ -529,4 +556,5 @@ if __name__ == '__main__':
     animals()
     feasts()
     customs()
+    small_lands()
     bowls()

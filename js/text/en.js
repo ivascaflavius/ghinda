@@ -33,6 +33,7 @@ export const en = {
   back: 'Back',
   boot: { table: 'Setting the table', fetching: 'Fetching the new version', starting: 'Here it comes', play: 'Play now' },
   update: 'Update',
+  history: { title: 'Version history', note: 'What each version brought, in short. Small fixes aren’t listed.', day: (date) => `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}` },
   look: {
     up: 'Check for updates',
     looking: 'Checking…',
@@ -858,12 +859,14 @@ export const en = {
   news: {
     title: 'What’s new',
     parts: [
+      ['icons/harta', 'The map', 'It follows the old regions now, not the counties. Sătmar has found its place.'],
+      ['tari/moti', 'The lands', 'Oaș, the Moți, Hațeg, Almăj and others, each with what’s most its own. They’re on the map, under Places.'],
+      ['obiceiuri/hans', 'Southern Transylvania', 'Mărginimea, Făgăraș and Brașov, beside the heritage of the Saxons.'],
       ['vorba', 'In English', 'The whole game now speaks English, apart from a few words worth keeping. Tap an underlined one to learn what it means. “RO” on the start screen takes you to Romanian.'],
       ['icons/carti', 'The pack', 'Every card, to shuffle, turn over and see up close, with its story. You’ll find it in “How to play” and in About.'],
       ['franceze/semn-rosu', 'French-suited cards', 'If those are the ones you know, choose them in Settings, under Looks. They’re drawn with people from our parts.'],
       ['semne', 'What Hans saw', 'At the end of a game he tells you how you played: at Cruce, Șeptic, Șaizeci și șase, Douăzeci și unu and Minți!'],
       ['icons/raboj', 'The tally stick', 'Thirty-one notches, many of them from moments in play. All can be cut on any screen.'],
-      ['icons/harta', 'The map', 'Bucovina, Moldova, Muntenia and Oltenia are written on it too.'],
     ],
   },
   dev: {
@@ -1050,7 +1053,7 @@ export const en = {
     ['Pictures', 'made with AI, chosen by Flavius'],
     ['Words', 'after the dictionaries on dexonline'],
     ['Dialects', 'after the Wikipedia articles on the speech of Crișana, Transylvania, Banat and Maramureș'],
-    ['Map', 'borders from Natural Earth'],
+    ['Map', 'borders from Natural Earth, old lands after a map on Wikimedia Commons'],
     ['Fonts', 'Abril Fatface and Alegreya Sans, OFL licence'],
     ['Old letters', 'Arhaic Romanesc, a free font by Liviu (Zamolxis), 2004'],
   ],

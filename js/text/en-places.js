@@ -12,7 +12,7 @@ export const region = {
     vasile: 'A plateau with villages in the valleys and sheepfolds on the heights. In spring, at the milk measuring, the sheep are milked and it’s worked out how much cheese each household gets over the summer. It used to be cut on a tally stick.',
     patru: 'Between mountains and plain, with Romanians, Serbs, Swabians, Hungarians, Bulgarians and Slovaks. At the rugă, the village feast, the taragot is played and people dance till morning.',
     ileana: 'Tall wooden gates and churches with slender towers, eight of them on the UNESCO list. The women weave rugs from wool dyed with plants.',
-    hans: 'The Saxons came here in the 12th century and fortified their churches with walls and towers. In winter, at Agnita, the lole come out: people in masks, ribbons and bells, who chase away the cold. In German, Transylvania is called Siebenbürgen.',
+    hans: 'Between the Carpathians and the Târnava rivers, with shepherds’ villages, citadels and thick-walled churches. In spring, on the Sunday after Orthodox Easter, the Juni of Brașov ride down into the old town.',
     aron: 'Fir trees, mineral springs and long winters. Mostly Szeklers live here, so together with a part of Mureș it’s also called the Szekler Land. Their carved wooden gates are high enough for a hay cart, with room for pigeons on top.',
   },
   pick: 'Choose a place',
@@ -25,7 +25,7 @@ export const region = {
     vasile: 'The women wear two aprons, one in front and one behind, over white skirts. The men wear a long shirt over woollen trousers, held in by a broad leather belt.',
     patru: 'The opreg is a woven piece with long red and gold fringes hanging from it. On their heads, married women wear a ceapsă, a cap sewn with metal thread.',
     ileana: 'The zadie, a skirt of two panels, has broad stripes, and its colours tell which village a woman is from. Round the neck, a band of red beads. The men wear a small straw hat, wide trousers and leather opinci on their feet.',
-    hans: 'The tall black velvet hat with embroidered ribbons is called a Borten and was worn by unmarried girls. On the chest goes a Heftel, a round silver brooch.',
+    hans: 'In Mărginimea Sibiului people wear black and white. The older blouses were colourful, sewn with silk.',
     aron: 'The men wear harisnya, white woollen trousers, tight on the leg and trimmed with braid. The women wear a woollen skirt with red and black stripes.',
   },
   bucate: {
@@ -33,7 +33,7 @@ export const region = {
     vasile: 'Balmoș is made at the sheepfold: cornmeal cooked slowly in cream, with cheese, until the butter comes out.',
     patru: 'Crofne are fluffy doughnuts with apricot jam. The name came by way of Serbian from the German “Krapfen”.',
     ileana: 'Coleșa is polenta in layers with sheep’s cheese and crackling. Cream goes on top.',
-    hans: 'Hencleș, “Hanklich” in Saxon, is a risen cake with cream, butter and eggs. It was baked for feast days and weddings.',
+    hans: 'Kneaded cheese kept in fir bark, which gives it a taste of resin.',
     aron: 'Kürtőskalács, the Szekler chimney cake: dough wound round a wooden roller, dipped in sugar and baked over embers. “Kürtő” means chimney.',
   },
   obiecte: {
@@ -41,7 +41,7 @@ export const region = {
     vasile: 'The căuc is the shepherd’s cup, carved from a single piece of wood. It was worn hanging from the belt.',
     patru: 'The taragot has a warm sound, somewhere between a clarinet and a saxophone. It spread through Banat after the First World War, and Luță Ioviță made it famous.',
     ileana: 'The straiță is a woollen bag woven in checks. It’s worn over the shoulder, to the fields and to market.',
-    hans: 'The dowry chest, painted with tulips and carnations. In it a girl gathered the clothes and linen for her own home.',
+    hans: 'An icon painted on the back of the glass, to be seen through it. At Sibiel there’s a museum just for these.',
     aron: 'A jug from Corund, the potters’ village in Harghita, with blue flowers and birds on white.',
   },
   grai: 'Speech',
@@ -50,7 +50,7 @@ export const region = {
     vasile: 'It isn’t one dialect but many, from valley to valley. They do share some things: the stressed vowel is drawn out, “câine”, dog, is câne, and in some verbs the stress comes earlier.',
     patru: 'You know it at once: “ce faci”, how are you, is șe fași, and “frunte”, forehead, sounds like frunce. That’s where the saying “Tot Banatu-i fruncea” comes from: Banat is the best. Many words are German or Serbian: farbă is paint, șnaidăr is a tailor.',
     ileana: 'Words are cut short: “a fost”, it was, is o fo, and Gheorghe is Gheo. “Bine”, good, sounds like bdine, and “mic”, small, like mnic. A child is a cocon, a snake a zierme, and the chemist’s is the potică.',
-    hans: 'Among themselves the Saxons speak Saxon, an old German dialect related to the one in Luxembourg, which changed from one village to the next. Few still know it today. Hans speaks by the book, since he’s a schoolmaster, with a German word slipping out now and then.',
+    hans: 'The Romanians here speak much like those in central Transylvania. Hans speaks by the book, since he’s a schoolmaster, with a German word slipping out now and then.',
     aron: 'The Szeklers speak Hungarian, with words and a melody of their own. Áron learned Romanian after the language he spoke at home, so he still says hát before he starts. As for saying little, he says little in both. That’s how he is.',
   },
   scenes: {
@@ -58,11 +58,76 @@ export const region = {
     vasile: 'A shepherd presses cheese at the sheepfold',
     patru: 'Three musicians play the taragot, the violin and the accordion',
     ileana: 'A woman weaves at a loom, on the porch',
-    hans: 'People in masks and bells dance in the snow, in front of a fortified church',
+    hans: 'Three young men ride down a street in the Șchei quarter, in spring',
     aron: 'A craftsman carves a gatepost',
   },
   cards: 'The cards',
   aboutCards: 'Acorns, leaves, hearts and bells are old signs from the German-speaking world. Today’s design appeared in Pest around 1835. The obers and unters are characters from Schiller’s play “William Tell”, and the aces are the four seasons.',
+  // The smaller lands in each: [name, one thing that's its own, the picture if it has one].
+  lands: {
+    florea: [
+      ['Țara Beiușului', 'At Budureasa they still make dowry chests of beech, notched by hand. They were sold at fairs far away.', 'beius'],
+      ['Țara Zarandului', 'At Hălmagiu there was a kissing fair in spring. Young wives offered wine to people they knew, and got a kiss and a gift.', 'zarand'],
+      ['Țara Oașului', 'The fiddle, the ceteră, has a shrill sound, and over it people shout verses at the top of their voices. A bridge between Sătmar and Maramureș.', 'oas'],
+      ['Țara Codrului', 'It lies along a wooded ridge where Satu Mare, Maramureș and Sălaj meet. It’s known for its wooden barns, decorated with carving.'],
+    ],
+    ileana: [
+      ['Maramureșul istoric', 'On the Cosău river, at Sârbi, water drives the mill, the fulling hammers and the whirlpool where woollen blankets are washed, with water alone.', 'maramures'],
+      ['Țara Lăpușului', 'Mentioned as early as 1291. At Rogoz stands one of the wooden churches on the UNESCO list.', 'lapus'],
+      ['Țara Chioarului', 'Between the Lăpuș and the Someș, houses were plastered and painted in light colours, unlike the wooden ones in the mountains.'],
+    ],
+    vasile: [
+      ['Țara Moților', 'The tulnic, made of spruce, is up to three metres long. People called with it from one mountain to the next. Today it’s mostly women who play it.', 'moti'],
+      ['Țara Hațegului', 'The church at Densuș is built with stones from the ruins of the Roman capital, Ulpia Traiana Sarmizegetusa. Even the roof is stone.', 'hateg'],
+      ['Ținutul Pădurenilor', 'More than 40 villages in the Poiana Ruscă hills. At the waist, women wore metal ornaments with chains, rings and keys.', 'padureni'],
+      ['Țara Năsăudului', 'Young men wear a hat with a wheel of peacock feathers. One with five rows takes about 400 of them.', 'nasaud'],
+      ['Țara Călatei', 'In the Hungarian villages around Huedin the pattern is first drawn freehand, then sewn in red. That’s why it’s called written embroidery.', 'calata'],
+    ],
+    patru: [
+      ['Țara Almăjului', 'At Rudăria there are 22 watermills, with the wheel lying flat. Families take turns at them, and are called rândași, from “rând”, a turn.', 'almaj'],
+      ['Clisura Dunării', 'The Danube squeezes between cliffs at Cazane. Romanians and Serbs live here by fishing and orchards, and figs ripen at Svinița.', 'clisura'],
+      ['Câmpia Banatului', 'The well with its long pole could be seen from far off, since there are no hills.', 'campie'],
+    ],
+    hans: [
+      ['Mărginimea Sibiului', 'Eighteen villages below the mountains. In autumn the shepherds took their flocks as far as Banat and Dobrogea, and came back in spring.', 'marginime'],
+      ['Țara Făgărașului', 'Many buffaloes are still kept here. Their milk is rich and good for cheese.', 'fagaras'],
+      ['Țara Bârsei', 'In the Șchei quarter of Brașov, lessons were first held in Romanian in 1583. The school is now a museum.', 'barsa'],
+    ],
+    aron: [
+      ['Odorheiul', 'The wooden gates are high enough for a hay cart, with room for pigeons under the roof.', 'odorhei'],
+      ['Ciucul', 'Mineral water rises at the edge of the forest. It’s called borviz, and people come for it with their jugs.', 'ciuc'],
+      ['Trei Scaune', 'A seat was a district with its own court. There were three here: Sepsi, Kézdi and Orbai.'],
+      ['Valea Nirajului', 'Miercurea Nirajului is named after its market, held on Wednesday, “miercuri”.'],
+    ],
+  },
+  landsTitle: 'The lands around here',
+  // Who else lives there, besides those the page is about.
+  othersTitle: 'Who else lives here',
+  others: {
+    florea: 'Hungarians, Roma, Slovaks, mostly at Șinteu and Nădlac, and Swabians around Carei.',
+    ileana: 'Ukrainians, Hungarians and Roma. Many Jews have lived here too: the writer Elie Wiesel, who received the Nobel Peace Prize, was born at Sighet.',
+    vasile: 'Hungarians and Roma. Armenians settled at Gherla, and Saxons at Bistrița.',
+    patru: 'Serbs, Hungarians, Swabians, Bulgarians, Slovaks, Czechs, Ukrainians and Roma.',
+    aron: 'Romanians and Roma. In Trei Scaune, Romanian villages have long had churches and schools of their own.',
+  },
+  // On Hans's page, with the pictures in images/*/*sasi.webp.
+  saxons: {
+    title: 'The Saxon heritage',
+    text: 'The Saxons came in the 12th century and built towns and walled churches. They speak Saxon, an old German dialect related to the one in Luxembourg, which changed from one village to the next. In winter, at Agnita, the lole come out: people in masks, ribbons and bells, who chase away the cold. In German, Transylvania is called Siebenbürgen.',
+    scene: 'People in masks and bells dance in the snow, in front of a fortified church',
+    port: 'The tall black velvet hat with embroidered ribbons is called a Borten and was worn by unmarried girls. On the chest goes a Heftel, a round silver brooch.',
+    bucate: 'Hencleș, “Hanklich” in Saxon, is a risen cake with cream, butter and eggs. It was baked for feast days and weddings.',
+    obiecte: 'The dowry chest, painted with tulips and carnations. In it a girl gathered the clothes and linen for her own home.',
+  },
+  // The small line under each at "Where are you from?".
+  spans: {
+    florea: 'Bihor, Arad, Zarand, Oaș, Codru',
+    vasile: 'Cluj, Alba, Hațeg, Năsăud',
+    patru: 'Timișoara, Reșița, Lipova, Orșova',
+    ileana: 'Sighet, Baia Mare, Chioar, Lăpuș',
+    hans: 'Sibiu, Făgăraș, Brașov',
+    aron: 'Ciuc, Odorhei, Trei Scaune, Niraj',
+  },
 };
 
 export const calendar = {
@@ -139,6 +204,7 @@ export const map = {
   country: 'Romania',
   broad: 'Transylvania',
   beside: { bucovina: 'Bucovina', moldova: 'Moldova', muntenia: 'Muntenia', oltenia: 'Oltenia' },
+  guide: 'The borders are only a guide. People have always mingled across them.',
   winds: ['N', 'E', 'S', 'W'],
   note: 'Win three times with somebody at the table and you get their card back and their place. With all six, you’re called to the fair.',
   winsSpoken: (n) => (n >= 3 ? 'won' : `${n} of 3 won`),

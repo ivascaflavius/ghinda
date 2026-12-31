@@ -9,23 +9,32 @@ import math
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import LineString, MultiLineString, Point, shape
-from shapely.ops import linemerge, unary_union
+from shapely.geometry import LineString, MultiLineString, Point, Polygon, shape
+from shapely.ops import linemerge, split, unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
 rng = np.random.default_rng(1886)
 
-# Which counties each of them speaks for.
-REGIONS = {
-    'florea': ['Bihor', 'Arad'],
-    'vasile': ['Salaj', 'Cluj', 'Bistrita-Nasaud', 'Mures', 'Alba', 'Hunedoara'],
-    'patru': ['Timis', 'Caras-Severin'],
-    'ileana': ['Satu Mare', 'Maramures'],
-    'hans': ['Sibiu', 'Brasov'],
-    'aron': ['Harghita', 'Covasna'],
-}
+# Which old land each of them speaks for. The game follows those, not the
+# counties: Arad is cut along the Mureș, Orșova is in Banat, Zarand in Crișana.
+# Satu Mare goes whole with Crișana, and so does its name on the map.
+# Where nothing better is known, a line by hand: from Reghin to the Niraj.
+SZEKLER = [(25.40, 46.70), (25.10, 46.68), (24.92, 46.66), (24.76, 46.58), (24.70, 46.50), (24.74, 46.42), (24.82, 46.36), (25.05, 46.34)]
+MURES, OLT = 23, 22  # among the rivers
 # Where the portraits go, in degrees.
-AT = {'florea': (21.9, 46.78), 'vasile': (23.75, 46.75), 'patru': (21.75, 45.45), 'ileana': (23.5, 47.8), 'hans': (24.55, 45.8), 'aron': (25.72, 46.5)}
+AT = {'florea': (21.88, 46.82), 'vasile': (23.88, 47.0), 'patru': (21.75, 45.45), 'ileana': (23.85, 47.83), 'hans': (24.68, 45.76), 'aron': (25.72, 46.5)}
+# Towns that show whether the borders are where they should be.
+TOWNS = {
+    'florea': {'Arad': (21.32, 46.18), 'Oradea': (21.92, 47.06), 'Carei': (22.47, 47.69), 'Negrești-Oaș': (23.44, 47.87), 'Șimleu': (22.80, 47.23), 'Brad': (22.79, 46.13)},
+    'ileana': {'Sighet': (23.89, 47.93), 'Baia Mare': (23.58, 47.66), 'Târgu Lăpuș': (23.86, 47.45)},
+    'vasile': {'Cluj': (23.60, 46.77), 'Deva': (22.90, 45.88), 'Huedin': (23.03, 46.87), 'Târgu Mureș': (24.56, 46.54), 'Reghin': (24.70, 46.77), 'Năsăud': (24.41, 47.28), 'Câmpeni': (23.05, 46.36)},
+    'patru': {'Timișoara': (21.23, 45.75), 'Lipova': (21.69, 46.07), 'Orșova': (22.40, 44.73), 'Reșița': (21.89, 45.30)},
+    'hans': {'Sibiu': (24.15, 45.80), 'Făgăraș': (24.97, 45.84), 'Brașov': (25.59, 45.65), 'Bran': (25.37, 45.52)},
+    'aron': {'Miercurea Ciuc': (25.80, 46.36), 'Sovata': (25.07, 46.59), 'Miercurea Nirajului': (24.80, 46.53), 'Bicazu Ardelean': (25.92, 46.84)},
+    'bucovina': {'Suceava': (26.25, 47.65), 'Siret': (26.07, 47.94), 'Vatra Dornei': (25.36, 47.35)},
+    'moldova': {'Fălticeni': (26.30, 47.46), 'Broșteni': (25.70, 47.24), 'Botoșani': (26.67, 47.75)},
+    'oltenia': {'Drobeta': (22.68, 44.64), 'Craiova': (23.80, 44.32)},
+}
 # The mountains: along a line from one end to the other, how many.
 RANGES = [((22.62, 46.72), (22.95, 46.2), 5), ((24.45, 47.72), (25.1, 47.45), 5), ((24.95, 47.2), (25.45, 46.95), 4), ((24.1, 45.55), (25.0, 45.55), 6),
           ((22.45, 45.3), (23.5, 45.4), 6), ((25.3, 45.45), (26.2, 45.65), 5), ((22.0, 45.05), (22.2, 45.3), 2)]
@@ -88,36 +97,80 @@ def tree(x, y, size):
     return f'M{x:.0f} {y:.0f}v{-size * .3:.0f}M{x - size * .3:.0f} {y - size * .28:.0f}h{size * .6:.0f}l{-size * .3:.0f} {-size * .8:.0f}z'
 
 
+def biggest(geometry):
+    return max(geometry.geoms, key=lambda g: g.area) if hasattr(geometry, 'geoms') else geometry
+
+
+def halves(area, line, inside):
+    """The part of it on the same side of the line as a point, and the rest."""
+    def same(piece):
+        crossed = LineString([piece.representative_point(), inside]).intersection(line)
+        return crossed.is_empty or len(getattr(crossed, 'geoms', [crossed])) % 2 == 0
+    kept = unary_union([piece for piece in split(area, line).geoms if same(piece)])
+    return kept, area.difference(kept.buffer(1e-9))
+
+
+def lands(county, others, rivers):
+    """The six the game goes to, and the four beside them."""
+    old = {name: Polygon(p).buffer(0) for name, p in json.loads((ROOT / 'art' / 'hotare.json').read_text())['lands'].items()}
+    whole = {**county, **others}
+    country = unary_union([g.buffer(0.004) for g in whole.values()]).buffer(-0.004)
+    # The traced ones don't reach the frontier everywhere, so each takes what's next to it.
+    left, part = country, {}
+    for name, g in old.items():
+        part[name] = g.intersection(country)
+        left = left.difference(g)
+    for name, g in old.items():
+        near = g.buffer(0.06).intersection(left)
+        part[name] = unary_union([part[name], near]).buffer(0.002)
+        left = left.difference(near)
+    # The river at Arad is a little off, and the town must stay north of it.
+    mures = LineString([(x, 46.155 if 21.25 < x < 21.37 else y) for x, y in rivers[MURES]['coordinates']])
+    south, north = halves(county['Arad'], mures, Point(21.2, 45.95))
+    niraj, _ = halves(county['Mures'], LineString(SZEKLER), Point(25.05, 46.55))
+    # A bit of the next land may be left on the wrong side of the Mureș.
+    florea = unary_union([part['crisana'].difference(south), north, county['Satu Mare']])
+    patru = unary_union([part['banat'].difference(north), south])
+    ileana = county['Maramures'].difference(florea)
+    rest = part['ardeal'].difference(unary_union([florea, patru, ileana]))
+    east = unary_union([niraj, *(whole[c] for c in ('Harghita', 'Covasna', 'Neamt', 'Bacau', 'Vrancea', 'Buzau'))])
+    down = unary_union([whole[c] for c in ('Sibiu', 'Brasov', 'Vâlcea', 'Arges', 'Dâmbovita', 'Prahova')])
+    region = {'florea': florea, 'patru': patru, 'ileana': ileana, 'aron': rest.intersection(east), 'hans': rest.intersection(down)}
+    region['vasile'] = rest.difference(unary_union([region['aron'], region['hans']]))
+    tidy = {who: biggest(region[who].buffer(0.012).buffer(-0.02).buffer(0.008)) for who in AT}
+    return tidy, {name: part[name] for name in ('bucovina', 'moldova', 'muntenia', 'oltenia')}, country
+
+
+def between(a, b):
+    """The border two lands share."""
+    shared = a.boundary.intersection(b.buffer(0.03))
+    merged = linemerge(shared) if shared.geom_type == 'MultiLineString' else shared
+    return [l for l in lines(merged) if l.length > 0.12]
+
+
 def main():
     data = json.loads((ROOT / 'art' / 'map.json').read_text())
     county = {name: shape(g).buffer(0) for name, g in data['counties'].items()}
-    region = {who: unary_union([county[c].buffer(0.004) for c in names]).buffer(-0.004) for who, names in REGIONS.items()}
     others = {name: shape(g).buffer(0) for name, g in data['others'].items()}
+    region, beside, _ = lands(county, others, data['rivers'])
+    for who, towns in TOWNS.items():
+        for name, at in towns.items():
+            assert (region.get(who) or beside[who]).contains(Point(at)), f'{name} is not in {who}'
     country = unary_union([g.buffer(0.012) for g in [*county.values(), *others.values()]]).buffer(-0.01)
     outside = ink(LineString(max(lines(country.boundary), key=lambda l: l.length).coords), 1.1, True)
-    # The borders among the other counties, each once.
-    rest = []
-    names = list(others)
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
-            shared = others[a].buffer(0.012).intersection(others[b].boundary)
-            if not shared.is_empty:
-                merged = linemerge(shared) if shared.geom_type == 'MultiLineString' else shared
-                rest += [ink(l) for l in lines(merged) if l.length > 0.12]
+    # The old borders beside them. Between Oltenia and Muntenia it's the Olt itself.
+    game = unary_union([g.buffer(0.02) for g in region.values()])
+    rest = [ink(l, 1.1) for a, b in (('bucovina', 'moldova'), ('muntenia', 'moldova')) for l in between(beside[a], beside[b])]
+    olt = between(beside['oltenia'], beside['muntenia'])
+    beyond = unary_union([beside['oltenia'], beside['muntenia']]).difference(game)
+    olt = [ink(l, 1.0) for l in olt if l.length > 0.1]
     # Neighbours share one border, so draw each only once.
     drawn = {who: ink(LineString(max(lines(g.boundary), key=lambda l: l.length).coords), 1.1, True) for who, g in region.items()}
-    land = unary_union([g.buffer(0.01) for g in region.values()])
-    inner = []
-    for names in REGIONS.values():
-        for i, a in enumerate(names):
-            for b in names[i + 1:]:
-                shared = county[a].buffer(0.006).intersection(county[b].boundary)
-                if not shared.is_empty:
-                    merged = linemerge(shared) if shared.geom_type == 'MultiLineString' else shared
-                    inner += [ink(l) for l in lines(merged) if l.length > 0.08]
     rivers = []
-    for r in data['rivers']:
+    for i, r in enumerate(data['rivers']):
         kept = shape(r).intersection(country)
+        if i == OLT:  # past the mountains it's drawn as a border
+            kept = kept.difference(beyond)
         rivers += [ink(l, 1.0) for l in lines(kept) if l.length > 0.15]
     faces = [Point(flat(*p)) for p in AT.values()]
     clear = lambda x, y, r: all(math.hypot(f.x - x, f.y + 20 - y) > r for f in faces)
@@ -148,8 +201,8 @@ export const SIZE = [{WIDE}, {HIGH}];
 export const SPOTS = {json.dumps(spots)}; // in percent, where each of them stands
 export const REGIONS = {json.dumps(drawn, indent=2)};
 export const COUNTRY = '{outside}';
-export const OTHERS = '{''.join(rest)}'; // counties the game doesn't go to
-export const COUNTIES = '{''.join(inner)}';
+export const OTHERS = '{''.join(rest)}'; // the old borders of Bucovina and Moldova
+export const OLT = '{''.join(olt)}'; // between Oltenia and Muntenia
 export const RIVERS = '{''.join(rivers)}';
 export const PEAKS = {json.dumps(outline)};
 export const SHADES = '{shades}';

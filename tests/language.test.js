@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXTS } from '../js/text.js';
 import { createSpeech } from '../js/speech.js';
+import { existsSync } from 'node:fs';
+import { REGIONS } from '../js/map.js';
 import { MANY, countHeard, hear, heard, rareWords, saidBy } from '../js/lexicon.js';
 import { DRAWERS, KINDS } from '../js/kinds.js';
 import { IDS } from '../js/ai/characters.js';
@@ -123,4 +125,21 @@ test('what people remember, the notches and the days come out whole', () => {
   assert.deepEqual(Object.keys(ro.raboj.notches), NOTCHES);
   assert.equal(ro.daily.of('2026-12-05'), 'Partida din 5 decembrie');
   assert.equal(ro.daily.with(['Hans', 'Áron', 'Ileana']), 'Cu Hans, Áron și Ileana');
+});
+
+test('every land has a name, a short text and a picture that is there, in both languages', () => {
+  for (const id of IDS) {
+    const [mine, theirs] = [ro, TEXTS.en].map((text) => text.region.lands[id]);
+    assert.ok(mine.length >= 3 && mine.length <= 5, id);
+    assert.deepEqual(mine.map((land) => land[2]), theirs.map((land) => land[2]));
+    for (const [name, text, picture] of [...mine, ...theirs]) {
+      assert.ok(name && text.length > 20 && text.length <= 200, `${name} (${text.length})`);
+      if (picture) assert.ok(existsSync(new URL(`../images/tari/${picture}.webp`, import.meta.url)), picture);
+    }
+    for (const text of [ro, TEXTS.en]) assert.ok(text.region.spans[id] && (id === 'hans' ? text.region.saxons.text : text.region.others[id]), id);
+  }
+});
+
+test('each of the six lands on the map is one piece', () => {
+  for (const id of IDS) assert.equal(REGIONS[id].match(/M/g).length, 1, id);
 });

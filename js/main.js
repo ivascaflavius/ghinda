@@ -3,6 +3,7 @@
 
 import { APP_MONTH, APP_VERSION } from './version.js';
 import { T, language } from './text.js';
+import { CHANGES } from './text/changes.js';
 import { everything, addRecord, gamesPlayed, getOptions, getRecord, getSettings, load, save, saveOptions, saveSettings, showsPoints, wipe } from './settings.js';
 import { DRAWERS, KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
@@ -643,7 +644,9 @@ const screens = {
   origin: () => part('paper wide',
     h('h2', {}, T.origin.title),
     part('scroll', h('p', { class: 'soft' }, T.origin.note),
-      regionMap(IDS, (id) => ({ picture: `images/places/${id}-mic.webp`, name: T.people[id].short ?? T.people[id].place, spoken: T.people[id].place, onclick: () => { settle(id); go('looks'); } }))),
+      regionMap(IDS, (id) => ({ picture: `images/places/${id}-mic.webp`, name: T.people[id].place, spoken: T.people[id].place, onclick: () => { settle(id); go('looks'); } })),
+      // Whoever is from Oaș or Făgăraș may not know at once which one that is.
+      h('ul', { class: 'spans' }, IDS.map((id) => h('li', {}, h('button', { type: 'button', onclick: () => { settle(id); go('looks'); } }, h('b', {}, T.people[id].place), h('span', {}, T.region.spans[id])))))),
     part('row foot', button(signed('elsewhere', T.origin.other), () => { settle('other'); go('looks'); }, 'plaque'))),
   // Then what the cards look like. There's an answer already, so it can be passed
   // by. Whoever was here isn't asked about the signs again at the table.
@@ -862,12 +865,21 @@ function sidesOf(row) {
   row.parentNode.classList.toggle('after', row.scrollWidth - row.clientWidth - row.scrollLeft > 4);
 }
 
+const exhibits = ({ parts }, id, textOf) => Object.entries(parts).map(([what, title]) => textOf(what) && h('section', { class: 'exhibit' },
+  h('img', { src: `images/muzeu/${what}-${id}.webp`, alt: '', loading: 'lazy' }), h('div', {}, h('h4', {}, title), h('p', {}, textOf(what)))));
+
 // One place, as in a small museum.
 const tour = (id) => part('tour',
   h('section', { class: 'telling' }, h('img', { src: `images/obiceiuri/${id}.webp`, alt: T.region.scenes[id], width: 460, height: 440 }), h('h3', {}, T.people[id].place), h('p', {}, T.region.places[id])),
   h('section', { class: 'telling' }, h('h4', {}, T.region.grai), h('p', {}, T.region.speech[id])),
-  Object.entries(T.region.parts).map(([what, title]) => T.region[what][id] && h('section', { class: 'exhibit' },
-    h('img', { src: `images/muzeu/${what}-${id}.webp`, alt: '', loading: 'lazy' }), h('div', {}, h('h4', {}, title), h('p', {}, T.region[what][id])))));
+  exhibits(T.region, id, (what) => T.region[what][id]),
+  h('section', { class: 'lands' }, h('h4', {}, T.region.landsTitle),
+    h('ul', {}, T.region.lands[id].map(([name, text, picture]) => h('li', {}, picture && h('img', { src: `images/tari/${picture}.webp`, alt: '', width: 320, height: 311, loading: 'lazy' }), h('p', {}, h('b', {}, name), text))))),
+  // Hans's own people have a part to themselves, with what they wore and baked.
+  id === 'hans' ? [
+    h('section', { class: 'telling' }, h('img', { src: 'images/obiceiuri/sasi.webp', alt: T.region.saxons.scene, width: 460, height: 436, loading: 'lazy' }), h('h4', {}, T.region.saxons.title), h('p', {}, T.region.saxons.text)),
+    exhibits(T.region, 'sasi', (what) => T.region.saxons[what]),
+  ] : h('section', { class: 'telling' }, h('h4', {}, T.region.othersTitle), h('p', {}, T.region.others[id])));
 
 // What the year brings, the feast that's on first.
 const year = () => {
@@ -878,7 +890,7 @@ const year = () => {
 };
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
-const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans', 'pack', 'one'];
+const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans', 'pack', 'one', 'history'];
 
 const afterLesson = () => [button(signed('again', T.lesson.again), () => startLesson(game.lesson), 'quiet'), button(signed('play', T.lesson.play), () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')];
 
@@ -1093,7 +1105,7 @@ const dialogs = {
         regionMap(IDS, (id) => {
           const wins = Progress.winsWith(id);
           const { place, name } = T.people[id];
-          return { picture: portrait(id), name: T.people[id].short ?? place, wins: Math.min(wins, Progress.NEEDED), of: Progress.NEEDED, won: Progress.hasPlace(id), spoken: `${place}, ${name}, ${T.map.winsSpoken(wins)}`, onclick: () => { visited = id; if (isWide()) { render(); } else over('visit'); } };
+          return { picture: portrait(id), name: place, wins: Math.min(wins, Progress.NEEDED), of: Progress.NEEDED, won: Progress.hasPlace(id), spoken: `${place}, ${name}, ${T.map.winsSpoken(wins)}`, onclick: () => { visited = id; if (isWide()) { render(); } else over('visit'); } };
         }),
         isWide() && besideMap(),
       ],
@@ -1379,6 +1391,7 @@ const dialogs = {
         notice({ picture: 'images/setari/ecran.webp', title: T.dev.title, text: Dev.isDev() ? T.dev.on : T.dev.off, ms: 1800, reply: true, say });
       } }, T.version(APP_VERSION, APP_MONTH)),
       newer(),
+      part('row', button(signed('news', T.history.title), () => over('history'), 'plaque small')),
       Dev.isDev() && part('row to-dev', button(signed('dev', T.dev.title), () => over('dev'), 'plaque small')),
     ],
   }),
@@ -1404,6 +1417,16 @@ const dialogs = {
     body: [T.news.parts.map(([sign, title, text]) => part('fact note', signOf(sign), h('div', {}, h('h3', {}, title), h('p', {}, text))))],
     end: [button(signed('back', T.close), () => { saveSettings({ news: T.news.version }); open(null); }, 'red')],
   }),
+  // Every version, under the day it came.
+  history: () => {
+    const days = [...new Set(CHANGES.map(([, day]) => day))];
+    return {
+      title: T.history.title,
+      body: [h('p', { class: 'soft' }, T.history.note), days.map((day) => h('section', { class: 'changes' }, h('h3', {}, T.history.day(day)),
+        h('dl', {}, CHANGES.filter(([, date]) => date === day).map(([version, , ro, en]) => [h('dt', {}, version), h('dd', {}, language === 'ro' ? ro : en)]))))],
+      end: [button(signed('back', T.close), () => open(null), 'quiet away')],
+    };
+  },
   // Somebody else's game, before sitting down to it.
   given: () => {
     const kind = KINDS[sent.id];

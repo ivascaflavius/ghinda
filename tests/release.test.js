@@ -10,6 +10,7 @@ import { FEASTS, SEASONS } from '../js/holidays.js';
 import { NOTCHES } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 import { T as ro } from '../js/text.js';
+import { CHANGES } from '../js/text/changes.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const exists = (path) => existsSync(new URL(`../${path}`, import.meta.url));
@@ -21,6 +22,16 @@ const copied = workflow.match(/cp -r (.*?) _site/)[1].split(' ');
 test('the version is the same everywhere', () => {
   assert.match(APP_VERSION, /^\d+\.\d+\.\d+$/);
   assert.equal(JSON.parse(read('package.json')).version, APP_VERSION);
+});
+
+test('the version history is up to date, newest first, in both languages', () => {
+  assert.equal(CHANGES[0][0], APP_VERSION.split('.').slice(0, 2).join('.'));
+  const number = (version) => version.split('.').reduce((sum, n) => sum * 1000 + Number(n), 0);
+  CHANGES.forEach(([version, day, ...texts], i) => {
+    assert.match(day, /^20\d\d-\d\d-\d\d$/, version);
+    assert.ok(texts.length === 2 && texts.every((text) => text.length > 10 && text.length <= 110), version);
+    if (i) { assert.ok(number(CHANGES[i - 1][0]) > number(version), version); assert.ok(CHANGES[i - 1][1] >= day, version); }
+  });
 });
 
 test('the offline copy holds every file', () => {

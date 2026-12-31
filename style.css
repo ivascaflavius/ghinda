@@ -362,8 +362,17 @@ details .choices { margin-bottom: 12px; }
 .region-map .land-rim { stroke: #a8763c; stroke-width: 30; stroke-opacity: .3; }
 .land-name { font: 400 32px/1 var(--heads); letter-spacing: .12em; text-anchor: middle; fill: #5a3d20; opacity: .9; }
 @media (max-width: 479px) { .land-name { font-size: 36px; letter-spacing: .06em; } }
-.region-map .county { stroke-width: 2; stroke-dasharray: 9 8; opacity: .55; }
+.region-map .old-border { stroke-width: 2.6; stroke-dasharray: 11 9; opacity: .7; }
 .region-map .river { stroke: #46718a; stroke-width: 3.6; opacity: .75; }
+.region-map .olt { stroke-width: 5; opacity: .9; }
+.country .guide { display: block; margin: 8px 12px 0; font-size: .8125rem; line-height: 1.25; text-align: center; text-wrap: balance; color: var(--soft); }
+/* Under the map at the very start: what each of them takes in. */
+.spans { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px 14px; }
+.spans button { width: 100%; min-height: 48px; padding: 5px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; line-height: 1.2; cursor: pointer; }
+.spans b { display: block; font: 400 1.0625rem/1.2 var(--heads); color: var(--red); }
+.spans span { font-size: .875rem; }
+.spans button:active { background: rgb(120 80 30 / .16); }
+@media (min-width: 560px) { .spans { grid-template-columns: 1fr 1fr; } }
 .region-map .peak { fill: #efe0b6; stroke-width: 3; }
 .region-map .shade { stroke-width: 2.4; opacity: .7; }
 .region-map .tree { fill: #7f9152; stroke-width: 2; opacity: .85; }
@@ -743,6 +752,17 @@ blockquote.cry cite { display: block; font-size: 1rem; font-style: normal; color
 .exhibit { display: flex; align-items: center; gap: 14px; text-align: left; border-top: 1px solid var(--line); padding-top: 14px; }
 .exhibit img { width: 42%; max-width: 230px; height: auto; max-height: 300px; object-fit: contain; flex: none; }
 .exhibit:nth-of-type(even) { flex-direction: row-reverse; }
+.lands { text-align: left; border-top: 1px solid var(--line); padding-top: 14px; }
+.lands ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.lands li { display: flex; align-items: center; gap: 12px; break-inside: avoid; }
+.lands img { width: 34%; max-width: 150px; height: auto; flex: none; }
+.lands p { margin: 0; }
+.lands b { display: block; }
+.changes { text-align: left; }
+.changes h3 { margin: 16px 0 6px; font-size: 1.15rem; color: var(--red); text-align: left; }
+.changes dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
+.changes dt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.changes dd { margin: 0; }
 .btn .sign-for { width: 32px; height: 30px; margin-right: 9px; vertical-align: middle; }
 .notches { list-style: none; display: grid; gap: 4px 18px; text-align: left; }
 .notches li { display: flex; align-items: center; gap: 12px; min-height: 52px; color: var(--soft); border-bottom: 1px solid var(--line); }
@@ -1765,7 +1785,8 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
   .frame.for-map { max-width: 1180px; }
   .sheet.map .scroll:has(.beside) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-content: start; gap: 8px 30px; }
   .sheet.map .scroll:has(.beside) > .soft { grid-column: 1; }
-  .sheet.map .country { grid-column: 1; }
+  .sheet.map .country { grid-column: 1; justify-self: center; }
+  .sheet.map .scroll:has(.beside) .country { width: min(100% + 24px, max(360px, (100dvh / var(--zp) - 378px) * .92)); }
   .beside { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; padding-left: 28px; }
   .beside::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 18px; background: linear-gradient(90deg, rgb(70 40 10 / .28), transparent); border-left: 1px solid rgb(70 40 10 / .35); }
   .beside > h3 { color: var(--red); font-size: 1.4rem; }

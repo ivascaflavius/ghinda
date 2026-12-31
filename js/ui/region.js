@@ -5,7 +5,7 @@
 
 import { corn, h } from '../dom.js';
 import { T } from '../text.js';
-import { COUNTIES, COUNTRY, OTHERS, PEAKS, REGIONS, RIVERS, SHADES, SIZE, SPOTS, TREES } from '../map.js';
+import { COUNTRY, OLT, OTHERS, PEAKS, REGIONS, RIVERS, SHADES, SIZE, SPOTS, TREES } from '../map.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const draw = (tag, attributes, ...children) => {
@@ -39,8 +39,9 @@ export function regionMap(ids, place) {
     draw('g', { mask: 'url(#fade-south)' }, draw('g', { mask: 'url(#fade-east)' },
       draw('path', { class: 'land', d: COUNTRY }),
       draw('path', { class: 'land-rim', d: COUNTRY, 'clip-path': 'url(#in-country)' }),
-      draw('path', { class: 'county', d: OTHERS }),
+      draw('path', { class: 'old-border', d: OTHERS }),
       draw('path', { class: 'river', d: RIVERS }),
+      draw('path', { class: 'river olt', d: OLT }),
       draw('path', { class: 'frontier', d: COUNTRY }))),
     // The old lands next to them, written small: nobody plays there.
     ...Object.entries(BESIDE).map(([id, [x, y, turn = 0]]) => draw('text', { class: 'land-name', x, y, transform: `rotate(${turn} ${x} ${y})` }, T.map.beside[id])),
@@ -48,7 +49,6 @@ export function regionMap(ids, place) {
       draw('path', { class: 'wash', d: REGIONS[id] }),
       // Old maps were painted darker along the border, on the inside.
       draw('path', { class: 'rim', d: REGIONS[id], 'clip-path': `url(#in-${id})` }))),
-    draw('path', { class: 'county', d: COUNTIES }),
     ...ids.map((id) => draw('path', { class: 'border', d: REGIONS[id] })),
     draw('path', { class: 'tree', d: TREES }),
     ...PEAKS.map((d) => draw('path', { class: 'peak', d })),
@@ -63,6 +63,6 @@ export function regionMap(ids, place) {
       type: 'button', class: `spot${won ? ' won' : ''}`, style: `left: ${SPOTS[id][0]}%; top: ${SPOTS[id][1]}%`, 'aria-label': spoken, onclick,
     }, h('img', { class: 'face-of', src: picture, alt: '', draggable: 'false' }),
     of && h('span', { class: 'kernels' }, Array.from({ length: of }, (_, i) => { const one = corn(); one.alt = ''; if (i >= wins) one.classList.add('due'); return one; })),
-    h('b', {}, name.replace(/ (?:și|and) /, '\n'))))),
-  h('figcaption', {}, spread('whole', T.map.country)));
+    h('b', {}, name.replace(' ', '\n'))))),
+  h('figcaption', {}, spread('whole', T.map.country), h('small', { class: 'guide' }, T.map.guide)));
 }
