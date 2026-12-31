@@ -1028,6 +1028,14 @@ export const ro = {
       minti: 'Aici nu dau note. La Minți! nu se știe ce era bine, se știe doar ce a fost.',
     },
     looking: 'Hans mai socotește ultima rundă...',
+    // Când a jucat și el: partener, câștigător, bătut de tine sau de altcineva.
+    sat: {
+      together: ['Am câștigat împreună, dar tot am numărat.', 'Bine am jucat împreună. Acum vorbesc ca dascăl.'],
+      both: ['Am pierdut împreună, deci socotim împreună.', 'Am pierdut amândoi. Acum vorbesc ca dascăl.'],
+      winner: ['Acum nu mai sunt adversar, sunt dascăl.', 'Am câștigat, dar ție îți spun drept.'],
+      beaten: ['M-ai bătut. Acum îmi pun ochelarii de dascăl.', 'M-ai bătut cinstit. Acum vorbesc ca dascăl.'],
+      neither: ['Am pierdut și eu, deci pot să judec liniștit.', 'Nici eu n-am câștigat. Acum vorbesc ca dascăl.'],
+    },
     clean: (won) => `N-ai greșit nimic de seamă. ${won ? 'Așa se joacă.' : 'De data asta n-au vrut cărțile.'}`,
     rounds: (n, clean, game) => `Din ${game === 'douazecisiunu' ? count(n, 'o tură', 'ture') : count(n, 'o rundă', 'runde')}, ${clean === 0 ? 'niciuna' : clean === 1 ? 'una' : clean} fără greșeală.`,
     worst: ({ deal, at, card, instead }, single) => {

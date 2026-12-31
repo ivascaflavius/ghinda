@@ -617,7 +617,7 @@ job('the french pack', async () => {
 for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [1366, 650, 0]]) {
   job(`hans at the end ${w}x${hh}`, async () => {
     for (const [name, id, options, more] of [['Șeptic', 'septic', ['1'], 'Rundă cu rundă'], ['Douăzeci și unu', 'douazecisiunu', [], 'Tură cu tură'], ['Minți!', 'minti', [], 'Minciună cu minciună']]) {
-      const { page, context, look } = await open(w, hh, touch, { speed: 'iute', hints: false, from: 'hans' });
+      const { page, context, look } = await open(w, hh, touch, { speed: 'iute', hints: false, from: 'hans', partner: 'hans' });
       await press(page, 'No, dă!');
       await begin(page, name, null, options);
       await playOn(page, 'end');
@@ -626,6 +626,8 @@ for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [1366, 650, 0]]) {
       if (!await says.filter({ hasNotText: 'mai socotește' }).count()) { problems.push(`Hans says nothing at the end of ${id}`); await context.close(); continue; }
       await says.scrollIntoViewIfNeeded();
       await look(`hans-${id}`);
+      // He's the guest here, so he says first what he was in the game.
+      if (!/^Hans(Am |Acum |M-ai |Bine |Nici eu )/.test((await says.innerText()).replace(/\s*\n\s*/, ''))) problems.push(`Hans says nothing of having played ${id}: ${await says.innerText()}`);
       const button = page.getByRole('button', { name: more, exact: true });
       if (await button.count()) {
         await button.click();

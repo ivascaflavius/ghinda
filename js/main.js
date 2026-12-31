@@ -40,7 +40,7 @@ import { hangRopes } from './ui/rope.js';
 import { differing, houseAt, rulesAt } from './hosts.js';
 import { SLIPS, again, choices as ownCards, slipOf, turningPoint } from './hindsight.js';
 import * as Habits from './habits.js';
-import { sumUp, toldOfLies, turnedAt21 } from './hans.js';
+import { roleOf, sumUp, toldOfLies, turnedAt21 } from './hans.js';
 import { IN_ORDER, SCENES, cutAt, shuffled, usesOf } from './pachet.js';
 import { fly, gather, viewer } from './ui/pack.js';
 import { isFrench, nameIn, pictureOf, redress, signImage, wearWords } from './franceze.js';
@@ -450,6 +450,8 @@ function finish() {
   ending = {
     game: state.game,
     hans: state.game === 'minti' ? { lies: toldOfLies(state), names: names.map((name, i) => (i ? shortName(name) : name)) } : { match: state.seed, rounds: hans ?? [] },
+    // He was at the table himself, and says so first. Which way is settled once.
+    sat: ((at) => (at > 0 ? { role: roleOf({ mate: !own && people.length === 4 && at === 2, won, his: glad(at) }), n: state.seed % 2 } : null))(people.indexOf('hans')),
     code: !party && !game.daily ? codeOf(game) : null,
     path: game.path?.points.length >= LEAST ? { points: game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(game.path.points, winner), tale: kind.staked ? null : taleOf(game.path.points, won), team: !own && people.length === 4, fresh: true } : null,
     won, level, earned, title, party, bear, daily: game.daily ?? null, sides: own ? null : sides, score,
@@ -1484,6 +1486,8 @@ function hansAtEnd() {
     text = !worst ? says.clean(won) : [n > 1 && says.rounds(n, clean, id), id === 'douazecisiunu' ? says.worst21(says.at21(worst), worst.deal) : says.worst(worst, n === 1)].filter(Boolean).join(' ');
     more = !!worst;
   }
+  const { sat } = ending;
+  if (sat && !waits) text = `${says.sat[sat.role][sat.n]} ${text}`;
   return part('hans-says', hansQuote(face, h('span', { role: 'status' }, text)), more && button(signed('carti', says.more[id]), () => open('hans'), 'plaque small'));
 }
 function hansSays(state) {

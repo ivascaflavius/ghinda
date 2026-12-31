@@ -127,6 +127,10 @@ export function toldOfLies({ log, drawn, purse }) {
   return { ...told, from: most > 1 && from.filter((k) => k === most).length === 1 ? { seat: from.indexOf(most), all: most === told.believed } : null };
 }
 
+/** What Hans was in a game that he played himself, so that he can say something
+ *  about it before he judges it. won, his: whether the player and he won. */
+export const roleOf = ({ mate, won, his }) => (mate ? (won ? 'together' : 'both') : his ? 'winner' : won ? 'beaten' : 'neither');
+
 /** Rounds gone over, [{ deal, loss, ... } or { deal, loss: 0 }], put together. */
 export function sumUp(rounds) {
   const wrong = rounds.filter(({ loss }) => loss > 0);

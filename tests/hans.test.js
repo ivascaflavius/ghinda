@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KINDS } from '../js/kinds.js';
 import { T } from '../js/text.js';
+import { en } from '../js/text/en.js';
 import { profile } from '../js/ai/characters.js';
 import { createRandom } from '../js/random.js';
 import { SLIPS, choices, slipOf, turningPoint } from '../js/hindsight.js';
-import { draws, sumUp, toldOfLies, turnedAt21 } from '../js/hans.js';
+import { draws, roleOf, sumUp, toldOfLies, turnedAt21 } from '../js/hans.js';
 
 const whole = (text) => { assert.ok(text && text === text.trim()); assert.doesNotMatch(text, /undefined|NaN|null|  | ,|\.\./, text); };
 const NAMES = ['Tu', 'Florea', 'Hans', 'Ileana'];
@@ -81,6 +82,17 @@ test('a claim that could not be true is said to be so', () => {
   const log = ['rosu', 'verde', 'duba', 'ghinda'].map((suit) => ({ seat: 0, rank: 'as', by: 1, card: `${suit}-as`, lied: false }));
   const told = toldOfLies({ log: [...log, { seat: 1, rank: 'as', by: null }], drawn: [log.map((e) => e.card), ['rosu-7']], purse: [20, 20] });
   assert.deepEqual([told.believed, told.impossible, told.list.at(-1).impossible], [1, 1, true]);
+});
+
+test('Hans says what he was himself, before he judges', () => {
+  const said = new Set();
+  for (const mate of [true, false]) for (const won of [true, false]) for (const his of mate ? [won] : won ? [false] : [true, false]) said.add(roleOf({ mate, won, his }));
+  for (const { sat } of [T.hans, en.hans]) {
+    assert.deepEqual(Object.keys(sat).sort(), [...said].sort());
+    Object.values(sat).forEach((ways) => { assert.equal(ways.length, 2); ways.forEach(whole); });
+  }
+  assert.equal(roleOf({ mate: false, won: false, his: true }), 'winner');
+  assert.equal(roleOf({ mate: false, won: true, his: false }), 'beaten');
 });
 
 test('the rounds put together, and every sort of mistake has words', async () => {

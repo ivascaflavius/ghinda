@@ -778,6 +778,13 @@ export const en = {
       minti: 'I give no marks here. At Minți! nobody knows what was right, only what was.',
     },
     looking: 'Hans is still working on the last round...',
+    sat: {
+      together: ['We won together, but I counted all the same.', 'We played well together. Now I speak as a teacher.'],
+      both: ['We lost together, so we reckon it up together.', 'We both lost. Now I speak as a teacher.'],
+      winner: ['Now I’m not your opponent any more, I’m a teacher.', 'I won, but I’ll tell you honestly.'],
+      beaten: ['You beat me. Now I put on my teacher’s glasses.', 'You beat me fair and square. Now I speak as a teacher.'],
+      neither: ['I lost too, so I can judge in peace.', 'I didn’t win either. Now I speak as a teacher.'],
+    },
     clean: (won) => `You made no mistake to speak of. ${won ? 'That’s how it’s played.' : 'This time the cards wouldn’t have it.'}`,
     rounds: (n, clean, game) => `Of ${n === 1 ? 'one' : n} ${game === 'douazecisiunu' ? 'turn' : 'round'}${n === 1 ? '' : 's'}, ${clean === 0 ? 'none' : clean === 1 ? 'one' : clean} without a mistake.`,
     worst: ({ deal, at, card, instead }, single) => {
