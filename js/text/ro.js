@@ -1367,7 +1367,7 @@ export const ro = {
     no: 'Nu',
   },
   mute: 'Fără sunet',
-  volumes: { sound: 'Efecte', music: 'Muzică' },
+  volumes: { sound: 'Efecte', music: 'Muzică', around: 'Din jur' },
 
   author: 'O idee de Flavius Ivașca, dezvoltată și construită cu ajutorul AI.',
   profile: 'Flavius pe GitHub',

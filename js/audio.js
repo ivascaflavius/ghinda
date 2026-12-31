@@ -4,6 +4,7 @@
 // before that, and the sound system sleeps whenever there's nothing to hear,
 // or it keeps using the battery.
 
+import { seasonOf } from './holidays.js';
 import { getSettings } from './settings.js';
 import { still } from './ui/motion.js';
 
@@ -18,17 +19,32 @@ export const EFFECTS = {
   cotcodac: 2, gagait: 2, latrat: 2, talanga: 2, zurgalai: 2, copite: 1, clampanit: 1, pornit: 2, oprit: 2, bob: 3, fila: 3, treapta: 2, degete: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
-// Each brings the music of their own place; the fair has a polka. A tune is
-// played twice, then there's a while with only the room in it: even a good one
-// tires if it never stops.
-const ROUNDS = 2;
-const REST = [15, 25]; // seconds
+// Each brings the music of their own place; the fair has a polka. There are
+// three recordings of each: the tune, the same with somebody else in front, and
+// a slow one. One time it's the tune and then its other self, the next time the
+// slow one. Then there's a while with only what's around: even a good one tires
+// if it never stops.
+const REST = [20, 70]; // seconds
+const FADES = { in: 3.5, out: 4, away: 1.6 }; // of a tune: as it begins, ends, or has to go
 export const TUNES = { florea: 'crisana', vasile: 'ardeal', patru: 'banat', ileana: 'maramures', hans: 'sibiu', aron: 'harghita', targ: 'polca' };
+export const partsOf = (place, slow) => (slow ? [`${TUNES[place]}-rar`] : [TUNES[place], `${TUNES[place]}-alt`]);
 
 // How loud each layer is. When it's tense the music steps back, and what's
 // left is the stove and the clock on the wall.
-export const levels = (tense) => (tense ? { tune: 0.16, soba: 0.8, ceas: 0.55 } : { tune: 0.8, soba: 0.5, ceas: 0 });
-const FAIRGROUND = ['talanga', 'latrat', 'cotcodac', 'gagait']; // heard now and then between tunes
+export const levels = (tense) => (tense ? { tune: 0.16, soba: 0.56, ceas: 0.42 } : { tune: 0.8, soba: 0.35, ceas: 0 });
+
+// What's heard now and then while there's no music, a way off, and how loud.
+export const AROUND = { vrabii: 0.8, cuc: 0.8, greieri: 0.8, caini: 0.8, bufnita: 0.8, vant: 0.8, zapada: 0.8, lemn: 0.7, talanga: 0.4, latrat: 0.4, cotcodac: 0.4, gagait: 0.4, copite: 0.5, zurgalai: 0.4 };
+/** Which of those there can be at a time of the day and of the year. */
+export function heardAround(date, fair = false) {
+  if (fair) return ['talanga', 'latrat', 'cotcodac', 'gagait', 'copite'];
+  const { snow } = seasonOf(date);
+  const [month, hour] = [date.getMonth() + 1, date.getHours()];
+  const night = hour >= 20 || hour < 6;
+  if (snow) return ['lemn', 'vant', 'zapada', night ? 'caini' : 'latrat', 'zurgalai'];
+  if (night) return ['lemn', 'caini', 'bufnita', ...(month >= 6 && month <= 9 ? ['greieri', 'greieri'] : ['latrat'])];
+  return ['lemn', 'vrabii', 'cotcodac', 'gagait', 'latrat', 'talanga', 'copite', ...(month >= 4 && month <= 6 ? ['cuc'] : [])];
+}
 
 /** Whose tunes, in which order. At the fair that's whoever has the table, with
  *  the polka first at the first table and then in between. Across from only one
@@ -45,9 +61,13 @@ export function programOf({ hosts = null, at = 0, guest, people = [], from = nul
 let ctx = null;
 let effects = null;
 let music = null;
+let room = null; // the stove, the clock and what's around
 let touched = false;
-let playing = false; // whether there should be music now
+let playing = false; // whether somebody's in a room now, with music or without
 let program = { order: [], at: 0, fair: false }; // kept while it's paused
+const visits = {}; // how many times each place had its turn
+let abroad = 0; // the timer of the next sound from around
+let lately = []; // the last ones there were
 let resting = 0; // the timer of the silence between two tunes
 let tension = false;
 let sleep = null;
@@ -73,6 +93,9 @@ function start() {
     effects = ctx.createGain();
     music = ctx.createGain();
     music.gain.value = 0;
+    room = ctx.createGain();
+    room.gain.value = 0;
+    room.connect(limiter);
     effects.connect(limiter);
     music.connect(limiter);
   }
@@ -159,50 +182,118 @@ function glide(param, to, seconds = FADE) {
   param.linearRampToValueAtTime(to, now + seconds);
 }
 
-function hushLayer(layer) {
-  glide(layer.gain.gain, 0);
-  if (layer.source) { layer.source.onended = null; layer.source.stop(ctx.currentTime + FADE); }
-  layer.source = null;
+function hushLayer(name, seconds = FADE) {
+  const layer = layers[name];
+  if (!layer) return;
+  delete layers[name];
+  clearTimeout(layer.soon);
+  glide(layer.gain.gain, 0, seconds);
+  layer.sources.forEach((source) => { source.onended = null; source.stop(ctx.currentTime + seconds); });
+}
+function newLayer(name, file, to) {
+  const layer = { file, gain: ctx.createGain(), sources: [] };
+  layer.gain.gain.value = 0;
+  layer.gain.connect(to);
+  layers[name] = layer;
+  return layer;
 }
 
+// What goes round and round in the room.
 async function addLayer(name, file) {
   if (layers[name]?.file === file) return;
-  const old = layers[name];
-  if (old) hushLayer(old); // one tune fades out as the next comes in
-  const layer = { file, gain: ctx.createGain(), source: null };
-  layer.gain.gain.value = 0;
-  layer.gain.connect(music);
-  layers[name] = layer;
+  hushLayer(name);
+  const layer = newLayer(name, file, room);
   const buffer = await fetched(file);
-  // Unpacked, a tune takes some 15 MB: only the one that's playing is kept.
-  if (name === 'tune') delete files[file];
   if (layers[name] !== layer) return; // another was asked for meanwhile
   if (!buffer) { delete layers[name]; return; }
-  layer.source = ctx.createBufferSource();
-  layer.source.buffer = buffer;
-  layer.source.loop = true;
-  if (name === 'tune') {
-    // Its end is on the clock of ctx, which stands still while nothing is heard.
-    const end = ctx.currentTime + buffer.duration * ROUNDS;
-    const out = ctx.createGain();
-    out.gain.setValueAtTime(1, end - 0.5);
-    out.gain.linearRampToValueAtTime(0, end);
-    layer.source.connect(out).connect(layer.gain);
-    layer.source.start();
-    layer.source.stop(end);
-    layer.source.onended = rest;
-  } else {
-    layer.source.connect(layer.gain);
-    layer.source.start();
-  }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.connect(layer.gain);
+  source.start();
+  layer.sources.push(source);
   glide(layer.gain.gain, levels(tension)[name]);
 }
+
+// Unpacked, a tune takes some 15 MB: it isn't kept, and the second part is only
+// fetched when the first is nearly over.
+async function part(file) {
+  const buffer = await fetched(file);
+  delete files[file];
+  return buffer;
+}
+async function playTune() {
+  const place = program.order[program.at % program.order.length];
+  visits[place] ??= Math.floor(Math.random() * 2);
+  const [first, second] = partsOf(place, visits[place]++ % 2 === 1);
+  const layer = newLayer('tune', first, music);
+  const buffer = await part(first);
+  if (layers.tune !== layer) return;
+  if (!buffer) { rest(); return; }
+  // Times are on the clock of ctx, which stands still while nothing is heard.
+  const start = (sound, at) => {
+    const source = ctx.createBufferSource();
+    source.buffer = sound;
+    source.out = ctx.createGain();
+    source.connect(source.out).connect(layer.gain);
+    source.start(at);
+    layer.sources.push(source);
+    return source;
+  };
+  const last = (source, end) => { // dies away, and then it's quiet
+    const from = Math.max(ctx.currentTime, end - FADES.out);
+    source.out.gain.setValueAtTime(1, from);
+    source.out.gain.linearRampToValueAtTime(0, Math.max(end, from + 0.05));
+    source.onended = () => { if (layers.tune === layer) rest(); };
+  };
+  const one = start(buffer, ctx.currentTime);
+  const end = ctx.currentTime + buffer.duration;
+  glide(layer.gain.gain, levels(tension).tune, FADES.in);
+  if (!second) { last(one, end); return; }
+  // Each recording ends as it begins, so the other can come right after it.
+  const follow = async () => {
+    const left = end - ctx.currentTime - 12;
+    if (left > 0.5) { layer.soon = setTimeout(follow, left * 1000); return; }
+    const next = await part(second);
+    if (layers.tune !== layer) return;
+    if (!next || ctx.currentTime > end - 0.05) { last(one, end); if (ctx.currentTime >= end) rest(); return; }
+    last(start(next, end), end + next.duration);
+  };
+  layer.soon = setTimeout(follow, Math.max(0, buffer.duration - 12) * 1000);
+}
+const between = ([a, b]) => a + Math.random() * (b - a);
 function rest() {
   delete layers.tune;
   program.at++;
-  const long = REST[0] + Math.random() * (REST[1] - REST[0]);
-  resting = setTimeout(() => { resting = 0; if (heard()) updateSound(); }, long * 1000);
-  if (program.fair && heard()) playSound(FAIRGROUND[Math.floor(Math.random() * FAIRGROUND.length)], 3 + Math.random() * 6, 0, 0.35);
+  resting = setTimeout(() => { resting = 0; if (heard()) updateSound(); }, between(REST) * 1000);
+}
+
+// Something from around, whenever there's no tune. It's asked again every few
+// seconds, so that nothing has to be told when a tune begins or ends.
+function listen(seconds) {
+  clearTimeout(abroad);
+  abroad = setTimeout(async () => {
+    abroad = 0;
+    if (!heard() || !getSettings().around) return;
+    if (layers.tune || tension) { listen([3, 8]); return; }
+    listen(program.order.length ? [9, 24] : [16, 45]);
+    const all = heardAround(new Date(), program.fair).filter((name) => !lately.includes(name));
+    const name = all[Math.floor(Math.random() * all.length)];
+    if (name === 'bufnita' && Math.random() < 0.6) return; // seldom
+    lately = [name, ...lately].slice(0, 2);
+    const file = EFFECTS[name] ? takes(name)[Math.floor(Math.random() * EFFECTS[name])] : name;
+    const buffer = await fetched(file);
+    if (!EFFECTS[name]) delete files[file];
+    if (!buffer || !heard() || layers.tune) return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = ctx.createGain();
+    gain.gain.value = AROUND[name];
+    source.connect(gain).connect(room);
+    source.start();
+    sounding.add(source);
+    source.onended = () => sounding.delete(source);
+  }, between(seconds) * 1000);
 }
 function balance() {
   Object.entries(layers).forEach(([name, { gain }]) => glide(gain.gain, levels(tension)[name], 1.6));
@@ -213,7 +304,7 @@ export function setTension(on) {
   if (ctx) balance();
 }
 
-const heard = () => { const { muted, music: level } = getSettings(); return playing && touched && !muted && level > 0 && !document.hidden; };
+const heard = () => { const { muted, music: level, around } = getSettings(); return playing && touched && !muted && (level > 0 || around > 0) && !document.hidden; };
 
 // Not before everything that's playing has been heard to its end.
 function sleepSoon() {
@@ -228,19 +319,24 @@ export function updateSound() {
   if (document.hidden || getSettings().muted) { sounding.forEach((source) => source.stop()); sounding.clear(); until = 0; }
   if (heard()) {
     if (!start()) return;
-    if (!resting && program.order.length) addLayer('tune', TUNES[program.order[program.at % program.order.length]]);
+    const { music: level, around } = getSettings();
+    if (!level || !program.order.length) hushLayer('tune', FADES.away);
+    else if (!resting && !layers.tune) playTune();
     addLayer('soba', program.fair ? 'iarmaroc' : 'soba'); // people about, in place of the stove
     addLayer('ceas', 'ceas');
-    glide(music.gain, getSettings().music / 100);
+    if (!abroad && around) listen([5, 14]);
+    glide(music.gain, level / 100);
+    glide(room.gain, around / 100);
   } else if (ctx) {
     if (document.hidden) { ctx.suspend().catch(() => {}); return; }
     glide(music.gain, 0);
+    glide(room.gain, 0);
     sleepSoon();
   }
 }
 
-// order: keys of TUNES, from programOf, or null for none. The same ones go on
-// from where they were.
+// order: keys of TUNES, from programOf; empty for a room without music, null for
+// nothing at all. The same ones go on from where they were.
 export function setMusic(order) {
   const same = order?.join() === program.order.join();
   if (playing === !!order && (same || !order)) return;
@@ -249,8 +345,9 @@ export function setMusic(order) {
     program = { order, at: 0, fair: order.includes('targ') };
     clearTimeout(resting);
     resting = 0;
+    if (ctx) hushLayer('tune', FADES.away);
   }
-  if (!order) setTension(false);
+  if (!order?.length) setTension(false);
   updateSound();
 }
 

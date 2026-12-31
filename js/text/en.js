@@ -1025,7 +1025,7 @@ export const en = {
     no: 'No',
   },
   mute: 'Sound off',
-  volumes: { sound: 'Effects', music: 'Music' },
+  volumes: { sound: 'Effects', music: 'Music', around: 'Around' },
 
   author: 'An idea by Flavius Ivașca, developed and built with the help of AI.',
   profile: 'Flavius on GitHub',

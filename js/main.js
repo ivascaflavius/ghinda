@@ -400,7 +400,8 @@ function startTable() {
 }
 
 // Whoever was chosen plays first, then the others by turns.
-const tuneNow = () => (screen !== 'play' ? null : programOf(atFair() ? { hosts: PARTIES.targ.now().guests, at: PARTIES.targ.now().at } : { guest: game.guest, people: game.people, from: getSettings().from }));
+// In the room with the chest there's only the stove, and what's outside.
+const tuneNow = () => (screen === 'chest' ? [] : screen !== 'play' ? null : programOf(atFair() ? { hosts: PARTIES.targ.now().guests, at: PARTIES.targ.now().at } : { guest: game.guest, people: game.people, from: getSettings().from }));
 
 function noteRound(state) {
   if (game.trial) return;
@@ -1043,7 +1044,7 @@ const dialogs = {
           places.length > 0 && pictures('casa', T.setting.place, [{ id: 'none', text: T.setting.inside, src: `images/table-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp` }, ...places.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` }))], Progress.currentPlace() ?? 'none', (id) => { set({ place: id }); dress(); }),
         ],
         sunet: () => [
-          ...volumes(['efecte', 'muzica']),
+          ...volumes(['efecte', 'muzica', 'icons/talanga']),
           acorn('fara', T.mute, s.muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); }),
           canFeel() && acorn('maini/bat', T.setting.haptics, feels(), (on) => { set({ haptics: on }); feel('pound'); }, T.setting.hapticsNote),
           some('vorba', T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),

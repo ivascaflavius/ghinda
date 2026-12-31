@@ -586,6 +586,48 @@ TUNES = {
 }
 
 
+# The same tunes with somebody else in front, for the second time round.
+OTHERS = {
+    'crisana':('taragot',dict(bas=0,acorduri=.5,melodie=.36)),
+    'ardeal':('vioara',dict(bas=.35,acorduri=.5,melodie=.4)),
+    'banat':('vioara',dict(bas=0,acorduri=.5,melodie=.42)),
+    'maramures':('fluier',dict(acorduri=.3,melodie=.45,doba=.45)),
+    'sibiu':('vioara',dict(bas=.6,acorduri=.4,melodie=.36)),
+    'harghita':('vioara',dict(bas=.6,acorduri=.4,melodie=.4)),
+    'polca':('taragot',dict(bas=.62,acorduri=.4,melodie=.36)),
+}
+for name, (lead, mix) in OTHERS.items():
+    TUNES[f'{name}-alt'] = ([(text, speed, beats, manner, lead) for text, speed, beats, manner, _ in TUNES[name][0]], mix)
+# And a slow one of each place.
+TUNES |= {
+'crisana-rar':([("""D A4:1 D5:1.5~ E5:.5 F#5:1 | D G#5:.5 A5:2.5~ -:1 | G B5:1 A5:.5 G5:.5 F#5:1 G5:1 | D F#5:3~ -:1
+C G5:1 E5:1.5 D5:.5 C5:1 | G D5:1 G5:1.5~ F#5:.5 E5:1 | A7 E5:.5 F#5:.5 E5:.5 D5:.5 C#5:1 E5:1 | D D5:3~ -:1
+D A5:1.5~ B5:.5 C6:1 B5:1 | D A5:1 G#5:.5 A5:.5 F#5:2~ | G G5:.5 A5:.5 B5:1 A5:1 G5:1 | D F#5:3 -:1
+C E5:1 G5:1.5 F#5:.5 E5:1 | G D5:2~ B4:1 D5:1 | A7 C#5:.5 D5:.5 E5:1.5 D5:.5 C#5:1 | D D5:3~ -:1""",76,4,'rar','vioara')],dict(bas=.55,acorduri=.5,melodie=.4)),
+'ardeal-rar':([("""Dm D5:1.5 E5:.5 F5:1 E5:.5 D5:.5 | Am C5:1 E5:2~ -:1 | Dm F5:1 A5:1.5~ G5:.5 F5:1 | C E5:3~ -:1
+F A5:1 G5:.5 F5:.5 C5:1 F5:1 | C G5:1.5 F5:.5 E5:1 C5:1 | Am E5:.5 D5:.5 C5:1 A4:1 C5:1 | Dm D5:3~ -:1
+G B4:1 D5:1 G5:1.5~ F5:.5 | Dm F5:1 E5:.5 D5:.5 A4:2 | F C5:1 F5:1 A5:1.5 G5:.5 | C G5:3~ -:1
+Dm A5:1 F5:1 D5:1 F5:1 | Am E5:1.5~ D5:.5 C5:1 A4:1 | C G4:1 C5:1 E5:1 C5:1 | Dm D5:3~ -:1""",72,4,'rar','fluier')],dict(bas=.5,acorduri=.5,melodie=.42)),
+'banat-rar':([("""G D5:1 B4:.5 D5:.5 | C E5:1.5~ C5:.5 | G D5:.5 C5:.5 B4:.5 A4:.5 | D7 A4:1.5~ -:.5 | Em G5:1 F#5:.5 E5:.5 | Am C5:.5 E5:.5 A5:1~ | D7 F#5:.5 E5:.5 D5:.5 C5:.5 | G B4:1.5~ -:.5
+C G5:1 E5:.5 G5:.5 | G D5:1.5~ B4:.5 | Am C5:.5 B4:.5 A4:.5 C5:.5 | Em E5:1.5~ -:.5 | C E5:.5 G5:.5 C6:1~ | G B5:.5 A5:.5 G5:.5 D5:.5 | D7 F#5:.5 A4:.5 C5:.5 F#4:.5 | G G4:1.5~ -:.5
+"""*2,76,2,'iute','taragot')],dict(bas=.55,acorduri=.4,melodie=.36)),
+'maramures-rar':([("""A C#5:1 E5:1.5~ D#5:.5 C#5:1 | D F#5:1 A5:1.5~ F#5:.5 E5:1 | A E5:1 C#5:1 A4:1 C#5:1 | E B4:3~ -:1
+G D5:1 B4:1 G4:1 B4:1 | D A4:1 D5:1.5~ E5:.5 F#5:1 | E E5:.5 D5:.5 B4:1 G#4:1 B4:1 | A A4:3~ -:1
+A A5:1.5~ G5:.5 E5:2 | D F#5:1 E5:.5 D5:.5 A4:2 | G B4:1 D5:1 G5:1.5 F#5:.5 | A E5:3~ -:1
+D D5:1 F#5:1 A5:1 F#5:1 | A E5:1.5~ D#5:.5 C#5:2 | E B4:1 D5:1 C#5:.5 B4:.5 G#4:1 | A A4:3~ -:1""",80,4,'rar','vioara')],dict(bas=.45,acorduri=.55,melodie=.4)),
+'sibiu-rar':([((lambda a, b: a + a + b + a)("""G B4:1 D5:1 G5:1 | G F#5:1 G5:2 | C E5:1 G5:1 E5:1 | G D5:3 | Am C5:1 E5:1 A5:1 | D7 F#5:2 E5:1 | D7 D5:1 C5:1 A4:1 | G B4:2 -:1
+""","""C E5:1 C5:1 G4:1 | C C5:1 E5:2 | G D5:1 B4:1 G4:1 | Em B4:3 | Am A4:1 C5:1 E5:1 | D7 F#5:1 A5:2 | D7 C5:1 B4:1 A4:1 | G G4:2 -:1
+"""),100,3,'vals','titera')],dict(bas=.55,acorduri=.4,melodie=.9)),
+'harghita-rar':([("""Am E5:1.5 D5:.5 C5:1 B4:1 | E B4:1 E5:2~ -:1 | Dm F5:1.5 E5:.5 D5:1 C5:1 | Am C5:1 A4:2 -:1
+F A5:1.5 G5:.5 F5:1 C5:1 | C E5:1 G5:2~ -:1 | E7 G#4:1 B4:.5 D5:.5 C5:1 B4:1 | Am A4:3~ -:1
+Dm D5:1 F5:1 A5:1.5~ G#5:.5 | Am A5:1 E5:2 -:1 | G G5:1 F5:.5 E5:.5 D5:1 B4:1 | C C5:3 -:1
+Dm F5:1 D5:1 A4:1 D5:1 | Am E5:1.5~ D#5:.5 E5:1 C5:1 | E7 B4:1 G#4:1 B4:.5 D5:.5 B4:1 | Am A4:3~ -:1""",72,4,'duvo','vioara')],dict(bas=.55,acorduri=.36,melodie=.4)),
+'polca-rar':([("""C G4:1 E5:1 C5:1 | C E5:2 G5:1 | F A5:1 G5:1 F5:1 | C E5:3 | G7 D5:1 F5:1 D5:1 | G7 B4:2 D5:1 | C C5:1 E5:1 G5:1 | G7 F5:2 -:1
+C G5:1 E5:1 C5:1 | C G4:2 C5:1 | F F5:1 A5:1 F5:1 | Dm D5:3 | G7 F5:1 D5:1 B4:1 | G7 G4:1 B4:1 D5:1 | C C5:1 E5:1 C5:1 | C C5:2 -:1
+"""*2,132,3,'vals','cobza')],dict(bas=.6,acorduri=.45,melodie=.8)),
+}
+
+
 # ---------- the room
 
 def loop(x, seconds):
@@ -1003,6 +1045,105 @@ def degete():
     return x
 
 
+# ---------- from around, a way off
+
+def T(s):
+    return np.arange(int(s * SR)) / SR
+
+
+def env(s, xs, ys):
+    return np.interp(T(s), xs, ys)
+
+
+def far(x, dull=1500, wet=0.8, room=1.6):
+    """Outside and a way off: what's sharp in it is lost, and the yard answers."""
+    return lowpass(in_room(lowpass(x, dull, 2), wet, room), dull * 1.4, 1)
+
+
+def tone(points, s, parts=((1, 1), (2, 0.2), (3, 0.06))):
+    f = np.interp(T(s), *zip(*points))
+    p = 2 * np.pi * np.cumsum(f) / SR
+    return sum(g * np.sin(k * p) for k, g in parts)
+
+
+def vrabii():
+    """Sparrows in the yard."""
+    x=silence(4)
+    for _ in range(3):
+        at=rng.uniform(0,2.6); base=rng.uniform(3300,4300)
+        for _ in range(rng.integers(3,7)):
+            d=rng.uniform(.04,.09); put(x,tone([(0,base*1.15),(d*.5,near(base*1.3)),(d,base*.9)],d,((1,1),(2,.12)))*np.hanning(int(d*SR)),at,rng.uniform(.3,.9)); at+=rng.uniform(.1,.24)
+    return in_room(lowpass(x,6000),.4,.8)
+
+
+def cuc():
+    """A cuckoo at the edge of the wood."""
+    x=silence(5.2)
+    for i in range(4):
+        for off,f,d in ((0,660,.16),(.34,525,.27)):
+            put(x,tone([(0,f*.97),(.03,f),(d,f*.97)],d,((1,1),(2,.05)))*env(d,[0,.03,d*.7,d],[0,1,.8,0]),.05+i*1.25+off,.9 if off==0 else .8)
+    return far(x,1800,.8,1.8)
+
+
+def greieri():
+    """Three crickets, each with its own beat."""
+    x=silence(8)
+    for f,rate,g,ph in ((4300,1.75,1,0),(4720,2.05,.5,.31),(3950,1.5,.35,.6)):
+        at=.1+ph
+        while at<7.6:
+            for k in range(3):
+                d=.028; put(x,np.sin(2*np.pi*near(f,.003)*T(d))*np.hanning(int(d*SR)),at+k*.045,g*rng.uniform(.8,1))
+            at+=near(1/rate,.05)
+    n=len(x); f=int(1.4*SR); x[:f]*=np.linspace(0,1,f); x[-f:]*=np.linspace(1,0,f)
+    return in_room(x,.3,.6)
+
+
+def caini():
+    """Dogs that answer each other from one end of the village to the other."""
+    x=silence(7)
+    for at,p,s,g in ((.05,262,1.05,1),(.4,275,1.05,1),(1.6,380,.82,.4),(1.86,395,.82,.45),(2.12,385,.82,.4),(3.5,258,1.05,.9),(4.7,205,1.25,.3),(5.15,200,1.25,.3)):
+        put(x,bark(near(.19),near(p,.03),s,.4),at,g)
+    return far(x,1500,.9,1.6)
+
+
+def bufnita():
+    """An owl, far off."""
+    x=silence(5.4)
+    for at,d,g in ((.05,.3,.7),(.62,.14,.5),(.84,.14,.5),(1.12,.75,1),(3.3,.3,.6),(3.86,.14,.4),(4.07,.14,.4),(4.33,.75,.85)):
+        put(x,(tone([(0,345),(d*.3,372),(d,340)],d,((1,1),(2,.1)))+.05*band(noise(d),300,900))*env(d,[0,.06,d*.6,d],[0,1,.8,0]),at,g)
+    return far(x,1000,.9,2)
+
+
+def vant():
+    """The wind in the chimney."""
+    s=9; w=lambda r:np.interp(T(s),np.linspace(0,s,r),rng.uniform(0,1,r)); g=w(9)
+    x=lowpass(noise(s),500)*(.25+.5*g)
+    ph=2*np.pi*np.cumsum(255+70*g+8*lowpass(noise(s),3)*20)/SR
+    howl=band(noise(s),200,420,2)*(.2+g)*1.6+.09*np.sin(ph)*g**2
+    return in_room((x+howl)*env(s,[0,2,s-2.5,s],[0,1,1,0]),.4,.9)
+
+
+def zapada():
+    """Somebody walks by through the snow."""
+    x=silence(4.6); at=.05
+    for i in range(7):
+        d=.24; crunch=band(noise(d),900,5200)*(np.abs(lowpass(noise(d),160))*9+.15)*env(d,[0,.04,.12,d],[0,1,.5,0])
+        put(x,crunch+.8*lowpass(noise(d),350)*env(d,[0,.03,d],[0,1,0]),at,.35+.6*np.sin(np.pi*(i+.7)/7.5)); at+=near(.58,.05)
+    return in_room(lowpass(x,3800),.2,.4)
+
+
+def lemn():
+    """The stove is opened, a log goes on and catches, and it is closed again."""
+    x=silence(3); put(x,modes([(900,.6,.05),(1500,.4,.03),(2600,.2,.02)],.15),.05,.5); put(x,rub(.3,300,1800,60),.12,.35)
+    put(x,wood(1,3,.4),.5,.9); put(x,wood(.6,3,.4),.66,.6)
+    at=.6
+    while at<2.7: put(x,tick(rng.uniform(.001,.004),900,5200),at,rng.uniform(.05,.5)*np.exp(-(at-.6)/1.1)); at+=rng.exponential(.035)
+    put(x,modes([(900,.6,.05),(1500,.4,.03),(2600,.2,.02)],.15),2.75,.4); return in_room(x,.2)
+
+
+AROUND = {vrabii: -31, cuc: -29, greieri: -33, caini: -29, bufnita: -29, vant: -31, zapada: -31, lemn: -28}
+
+
 def ear(x):
     """How loud it is where it's loudest, in dB, as an ear hears it: a tenth of
     a second counts, deep tones less and those around 3 kHz the most."""
@@ -1059,6 +1200,8 @@ if __name__ == '__main__':
     for old in OUT.glob('*.mp3'):
         old.unlink()
     effects()
+    for make, loud in AROUND.items():
+        write_heard(make.__name__, trimmed(make()), loud)
     write('soba', stove(), 0.5, '56k')
     write('iarmaroc', fairground(), 0.2, '40k') # well under the music
     write('ceas', in_room(clock(), 0.25, 0.4)[:8 * SR], 0.5, '56k')

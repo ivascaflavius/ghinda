@@ -4,7 +4,7 @@
 
 const PREFIX = 'ghinda.';
 const DEFAULTS = {
-  sound: 80, music: 35, muted: false,
+  sound: 80, music: 35, around: 50, muted: false,
   haptics: null, // null: on, unless the device asks for less motion
   speed: 'normal', ritual: true, old: true, chatter: 'molcom', tongue: 'vorba',
   signs: null, // null: off, and asked about once where the cards are small
@@ -74,7 +74,9 @@ if (saved && !(saved.v >= 3) && saved.points) settings.points = null;
 // In 1.30 the lamp was only on or off.
 if (saved?.lamp && !saved.light) settings.light = settings.lit = 'aprinsa';
 delete settings.lamp;
-settings.v = 3;
+// Until 3.12 the room had no loudness of its own, but went with the music.
+if (saved && !(saved.v >= 4) && settings.music !== DEFAULTS.music) settings.around = settings.music;
+settings.v = 4;
 export const getSettings = () => settings;
 export function saveSettings(change) {
   settings = { ...settings, ...change };
