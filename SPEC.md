@@ -131,7 +131,7 @@ Unul ține banca, ceilalți joacă fiecare cu ea. 32 de cărți.
 
 - Valori: as 11, zece 10, nouar 9, optar 8, șeptar 7, pătrar 4, treiar 3, doiar 2. Asul e mereu 11.
 - Pui 1 până la 5 boabe, primești două cărți, apoi ceri sau stai.
-- Peste 21 pierzi. Doi ași din prima sunt „foc” și se plătesc dublu. **[de confirmat]**
+- Peste 21 pierzi. Doi ași din prima fac 22, dar sunt „foc”: singura excepție de la regula asta. Focul câștigă pe loc, bate și 21 și se plătește dublu. Dacă îl are banca, îi bate pe toți, chiar și alt foc, și ia miza simplă. Doi ași strânși din mai multe cărți nu sunt foc. **[de confirmat]**
 - La bancă se vede numai prima carte. Când o ține calculatorul trage până la 17; când o ții tu, hotărăști singur. La egalitate câștigă banca.
 - Banca trece la următorul după 2 ture, sau 1 ori 3 la alegere.
 - Toți încep cu 20 de boabe. Cine rămâne fără primește 10 de la gazdă, o singură dată pe partidă.
@@ -249,7 +249,7 @@ Replicile de pornire, de citit de câte un om din fiecare zonă **[de confirmat]
     **De știut**, din Despre: că jocul e făcut din pasiune, că nu încurajează pariurile, păcănelele sau jocurile de noroc pe bani, că poate avea greșeli și lipsuri, că nu susține idei separatiste sau iredentiste și că vrea să arate conviețuirea celor de aici. Cu un buton spre GitHub pentru cine găsește o greșeală.
 12. **Vorbe de pe la noi**, din Hartă, Cum se joacă, Despre și Locuri și oameni: lexiconul, pe trei file (de la masă, de la cărți, din sat). Înțelesurile se văd toate de la început. Când cineva zice o vorbă la masă, umbra lui devine portret și se trece replica. Originea se scrie numai unde se știe. La douăzeci de vorbe auzite, o crestătură pe răboj.
 13. **Trei file la un loc:** Recorduri, Răbojul și Cum joci tu stau în aceeași fereastră. La fel Harta, Locuri și Vorbe, de oriunde le-ai deschide; numai în timpul jocului vorbele stau singure. Ce e înăuntrul unei file se alege dintr-un rând de cuvinte subliniate, care merge în lateral și are o săgeată unde mai e ceva. Șezătoarea se găsește la Partida zilei.
-14. **O partidă trimisă** (`js/sent.js`): din pauză și de la sfârșit, un link (`?joc=...`) duce oamenii, regulile, cărțile și cum s-a tăiat pachetul la fiecare rundă. Are locul ei de salvat și nu se trece la recorduri.
+14. **O partidă trimisă** (`js/sent.js`): din pauză și de la sfârșit, un link (`?joc=...`) duce oamenii, regulile, cărțile și cum s-a tăiat pachetul la fiecare rundă. Are locul ei de salvat și nu se trece la recorduri. O regulă nouă a casei se pune la sfârșitul listei `OPTIONS` a jocului, cu felul în care se juca până atunci ca primă valoare: așa se deschid și linkurile de dinainte.
 15. **Ce e nou:** un buton pe copertă după o versiune mare, până e citit. Rămâne în Despre.
 16. **Cât de mare e scrisul:** trei mărimi, din Setări > Înfățișare. Hârtiile cresc mai mult decât masa.
 17. După 25 de partide fără salvare în fișier, jocul amintește o dată că totul stă doar pe dispozitiv.
@@ -335,7 +335,7 @@ Când câștigi locul cuiva de pe hartă, îți spune o întâmplare de la el di
 - Fiecare împarte în felul lui: Florea iute și strâmb, badea Vasile încet, Hans egal, uica Pătru cu o răsucire. Rar de tot, lui Florea îi scapă una cu fața în sus și se împarte din nou.
 - **Împarți tu:** opțiune, oprită implicit. Fiecare atingere a pachetului dă câte un rând.
 - **Cărțile vin cu fața în jos** și se ridică toate deodată la atingere, sau singure după o secundă.
-- **Tromf pe neve:** regulă a casei la Cruce, oprită implicit. Se licitează după jumătate din cărți, iar cine câștigă fie le vede pe toate, fie alege una dintre cele nevăzute, care se arată și face tromful.
+- **Tromf pe neve:** regulă a casei la Cruce, oprită implicit. Se licitează după jumătate din cărți, iar cine câștigă fie le vede pe toate, fie alege una dintre cele nevăzute, care se arată și face tromful. Licitația rămâne cum s-a încheiat: după ea nu se mai schimbă și nici nu se mai poate cere tură dublă.
 - **Tură dublă:** regulă a casei la Cruce, oprită implicit. Cu sub 15 puncte în mână, cu trei nouari din primele trei cărți sau cu toți patru, jucătorul poate cere la rândul lui să se împartă din nou, iar runda valorează dublu (cel mult de opt ori).
 - **Pachetul nu se amestecă:** regulă a casei la Cruce, Șeptic și 66, oprită implicit. Cărțile rundei dinainte se adună și se taie (`gather` din `js/games/pack.js`).
 - Florea și uica Pătru bat des, Hans taie aproape mereu.
@@ -383,7 +383,7 @@ Toate jocurile sunt deschise de la început. Harta dă doar un motiv de a reveni
 - **Regulile mesei:** o foaie doar de citit, din pauză sau cu o atingere pe tăbliță (cinci atingeri repezi îl supără tot pe Hans). Arată până la cât se joacă și fiecare regulă, cu cele diferite de cum joci tu (iar la masa ta, de cum e de obicei) primele și marcate. La începutul unei partide noi, o scândurică spune ce diferă și dispare singură. „Spune regulile la început” din Setări: când diferă (implicit), mereu, deloc.
 - **La târg** se joacă după regulile gazdei, în varianta scurtă, iar pagina târgului le spune dinainte. Jocul zilei și șezătoarea rămân la regulile obișnuite, ca să fie la fel pentru toți.
 - Recorduri: partide câștigate pe joc și nivel, cea mai mare licitație reușită, cele mai multe minciuni crezute.
-- Se poate salva și încărca progresul dintr-un fișier.
+- Se poate salva și încărca progresul dintr-un fișier. Ce nu se potrivește în el, de pildă după o modificare de mână, se lasă la o parte, fără să oprească jocul (`fit` din `js/settings.js`).
 
 | Loc | Gazda | Imagine |
 |---|---|---|
@@ -447,7 +447,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 - Iconițele stau lângă cuvinte, numai în meniul lăzii, la Pauză și la rezultat.
 - O singură înfățișare, caldă, ca seara la lampă. În loc de temă închisă se stinge lampa. `color-scheme` se pune explicit.
 - **Sunete de obiecte, nu tonuri electronice:** hârtie groasă pe lemn, masa de brad care răspunde, boabe, cretă, sertar. Sunt fișiere în `sounds/`, calculate toate de `tools/make_sounds.py`, deci fără licențe străine. Fiecare are până la patru variante. Amestecatul e cel de mână, nu cel de cazinou. Când intri în camera cu lada scârțâie ușa. Fiecare lucru apăsat sună a ce e făcut (`answer` din `js/audio.js`): scândura e o bătaie moale în lemn, cea roșie una mai plină, alegerea un bob pus pe masă, ghinda alunecă și se oprește mai sus la Da și mai jos la Nu, fila foșnește scurt, iar glisorul are câte un tic la fiecare treaptă. Ce are deja alt sunet îl păstrează pe acela. Ferestrele se așază ca o foaie pusă pe masă, cu fundalul întunecat treptat, și se sting coborând. Ferestrele de hârtie foșnesc ca o pagină întoarsă când se deschid și mai încet când se închid. Se pot înlocui oricând cu înregistrări adevărate, sub același nume. Tăria se măsoară cum o aude urechea, nu după vârf, iar fiecare fel de sunet are un nivel hotărât în `EFFECTS`: cartea pe masă e măsura, anunțurile și sfârșitul rundei sunt puțin peste, hârtia dedesubt. Metalele au greutate (`struck`): fiecare ton e dublu și bate ușor, iar sub el se aude lovitura. Talanga e de tablă groasă, la vite; zurgălăii, de alamă, la sanie și la colindători. Zurgălăii n-au lovitura de dedesubt, altfel sună a tobă. Câinele deschide gura brusc și n-o închide încet, altfel pare un om care zice „bau”; în jurul lui se aude curtea. Latră abia după ce se vede camera.
-- **Trei feluri de a da cartea:** pusă, trântită (tai cu tromf sau cu șeptar) și **cu pumnul în masă**. Pumnul vine când tai o mână cu as sau zece, când dai ultima carte la Șeptic american, la „foc”, la închiderea pachetului, la „Minți!” și la prima bătaie de la Popa prostu'. Cărțile, portretele și lampa sar puțin, iar telefoanele care pot vibrează scurt.
+- **Trei feluri de a da cartea:** pusă, trântită (tai cu tromf sau cu șeptar) și **cu pumnul în masă**. Pumnul vine când tai o mână cu as sau zece, când dai ultima carte la Șeptic american, la „foc”, la închiderea pachetului, la „Minți!” și la prima bătaie de la Popa prostu'. Cărțile, portretele și lampa sar puțin, iar telefoanele care pot vibrează scurt, dacă nu cer mai puțină mișcare.
 - **Firea se aude:** Florea și uica Pătru trântesc des, badea Vasile și Áron rar, iar Hans nu dă niciodată cu pumnul. După 60% din drum spre țintă trântesc toți mai des.
 - **Muzica** e originală, compusă în `tools/make_sounds.py`, câte o melodie în felul fiecărui loc: Florea o învârtită bihoreană cu vioară, badea Vasile o purtată la fluier, uica Pătru un joc bănățean la taragot, Ileana vioară cu zongoră și dobă, Hans un ländler săsesc la țiteră, Áron un csárdás la țambal, întâi rar, apoi iute. La târg e o polcă. La o masă cântă întâi locul celui ales, apoi pe rând ceilalți; în doi, pe rând cu locul tău. La târg fiecare masă are muzica gazdei, iar polca o deschide pe prima și revine între ele. O melodie se cântă de două ori, apoi tace 15–25 de secunde și se aude doar locul (`programOf` din `js/audio.js`).
 - Începe melodia celui cu care joci. La împărțiri noi, dacă au trecut cel puțin 45 de secunde, vine rândul altuia de la masă.
@@ -457,27 +457,17 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 
 ## 9. Limbi
 
-**Prima versiune este doar în română.** Meniurile și regulile sunt în română obișnuită, iar graiul apare numai în replici.
+Româna și engleza, cu tot jocul în amândouă (din 3.0.0). Meniurile și regulile sunt în limbă obișnuită, iar graiul apare numai în replici. Cum se alege limba și ce rămâne netradus scrie la Tehnic, la „Engleza”.
 
-Tot textul stă de la început în `js/text/ro.js`, ca engleza să se poată adăuga fără umblat prin cod. Când vine:
-
-- Titlul rămâne **Ghindă**, iar subtitlul devine **Transylvanian Card Games**.
-- Graiul **nu se traduce în dialect englezesc**. Replica rămâne în original, iar dedesubt apare sensul în engleză simplă, cu gluma păstrată: „Tulai, Doamne, că rău mi-o mărs!” / *Oh Lord, that went badly.*
-- Jocurile își păstrează numele, cu o explicație scurtă.
+- Titlul rămâne **Ghindă**, iar subtitlul e **Card games from Transylvania and Banat**.
+- Graiul **nu se traduce în dialect englezesc**. Replicile sunt în engleză simplă, cu gluma păstrată și cu câteva vorbe de-ale lor, explicate la o atingere. „Ca acasă” le lasă în original, cu traducerea dedesubt.
+- Jocurile își păstrează numele, iar la „Cum se joacă” scrie ce înseamnă și cum se citesc.
 
 | Română | Engleză |
 |---|---|
 | Ghindă, Verde, Roșu, Dubă | Acorns, Leaves, Hearts, Bells |
-| As, Pătrar, Treiar, Doiar | Ace, King, Over, Under |
-| Tromf, licitație, anunț | Trump, bid, marriage |
-| Cruce | Cruce, *partners and trumps* |
-| Șeptic | Șeptic, *sevens take all* |
-| Șaizeci și șase | Sixty-Six |
-| Șeptic american | American Sevens |
-| Douăzeci și unu | Twenty-One |
-| Minți! | Minți!, *the bluffing game*: “You're lying!” |
-| Popa prostu' | Popa prostu', *the fool's card* |
-| No, dă! | Go on, deal! |
+| As, Pătrar, Treiar, Doiar | Ace, King, Ober, Unter |
+| Tromf | Trump |
 
 ## 10. Tehnic
 
@@ -532,12 +522,13 @@ Testele de browser rulează mai multe odată, iar în GitHub Actions pe trei ma�
 - Popa prostu': exact 17 cărți, un singur Popa, regulile de bătut date cu timpi ficși, fără ceas real.
 - `view` nu conține cărțile altora.
 - Nivelul Greu câștigă mai mult decât Ușor, pe 500 de partide.
+- Partide începute în versiuni vechi (`tests/saved.json`) se termină cu regulile de acum.
 - Diacritice corecte, cu virgulă, și nicio replică goală.
 - În browser: o partidă întreagă doar prin atingere, în picioare și pe lat, la 320 px.
 
 ## 11. Mai târziu, dacă place
 
-Toate cele șapte jocuri, harta și târgul sunt gata. Idei rămase: engleza. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
+Toate cele șapte jocuri, harta și târgul sunt gata. Jocul între mai mulți oameni, de la distanță sau pe același ecran, nu este planificat.
 
 ## 12. De încercat și de confirmat
 

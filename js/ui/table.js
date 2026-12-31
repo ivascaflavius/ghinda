@@ -589,7 +589,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     if (still()) return;
     [...hand.children].forEach((c, i) => c.animate([{ rotate: 'y 90deg' }, { rotate: 'y 0deg' }], { duration: 190, delay: i * 28, easing: 'ease-out', fill: 'backwards' }));
   }
-  function drum(seat) { seats[seat]?.face.animate([0, -2, 0, -2, 0, -2, 0].map((y) => ({ translate: `0 ${y}px` })), { duration: 900 }); }
+  function drum(seat) { if (!still()) seats[seat]?.face.animate([0, -2, 0, -2, 0, -2, 0].map((y) => ({ translate: `0 ${y}px` })), { duration: 900 }); }
 
   // The pack from the side, to be cut wherever it's touched.
   function edge(size, cut) {

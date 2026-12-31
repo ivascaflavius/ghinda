@@ -2,7 +2,7 @@
 // What's been won: places on the map, their card backs and tables, the best
 // results, the fair, and all of it in a file.
 
-import { getSettings, load, save } from './settings.js';
+import { fit, getSettings, load, save } from './settings.js';
 import { IDS } from './ai/characters.js';
 
 export const NEEDED = 3; // wins with somebody at the table
@@ -50,11 +50,11 @@ export function noteMeeting(id, won, day) {
 }
 
 // The game of the day: { last, streak, result: { day, won, text } }
-export const getDays = () => load('daily.v1');
+export const getDays = () => { const days = load('daily.v1'); return typeof days?.last === 'string' ? days : null; };
 export const setDays = (value) => save('daily.v1', value);
 
 // The fair: { at, won, guests, took: [whether each stall so far was won] }
-export const getFair = () => load('wedding.v1');
+export const getFair = () => { const party = load('wedding.v1'); return party?.at >= 0 && Array.isArray(party.guests) && Array.isArray(party.took ?? []) ? party : null; };
 export const setFair = (value) => save('wedding.v1', value);
 
 // The evening of the week: { open, week, at, won, first: { week, won } }. It opens
@@ -64,7 +64,7 @@ export const setEvening = (value) => save('sezatoare.v1', { ...value, open: true
 export const eveningOpen = () => !!getEvening()?.open || getBest().wedding > 0;
 
 // The locks that were opened: { done: [numbers in the list], at }
-export const getLocks = () => ({ done: [], at: 0, ...load('incuietori.v1') });
+export const getLocks = () => fit(load('incuietori.v1'), { done: [], at: 0 });
 export const setLocks = (value) => save('incuietori.v1', value);
 
 const NAMES = ['settings.v1', 'records.v1', 'wins.v1', 'best.v1', 'wedding.v1', 'sezatoare.v1', 'meet.v1', 'daily.v1', 'raboj.v1', 'palinca.v1', 'vorbe.v1', 'joc.v1', 'incuietori.v1', 'boabe.v1'];

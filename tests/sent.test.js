@@ -22,3 +22,14 @@ test('anything else is refused', () => {
   assert.ok(decode(good));
   for (const bad of ['', 'cruce', `${good}.x`, good.replace('cruce', 'toString'), good.replace('.1.', '.7.'), good.replace('.045.', '.044.'), good.replace('.045.', '.04.'), good.replace('0000', '9000'), `${good}<`]) assert.equal(decode(bad), null, bad);
 });
+
+test('a link from before a rule was added still opens, with how it was played then', () => {
+  const { OPTIONS } = KINDS.cruce.Rules;
+  const now = encode({ id: 'cruce', level: 'mediu', seed: 7, people: [null, ...others], options: KINDS.cruce.Rules.DEFAULTS });
+  const parts = now.split('.');
+  assert.deepEqual(decode(now).options, KINDS.cruce.Rules.DEFAULTS);
+  OPTIONS.fresh = [false, true];
+  try { assert.deepEqual(decode(now).options, { ...KINDS.cruce.Rules.DEFAULTS, fresh: false }); } finally { delete OPTIONS.fresh; }
+  parts[4] += '0';
+  assert.equal(decode(parts.join('.')), null, 'more rules than there are');
+});

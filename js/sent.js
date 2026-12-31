@@ -2,6 +2,9 @@
 // A given game in a few letters, so that somebody else can play it with the
 // same people, rules and cards. The pack is shuffled from the seed, and what
 // was done to it before each round is told round by round.
+// A rule is told by its place in OPTIONS, and so is its value. A new rule goes at
+// the end there, with how it was played until then as its first value: a link from
+// before has nothing about it, and still opens.
 
 import { KINDS } from './kinds.js';
 import { IDS, LEVELS } from './ai/characters.js';
@@ -23,8 +26,8 @@ export function decode(text) {
   if (more.length || !Object.hasOwn(KINDS, id) || !/^[0-2]$/.test(level) || !/^[0-9a-z]{1,7}$/.test(seed) || !/^[0-5]{1,3}$/.test(people) || !/^\d+$/.test(rules) || !/^[0-9a-z_]{0,200}$/.test(cuts)) return null;
   const { seats, Rules } = KINDS[id];
   const names = Object.keys(Rules.OPTIONS);
-  if (rules.length !== names.length || names.some((name, i) => Rules.OPTIONS[name][rules[i]] === undefined)) return null;
-  const options = { ...Rules.DEFAULTS, ...Object.fromEntries(names.map((name, i) => [name, Rules.OPTIONS[name][rules[i]]])) };
+  if (rules.length > names.length || names.some((name, i) => Rules.OPTIONS[name][rules[i] ?? 0] === undefined)) return null;
+  const options = { ...Rules.DEFAULTS, ...Object.fromEntries(names.map((name, i) => [name, Rules.OPTIONS[name][rules[i] ?? 0]])) };
   const ids = [...people].map((n) => IDS[n]);
   const number = parseInt(seed, 36);
   if (number >= 2 ** 32 || ids.length + 1 !== seats(options) || new Set(ids).size !== ids.length) return null;

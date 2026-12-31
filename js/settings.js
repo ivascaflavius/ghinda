@@ -42,13 +42,20 @@ export function save(name, value) {
   } catch (err) { /* full or blocked: it still works, it just isn't saved */ }
 }
 
+const kindOf = (value) => (value === null ? 'null' : Array.isArray(value) ? 'list' : typeof value);
+/** What was saved, on top of what it's like when there's nothing yet. A file may
+ *  have been changed by hand, so what's of another kind is left out. Where
+ *  there's nothing at first, any plain value will do. */
+export const fit = (saved, like) => ({ ...like, ...Object.fromEntries(Object.entries(kindOf(saved) === 'object' ? saved : {}).filter(([name, value]) => !Object.hasOwn(like, name)
+  || kindOf(value) === kindOf(like[name]) || (like[name] === null && kindOf(value) !== 'list' && kindOf(value) !== 'object'))) });
+
 /** All that's saved, or something new each time if it can't be read. */
 export function everything() {
   try { return Object.entries(localStorage).filter(([name]) => name.startsWith(PREFIX)).sort(); } catch (err) { return Math.random(); }
 }
 
 const saved = load('settings.v1');
-let settings = { ...DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {}) };
+let settings = fit(saved, DEFAULTS);
 // Until version 1 the music started switched off, so a zero from then was
 // nobody's choice.
 if (saved && !saved.v) settings.music = saved.music || DEFAULTS.music;

@@ -3,12 +3,12 @@
 // they win, and what Hans keeps finding at the games of tricks. Saved as sums, never game by game,
 // and since 1.29 also week by week, to see where it's going.
 
-import { load, save } from './settings.js';
+import { fit, load, save } from './settings.js';
 import { weekOf } from './evening.js';
 
 const NAME = 'joc.v1';
 export const ENOUGH = 3; // rounds, before anything is said about them
-const read = () => ({ bids: [0, 0, 0, 0], mates: {}, slips: {}, seen: 0, clean: 0, last: null, weeks: {}, more: {}, ...load(NAME) });
+const read = () => fit(load(NAME), { bids: [0, 0, 0, 0], mates: {}, slips: {}, seen: 0, clean: 0, last: null, weeks: {}, more: {} });
 // What Hans found at Cruce lies where it always has, and at the others in more.
 const eyeOn = (all, game) => (game === 'cruce' ? all : { slips: {}, seen: 0, clean: 0, last: null, ...all.more[game] });
 const roundsOf = (game) => (game === 'cruce' ? 'rounds' : `rounds.${game}`);

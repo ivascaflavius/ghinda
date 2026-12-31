@@ -5,6 +5,7 @@
 // or it keeps using the battery.
 
 import { getSettings } from './settings.js';
+import { still } from './ui/motion.js';
 
 const FADE = 0.9;
 const REPEAT = 0.05; // the same effect again sooner than this only adds loudness
@@ -119,8 +120,9 @@ export async function playSound(name, wait = 0, rate = 0, loud = 1) {
   const others = takes(name).filter((take, i, all) => all.length === 1 || take !== before?.take);
   const take = others[Math.floor(Math.random() * others.length)];
   last[name] = { at, take };
-  // Felt too, where the device can. The setting for effects covers it.
-  if (name === 'pound') setTimeout(() => navigator.vibrate?.(28), wait * 1000);
+  // Felt too, where the device can. The setting for effects covers it,
+  // and so does asking for less motion.
+  if (name === 'pound' && !still()) setTimeout(() => navigator.vibrate?.(28), wait * 1000);
   sleepSoon();
   const buffer = await fetched(take);
   if (!buffer || ctx.currentTime > at + 0.25) return; // too late is worse than never
