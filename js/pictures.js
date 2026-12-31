@@ -73,6 +73,13 @@ export const NEXT = [
 ];
 export const REST = [
   'chest/capac.webp',
+  'chest/joc-1.webp',
+  'chest/joc-2.webp',
+  'chest/joc-3.webp',
+  'chest/joc-4.webp',
+  'chest/joc-5.webp',
+  'chest/joc-6.webp',
+  'chest/joc-popa.webp',
   'chest/lemn.webp',
   'chest/picioare.webp',
   'chest/placuta.webp',

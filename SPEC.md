@@ -412,6 +412,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 | `table-wide-mare`, `cover-wide-mare` | aceleași, la mărimea întreagă | numai peste 2100 px; se aduc la nevoie și rămân salvate |
 | `chest/sertar-1` până la `-6` | `art/dulap.jpg`, `drawers.webp`, `placuta.jpg`, `sertare-oameni.jpg` | sertarele goale de pe lada crestată, cu desenele luate de pe sertarele vechi, cărțile noastre, oamenii de pe planșa lor și plăcuța |
 | `things/cana*`, `sticla*`, `pahar-*`, `table/tava*`, `ulcior*`, `muraturi*`, `people/patru-*`, `maini/tine-*` | planșele pe magenta: `cana`, `cana-lada`, `sticla-pahar`, `tava`, `muraturi`, `patru`, `maini-evantai` | `off_magenta` scoate fondul, și prin sticlă |
+| `chest/joc-1` până la `-6`, `joc-popa` | la fel | aceleași desene, mai mari, fără plăcuță: la târg, la șezătoare și la Cum se joacă, unde numele e scris lângă ele |
 | `chest/capac`, `picioare`, `lemn` | `art/dulap.jpg` | decupate |
 | `places/<id>-mic`, `<id>-<anotimp>` | peisaje | mic pentru „De unde ești?” și hartă, iar în spatele mesei cel din anotimpul de azi; acestea se aduc la nevoie și rămân salvate |
 | `afara/<cine>` | animale și căruțe | trec pe la fereastră, merg spre dreapta |

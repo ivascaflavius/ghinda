@@ -581,6 +581,8 @@ const corners = (after = () => {}) => pictures('semne', T.setting.signs, Object.
 const RULE_SIGNS = { target: 'raboj/prima', pace: 'viteza', bidAfter: 'icons/carti', maxBid: 'raboj/licitatie', mustBeat: 'raboj/patruzeci', callOn: 'vorba', leadByTwo: 'raboj/serie', drawUntil: 'atingere', sayLast: 'vorba', sameRank: 'icons/carti', aceSkips: 'cards/verde-as', twosDraw: 'cards/rosu-2', gathered: 'taiat', onSnow: 'cards/verso-hans', double: 'icons/carti' };
 
 // Before the next game of a fair, or of an evening.
+// A game as a small drawer without its plate: its name is written beside it.
+const pictured = (id) => `chest/joc-${id === 'popa' ? id : DRAWERS.indexOf(id) + 1}`;
 function gathering(id) {
   const { words, order, now, play: start, best } = PARTIES[id];
   const on = now();
@@ -592,12 +594,12 @@ function gathering(id) {
     part('scroll', !(id === 'targ' && on.at > 0) && h('p', {}, words.text),
       on?.at > 0 && h('p', {}, words.score(on.won)),
       id === 'targ' && beyond(on) && part('beyond', h('p', { class: 'soft' }, words.beyond), button(signed('again', words.again), anotherFair, 'plaque small')),
-      id === 'sezatoare' && part('tonight', games.map((one, i) => part(i < on.at ? 'gone' : '', h('img', { src: `images/chest/sertar-${DRAWERS.indexOf(one) + 1}.webp`, alt: '', width: 500, height: 400 }), h('img', { class: 'who-with', src: portrait(gamesOf(on.week)[i].guest), alt: '', width: 300, height: 300 }), h('b', {}, T.games[one].name)))),
-      id === 'targ' && h('ol', { class: 'stalls' }, games.map((one, i) => {
-        const took = i < on.at ? on.took?.[i] ?? null : undefined;
-        return h('li', { class: i === on.at ? 'now' : took ? 'won' : took === false ? 'lost' : took === null ? 'gone' : '', 'aria-label': `${T.games[one].name}, ${T.people[hostAt(on, i)].name}${took === undefined ? '' : `, ${took ? words.yours : words.theirs}`}` },
-          h('img', { src: one === 'popa' ? 'images/cards/popa.webp' : `images/chest/sertar-${DRAWERS.indexOf(one) + 1}.webp`, alt: '', width: 500, height: 400 }),
-          h('img', { class: 'who-with', src: portrait(hostAt(on, i)), alt: '', width: 300, height: 300 }));
+      h('ol', { class: `stalls${games.length < 4 ? ' few' : ''}` }, games.map((one, i) => {
+        const who = id === 'targ' ? hostAt(on, i) : gamesOf(on.week)[i].guest;
+        const took = id !== 'targ' ? (i < on.at ? null : undefined) : i < on.at ? on.took?.[i] ?? null : undefined;
+        return h('li', { class: i === (on?.at ?? 0) ? 'now' : took ? 'won' : took === false ? 'lost' : took === null ? 'gone' : '', 'aria-label': `${T.games[one].name}, ${T.people[who].name}${took === undefined || id !== 'targ' ? '' : `, ${took ? words.yours : words.theirs}`}` },
+          h('span', {}, h('img', { src: `images/${pictured(one)}.webp`, alt: '', width: 320, height: 256 }), h('img', { class: 'who-with', src: portrait(who), alt: '', width: 300, height: 300 })),
+          h('b', {}, T.games[one].name));
       })),
       host && part('quote', h('img', { src: portrait(host, on.at === 6 ? 'siret' : 'vesel'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[host].name), h('span', {}, (on.at === 6 ? words.again7 : words.welcome)[host]))),
       h('p', { class: 'label' }, words.next(T.games[games[on?.at ?? 0]].name)),
@@ -1096,7 +1098,7 @@ const dialogs = {
   help: () => ({
     title: screen === 'play' ? T.games[helped].name : T.help,
     // During a game only its own rules are of use.
-    top: screen !== 'play' && tabs(T.chest.title, Object.fromEntries(Object.keys(KINDS).map((id) => [id, id === 'popa' ? 'cards/popa' : `chest/sertar-${DRAWERS.indexOf(id) + 1}`])), Object.fromEntries(Object.keys(KINDS).map((id) => [id, T.games[id].name])), helped, (id) => { helped = id; }),
+    top: screen !== 'play' && tabs(T.chest.title, Object.fromEntries(Object.keys(KINDS).map((id) => [id, pictured(id)])), Object.fromEntries(Object.keys(KINDS).map((id) => [id, T.games[id].name])), helped, (id) => { helped = id; }),
     body: [
       T.games[helped].named && h('p', { class: 'soft named' }, T.games[helped].named),
       part('prose', T.games[helped].help.map(({ title, cards, text }) => [

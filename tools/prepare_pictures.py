@@ -428,32 +428,52 @@ def drawers(sheet):
         plate[y0:y1, x - r:x + r] = plate[y0:y1, x - r:x + r] * (1 - soft) + plate[y0 + 2 * r:y1 + 2 * r, x - r:x + r] * soft
     plate = Image.fromarray(plate, 'RGBA')
     save(plate.resize((393, 85), Image.LANCZOS), 'chest/placuta', 80)  # one by itself, for the stool
-    for i in range(6):
+    def bare(i):
         (x0, x1), (y0, y1) = ACROSS[i % 2], DOWN[i // 2]
-        front = sheet.crop((x0, y0, x1, y1)).resize((752, 620), Image.LANCZOS).convert('RGBA')
+        return sheet.crop((x0, y0, x1, y1)).resize((752, 620), Image.LANCZOS).convert('RGBA')
+
+    def alone(i, what, name):
+        """The same drawer for where it's small: its picture in the middle, larger,
+        and no plate, since the name is written under it."""
+        what = what.crop(what.getchannel('A').point(lambda a: 255 if a > 150 else 0).getbbox())
+        size = min(400 / what.width, 440 / what.height)
+        what = what.resize((round(what.width * size), round(what.height * size)), Image.LANCZOS)
+        front = bare(i)
+        shaded(front, what, ((752 - what.width) // 2, (620 - what.height) // 2))
+        save(front.resize((320, 256), Image.LANCZOS), f'chest/joc-{name}', 80)
+
+    for i in range(6):
+        what = Image.new('RGBA', (752, 620))
         if i in (0, 3):
-            shaded(front, lifted(old[i]), (0, -8) if i == 0 else (0, -14))
+            shaded(what, lifted(old[i]), (0, -8) if i == 0 else (0, -14))
         if i in (2, 5):
             someone = [one for one in each_on(off_magenta('sertare-oameni'), 3, 5000) if one.width > 300][0 if i == 2 else 1]
             high = 262 if i == 2 else 320
             someone = someone.resize((round(high * someone.width / someone.height), high), Image.LANCZOS)
-            shaded(front, someone, ((752 - someone.width) // 2, 436 - high))
+            shaded(what, someone, ((752 - someone.width) // 2, 436 - high))
         if i == 1:
-            laid(front, 'rosu-7', 376, 254, 322, 0)
+            laid(what, 'rosu-7', 376, 254, 322, 0)
         if i == 4:
-            laid(front, 'ghinda-as', 290, 270, 262, 12)
-            laid(front, 'verde-as', 424, 254, 262, -8)
-            corn = old[4].crop((356, 298, 590, 430))
-            pixels = np.array(corn).astype(int)
+            laid(what, 'ghinda-as', 290, 270, 262, 12)
+            laid(what, 'verde-as', 424, 254, 262, -8)
+            pixels = np.array(old[4].crop((356, 298, 590, 430))).astype(int)
             gold = (pixels[:, :, 0] - pixels[:, :, 2] > 62) & (pixels[:, :, 0] > 120)
             gold = ndimage.binary_closing(gold, iterations=5)
             gold = ndimage.binary_fill_holes(ndimage.binary_opening(gold, iterations=3))
             pixels[:, :, 3] = ndimage.gaussian_filter(ndimage.binary_dilation(gold, iterations=2).astype(float), .8) * 255
-            front.alpha_composite(Image.fromarray(pixels.astype(np.uint8), 'RGBA'), (330, 298))
+            what.alpha_composite(Image.fromarray(pixels.astype(np.uint8), 'RGBA'), (330, 298))
+        front = bare(i)
+        front.alpha_composite(what)
         # As wide as the wood inside the carving: it covers the two lower rosettes.
         big = plate.resize((650, 132), Image.LANCZOS)
         shaded(front, big, ((752 - 650) // 2, 427))
         save(front.resize((500, 400), Image.LANCZOS), f'chest/sertar-{i + 1}', 80)
+        alone(i, what, i + 1)
+    what = Image.new('RGBA', (752, 620))
+    laid(what, 'verso-florea', 276, 316, 330, 16)
+    laid(what, 'verso-florea', 476, 316, 330, -16)
+    laid(what, 'popa', 376, 300, 360, 0)
+    alone(1, what, 'popa')
 
 
 def chest():
