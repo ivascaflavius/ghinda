@@ -585,6 +585,26 @@ for (const [w, hh, touch] of [[320, 568, 1], [568, 320, 1], [744, 1133, 1], [136
   });
 }
 
+// Touched twice in a hurry, a button moves once and nothing breaks.
+job('touched twice', async () => {
+  const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });
+  await press(page, 'No, dă!');
+  await begin(page, 'Șeptic american', null, ['doi']);
+  let twice = 0;
+  for (let i = 0; i < 60 && twice < 3; i++) {
+    const now = await wait(page);
+    if (now === 'broken') { problems.push('a second touch breaks the game'); break; }
+    const draw = page.locator('.actions button').filter({ hasText: 'Trag una' });
+    if (await draw.count()) { twice++; await draw.first().evaluate((el) => { el.click(); el.click(); }); await look(`twice-${twice}`); }
+    else if (now === 'bid') await page.locator('.panel .btn:enabled').first().click();
+    else if (now === 'card') await page.locator('.held.can').first().click({ position: { x: 14, y: 40 }, force: true });
+    else await page.locator('#overlay .sheet .foot button').last().click();
+    await page.clock.runFor(100);
+  }
+  if (!twice) problems.push('nothing was touched twice');
+  await context.close();
+});
+
 // The same games with French-suited cards, chosen from the settings and back.
 job('the french pack', async () => {
   const { page, context, look } = await open(390, 844, 1, { speed: 'iute', hints: false, from: 'hans' });

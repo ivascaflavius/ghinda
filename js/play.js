@@ -91,7 +91,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
   const whose = (step) => step.seat ?? state.turn;
 
   const table = createTable({
-    told: path, kind, people, target: state.options.target, size: Math.max(...state.hands.map((hand) => hand.length)), onPause, onMove: (step, how) => (step.type === 'next' ? proceed() : move(step, how)),
+    told: path, kind, people, target: state.options.target, size: Math.max(...state.hands.map((hand) => hand.length)), onPause, onMove: (step, how) => { if (step.type === 'next') proceed(); else if (lesson || !tooLate(step)) move(step, how); },
     marked, onTally: () => { if (people.includes('hans')) table.speak(people.indexOf('hans'), T.table.tally, 'banuitor', 3600); else onAdvice('hans', T.table.tally); }, onBack: takeBack,
     onAsk: advise, onHurry: hurryOn, onPick: () => picked?.(), onHand: () => handed?.(),
     // Whether it was a refusal: the same tap may only be in a hurry.
@@ -492,6 +492,12 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     if (lesson) { onTaught(); return; }
     if (state.winner !== null) onEnd();
     else nextDeal();
+  }
+
+  // A button is still there for a moment after its move is done, and may be
+  // touched twice. The second touch means nothing.
+  function tooLate(step) {
+    try { Rules.apply(state, step); return false; } catch (err) { if (/^Not allowed/.test(err.message)) return true; throw err; }
   }
 
   // hard: it was thrown, and fast. settled: it's in the lesson.
