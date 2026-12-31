@@ -1141,7 +1141,48 @@ def lemn():
     put(x,modes([(900,.6,.05),(1500,.4,.03),(2600,.2,.02)],.15),2.75,.4); return in_room(x,.2)
 
 
-AROUND = {vrabii: -31, cuc: -29, greieri: -33, caini: -29, bufnita: -29, vant: -31, zapada: -31, lemn: -28}
+BELL = [(.5,.8,9,.05),(1,.7,6,.012),(1.183,.75,5,.008),(1.506,.3,3.5,.006),(2,.8,3.2,.003),(2.514,.25,1.6,.002),(3.011,.3,1.2,.002),(4.166,.14,.6,.001)]
+
+
+def bell(f0,s,parts):
+    """Every tone is two that beat, the low ones come up slowly and last the longest."""
+    t=T(s); x=np.zeros(len(t))
+    for r,g,d,rise in parts:
+        for o,sh in ((.9993,.6),(1.0009,.4)): x+=g*sh*np.exp(-6.9*t/d)*(1-np.exp(-t/rise))*np.sin(2*np.pi*f0*r*o*t+rng.uniform(0,6.28))
+    return x
+
+
+def clopot():
+    """The church bell of the next village."""
+    x=silence(13)
+    for i in range(4): put(x,bell(262,6,BELL),.05+i*2.35+rng.uniform(0,.06),near(.9,.08))
+    return far(x,2600,.5,2.6)
+
+
+def acordaj():
+    """Strings touched with a finger, to see if they are in tune."""
+    x=silence(4.6)
+    for at,n_,c in ((.05,'G3',-20),(.75,'G3',0),(1.45,'D4',-25),(2.0,'D4',0),(2.7,'A4',0),(3.0,'E5',0),(3.35,'A4',0),(3.36,'E5',0)): put(x,pluck(hz(n_)*2**(c/1200),1.2,'cobza',.6),at,.8)
+    return in_room(lowpass(x,3600),.25,.6)
+
+
+CHAIR = [(430,.7,.03),(780,1,.024),(1240,.6,.017),(2050,.35,.01),(3100,.15,.006)]
+
+
+def creak(d,rates,forms):
+    """Wood that catches and lets go: single knocks that come so fast they sing."""
+    x=silence(d+.25); at=.01; ir=modes([(f,g,t) for f,g,t in forms],.12,.01)
+    while at<d:
+        r=np.interp(at,np.linspace(0,d,len(rates)),rates); put(x,ir,at,near(.7,.35)*np.sin(np.pi*min(1,(at+.03)/d))**.6); at+=near(1/r,.07)
+    return x
+
+
+def scaun():
+    """Somebody rocks on a chair."""
+    x=silence(1.7); put(x,creak(.55,[26,48,85,60],CHAIR),.02); put(x,creak(.28,[70,40,22],CHAIR),.85,.6); return in_room(x,.2)
+
+
+AROUND = {vrabii: -31, cuc: -29, greieri: -33, caini: -29, bufnita: -29, vant: -31, zapada: -31, lemn: -28, clopot: -30, acordaj: -28}
 
 
 def ear(x):
@@ -1175,7 +1216,7 @@ EFFECTS = {
     knuckles: (-31, 3), corn: (-32, 3), chalk: (-33, 2), drawer: (-33, 2), door: (-35, 2), tap: (-36, 3), no: (-36, 1), clink: (-31, 2), purr: (-31, 1), page: (-35, 3), leaf: (-37, 2),
     musca: (-31, 2), toarna: (-30, 1), sorbi: (-30, 2), blid: (-28, 1), ou: (-32, 2), fitil: (-33, 1), colinda: (-24, 1),
     cotcodac: (-30, 2), gagait: (-30, 2), latrat: (-28, 2), talanga: (-31, 2), zurgalai: (-31, 2), copite: (-35, 1), clampanit: (-33, 1),
-    pornit: (-36, 2), oprit: (-37, 2), bob: (-38, 3), fila: (-37, 3), treapta: (-40, 2), degete: (-36, 2),
+    pornit: (-36, 2), oprit: (-37, 2), bob: (-38, 3), fila: (-37, 3), treapta: (-40, 2), degete: (-36, 2), scaun: (-31, 1),
 }
 STRUMS = {
     'call': (lambda: soft(['A3', 'D4', 'F4'], 0.08, 1.5, 2600), -28), 'good': (lambda: soft(['D3', 'A3', 'D4', 'F#4', 'A4'], 0.09, 1.9, 2400), -27),

@@ -43,7 +43,7 @@ export function notice({ ms = 4200, reply = false, ...rest }) {
 /** The player went elsewhere. */
 export function hushHere() {
   const gone = queue.filter((one) => one.here);
-  if (now?.here && performance.now() - now.since < SEEN) gone.push(now);
+  if (now?.here && performance.now() - now.since < now.ms / 2) gone.push(now);
   queue = queue.filter((one) => !one.here);
   if (now?.here) next();
   gone.forEach(({ missed }) => missed?.());

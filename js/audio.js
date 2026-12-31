@@ -15,7 +15,7 @@ const REPEAT = 0.05; // the same effect again sooner than this only adds loudnes
 // twice in a row.
 export const EFFECTS = {
   card: 4, slam: 3, pound: 3, draw: 4, collect: 2, shuffle: 2, cut: 2, knuckles: 3, corn: 3,
-  chalk: 2, drawer: 2, door: 2, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, musca: 2, toarna: 1, sorbi: 2, blid: 1, ou: 2, fitil: 1, colinda: 1,
+  chalk: 2, drawer: 2, door: 2, scaun: 1, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, musca: 2, toarna: 1, sorbi: 2, blid: 1, ou: 2, fitil: 1, colinda: 1,
   cotcodac: 2, gagait: 2, latrat: 2, talanga: 2, zurgalai: 2, copite: 1, clampanit: 1, pornit: 2, oprit: 2, bob: 3, fila: 3, treapta: 2, degete: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
 };
 const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
@@ -34,16 +34,17 @@ export const partsOf = (place, slow) => (slow ? [`${TUNES[place]}-rar`] : [TUNES
 export const levels = (tense) => (tense ? { tune: 0.16, soba: 0.56, ceas: 0.42 } : { tune: 0.8, soba: 0.35, ceas: 0 });
 
 // What's heard now and then while there's no music, a way off, and how loud.
-export const AROUND = { vrabii: 0.8, cuc: 0.8, greieri: 0.8, caini: 0.8, bufnita: 0.8, vant: 0.8, zapada: 0.8, lemn: 0.7, talanga: 0.4, latrat: 0.4, cotcodac: 0.4, gagait: 0.4, copite: 0.5, zurgalai: 0.4 };
+export const AROUND = { vrabii: 0.8, cuc: 0.8, greieri: 0.8, caini: 0.8, bufnita: 0.8, vant: 0.8, zapada: 0.8, lemn: 0.7, clopot: 0.7, talanga: 0.4, latrat: 0.4, cotcodac: 0.4, gagait: 0.4, copite: 0.5, zurgalai: 0.4 };
 /** Which of those there can be at a time of the day and of the year. */
 export function heardAround(date, fair = false) {
   if (fair) return ['talanga', 'latrat', 'cotcodac', 'gagait', 'copite'];
   const { snow } = seasonOf(date);
   const [month, hour] = [date.getMonth() + 1, date.getHours()];
   const night = hour >= 20 || hour < 6;
-  if (snow) return ['lemn', 'vant', 'zapada', night ? 'caini' : 'latrat', 'zurgalai'];
+  const bells = (hour >= 17 && hour < 20) || (date.getDay() === 0 && hour >= 8 && hour < 12) ? ['clopot'] : []; // for the evening, and on Sundays
+  if (snow) return ['lemn', 'vant', 'zapada', night ? 'caini' : 'latrat', 'zurgalai', ...bells];
   if (night) return ['lemn', 'caini', 'bufnita', ...(month >= 6 && month <= 9 ? ['greieri', 'greieri'] : ['latrat'])];
-  return ['lemn', 'vrabii', 'cotcodac', 'gagait', 'latrat', 'talanga', 'copite', ...(month >= 4 && month <= 6 ? ['cuc'] : [])];
+  return ['lemn', 'vrabii', 'cotcodac', 'gagait', 'latrat', 'talanga', 'copite', ...(month >= 4 && month <= 6 ? ['cuc'] : []), ...bells];
 }
 
 /** Whose tunes, in which order. At the fair that's whoever has the table, with
@@ -265,7 +266,27 @@ const between = ([a, b]) => a + Math.random() * (b - a);
 function rest() {
   delete layers.tune;
   program.at++;
-  resting = setTimeout(() => { resting = 0; if (heard()) updateSound(); }, between(REST) * 1000);
+  // Now and then the next one is heard tuning first.
+  resting = setTimeout(async () => {
+    if (heard() && getSettings().music && Math.random() < 0.4) {
+      const { order } = program;
+      const buffer = await fetched('acordaj');
+      if (buffer && heard() && program.order === order) {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.5;
+        source.connect(gain).connect(music);
+        source.start();
+        sounding.add(source);
+        source.onended = () => sounding.delete(source);
+        await new Promise((done) => { setTimeout(done, (buffer.duration + 0.8) * 1000); });
+      }
+      if (program.order !== order) return; // another table by now, with a tune of its own
+    }
+    resting = 0;
+    if (heard()) updateSound();
+  }, between(REST) * 1000);
 }
 
 // Something from around, whenever there's no tune. It's asked again every few

@@ -247,7 +247,11 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       hurry = setTimeout(() => {
         // Áron doesn't mind waiting.
         const bored = people.map((id, i) => i).filter((i) => people[i] && people[i] !== 'aron');
-        if (bored.length) { playSound('degete'); table.drum(bored[Math.floor(Math.random() * bored.length)]); }
+        if (bored.length) {
+          const how = ['degete', 'degete', 'scaun', 'sorbi'][Math.floor(Math.random() * 4)]; // fingers, a chair or a sip
+          playSound(how);
+          if (how === 'degete') table.drum(bored[Math.floor(Math.random() * bored.length)]);
+        }
         hurry = setTimeout(() => speak(1 + Math.floor(Math.random() * (people.length - 1)), 'grabeste'), HURRY - DRUMS);
       }, DRUMS);
       return;

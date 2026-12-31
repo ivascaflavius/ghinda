@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { IDS } from '../js/ai/characters.js';
 import { AROUND, EFFECTS, TUNES, heardAround, levels, partsOf, programOf } from '../js/audio.js';
 
-const files = [...Object.entries(EFFECTS).flatMap(([name, n]) => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`)), ...Object.keys(TUNES).flatMap((place) => [...partsOf(place, false), ...partsOf(place, true)]), ...Object.keys(AROUND).filter((name) => !EFFECTS[name]), 'iarmaroc', 'soba', 'ceas'];
+const files = [...Object.entries(EFFECTS).flatMap(([name, n]) => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`)), ...Object.keys(TUNES).flatMap((place) => [...partsOf(place, false), ...partsOf(place, true)]), ...Object.keys(AROUND).filter((name) => !EFFECTS[name]), 'acordaj', 'iarmaroc', 'soba', 'ceas'];
 
 test('every sound has its file, and no file is left over', () => {
   files.forEach((f) => assert.ok(existsSync(`sounds/${f}.mp3`), f));
@@ -43,6 +43,7 @@ test('the tunes take turns, at a table and at the fair', () => {
 test('what is heard around goes with the hour and the season', () => {
   const at = (month, hour) => heardAround(new Date(2026, month - 1, 15, hour));
   const all = new Set(heardAround(new Date(), true));
+  assert.ok(at(7, 18).includes('clopot') && !at(7, 14).includes('clopot') && heardAround(new Date(2026, 6, 19, 10)).includes('clopot'));
   for (let month = 1; month <= 12; month++) for (let hour = 0; hour < 24; hour++) {
     const now = at(month, hour);
     now.forEach((name) => { assert.ok(AROUND[name] > 0, name); all.add(name); });

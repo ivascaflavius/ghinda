@@ -334,12 +334,12 @@ let asking = null;
 function askSigns() {
   const wanted = () => getSettings().hints && signsHelp() && !getSettings().seen.includes('signs') && game?.state.game !== 'minti' && ['bid', 'play'].includes(game?.state.phase) && game.state.turn === 0 && game.state.cut !== null;
   clearTimeout(asking);
-  if (wanted()) asking = setTimeout(() => { if (wanted() && play && screen === 'play' && !dialog) askNow(); }, 1500);
+  if (wanted()) asking = setTimeout(() => { if (dialog) askSigns(); else if (wanted() && play && screen === 'play') askNow(); }, 1500);
 }
 function askNow() {
   saveSettings({ seen: [...getSettings().seen, 'signs'] });
   notice({ picture: 'images/setari/semne.webp', title: T.setting.signsAsk, text: T.setting.signsTip, ms: 9000, here: true, say, onclick: () => { saveSettings({ signs: true }); play?.redraw(); },
-    missed: () => saveSettings({ seen: getSettings().seen.filter((id) => id !== 'signs') }) }); // asked again later
+    missed: () => { saveSettings({ seen: getSettings().seen.filter((id) => id !== 'signs') }); askSigns(); } }); // asked again later
 }
 
 // What somebody said was told in the player's own language.
