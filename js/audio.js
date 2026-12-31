@@ -24,14 +24,14 @@ const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tu
 // a slow one. One time it's the tune and then its other self, the next time the
 // slow one. Then there's a while with only what's around: even a good one tires
 // if it never stops.
-const REST = [20, 70]; // seconds
+const REST = [8, 18]; // seconds: long enough for a sound or two from around
 const FADES = { in: 3.5, out: 4, away: 1.6 }; // of a tune: as it begins, ends, or has to go
 export const TUNES = { florea: 'crisana', vasile: 'ardeal', patru: 'banat', ileana: 'maramures', hans: 'sibiu', aron: 'harghita', targ: 'polca' };
 export const partsOf = (place, slow) => (slow ? [`${TUNES[place]}-rar`] : [TUNES[place], `${TUNES[place]}-alt`]);
 
 // How loud each layer is. When it's tense the music steps back, and what's
 // left is the stove and the clock on the wall.
-export const levels = (tense) => (tense ? { tune: 0.16, soba: 0.56, ceas: 0.42 } : { tune: 0.8, soba: 0.35, ceas: 0 });
+export const levels = (tense) => (tense ? { tune: 0.26, soba: 0.56, ceas: 0.42 } : { tune: 0.8, soba: 0.35, ceas: 0 });
 
 // What's heard now and then while there's no music, a way off, and how loud.
 export const AROUND = { vrabii: 0.8, cuc: 0.8, greieri: 0.8, caini: 0.8, bufnita: 0.8, vant: 0.8, zapada: 0.8, lemn: 0.7, clopot: 0.7, talanga: 0.4, latrat: 0.4, cotcodac: 0.4, gagait: 0.4, copite: 0.5, zurgalai: 0.4 };
@@ -268,7 +268,7 @@ function rest() {
   program.at++;
   // Now and then the next one is heard tuning first.
   resting = setTimeout(async () => {
-    if (heard() && getSettings().music && Math.random() < 0.4) {
+    if (heard() && getSettings().music && Math.random() < 0.25) {
       const { order } = program;
       const buffer = await fetched('acordaj');
       if (buffer && heard() && program.order === order) {
@@ -296,8 +296,8 @@ function listen(seconds) {
   abroad = setTimeout(async () => {
     abroad = 0;
     if (!heard() || !getSettings().around) return;
-    if (layers.tune || tension) { listen([3, 8]); return; }
-    listen(program.order.length ? [9, 24] : [16, 45]);
+    if (layers.tune || tension) { listen([1.5, 3.5]); return; }
+    listen(program.order.length ? [6, 11] : [16, 45]);
     const all = heardAround(new Date(), program.fair).filter((name) => !lately.includes(name));
     const name = all[Math.floor(Math.random() * all.length)];
     if (name === 'bufnita' && Math.random() < 0.6) return; // seldom
