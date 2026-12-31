@@ -134,7 +134,7 @@ test('every land has a name, a short text and a picture that is there, in both l
     assert.deepEqual(mine.map((land) => land[2]), theirs.map((land) => land[2]));
     for (const [name, text, picture] of [...mine, ...theirs]) {
       assert.ok(name && text.length > 20 && text.length <= 200, `${name} (${text.length})`);
-      if (picture) assert.ok(existsSync(new URL(`../images/tari/${picture}.webp`, import.meta.url)), picture);
+      assert.ok(picture && existsSync(new URL(`../images/tari/${picture}.webp`, import.meta.url)), picture);
     }
     for (const text of [ro, TEXTS.en]) assert.ok(text.region.spans[id] && (id === 'hans' ? text.region.saxons.text : text.region.others[id]), id);
   }

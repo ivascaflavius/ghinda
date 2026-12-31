@@ -69,12 +69,12 @@ export const region = {
       ['Țara Beiușului', 'At Budureasa they still make dowry chests of beech, notched by hand. They were sold at fairs far away.', 'beius'],
       ['Țara Zarandului', 'At Hălmagiu there was a kissing fair in spring. Young wives offered wine to people they knew, and got a kiss and a gift.', 'zarand'],
       ['Țara Oașului', 'The fiddle, the ceteră, has a shrill sound, and over it people shout verses at the top of their voices. A bridge between Sătmar and Maramureș.', 'oas'],
-      ['Țara Codrului', 'It lies along a wooded ridge where Satu Mare, Maramureș and Sălaj meet. It’s known for its wooden barns, decorated with carving.'],
+      ['Țara Codrului', 'It lies along a wooded ridge where Satu Mare, Maramureș and Sălaj meet. It’s known for its wooden barns, decorated with carving.', 'codru'],
     ],
     ileana: [
       ['Maramureșul istoric', 'On the Cosău river, at Sârbi, water drives the mill, the fulling hammers and the whirlpool where woollen blankets are washed, with water alone.', 'maramures'],
       ['Țara Lăpușului', 'Mentioned as early as 1291. At Rogoz stands one of the wooden churches on the UNESCO list.', 'lapus'],
-      ['Țara Chioarului', 'Between the Lăpuș and the Someș, houses were plastered and painted in light colours, unlike the wooden ones in the mountains.'],
+      ['Țara Chioarului', 'Between the Lăpuș and the Someș, houses were plastered and painted in light colours, unlike the wooden ones in the mountains.', 'chioar'],
     ],
     vasile: [
       ['Țara Moților', 'The tulnic, made of spruce, is up to three metres long. People called with it from one mountain to the next. Today it’s mostly women who play it.', 'moti'],
@@ -96,8 +96,8 @@ export const region = {
     aron: [
       ['Odorheiul', 'The wooden gates are high enough for a hay cart, with room for pigeons under the roof.', 'odorhei'],
       ['Ciucul', 'Mineral water rises at the edge of the forest. It’s called borviz, and people come for it with their jugs.', 'ciuc'],
-      ['Trei Scaune', 'A seat was a district with its own court. There were three here: Sepsi, Kézdi and Orbai.'],
-      ['Valea Nirajului', 'Miercurea Nirajului is named after its market, held on Wednesday, “miercuri”.'],
+      ['Trei Scaune', 'A seat was a district with its own court. There were three here: Sepsi, Kézdi and Orbai.', 'scaune'],
+      ['Valea Nirajului', 'Miercurea Nirajului is named after its market, held on Wednesday, “miercuri”.', 'niraj'],
     ],
   },
   landsTitle: 'The lands around here',

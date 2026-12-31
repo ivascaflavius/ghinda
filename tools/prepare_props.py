@@ -540,6 +540,12 @@ def small_lands():
         for i, name in enumerate(names):
             x, y = i % 3, i // 3 * img.height // 2
             save(scene(img.crop((across[x], y, across[x + 1], y + img.height // 2)), 320), f'tari/{name}', 78)
+    # The last four came later, two by two.
+    img = Image.open(ART / 'tari-4.jpg').convert('RGB')
+    w, h = img.width // 2, img.height // 2
+    for i, name in enumerate(['codru', 'chioar', 'scaune', 'niraj']):
+        x, y = i % 2 * w, i // 2 * h
+        save(scene(img.crop((x, y, x + w, y + h)), 320), f'tari/{name}', 78)
 
 
 if __name__ == '__main__':

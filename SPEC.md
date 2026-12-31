@@ -415,7 +415,7 @@ Originalele se țin în `art/`, care nu se publică. Versiunile pregătite merg 
 | `places/<id>-mic`, `<id>-<anotimp>` | peisaje | mic pentru „De unde ești?” și hartă, iar în spatele mesei cel din anotimpul de azi; acestea se aduc la nevoie și rămân salvate |
 | `afara/<cine>` | animale și căruțe | trec pe la fereastră, merg spre dreapta |
 | `muzeu/*-hans`, `obiceiuri/hans` | `port-marginime`, `branza-in-coaja`, `icoana-pe-sticla`, `junii` | cele săsești de pe planșele vechi sunt `*-sasi` |
-| `tari/<nume>` | `tari-1`, `-2`, `-3` | câte șase, tăiate prin golul dintre ele |
+| `tari/<nume>` | `tari-1` până la `-4` | câte șase, tăiate prin golul dintre ele, iar pe ultima patru |
 | `calendar/<id>` | obiecte de sărbătoare | pe masă și în calendar |
 | `targ/` | târgul, văzut pe lat, în picioare și de la masă, și Ghinda de aur | - |
 | `ghinda` | ghinda împodobită de lângă titlu | conturul crem scos |

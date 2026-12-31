@@ -195,12 +195,12 @@ export const ro = {
         ['Țara Beiușului', 'La Budureasa se fac și azi lăzi de zestre din lemn de fag, crestate de mână. Ajungeau prin târguri până departe.', 'beius'],
         ['Țara Zarandului', 'La Hălmagiu se ținea primăvara târgul sărutului. Nevestele tinere dădeau vin cunoscuților și primeau un sărut și un dar.', 'zarand'],
         ['Țara Oașului', 'Vioara, adică cetera, sună ascuțit, iar peste ea se strigă țâpurituri, cât îi ține pe oameni glasul. E punte între Sătmar și Maramureș.', 'oas'],
-        ['Țara Codrului', 'Stă pe o culme cu păduri, unde se întâlnesc Sătmarul, Maramureșul și Sălajul. Se cunoaște după șurile ei de lemn, împodobite cu crestături.'],
+        ['Țara Codrului', 'Stă pe o culme cu păduri, unde se întâlnesc Sătmarul, Maramureșul și Sălajul. Se cunoaște după șurile ei de lemn, împodobite cu crestături.', 'codru'],
       ],
       ileana: [
         ['Maramureșul istoric', 'Pe Cosău, la Sârbi, apa învârte moara, piua și vâltoarea. În vâltoare se spală cergile, numai cu apă.', 'maramures'],
         ['Țara Lăpușului', 'Pomenită încă din 1291. La Rogoz stă una dintre bisericile de lemn din patrimoniul UNESCO.', 'lapus'],
-        ['Țara Chioarului', 'Între Lăpuș și Someș, casele se tencuiau și se văruiau în culori deschise, altfel decât cele de lemn din munte.'],
+        ['Țara Chioarului', 'Între Lăpuș și Someș, casele se tencuiau și se văruiau în culori deschise, altfel decât cele de lemn din munte.', 'chioar'],
       ],
       vasile: [
         ['Țara Moților', 'Tulnicul, din lemn de molid, are până la trei metri. Cu el se chemau oamenii de pe un munte pe altul. Azi cântă mai ales femeile. Vorba seamănă cu cea din Crișana.', 'moti'],
@@ -222,8 +222,8 @@ export const ro = {
       aron: [
         ['Odorheiul', 'Porțile de lemn sunt cât un car cu fân, cu loc de porumbei sub acoperiș.', 'odorhei'],
         ['Ciucul', 'Apa minerală iese din pământ la marginea pădurii. I se zice borviz, iar lumea vine după ea cu ulcioarele.', 'ciuc'],
-        ['Trei Scaune', 'Scaunul era un ținut cu judecata lui. Aici au fost trei: Sepsi, Kézdi și Orbai.'],
-        ['Valea Nirajului', 'Miercurea Nirajului își trage numele de la târgul de miercuri.'],
+        ['Trei Scaune', 'Scaunul era un ținut cu judecata lui. Aici au fost trei: Sepsi, Kézdi și Orbai.', 'scaune'],
+        ['Valea Nirajului', 'Miercurea Nirajului își trage numele de la târgul de miercuri.', 'niraj'],
       ],
     },
     landsTitle: '„Țările” de aici',
