@@ -940,8 +940,7 @@ const results = {
         best.wedding > 0 && h('p', {}, T.fair.best(best.wedding)),
         h('p', { class: 'soft' }, T.records.fileNote),
         problem && h('p', { class: 'problem', role: 'alert' }, problem),
-        part('row', button(signed('keep', T.records.save), saveFile, 'plaque'), button(signed('take', T.records.load), chooseFile, 'plaque')),
-        part('row', button(signed('restart', T.records.wipe), () => over('wipe'), 'plaque small')),
+        part('alike', ...[['keep', 'save', saveFile], ['take', 'load', chooseFile], ['restart', 'wipe', () => over('wipe')]].map(([sign, name, go]) => button(signed(sign, T.records[name]), go, 'plaque small'))),
       ],
     };
   },

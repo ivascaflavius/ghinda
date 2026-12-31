@@ -1906,6 +1906,10 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 body:has(.sheet.dev) #dev { display: none; } /* it would lie over the buttons */
 .beyond { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 10px; }
 .to-pack { justify-content: center; margin-top: 12px; }
+/* Buttons under one another, or in a row where there's room, all as wide as the widest. */
+.alike { display: grid; grid-template-columns: minmax(220px, auto); justify-content: center; gap: 10px; }
+.alike > .btn { padding-inline: 12px; }
+@media (min-width: 700px) { .alike { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; margin-inline: auto; } }
 .to-dev { scroll-margin-bottom: 18px; margin-bottom: 10px; }
 .no-umbre *, .no-umbre *::before, .no-umbre *::after { filter: none !important; box-shadow: none !important; text-shadow: none !important; }
 /* Not 'none': some things are only cleared away once their animation has ended. */
