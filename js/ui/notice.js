@@ -27,7 +27,8 @@ function next() {
 
 /** picture, title, text: what's on it. face: the picture is of somebody.
  *  reply: an answer to a tap, so it doesn't wait for its turn, and is of no
- *  use later. here: of no use once the player is elsewhere. A tap takes the board away, and does onclick if there is one. */
+ *  use later. here: of no use once the player is elsewhere;
+ *  missed: called if that was before it could be read. A tap takes the board away, and does onclick if there is one. */
 export function notice({ ms = 4200, reply = false, ...rest }) {
   const one = { ms, reply, ...rest };
   if (!reply) queue.push(one);
@@ -41,6 +42,9 @@ export function notice({ ms = 4200, reply = false, ...rest }) {
 
 /** The player went elsewhere. */
 export function hushHere() {
+  const gone = queue.filter((one) => one.here);
+  if (now?.here && performance.now() - now.since < SEEN) gone.push(now);
   queue = queue.filter((one) => !one.here);
   if (now?.here) next();
+  gone.forEach(({ missed }) => missed?.());
 }

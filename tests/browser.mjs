@@ -963,12 +963,15 @@ job('the question about large signs', async () => {
     await press(page, 'No, dă!');
     await begin(page, 'Cruce', null, []);
     const asked = page.locator('#notch.show').getByText('Se văd bine cărțile?');
-    for (let i = 0; i < 60 && !await asked.count(); i++) { const ok = page.getByRole('button', { name: 'Am înțeles', exact: true }); if (await ok.isVisible()) await ok.click(); else if (await page.getByRole('button', { name: 'Bat', exact: true }).isVisible()) await press(page, 'Bat'); await page.clock.runFor(200); await page.waitForTimeout(20); }
+    const onward = async () => { const ok = page.getByRole('button', { name: 'Am înțeles', exact: true }); if (await ok.isVisible()) await ok.click(); else if (await page.getByRole('button', { name: 'Bat', exact: true }).isVisible()) await press(page, 'Bat'); await page.clock.runFor(200); await page.waitForTimeout(20); };
+    for (let i = 0; i < 60 && !await asked.count(); i++) await onward();
     if (!!await asked.count() !== small) problems.push(`${width}x${height}: ${small ? 'nobody asks' : 'asked'} about large signs`);
     if (await page.locator('.table.signs').count()) problems.push(`${width}x${height}: large signs without being asked for`);
     if (small) {
       await look('signs-asked');
-      await page.locator('#notch button').click();
+      // Something else may be explained just then: the question comes back after it.
+      const yes = () => page.evaluate(() => { const el = document.querySelector('#notch.show button'); el?.click(); return !!el; });
+      for (let i = 0; i < 60 && !await yes(); i++) await onward();
       await page.locator('.table.signs').waitFor().catch(() => problems.push(`${width}x${height}: a yes changes nothing`));
     }
     await context.close();

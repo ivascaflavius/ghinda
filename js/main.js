@@ -338,7 +338,8 @@ function askSigns() {
 }
 function askNow() {
   saveSettings({ seen: [...getSettings().seen, 'signs'] });
-  notice({ picture: 'images/setari/semne.webp', title: T.setting.signsAsk, text: T.setting.signsTip, ms: 9000, here: true, say, onclick: () => { saveSettings({ signs: true }); play?.redraw(); } });
+  notice({ picture: 'images/setari/semne.webp', title: T.setting.signsAsk, text: T.setting.signsTip, ms: 9000, here: true, say, onclick: () => { saveSettings({ signs: true }); play?.redraw(); },
+    missed: () => saveSettings({ seen: getSettings().seen.filter((id) => id !== 'signs') }) }); // asked again later
 }
 
 // What somebody said was told in the player's own language.
