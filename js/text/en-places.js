@@ -68,12 +68,14 @@ export const region = {
     florea: [
       ['Țara Beiușului', 'At Budureasa they still make dowry chests of beech, notched by hand. They were sold at fairs far away.', 'beius'],
       ['Țara Zarandului', 'At Hălmagiu there was a kissing fair in spring. Young wives offered wine to people they knew, and got a kiss and a gift.', 'zarand'],
-      ['Țara Oașului', 'The fiddle, the ceteră, has a shrill sound, and over it people shout verses at the top of their voices. A bridge between Sătmar and Maramureș.', 'oas'],
-      ['Țara Codrului', 'It lies along a wooded ridge where Satu Mare, Maramureș and Sălaj meet. It’s known for its wooden barns, decorated with carving.', 'codru'],
+      ['The Crișul Repede valley', 'At Vadu Crișului they made unglazed jugs of white clay. The potters took them by cart as far as the Hungarian plain.', 'cris'],
+      ['Țara Silvaniei', 'Hills with vineyards around Șimleu. On the Măgura, the hill by the town, more Dacian silver hoards were found than anywhere else in the country.', 'silvania'],
     ],
     ileana: [
       ['Maramureșul istoric', 'On the Cosău river, at Sârbi, water drives the mill, the fulling hammers and the whirlpool where woollen blankets are washed, with water alone.', 'maramures'],
-      ['Țara Lăpușului', 'Mentioned as early as 1291. At Rogoz stands one of the wooden churches on the UNESCO list.', 'lapus'],
+      ['Țara Lăpușului', 'Mentioned as early as 1291, it once belonged to Transylvania proper. At Rogoz stands one of the wooden churches on the UNESCO list.', 'lapus'],
+      ['Țara Oașului', 'The fiddle, the ceteră, has a shrill sound, and over it people shout verses at the top of their voices. A bridge between Sătmar and Maramureș.', 'oas'],
+      ['Țara Codrului', 'It lies along a wooded ridge where Satu Mare, Maramureș and Sălaj meet. It’s known for its wooden barns, decorated with carving.', 'codru'],
       ['Țara Chioarului', 'Between the Lăpuș and the Someș, houses were plastered and painted in light colours, unlike the wooden ones in the mountains.', 'chioar'],
     ],
     vasile: [
@@ -104,8 +106,8 @@ export const region = {
   // Who else lives there, besides those the page is about.
   othersTitle: 'Who else lives here',
   others: {
-    florea: 'Hungarians, Roma, Slovaks, mostly at Șinteu and Nădlac, and Swabians around Carei.',
-    ileana: 'Ukrainians, Hungarians and Roma. Many Jews have lived here too: the writer Elie Wiesel, who received the Nobel Peace Prize, was born at Sighet.',
+    florea: 'Hungarians, Roma and Slovaks, mostly at Șinteu and Nădlac.',
+    ileana: 'Ukrainians, Hungarians, Roma, and Swabians around Carei. Many Jews have lived here too: the writer Elie Wiesel, who received the Nobel Peace Prize, was born at Sighet.',
     vasile: 'Hungarians and Roma. Armenians settled at Gherla, and Saxons at Bistrița.',
     patru: 'Serbs, Hungarians, Swabians, Bulgarians, Slovaks, Czechs, Ukrainians and Roma.',
     aron: 'Romanians and Roma. In Trei Scaune, Romanian villages have long had churches and schools of their own.',
@@ -121,10 +123,10 @@ export const region = {
   },
   // The small line under each at "Where are you from?".
   spans: {
-    florea: 'Bihor, Arad, Zarand, Oaș, Codru',
+    florea: 'Bihor, Arad, Zarand, Șimleu',
     vasile: 'Cluj, Alba, Hațeg, Năsăud',
     patru: 'Timișoara, Reșița, Lipova, Orșova',
-    ileana: 'Sighet, Baia Mare, Chioar, Lăpuș',
+    ileana: 'Sighet, Satu Mare, Oaș, Codru, Chioar, Lăpuș',
     hans: 'Sibiu, Făgăraș, Brașov',
     aron: 'Ciuc, Odorhei, Trei Scaune, Niraj',
   },

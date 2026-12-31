@@ -23,7 +23,7 @@ function fade(name, along) {
 }
 
 // Small drawings, as on old maps, where there's room between the faces.
-const SMALL = { biserica: [36, 15, 6.5], oi: [66.5, 27, 8.5], cetate: [47, 61, 9], car: [9.5, 83, 11] }; // from the left, from the top, how wide, in percent
+const SMALL = { biserica: [62.5, 10, 6], oi: [66.5, 27, 8.5], cetate: [47, 61, 9], car: [9.5, 83, 11] }; // from the left, from the top, how wide, in percent
 // Moldova runs along the mountains, where there's more room downwards than across.
 const BESIDE = { bucovina: [858, 128], moldova: [918, 300, 66], muntenia: [812, 742], oltenia: [512, 742] };
 const compass = () => h('div', { class: 'compass', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/busola.webp', alt: '', draggable: 'false' }), T.map.winds.map((letter) => h('span', {}, letter)));

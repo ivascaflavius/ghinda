@@ -194,12 +194,14 @@ export const ro = {
       florea: [
         ['Țara Beiușului', 'La Budureasa se fac și azi lăzi de zestre din lemn de fag, crestate de mână. Ajungeau prin târguri până departe.', 'beius'],
         ['Țara Zarandului', 'La Hălmagiu se ținea primăvara târgul sărutului. Nevestele tinere dădeau vin cunoscuților și primeau un sărut și un dar.', 'zarand'],
-        ['Țara Oașului', 'Vioara, adică cetera, sună ascuțit, iar peste ea se strigă țâpurituri, cât îi ține pe oameni glasul. E punte între Sătmar și Maramureș.', 'oas'],
-        ['Țara Codrului', 'Stă pe o culme cu păduri, unde se întâlnesc Sătmarul, Maramureșul și Sălajul. Se cunoaște după șurile ei de lemn, împodobite cu crestături.', 'codru'],
+        ['Valea Crișului Repede', 'La Vadu Crișului se făceau ulcioare din lut alb, nesmălțuite. Olarii le duceau cu carul până departe, în câmpia ungară.', 'cris'],
+        ['Țara Silvaniei', 'Dealuri cu vii în jurul Șimleului. Pe Măgura de lângă oraș s-au găsit mai multe comori dacice de argint decât oriunde în țară.', 'silvania'],
       ],
       ileana: [
         ['Maramureșul istoric', 'Pe Cosău, la Sârbi, apa învârte moara, piua și vâltoarea. În vâltoare se spală cergile, numai cu apă.', 'maramures'],
-        ['Țara Lăpușului', 'Pomenită încă din 1291. La Rogoz stă una dintre bisericile de lemn din patrimoniul UNESCO.', 'lapus'],
+        ['Țara Lăpușului', 'Pomenită încă din 1291, ținea odinioară de Ardeal. La Rogoz stă una dintre bisericile de lemn din patrimoniul UNESCO.', 'lapus'],
+        ['Țara Oașului', 'Vioara, adică cetera, sună ascuțit, iar peste ea se strigă țâpurituri, cât îi ține pe oameni glasul. E punte între Sătmar și Maramureș.', 'oas'],
+        ['Țara Codrului', 'Stă pe o culme cu păduri, unde se întâlnesc Sătmarul, Maramureșul și Sălajul. Se cunoaște după șurile ei de lemn, împodobite cu crestături.', 'codru'],
         ['Țara Chioarului', 'Între Lăpuș și Someș, casele se tencuiau și se văruiau în culori deschise, altfel decât cele de lemn din munte.', 'chioar'],
       ],
       vasile: [
@@ -230,8 +232,8 @@ export const ro = {
     // Cine mai trăiește aici, pe lângă cei despre care e pagina.
     othersTitle: 'Cine mai trăiește aici',
     others: {
-      florea: 'Maghiari, romi, slovaci, mai ales la Șinteu și Nădlac, și șvabi, în jurul Careiului.',
-      ileana: 'Ucraineni, maghiari și romi. Au trăit aici și mulți evrei: la Sighet s-a născut scriitorul Elie Wiesel, care a primit Premiul Nobel pentru Pace.',
+      florea: 'Maghiari, romi și slovaci, mai ales la Șinteu și Nădlac.',
+      ileana: 'Ucraineni, maghiari, romi și șvabi, în jurul Careiului. Au trăit aici și mulți evrei: la Sighet s-a născut scriitorul Elie Wiesel, care a primit Premiul Nobel pentru Pace.',
       vasile: 'Maghiari și romi. La Gherla s-au așezat armeni, iar la Bistrița, sași.',
       patru: 'Sârbi, maghiari, șvabi, bulgari, slovaci, cehi, ucraineni și romi.',
       aron: 'Români și romi. În Trei Scaune, satele românești au de mult bisericile și școlile lor.',
@@ -247,10 +249,10 @@ export const ro = {
     },
     // Rândul mic de la „De unde ești?”.
     spans: {
-      florea: 'Bihor, Arad, Zarand, Oaș, Codru',
+      florea: 'Bihor, Arad, Zarand, Șimleu',
       vasile: 'Cluj, Alba, Hațeg, Năsăud',
       patru: 'Timișoara, Reșița, Lipova, Orșova',
-      ileana: 'Sighet, Baia Mare, Chioar, Lăpuș',
+      ileana: 'Sighet, Satu Mare, Oaș, Codru, Chioar, Lăpuș',
       hans: 'Sibiu, Făgăraș, Brașov',
       aron: 'Ciuc, Odorhei, Trei Scaune, Niraj',
     },
@@ -1556,7 +1558,7 @@ export const ro = {
 
   people: {
     florea: {
-      name: 'Florea', from: 'din Crișana', place: 'Crișana și Sătmar', about: 'Gălăgios și curajos. Licitează mult.',
+      name: 'Florea', from: 'din Crișana', place: 'Crișana', about: 'Gălăgios și curajos. Licitează mult.',
       lines: {
         start: ['No, servus! Dă cărțile, că nu stăm pân\' mâne.', 'Amu-i amu! Să videm ce știți.', 'No, hai, frace, că mă mănâncă palmele.', 'Așezați-vă, că vă bat pe tăți.'],
         licitez: ['Zâc și io ceva, că nu pot tăce.', 'Tulai, da\' ce-oi face amu!', 'No, asta o duc io.', 'Cine nu riscă nu bea pălincă!'],
@@ -1726,7 +1728,7 @@ export const ro = {
       },
     },
     ileana: {
-      name: 'Ileana', from: 'din Maramureș', place: 'Maramureș', about: 'Ageră. Ține minte tot ce s-a dat.',
+      name: 'Ileana', from: 'din Maramureș', place: 'Maramureș și Sătmar', about: 'Ageră. Ține minte tot ce s-a dat.',
       lines: {
         start: ['No, hai, coconi, că-s gata de mult.', 'Servus! Să nu ziceți că nu v-am spus.', 'Adă cărțile, mă, că am și treabă.', 'No, amu să videm cine-i mai isteț.'],
         licitez: ['Eu zic, și știu ce zic.', 'No, aiasta-i a mea.', 'Scrieți, că nu glumesc.', 'De-aici nu mă dau.'],

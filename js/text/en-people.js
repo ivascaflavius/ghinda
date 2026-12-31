@@ -218,7 +218,7 @@ export const people = {
     },
   },
   ileana: {
-    from: 'from Maramureș', about: 'Sharp. Remembers everything that’s been played.',
+    from: 'from Maramureș', place: 'Maramureș and Sătmar', about: 'Sharp. Remembers everything that’s been played.',
     lines: {
       start: ['Come on, coconi, I’ve been ready for ages.', 'Servus! Don’t say I didn’t warn you.', 'Bring the cards, mă, I’ve work to do as well.', 'Amu let’s see who’s the clever one.'],
       licitez: ['I say it, and I know what I’m saying.', 'This one’s mine.', 'Write it down, I’m not joking.', 'I’m not moving from there.'],

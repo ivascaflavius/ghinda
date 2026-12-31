@@ -17,17 +17,18 @@ rng = np.random.default_rng(1886)
 
 # Which old land each of them speaks for. The game follows those, not the
 # counties: Arad is cut along the Mureș, Orșova is in Banat, Zarand in Crișana.
-# Satu Mare goes whole with Crișana, and so does its name on the map.
+# Sătmar goes with Maramureș, Tășnad and the west of Sălaj with Crișana, and
+# Lăpuș was in Transylvania, though it's in Maramureș County today.
 # Where nothing better is known, a line by hand: from Reghin to the Niraj.
 SZEKLER = [(25.40, 46.70), (25.10, 46.68), (24.92, 46.66), (24.76, 46.58), (24.70, 46.50), (24.74, 46.42), (24.82, 46.36), (25.05, 46.34)]
 MURES, OLT = 23, 22  # among the rivers
 # Where the portraits go, in degrees.
-AT = {'florea': (22.02, 47.17), 'vasile': (23.7, 46.86), 'patru': (21.75, 45.45), 'ileana': (23.85, 47.83), 'hans': (24.75, 45.74), 'aron': (25.72, 46.5)}
+AT = {'florea': (22.02, 47.17), 'vasile': (23.66, 46.79), 'patru': (21.75, 45.45), 'ileana': (23.5, 47.9), 'hans': (24.75, 45.74), 'aron': (25.72, 46.5)}
 # Towns that show whether the borders are where they should be.
 TOWNS = {
-    'florea': {'Arad': (21.32, 46.18), 'Oradea': (21.92, 47.06), 'Carei': (22.47, 47.69), 'Negrești-Oaș': (23.44, 47.87), 'Șimleu': (22.80, 47.23), 'Brad': (22.79, 46.13)},
-    'ileana': {'Sighet': (23.89, 47.93), 'Baia Mare': (23.58, 47.66), 'Târgu Lăpuș': (23.86, 47.45)},
-    'vasile': {'Cluj': (23.60, 46.77), 'Deva': (22.90, 45.88), 'Huedin': (23.03, 46.87), 'Târgu Mureș': (24.56, 46.54), 'Reghin': (24.70, 46.77), 'Năsăud': (24.41, 47.28), 'Câmpeni': (23.05, 46.36)},
+    'florea': {'Arad': (21.32, 46.18), 'Oradea': (21.92, 47.06), 'Tășnad': (22.58, 47.48), 'Șimleu': (22.80, 47.23), 'Brad': (22.79, 46.13)},
+    'ileana': {'Sighet': (23.89, 47.93), 'Baia Mare': (23.58, 47.66), 'Satu Mare': (22.88, 47.79), 'Carei': (22.47, 47.69), 'Negrești-Oaș': (23.44, 47.87), 'Șomcuta Mare': (23.47, 47.51)},
+    'vasile': {'Cluj': (23.60, 46.77), 'Deva': (22.90, 45.88), 'Huedin': (23.03, 46.87), 'Târgu Mureș': (24.56, 46.54), 'Reghin': (24.70, 46.77), 'Năsăud': (24.41, 47.28), 'Câmpeni': (23.05, 46.36), 'Târgu Lăpuș': (23.86, 47.45)},
     'patru': {'Timișoara': (21.23, 45.75), 'Lipova': (21.69, 46.07), 'Orșova': (22.40, 44.73), 'Reșița': (21.89, 45.30)},
     'hans': {'Sibiu': (24.15, 45.80), 'Făgăraș': (24.97, 45.84), 'Brașov': (25.59, 45.65), 'Bran': (25.37, 45.52)},
     'aron': {'Miercurea Ciuc': (25.80, 46.36), 'Sovata': (25.07, 46.59), 'Miercurea Nirajului': (24.80, 46.53), 'Bicazu Ardelean': (25.92, 46.84)},
@@ -38,7 +39,7 @@ TOWNS = {
 # The mountains: along a line from one end to the other, how many.
 RANGES = [((22.62, 46.72), (22.95, 46.2), 5), ((24.45, 47.72), (25.1, 47.45), 5), ((24.95, 47.2), (25.45, 46.95), 4), ((24.1, 45.55), (25.0, 45.55), 6),
           ((22.45, 45.3), (23.5, 45.4), 6), ((25.3, 45.45), (26.2, 45.65), 5), ((22.0, 45.05), (22.2, 45.3), 2)]
-WOODS = [((23.05, 47.2), 4), ((24.6, 46.55), 4), ((22.35, 46.05), 4), ((25.2, 46.75), 3), ((23.35, 45.95), 4), ((22.75, 47.62), 3), ((21.25, 45.75), 3), ((24.35, 47.15), 3)]
+WOODS = [((22.35, 46.68), 4), ((24.6, 46.55), 4), ((22.35, 46.05), 4), ((25.2, 46.75), 3), ((23.35, 45.95), 4), ((22.75, 47.62), 3), ((21.25, 45.75), 3), ((24.35, 47.15), 3)]
 
 WIDE = 1000
 WEST, EAST, NORTH, SOUTH = 20.15, 27.15, 48.32, 43.98
@@ -129,9 +130,9 @@ def lands(county, others, rivers):
     south, north = halves(county['Arad'], mures, Point(21.2, 45.95))
     niraj, _ = halves(county['Mures'], LineString(SZEKLER), Point(25.05, 46.55))
     # A bit of the next land may be left on the wrong side of the Mureș.
-    florea = unary_union([part['crisana'].difference(south), north, county['Satu Mare']])
+    florea = unary_union([part['crisana'].difference(south), north])
     patru = unary_union([part['banat'].difference(north), south])
-    ileana = county['Maramures'].difference(florea)
+    ileana = part['satmar'].difference(florea)
     rest = part['ardeal'].difference(unary_union([florea, patru, ileana]))
     east = unary_union([niraj, *(whole[c] for c in ('Harghita', 'Covasna', 'Neamt', 'Bacau', 'Vrancea', 'Buzau'))])
     down = unary_union([whole[c] for c in ('Sibiu', 'Brasov', 'Vâlcea', 'Arges', 'Dâmbovita', 'Prahova')])

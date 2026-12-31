@@ -407,6 +407,7 @@ export const REST = [
   'tari/ciuc.webp',
   'tari/clisura.webp',
   'tari/codru.webp',
+  'tari/cris.webp',
   'tari/fagaras.webp',
   'tari/hateg.webp',
   'tari/lapus.webp',
@@ -419,5 +420,6 @@ export const REST = [
   'tari/odorhei.webp',
   'tari/padureni.webp',
   'tari/scaune.webp',
+  'tari/silvania.webp',
   'tari/zarand.webp',
 ];
