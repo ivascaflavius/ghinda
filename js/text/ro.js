@@ -327,6 +327,8 @@ export const ro = {
       zile: 'Partida zilei, trei zile la rând',
       vorbe: 'Ai auzit douăzeci de vorbe de pe la noi',
       talmaci: 'O partidă câștigată „Fără tălmaci” cu Áron sau Hans la masă, fără să atingi vreo replică',
+      tinuturi: 'Ai citit până la capăt despre toate cele șase regiuni',
+      poveste: 'Ai citit până la capăt povestea cărților',
       oaspeti: 'Ai ciocnit cu fiecare dintre cei șase',
       sarbatori: 'Ai gustat cozonac de Crăciun sau ouă roșii de Paști',
       sticla: 'Ai golit sticla de pe ladă',
@@ -1269,7 +1271,7 @@ export const ro = {
       ['icons/carti', 'Pachetul', 'Toate cărțile, de amestecat, de întors și de văzut de aproape, cu povestea lor. Îl găsești în „Cum se joacă” și la Despre.'],
       ['franceze/semn-rosu', 'Cărți franțuzești', 'Dacă la voi se joacă cu ele, le alegi din Setări, la Înfățișare. Sunt desenate cu oameni de pe la noi.'],
       ['semne', 'Ce a văzut Hans', 'La sfârșitul partidei îți spune cum ai jucat: la Cruce, Șeptic, Șaizeci și șase, Douăzeci și unu și Minți!'],
-      ['icons/raboj', 'Răbojul', 'Treizeci și una de crestături, multe din momente de joc. Toate se pot face pe orice ecran.'],
+      ['icons/raboj', 'Răbojul', 'Treizeci și trei de crestături, multe din momente de joc. Toate se pot face pe orice ecran.'],
     ],
   },
 

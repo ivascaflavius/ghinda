@@ -7,7 +7,7 @@ import { FEASTS, SEASONS, bowlOf, easters, feastOf, seasonOf } from '../js/holid
 import { lightOf, sunOf } from '../js/light.js';
 import { whoGoesBy } from '../js/ui/outside.js';
 import { T } from '../js/text.js';
-import { NOTCHES, carve, cut, earnedBy, earnedNow, falseAces, has, spotless, toasted } from '../js/raboj.js';
+import { NOTCHES, carve, cut, earnedBy, earnedNow, falseAces, has, spotless, toasted, readAbout } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 import { KINDS } from '../js/kinds.js';
 import { retell } from '../js/review.js';
@@ -89,6 +89,8 @@ test('whoever had the notch for the tune on the plates has the one for the jug',
   assert.deepEqual(toasted(['florea', 'vasile', 'patru']), []);
   assert.deepEqual(toasted(['ileana', 'aron']), ['oaspeti']);
   assert.equal(cut(), 4);
+  for (const id of ['florea', 'vasile', 'patru', 'ileana', 'hans', 'hans']) assert.deepEqual(readAbout(id), []);
+  assert.deepEqual(readAbout('aron'), ['tinuturi']);
   globalThis.localStorage = before;
 });
 

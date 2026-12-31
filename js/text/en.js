@@ -866,7 +866,7 @@ export const en = {
       ['icons/carti', 'The pack', 'Every card, to shuffle, turn over and see up close, with its story. You’ll find it in “How to play” and in About.'],
       ['franceze/semn-rosu', 'French-suited cards', 'If those are the ones you know, choose them in Settings, under Looks. They’re drawn with people from our parts.'],
       ['semne', 'What Hans saw', 'At the end of a game he tells you how you played: at Cruce, Șeptic, Șaizeci și șase, Douăzeci și unu and Minți!'],
-      ['icons/raboj', 'The tally stick', 'Thirty-one notches, many of them from moments in play. All can be cut on any screen.'],
+      ['icons/raboj', 'The tally stick', 'Thirty-three notches, many of them from moments in play. All can be cut on any screen.'],
     ],
   },
   dev: {

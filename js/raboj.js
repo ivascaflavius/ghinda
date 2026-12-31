@@ -11,7 +11,7 @@ import { teamOf } from './games/cruce.js';
 import { rankOf } from './deck.js';
 
 // In the order they're listed. The hidden ones only say so until they're cut.
-export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'curat', 'licitatie', 'patruzeci', 'zero', 'maini', 'opt', 'inchis', 'sase', 'foc', 'douazeci', 'asul', 'prinsi', 'popa', 'nunta', 'zi', 'zile', 'vorbe', 'talmaci', 'oaspeti', 'sarbatori', 'sticla', 'cana', 'pisica', 'lampa', 'furt', 'urs', 'boabe'];
+export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'curat', 'licitatie', 'patruzeci', 'zero', 'maini', 'opt', 'inchis', 'sase', 'foc', 'douazeci', 'asul', 'prinsi', 'popa', 'nunta', 'zi', 'zile', 'vorbe', 'talmaci', 'tinuturi', 'poveste', 'oaspeti', 'sarbatori', 'sticla', 'cana', 'pisica', 'lampa', 'furt', 'urs', 'boabe'];
 export const HIDDEN = ['furt', 'urs', 'boabe'];
 
 // Until 2.4 there was one for a tune on the plates, which few screens show. It
@@ -32,6 +32,13 @@ export function toasted(ids) {
   const food = [...new Set([...(all().food ?? []), ...ids])];
   save('raboj.v1', { ...all(), food });
   return food.length >= IDS.length ? carve('oaspeti') : [];
+}
+
+// Which of the six regions were read about, to the end.
+export function readAbout(id) {
+  const lands = [...new Set([...(all().lands ?? []), id])];
+  save('raboj.v1', { ...all(), lands });
+  return lands.length >= IDS.length ? carve('tinuturi') : [];
 }
 
 // Aces that were lies and that everybody believed. What was drawn is in the

@@ -4,6 +4,7 @@
 // x.y needs a line here; tests/release.test.js notices when it's missing.
 
 export const CHANGES = [
+  ['4.2', '2026-12-31', 'Lada e din lemn crestat, cutia cu cărți își ridică capacul, iar cititul se răsplătește cu două crestături.', 'The chest is carved wood, the box of cards lifts its lid, and reading earns two new notches.'],
   ['4.1', '2026-12-31', 'O hartă mică a României în colț și numele noi ale regiunilor peste tot.', 'A small map of Romania in the corner, and the new names of the regions everywhere.'],
   ['4.0', '2026-12-31', 'Harta după regiunile vechi, „țările” din fiecare, cu desene, și istoricul acesta.', 'A map of the old regions, the smaller lands in each, with pictures, and this list.'],
   ['3.13', '2026-12-31', 'Un clopot departe, corzi acordate înainte de cântec și un scaun care scârțâie.', 'A church bell far off, strings tuned before a tune and a chair that creaks.'],

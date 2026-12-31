@@ -661,7 +661,7 @@ const screens = {
     h('h2', {}, T.chest.title),
     part('furniture', h('img', { class: 'lid', src: 'images/chest/capac.webp', alt: '', width: 1000, height: 104 }),
       // The cat, the bottle with its glass, the jug and the bowl, at even distances.
-      part('on-lid', !room.catOnStool && room.things.cat, room.things.prize, part('pours', room.things.bottle, room.things.glass), room.things.jug, stands('cutie', () => { playSound('drawer'); open('pack'); }), room.things.bowl),
+      part('on-lid', !room.catOnStool && room.things.cat, room.things.prize, part('pours', room.things.bottle, room.things.glass), room.things.jug, cardBox(), room.things.bowl),
       part('drawers', DRAWERS.map((id, i) => {
         const going = !!loadGame(id);
         return part(`slot${going ? ' going' : ''}`, h('button', { type: 'button', class: `drawer${going ? ' going' : ''}`, onclick: () => { playSound('drawer'); choose(id); go('setup'); } },
@@ -879,7 +879,8 @@ const tour = (id) => part('tour',
   id === 'hans' ? [
     h('section', { class: 'telling' }, h('img', { src: 'images/obiceiuri/sasi.webp', alt: T.region.saxons.scene, width: 460, height: 436, loading: 'lazy' }), h('h4', {}, T.region.saxons.title), h('p', {}, T.region.saxons.text)),
     exhibits(T.region, 'sasi', (what) => T.region.saxons[what]),
-  ] : h('section', { class: 'telling' }, h('h4', {}, T.region.othersTitle), h('p', {}, T.region.others[id])));
+  ] : h('section', { class: 'telling' }, h('h4', {}, T.region.othersTitle), h('p', {}, T.region.others[id])),
+  readUp(() => notched(Raboj.readAbout(id))));
 
 // What the year brings, the feast that's on first.
 const year = () => {
@@ -888,6 +889,30 @@ const year = () => {
   const row = (id) => { const [name, when, text] = T.calendar.feasts[id]; return h('li', { class: id === now ? 'now' : '' }, h('img', { src: `images/${picture[id] ?? `calendar/${id}`}.webp`, alt: '', loading: 'lazy' }), h('p', {}, h('b', {}, name), h('small', {}, id === now ? `${T.calendar.now}, ${when}` : when), text)); };
   return [h('h3', {}, T.calendar.title), h('p', { class: 'soft' }, T.calendar.intro), h('ul', { class: 'year' }, now && row(now), Object.keys(FEASTS).filter((id) => id !== now).map(row))];
 };
+// Comes after the last line of something worth reading. Whoever stays there for
+// a moment has read it, or has at least gone through all of it.
+const readUp = (done) => {
+  const end = h('span', { class: 'read-up', 'aria-hidden': 'true' });
+  let wait = 0;
+  const watch = new IntersectionObserver(([{ isIntersecting }]) => {
+    clearTimeout(wait);
+    if (isIntersecting) wait = setTimeout(() => { watch.disconnect(); if (end.isConnected) done(); }, 1200);
+  });
+  watch.observe(end);
+  return end;
+};
+// The box on the chest: its lid goes up first, and then the cards come out.
+const cardBox = () => {
+  const box = stands('cutie', () => {
+    if (box.classList.contains('opened')) return;
+    playSound('drawer');
+    box.classList.add('opened');
+    setTimeout(() => { if (box.isConnected && !dialog) open('pack'); }, still() ? 0 : 480);
+  });
+  box.append(prop('cutie-deschisa', 'below'), prop('cutie-deschisa', 'raised'));
+  return box;
+};
+
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
 const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans', 'pack', 'one', 'history'];
@@ -1218,7 +1243,7 @@ const dialogs = {
       top: tabs(says.title, { carti: 'icons/carti', poveste: 'icons/carte' }, says.leaves, pack.leaf, (id) => { pack = { ...pack, leaf: id }; }),
       body: pack.leaf === 'poveste' ? [
         SCENES.map((id) => h('section', { class: 'scene' }, h('img', { src: `images/pachet/${id}.webp`, alt: '', width: 960, height: 640 }), h('h3', {}, says.story[id][0]), h('p', {}, says.story[id][1]))),
-        h('p', { class: 'soft' }, says.ours, ' ', says.sources),
+        h('p', { class: 'soft' }, says.ours, ' ', says.sources), readUp(() => notched(Raboj.carve('poveste'))),
       ] : [
         shelf(says.which, says.decks, packFrench() ? 'franceze' : 'ardelenesti', (id) => { pack = { ...pack, deck: id }; playSound('fila'); render(); }),
         part('pack-does', button([signOf('maini/toate'), h('span', {}, says.shuffle)], () => lay(shuffled(pack.order, Math.random), 'shuffle'), 'plaque small'),
@@ -1914,9 +1939,9 @@ function open(next) {
   dialog = next ?? under.pop() ?? null;
   if (dialog) play?.pause();
   render();
-  if (!dialog) play?.resume();
+  if (!dialog) { play?.resume(); document.querySelector('.cutie.opened')?.classList.remove('opened'); }
 }
-function closeAll() { under = []; dialog = null; render(); play?.free(); }
+function closeAll() { under = []; dialog = null; render(); document.querySelector('.cutie.opened')?.classList.remove('opened'); play?.free(); }
 function over(next) { under.push(dialog); dialog = next; render(); }
 // Places and words are leaves of the map, wherever they're opened from. Only
 // during a game are the words by themselves.

@@ -364,23 +364,6 @@ def hats():
             save(layer, f'things/{name}{suffix}')
 
 
-# Outlines of the lid and the feet, at the size they're saved, so the room
-# shows around them.
-LID = [(104, 3), (895, 3), (996, 52), (998, 74), (978, 80), (982, 97), (976, 104), (24, 104), (18, 92), (20, 82), (2, 74), (2, 55)]
-FEET = [(28, 0), (972, 0), (992, 29), (997, 32), (997, 127), (890, 128), (885, 110), (870, 91), (836, 85), (814, 63), (187, 62), (165, 85), (127, 91), (111, 110), (106, 128), (3, 127), (3, 32), (9, 28)]
-
-
-def outlined(img, points, under=0):
-    big = Image.new('L', (img.width * 4, img.height * 4), 0)
-    pen = ImageDraw.Draw(big)
-    if under:  # the shadow beneath
-        pen.rectangle((440, 200, big.width - 440, big.height - 16), fill=under)
-    pen.polygon([(x * 4, y * 4) for x, y in points], fill=255)
-    img = img.convert('RGBA')
-    img.putalpha(big.resize(img.size, Image.LANCZOS))
-    return img
-
-
 def laid(front, card, x, y, high, turn):
     """One of our own cards, laid where the sheet had one that couldn't be."""
     one = Image.open(OUT / 'cards' / f'{card}.webp').convert('RGBA')
@@ -401,39 +384,40 @@ def laid(front, card, x, y, high, turn):
     front.alpha_composite(edge, at)
 
 
-def bare_panel(fronts):
-    """The blue wood with nothing on it: wherever one of the six shows it, and
-    along the grain where none does."""
-    every = np.stack([np.array(front.convert('RGB')) for front in fronts]).astype(float)
-    r, g, b = every[..., 0], every[..., 1], every[..., 2]
-    blue = (b > r + 18) & (np.abs(g - b) < 26) & (b < 130) & (b > 60)
-    blue = np.stack([ndimage.binary_erosion(one, iterations=4) for one in blue])
-    left, top, right, bottom = 198, 96, 566, 440
-    spot = (slice(None), slice(top, bottom), slice(left, right))
-    shown, seen = every[spot], blue[spot]
-    count = seen.sum(0)
-    mean = (shown * seen[..., None]).sum(0) / np.maximum(count, 1)[..., None]
-    out = mean.copy()
-    good = count > 0
-    near = ndimage.distance_transform_edt(~good, sampling=(3, 1), return_distances=False, return_indices=True)
-    fill = mean[near[0], near[1]]
-    fill = np.stack([ndimage.gaussian_filter(fill[:, :, c], (1.2, 9)) for c in range(3)], -1)
-    grain = ndimage.gaussian_filter(np.random.default_rng(7).standard_normal(good.shape), (.7, 14)) * 32
-    soft = ndimage.gaussian_filter((~ndimage.binary_erosion(good, iterations=3)).astype(float), 3)[..., None]
-    out = out * (1 - soft) + (fill + grain[..., None]) * soft
-    h, w = good.shape
-    y, x = np.mgrid[:h, :w]
-    edge = np.clip(np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / 10, 0, 1)
-    whole = np.zeros((620, 752, 4), np.uint8)
-    whole[top:bottom, left:right, :3] = np.clip(out, 0, 255)
-    whole[top:bottom, left:right, 3] = edge * 255
-    return Image.fromarray(whole, 'RGBA')
+def lifted(front):
+    """What was painted in the middle of one of the old blue drawers."""
+    a = np.array(front.convert('RGB')).astype(float)
+    mine = a[:, :, 2] <= a[:, :, 0] + 10
+    middle = np.zeros_like(mine)
+    middle[92:432, 166:592] = True
+    mine = ndimage.binary_opening(mine & middle, iterations=4)
+    labels, count = ndimage.label(mine)
+    mine = labels == 1 + int(np.argmax(ndimage.sum(mine, labels, range(1, count + 1))))
+    mine = ndimage.binary_fill_holes(ndimage.binary_closing(np.pad(mine, 20), iterations=4)[20:-20, 20:-20])
+    return Image.fromarray(np.dstack([a, ndimage.gaussian_filter(mine.astype(float), .8) * 255]).astype(np.uint8), 'RGBA')
 
 
-def drawers():
-    found = cut_out('drawers', 100000)
-    assert len(found) == 6, len(found)
-    found.sort(key=lambda f: (round(f[0] / 600), f[1]))
+def shaded(front, one, at=(0, 0)):
+    """Laid on the wood, with its shadow."""
+    whole = Image.new('RGBA', front.size)
+    whole.paste(one, at)
+    dark = Image.new('RGBA', front.size, (24, 12, 4, 0))
+    dark.putalpha(whole.getchannel('A').point(lambda a: a * .55))
+    soft = Image.new('RGBA', front.size)
+    soft.paste(dark, (5, 7))
+    front.alpha_composite(soft.filter(ImageFilter.GaussianBlur(5)))
+    front.alpha_composite(whole)
+
+
+# The drawers on the sheet with the chest: from the left, from the top.
+ACROSS, DOWN = ((219, 837), (890, 1508)), ((421, 891), (945, 1418), (1472, 1945))
+
+
+def drawers(sheet):
+    old = cut_out('drawers', 100000)
+    assert len(old) == 6, len(old)
+    old.sort(key=lambda f: (round(f[0] / 600), f[1]))
+    old = [front.resize((752, 620), Image.LANCZOS) for _, _, front in old]
     plate = np.array(each_on(off_magenta('placuta'), 1)[0])
     h, w = plate.shape[:2]
     for x in (round(w * .044), round(w * .956)):  # its nails would stand among the letters
@@ -443,47 +427,47 @@ def drawers():
         soft = np.clip((r - np.hypot(hole[0] - h // 2, hole[1] - x)) / 6, 0, 1)[..., None]
         plate[y0:y1, x - r:x + r] = plate[y0:y1, x - r:x + r] * (1 - soft) + plate[y0 + 2 * r:y1 + 2 * r, x - r:x + r] * soft
     plate = Image.fromarray(plate, 'RGBA')
-    fronts = [front.resize((752, 620), Image.LANCZOS) for _, _, front in found]
-    bare = bare_panel(fronts)
-    for i, front in enumerate(fronts):
-        if i in (2, 5):  # who's on them wasn't from here, or isn't in the pack
-            front.alpha_composite(bare)
-            someone = each_on(off_magenta('sertare-oameni'), 3, 5000)
-            someone = [one for one in someone if one.width > 300][0 if i == 2 else 1]
-            high = 262 if i == 2 else 306
+    save(plate.resize((393, 85), Image.LANCZOS), 'chest/placuta', 80)  # one by itself, for the stool
+    for i in range(6):
+        (x0, x1), (y0, y1) = ACROSS[i % 2], DOWN[i // 2]
+        front = sheet.crop((x0, y0, x1, y1)).resize((752, 620), Image.LANCZOS).convert('RGBA')
+        if i in (0, 3):
+            shaded(front, lifted(old[i]), (0, -8) if i == 0 else (0, -14))
+        if i in (2, 5):
+            someone = [one for one in each_on(off_magenta('sertare-oameni'), 3, 5000) if one.width > 300][0 if i == 2 else 1]
+            high = 262 if i == 2 else 320
             someone = someone.resize((round(high * someone.width / someone.height), high), Image.LANCZOS)
-            front.alpha_composite(someone, ((752 - someone.width) // 2, 440 - high))
-        if i == 1:  # it had ten hearts
-            laid(front, 'rosu-7', 376, 262, 322, 0)
-        if i == 4:  # and these had nothing on them; the corn goes back on top
-            corn = front.crop((356, 298, 590, 430))
-            laid(front, 'ghinda-as', 274, 284, 262, 12)
-            laid(front, 'verde-as', 408, 268, 262, -8)
+            shaded(front, someone, ((752 - someone.width) // 2, 436 - high))
+        if i == 1:
+            laid(front, 'rosu-7', 376, 254, 322, 0)
+        if i == 4:
+            laid(front, 'ghinda-as', 290, 270, 262, 12)
+            laid(front, 'verde-as', 424, 254, 262, -8)
+            corn = old[4].crop((356, 298, 590, 430))
             pixels = np.array(corn).astype(int)
             gold = (pixels[:, :, 0] - pixels[:, :, 2] > 62) & (pixels[:, :, 0] > 120)
             gold = ndimage.binary_closing(gold, iterations=5)
             gold = ndimage.binary_fill_holes(ndimage.binary_opening(gold, iterations=3))
             pixels[:, :, 3] = ndimage.gaussian_filter(ndimage.binary_dilation(gold, iterations=2).astype(float), .8) * 255
-            front.alpha_composite(Image.fromarray(pixels.astype(np.uint8), 'RGBA'), (356, 298))
-        wide, high = 590, 128
-        big = plate.resize((wide, high), Image.LANCZOS)
-        front.alpha_composite(big, ((752 - wide) // 2, 430))
-        if i == 0:  # and one by itself, for the stool
-            save(big.resize((393, 85), Image.LANCZOS), 'chest/placuta', 80)
+            front.alpha_composite(Image.fromarray(pixels.astype(np.uint8), 'RGBA'), (330, 298))
+        # As wide as the wood inside the carving: it covers the two lower rosettes.
+        big = plate.resize((650, 132), Image.LANCZOS)
+        shaded(front, big, ((752 - 650) // 2, 427))
         save(front.resize((500, 400), Image.LANCZOS), f'chest/sertar-{i + 1}', 80)
 
 
 def chest():
-    """The lid and the feet of the first chest, with the drawers of the second."""
-    drawers()
-    # Its paint, turned a little towards the blue of the drawers.
-    img = Image.open(ART / 'chest.jpg').convert('RGB')
-    paint = np.array(img).astype(float)
-    blue = np.clip((paint[:, :, 1] - paint[:, :, 0] + 14) / 26, 0, 1)[:, :, None]
-    img = Image.fromarray(np.clip(paint * (1 + blue * np.array([-.12, .2, .42])), 0, 255).astype(np.uint8))
-    save(outlined(img.crop((108, 216, 1620, 373)).resize((1000, 104), Image.LANCZOS), LID), 'chest/capac', 76)
-    save(outlined(img.crop((118, 1952, 1612, 2150)).resize((1000, 132), Image.LANCZOS), FEET, 175), 'chest/picioare', 76)
-    save(img.crop((230, 902, 830, 938)), 'chest/lemn', 70)
+    """Plain carved wood, all from one sheet. What's on the drawers is laid on
+    them here."""
+    drawers(Image.open(ART / 'dulap.jpg').convert('RGB'))
+    whole = Image.fromarray(off_magenta('dulap'), 'RGBA')
+    save(whole.crop((106, 218, 1622, 371)).resize((1000, 104), Image.LANCZOS), 'chest/capac', 80)
+    feet = whole.crop((118, 1962, 1612, 2150)).resize((1000, 132), Image.LANCZOS)
+    under = Image.new('RGBA', feet.size)
+    ImageDraw.Draw(under).rectangle((120, 40, 880, 126), fill=(20, 12, 6, 175))
+    under.alpha_composite(feet)
+    save(under, 'chest/picioare', 80)
+    save(Image.open(ART / 'dulap.jpg').convert('RGB').crop((240, 899, 840, 935)), 'chest/lemn', 70)
 
 
 # Who is from where.

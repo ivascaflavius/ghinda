@@ -274,7 +274,7 @@ details .choices { margin-bottom: 12px; }
 .lid, .feet { width: calc(100% + 26px); margin: 0 -13px; }
 .lid { height: calc(var(--dw) * .24); }
 .feet { height: calc(var(--dw) * .28); }
-.drawers { display: grid; grid-template-columns: repeat(2, var(--dw)); gap: 7px; padding: 7px; background: #2b3c42 url('images/chest/lemn.webp') 0 0 / 300px 18px; box-shadow: inset 0 0 0 2px #14100b; }
+.drawers { display: grid; grid-template-columns: repeat(2, var(--dw)); gap: 7px; padding: 7px; background: #7a4d2a url('images/chest/lemn.webp') 0 0 / 300px 18px; box-shadow: inset 0 0 0 2px #14100b; }
 .drawer { position: relative; container-type: inline-size; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 5 / 4; box-shadow: 0 0 0 2px #14100b; transition: transform .12s, filter .12s; }
 .drawer > img { width: 100%; height: 100%; }
 .drawer:disabled { cursor: default; filter: brightness(.55) saturate(.7); }
@@ -570,14 +570,14 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .credits dt { font-weight: 700; }
 .credits dd { margin: 0; color: var(--soft); }
 /* The map: the whole country above it, a compass where there's nothing else, and flowers in the corners. */
-.inset { position: absolute; left: 3%; top: -12%; width: 22.5%; pointer-events: none; border: 5px solid transparent; border-image: url('images/wood/stejar-simplu.webp') 12 / 5px stretch; background: #f3e6c4 padding-box; box-shadow: 0 2px 5px rgb(40 22 6 / .45); }
+.inset { position: absolute; left: 3%; top: -12%; width: 22.5%; pointer-events: none; border: 5px solid transparent; border-image: url('images/wood/stejar-simplu.webp') 12 / 5px stretch; background: #f3e6c4 padding-box; border-radius: 6px; box-shadow: 0 2px 5px rgb(40 22 6 / .45); }
 .inset svg { position: static; display: block; height: auto; }
 .region-map .inset path { stroke-width: 16; }
 .region-map .inset .all { fill: #e6d3a3; stroke: none; }
 .region-map .inset .here path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
 .region-map .inset .edge { stroke: #4d3219; }
 .region-map .inset .seen { fill: rgb(96 64 28 / .3); stroke: #3a2410; stroke-width: 14; }
-.compass { position: absolute; left: 4.5%; top: 78%; width: 11%; pointer-events: none; }
+.compass { position: absolute; left: 4.6%; top: 12%; width: 10%; pointer-events: none; }
 .compass img { width: 100%; height: auto; display: block; }
 .compass span { position: absolute; font: 400 clamp(.75rem, 2.6vmin, 1.15rem)/1 var(--title); color: var(--ink); transform: translate(-50%, -50%); }
 .compass span:nth-of-type(1) { left: 50%; top: -9%; } .compass span:nth-of-type(2) { left: 109%; top: 50%; } .compass span:nth-of-type(3) { left: 50%; top: 110%; } .compass span:nth-of-type(4) { left: -8%; top: 50%; }
@@ -1818,7 +1818,16 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .soft.named { text-align: left; }
 
 /* The pack, looked at outside any game. */
-.on-lid > .cutie { height: calc(var(--dw) * .24); }
+.on-lid > .cutie { height: calc(var(--dw) * .21); }
+/* The open one stands in its place: its lower half at once, the lid as it goes up. */
+.cutie .cutie { transition: opacity 0s .3s; }
+.cutie .cutie-deschisa { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.cutie .below { clip-path: inset(50% 0 0); opacity: 0; transition: opacity 0s .3s; }
+.cutie .raised { clip-path: inset(0 0 49%); transform-origin: 50% 51%; transform: scaleY(0); transition: transform .3s ease-in; }
+.opened .cutie { opacity: 0; transition: none; }
+.opened .below { opacity: 1; transition: none; }
+.opened .raised { transform: none; transition: transform .38s cubic-bezier(.3, 1.3, .6, 1); }
+.read-up { display: block; height: 1px; }
 /* With the golden acorn there as well, the cat curls up a little. */
 @media (max-width: 639px) { .on-lid:has(> .trofeu) > .pisica { width: calc(var(--dw) * .42); height: calc(var(--dw) * .255); } }
 .frame.for-pack, .frame.for-one { max-width: 760px; }

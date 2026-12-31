@@ -47,8 +47,6 @@ def main():
         alpha = np.clip(edge, 0, 1) ** 1.4 * 255
         Image.fromarray(np.dstack([img, alpha]).astype(np.uint8), 'RGBA').resize((960, 640), Image.LANCZOS).save(folder / f'{name}.webp', quality=78, method=6)
     shut, wide = each_on(off_magenta('pachet/cutie', .3), 2, 5000)
-    # The two were seen from opposite sides.
-    shut = shut.transpose(Image.FLIP_LEFT_RIGHT)
     for one, name in ((shut, 'cutie'), (wide, 'cutie-deschisa')):
         one.resize((420, round(420 * one.height / one.width)), Image.LANCZOS).save(OUT / 'things' / f'{name}.webp', quality=82, method=6)
 
@@ -77,7 +75,7 @@ def notches():
     fan(['verde-as', 'rosu-10'], 'opt', 24)
     fan(['ghinda-2', 'rosu-2', 'duba-2'], 'sase')
     fan(['verde-9', 'rosu-3', 'ghinda-7', 'duba-2'], 'douazeci', 13)
-    for source, name in (('things/cana', 'cana'), ('maini/toate', 'maini'), ('maini/inchid', 'inchis'), ('maini/minti', 'prinsi'), ('table/cozonac', 'sarbatori'), ('setari/semne', 'curat'), ('icons/noroc', 'oaspeti')):
+    for source, name in (('things/cana', 'cana'), ('maini/toate', 'maini'), ('maini/inchid', 'inchis'), ('maini/minti', 'prinsi'), ('table/cozonac', 'sarbatori'), ('setari/semne', 'curat'), ('icons/noroc', 'oaspeti'), ('things/cutie-deschisa', 'poveste'), ('icons/harta', 'tinuturi')):
         put(Image.open(OUT / f'{source}.webp').convert('RGBA'), name)
 
 

@@ -783,6 +783,7 @@ for (const [w, h] of [[320, 568], [390, 844], [744, 1133], [844, 390], [1440, 80
     if (h > 480 && (gaps.length !== 4 || Math.min(...gaps) < 4 || Math.max(...gaps) - Math.min(...gaps) > 2)) problems.push(`${w}x${h} the things on the chest are not evenly set: ${gaps}`);
     if (await page.locator('.stands.cutie').isVisible()) {
       await page.locator('.stands.cutie').click();
+      await page.clock.runFor(600); // its lid goes up first
       if (!await page.getByRole('dialog', { name: 'Pachetul' }).count()) problems.push(`${w}x${h} the box on the chest does not open the pack`);
     } else if (h > 480) problems.push(`${w}x${h} the box is not on the chest`);
     await context.close();
