@@ -20,8 +20,8 @@ import { dress } from '../ui/dress.js';
 import { acorn, corners, packs, pictures, planks, setting, signOf } from '../ui/parts.js';
 
 let tab = 'masa'; // of the settings
-const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('label', { class: 'volume' }, signOf(signs[i]), h('span', {}, label), h('div', { class: 'rail', style: `--at: ${getSettings()[id] / 100}` }, h('input', {
-  type: 'range', min: 0, max: 100, step: 5, value: getSettings()[id],
+const volumes = (signs) => Object.entries(T.volumes).map(([id, label], i) => h('label', { class: `volume${getSettings().muted ? ' silent' : ''}` }, signOf(signs[i]), h('span', {}, label), h('div', { class: 'rail', style: `--at: ${getSettings()[id] / 100}` }, h('input', {
+  type: 'range', disabled: getSettings().muted, min: 0, max: 100, step: 5, value: getSettings()[id],
   oninput: (e) => { e.target.parentNode.style.setProperty('--at', e.target.value / 100); saveSettings({ [id]: Number(e.target.value) }); updateSound(); },
   onchange: () => { if (id === 'sound') playSound('card'); },
 }), h('i'))));
@@ -73,8 +73,9 @@ export default {
           places.length > 0 && pictures('casa', T.setting.place, [{ id: 'none', text: T.setting.inside, src: `images/table-${innerWidth >= innerHeight ? 'wide' : 'tall'}.webp` }, ...places.map((id) => ({ id, text: nameOf(id), src: `images/places/${id}-mic.webp` }))], Progress.currentPlace() ?? 'none', (id) => { set({ place: id }); dress(); }),
         ],
         sunet: () => [
+          // The one for everything goes first, and without it the others have nothing to change.
+          acorn('fara', T.audible, !s.muted, (on) => { saveSettings({ muted: !on }); updateSound(); render(); }),
           ...volumes(['efecte', 'muzica', 'icons/talanga']),
-          acorn(s.muted ? 'fara' : 'efecte', T.audible, !s.muted, (on) => { saveSettings({ muted: !on }); updateSound(); render(); }),
           canFeel() && acorn('maini/bat', T.setting.haptics, feels(), (on) => { set({ haptics: on }); feel('pound'); }, T.setting.hapticsNote),
           some('vorba', T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
           inPairs(some('litere', T.setting.tongue, T.setting.tongues, s.tongue, (id) => { if (id !== 'singur') explained(); set({ tongue: id }); })),

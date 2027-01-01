@@ -31,7 +31,7 @@ function weekly() {
     h('p', { class: 'soft' }, met ? T.dare.met : T.dare.note, all > 0 && ` ${T.dare.count(all)}`),
     button([h('img', { class: 'sign-of', src: `images/icons/provocare${met ? '-gata' : ''}.webp`, alt: '', draggable: 'false' }), met ? T.dare.again : T.dare.go], () => { saveSettings({ partner: dare.host }); choose(dare.game); go('setup'); }, 'plaque'));
 }
-const sound = () => acorn(getSettings().muted ? 'fara' : 'efecte', T.audible, !getSettings().muted, (on) => { saveSettings({ muted: !on }); updateSound(); render(); });
+const sound = () => acorn('fara', T.audible, !getSettings().muted, (on) => { saveSettings({ muted: !on }); updateSound(); render(); });
 
 export default {
   // What's played by at this table. Only to be read: they don't change halfway.

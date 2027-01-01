@@ -16,8 +16,18 @@
 @keyframes twirl { from { rotate: -200deg; } }
 .passing.shown { animation-fill-mode: both; z-index: 4; }
 /* Thrown in with its back up, since it's lost anyway. */
-.dull > .back { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; border-radius: inherit; animation: owned .3s .75s ease-in both; }
+.dull > .back { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; border-radius: inherit; animation: owned .01s 1.08s both; }
 @keyframes owned { to { opacity: 0; } }
+/* It lies there for a moment, then it's turned over: seen from its edge halfway,
+   which is when the back goes. */
+.thrown.dull { animation: throw .24s cubic-bezier(.2, .8, .4, 1), turned-over .66s .75s; }
+.thrown.dull.slam { animation: slam .34s cubic-bezier(.3, .1, .3, 1), turned-over .66s .75s; }
+@keyframes turned-over {
+  from { transform: translate(var(--x), var(--y)) rotate(var(--r)) perspective(700px) rotateY(0deg); animation-timing-function: ease-in; }
+  50% { transform: translate(var(--x), calc(var(--y) - 7%)) rotate(var(--r)) perspective(700px) scale(1.14) rotateY(90deg); animation-timing-function: step-end; }
+  50.1% { transform: translate(var(--x), calc(var(--y) - 7%)) rotate(var(--r)) perspective(700px) scale(1.14) rotateY(-90deg); animation-timing-function: ease-out; }
+  to { transform: translate(var(--x), var(--y)) rotate(var(--r)) perspective(700px) rotateY(0deg); }
+}
 .props .spilt { height: 9dvh; right: 24vw; bottom: calc(var(--up) + 13dvh); pointer-events: none; animation: tipped .3s ease-out; }
 @keyframes tipped { from { rotate: 70deg; translate: 20px -12px; opacity: 0; } }
 @media (min-aspect-ratio: 1/1) { .props .spilt { height: 11dvh; right: auto; left: calc(50% - var(--half) - 6dvh); bottom: calc(var(--cw) * 1.625 + 9dvh); } }

@@ -24,6 +24,7 @@ import { addReflexes } from './play/reflexes.js';
 const THINK = 750;
 const LOOK = 1300; // how long a finished trick stays
 const HURRY = 22000;
+const TURNED = 2300; // and one whose last card has to be turned over first, whatever the speed
 const LANDS = 260; // how long a slammed card is in the air
 const CAT = 0.14; // how likely the cat is to try, with each new deal
 const GUST = 0.03; // that the wind blows the lamp out, with each new deal
@@ -258,6 +259,9 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
     } else if (run.state.tricks?.length > before.tricks?.length && run.state.dealNo === before.dealNo) {
       const last = run.state.tricks.at(-1);
       run.looking = { to: last.winner, ms: LOOK, gain: kind.solo || Rules.teamOf(last.winner, people.length) ? 0 : run.state.points[0] - before.points[0] };
+      // The very last card, lost anyway, comes with its back up and is turned over.
+      const dull = run.state.phase === 'summary' && people[seat] && last.winner !== seat && !kind.big([step.card]) && Math.random() < 0.4 ? step.card : null;
+      if (dull) { run.looking.ms = Math.max(LOOK, TURNED / pace(1)); playSound('draw', 0.8); }
       run.reactToTrick(last);
       // Points and new cards arrive when the trick is taken, not before.
       const still = Rules.view(before, 0);
@@ -265,7 +269,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
         ...still, turn: -1, trump: run.state.trump,
         hand: still.hand.filter((card) => card !== step.card),
         counts: still.counts.map((n, i) => (i === seat && step.card ? n - 1 : n)),
-      }, { plays: last.cards, busy: true, showPoints: showsPoints(level), slam, dull: run.state.phase === 'summary' && people[seat] && last.winner !== seat && !kind.big([step.card]) && Math.random() < 0.4 ? step.card : null });
+      }, { plays: last.cards, busy: true, showPoints: showsPoints(level), slam, dull });
     } else if (slam) table.render(seen(), { taps: taps(), showPoints: showsPoints(level), busy: true, slam });
     if (run.state.phase === 'summary' && kind.solo && !run.looking) { roundIsOver(); return; }
     carryOn();
