@@ -1166,20 +1166,29 @@ def acordaj():
     return in_room(lowpass(x,3600),.25,.6)
 
 
-CHAIR = [(430,.7,.03),(780,1,.024),(1240,.6,.017),(2050,.35,.01),(3100,.15,.006)]
 
 
-def creak(d,rates,forms):
-    """Wood that catches and lets go: single knocks that come so fast they sing."""
-    x=silence(d+.25); at=.01; ir=modes([(f,g,t) for f,g,t in forms],.12,.01)
-    while at<d:
-        r=np.interp(at,np.linspace(0,d,len(rates)),rates); put(x,ir,at,near(.7,.35)*np.sin(np.pi*min(1,(at+.03)/d))**.6); at+=near(1/r,.07)
+def cracks(count, seconds, gain=1.0):
+    """Dry wood that gives a little: single ticks, never evenly spaced and never
+    fast enough to run into each other. Run together they have a pitch, and with
+    the low tones of a plank that's the throat of an ox."""
+    x = silence(seconds + 0.2)
+    gaps = rng.uniform(0.6, 1.8, count)
+    for d in np.cumsum(gaps) / gaps.sum() * seconds:
+        up = rng.uniform(0.85, 1.25)
+        g = gain * rng.uniform(0.35, 1)
+        put(x, modes([(1150 * up, 0.6, 0.014), (1900 * up, 1.0, 0.011), (2950 * up, 0.5, 0.008), (4300 * up, 0.2, 0.005)], 0.05), d, 0.4 * g)
+        put(x, tick(0.0015, 1400, 6000), d, 0.25 * g)
     return x
 
 
 def scaun():
-    """Somebody rocks on a chair."""
-    x=silence(1.7); put(x,creak(.55,[26,48,85,60],CHAIR),.02); put(x,creak(.28,[70,40,22],CHAIR),.85,.6); return in_room(x,.2)
+    """Somebody shifts on a chair: the joints tick, and a leg comes down."""
+    x = silence(1.3)
+    put(x, cracks(6, 0.55), 0.03)
+    put(x, wood(0.55, 4), 0.72)
+    put(x, cracks(2, 0.16, 0.6), 0.86)
+    return in_room(x, 0.2)
 
 
 AROUND = {vrabii: -31, cuc: -29, greieri: -33, caini: -29, bufnita: -29, vant: -31, zapada: -31, lemn: -28, clopot: -30, acordaj: -28}
@@ -1218,12 +1227,13 @@ def cutit():
 
 
 def foiala():
-    """Everybody moves a little on their benches."""
+    """Everybody moves a little on their benches: sleeves and skirts, a tick of
+    the wood and a heel on the floor."""
     x = silence(1.1)
-    for d in (0.02, 0.2, 0.47):
-        put(x, rub(near(0.3, 0.2), 260, 1500, 30, 0.45), near(d + 0.02, 0.3), 0.3)
-    put(x, lowpass(creak(0.34, [34, 52], [(330, 1.0, 0.05), (610, 0.6, 0.035), (980, 0.3, 0.02)]), 1500), 0.3, 0.3)
-    put(x, wood(0.25, 7), 0.72)
+    for d in (0.02, 0.24, 0.5):
+        put(x, rub(near(0.3, 0.2), 1100, 5200, 30, 0.45), near(d + 0.02, 0.3), 0.3)
+    put(x, cracks(2, 0.2, 0.5), 0.34)
+    put(x, wood(0.3, 6), 0.72)
     return x
 
 
@@ -1283,7 +1293,7 @@ EFFECTS = {
     knuckles: (-31, 3), corn: (-32, 3), chalk: (-33, 2), drawer: (-33, 2), door: (-35, 2), tap: (-36, 3), no: (-36, 1), clink: (-31, 2), purr: (-31, 1), page: (-35, 3), leaf: (-37, 2),
     musca: (-31, 2), toarna: (-30, 1), sorbi: (-30, 2), blid: (-28, 1), ou: (-32, 2), fitil: (-33, 1), colinda: (-24, 1),
     cotcodac: (-30, 2), gagait: (-30, 2), latrat: (-28, 2), talanga: (-31, 2), zurgalai: (-31, 2), copite: (-35, 1), clampanit: (-33, 1),
-    pornit: (-36, 2), oprit: (-37, 2), bob: (-38, 3), fila: (-37, 3), treapta: (-40, 2), degete: (-36, 2), scaun: (-31, 1),
+    pornit: (-36, 2), oprit: (-37, 2), bob: (-38, 3), fila: (-37, 3), treapta: (-40, 2), degete: (-36, 2), scaun: (-34, 1),
     putine: (-34, 2), multe: (-31, 2), cutit: (-31, 2), foiala: (-38, 2),
 }
 STRUMS = {
