@@ -15,8 +15,8 @@ LATER |= {str(p.relative_to(ROOT)) for folder in ('mari', 'mari-franceze') for p
 LATER |= {'images/table-wide-mare.webp', 'images/cover-wide-mare.webp'}  # only on large screens
 
 (ROOT / 'js' / 'pictures.js').touch()
-files = ['./', 'index.html', 'style.css', 'manifest.webmanifest']
-for folder in ('fonts', 'icons', 'images', 'js', 'sounds'):
+files = ['./', 'index.html', 'manifest.webmanifest']
+for folder in ('css', 'fonts', 'icons', 'images', 'js', 'sounds'):
     files += sorted(str(p.relative_to(ROOT)) for p in (ROOT / folder).rglob('*') if p.is_file() and p.suffix != '.txt')
 lines = ''.join(f"  '{f}',\n" for f in files if f not in LATER)
 sw = ROOT / 'sw.js'
@@ -27,7 +27,7 @@ SOON = ('images/franceze/', 'images/pachet/', 'images/muzeu/', 'images/obiceiuri
 pictures = [f for f in files if f.startswith('images/') and f not in LATER]
 rows = lambda some: ''.join(f"  '{f.removeprefix('images/')}',\n" for f in some)
 # Only what the cover is made of is waited for. Every other screen waits for
-# its own (arrive in js/main.js), and the rest comes in the order it's likely
+# its own (js/ui/arrive.js), and the rest comes in the order it's likely
 # to be needed.
 COVER = ('images/cover-', 'images/ghinda.webp', 'images/wood/', 'images/things/calendar.webp', 'images/icons/talanga.webp')
 # What the dialogs over the cover show when they open.

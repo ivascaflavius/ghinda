@@ -93,3 +93,8 @@ export function view(state, seat) {
     known: [...new Set([...turned, ...drawn[seat], ...mine])],
   };
 }
+
+// Aces that were lies and that everybody believed. What was drawn is in the
+// same order as what was said.
+export const falseAces = ({ log, drawn }) => log.filter((e) => e.seat === 0)
+  .filter((e, i) => e.rank === 'as' && e.by === null && !drawn[0][i].endsWith('-as')).length;

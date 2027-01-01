@@ -10,6 +10,7 @@ import { gather, pack } from './pack.js';
 export const OPTIONS = { players: [2, 3, 4], target: [7, 3, 11], gathered: [false, true] };
 export const DEFAULTS = { players: 2, target: 7, gathered: false };
 export const GOAL = 66;
+export const LAST = 10; // for the last trick
 const HAND = 6;
 
 export const teamOf = (seat, players = 2) => (players === 4 ? seat % 2 : seat);
@@ -135,7 +136,7 @@ function playCard(state, card) {
   if (!state.closed && stock.length) for (let i = 0; i < players; i++) hands[(taker + i) % players].push(stock.shift());
   const done = { ...after, hands, stock, taken, trick: [], tricks: [...state.tricks, { cards: after.trick, winner: taker }], turn: taker };
   const last = !hands[0].length;
-  if (last && !state.closed) points[winner] += 10;
+  if (last && !state.closed) points[winner] += LAST;
   if (points[winner] >= GOAL) return finish(done, winner, 'goal');
   if (!last) return done;
   const most = Math.max(...points);

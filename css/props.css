@@ -1,0 +1,50 @@
+/* The food, the drinks and the lamp on the table. */
+
+.props { position: absolute; inset: 0; pointer-events: none; --up: calc(var(--cw) * 1.625 + 50px * var(--z)); }
+.props .prop { pointer-events: auto; cursor: pointer; transition: filter .5s; }
+.props::before { content: ''; position: fixed; inset: 0; opacity: 0; transition: opacity .5s; background: rgb(8 7 18 / .5); }
+.out .props::before { opacity: 1; }
+.out .props .lampa-sus { animation: none; filter: none; }
+.props .laba { height: 10dvh; top: 0; left: calc(var(--reach) - 27dvh); translate: 0 -50%; pointer-events: none; animation: snatch 2s ease-in-out both; }
+@keyframes snatch { 0% { transform: translateX(-34dvh); } 34%, 46% { transform: translateX(0); } 40% { transform: translateX(-1.5dvh); } 52% { transform: translateX(1dvh); } 100% { transform: translateX(-36dvh); } }
+.props .tava { height: 14.5dvh; right: -2vw; bottom: calc(var(--up) + 2px); }
+.props .snack { height: 14dvh; left: -4vw; bottom: calc(var(--up) + 2px); }
+.props .paine, .props .ulcior, .props .lampa-sus, .props.packed .snack { display: none; }
+/* For a feast: in the corner across, under the bar or the window. */
+.props .feast { height: 11.5dvh; right: 2.5vw; top: calc(var(--sky, 66px) + 14px); }
+.three .props .feast { right: 50%; translate: 50% 0; }
+.middle, .mine-side { pointer-events: none; }
+.panel, .held { pointer-events: auto; }
+.middle > .stock { pointer-events: auto; }
+@media (min-aspect-ratio: 1/1) {
+  /* Beside the hand and what's right next to it, never under them. */
+  .props { --room: calc(50% - var(--half) - 72px * var(--z)); }
+  .props :is(.tava, .snack, .ulcior, .lampa-sus) { max-width: calc(var(--room) - 3.4vw); object-fit: contain; object-position: 50% 100%; }
+  .props .tava { height: 33dvh; right: 1vw; bottom: 1.5dvh; }
+  .props .feast { height: 20dvh; right: auto; left: 25vw; top: calc(var(--sky, 60px) + 6px); }
+  .three .props .feast { right: auto; translate: none; }
+  .props .snack, .props.packed .snack { display: block; height: 32dvh; left: 1.5vw; bottom: 1.5dvh; }
+}
+
+.props .cozonac, .props.packed .cozonac { height: 12dvh; }
+@media (min-aspect-ratio: 1/1) { .props .cozonac, .props.packed .cozonac { height: 25dvh; bottom: 1dvh; } }
+@media (min-aspect-ratio: 1/1) and (max-width: 700px) { .props .prop { display: none !important; } }
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
+  /* Across from the lamp, the middle of both at the same height, whatever their shape. */
+  .props :is(.snack, .lampa-sus) { object-position: 50% 50%; }
+  .props .snack, .props.packed .snack { height: 24dvh; max-width: min(var(--room) - 3.4vw, 26dvh); left: 1.4vw; bottom: 2dvh; }
+  .props .tava { height: 25dvh; right: auto; left: 1vw; bottom: 26dvh; }
+  .props .lampa-sus { display: block; height: 22dvh; right: 2.4vw; bottom: 3dvh; filter: drop-shadow(0 0 34px rgb(255 190 80 / .65)); animation: flicker 5s ease-in-out infinite; }
+  .props .ulcior { display: block; height: 18dvh; right: 3vw; bottom: 27dvh; }
+  /* The pack lies on the left, so the tray goes where the wine was. */
+  .props.packed .tava { left: auto; right: 1.6vw; bottom: 26dvh; height: 17dvh; }
+  .props.packed .ulcior { display: none; }
+}
+@media (min-width: 1500px) and (min-height: 620px) and (min-aspect-ratio: 23/10) { .props .paine { display: block; height: 17dvh; max-width: calc(var(--room) - 2.4vw - 31dvh); object-fit: contain; object-position: 0 100%; left: calc(1.4vw + 30dvh); bottom: 5.5dvh; }
+}
+
+/* A little squarer, the drinks go above the hand, or they'd be toys beside the food. */
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 31/20) and (max-aspect-ratio: 17/10) {
+  .props .tava, .props.packed .tava { height: 15.5dvh; max-width: none; bottom: calc(var(--cw) * 1.625 + 2.4dvh); }
+  .props .ulcior { height: 13dvh; max-width: none; bottom: calc(var(--cw) * 1.625 + 3.4dvh); }
+}

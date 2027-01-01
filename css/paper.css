@@ -1,0 +1,54 @@
+/* Sheets of paper: set-up, the end, and every dialog. */
+
+/* Paper: set-up, the end, and every dialog. The title and the last buttons
+   stay put; what's between them scrolls. */
+.setup, .end, .origin, .looks, .sezatoare { background: url('../images/table-tall.webp') center / 100% 100%; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.paper, .sheet { --edge: 24px; width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; border: var(--edge) solid transparent; position: relative; isolation: isolate; }
+/* The paper and its shadow lie under everything. With the filter on the sheet
+   itself the shadow was drawn again with every button under the mouse. */
+.paper::before, .sheet::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--edge) * -1); border: var(--edge) solid transparent; border-image: url('../images/hartie.webp') 100 fill / 40px / 5px stretch; background: linear-gradient(var(--paper), var(--paper)) center / calc(100% - 24px) calc(100% - 24px) no-repeat border-box; pointer-events: none; }
+/* The shadow is a plain box behind the torn edge. A filter around the whole paper
+   took a phone's graphics so long that the page beneath showed through. */
+.paper::after, .sheet::after { content: ''; position: absolute; z-index: -2; inset: calc(var(--edge) * -1 + 9px); border-radius: 12px; box-shadow: 0 8px 18px 5px rgb(0 0 0 / .5); pointer-events: none; }
+.paper h2, .sheet h2 { font-size: 1.75rem; }
+.paper > *, .sheet > * { flex: none; }
+.scroll > * { flex: none; }
+/* An acorn on a string, in the margin of the paper. A finger may take hold of it a little beside. */
+.rope { position: absolute; z-index: 2; width: 26px; margin-left: calc(var(--edge) * .75 - 24px); touch-action: none; cursor: pointer; }
+.rope[hidden] { display: none; }
+/* Tied at both ends, and it goes on under them. */
+.rope::before { content: ''; position: absolute; left: 5px; top: -4px; bottom: -4px; width: 16px; background: url('../images/setari/nod.webp') 50% 0 / 16px 14px no-repeat, url('../images/setari/nod.webp') 50% 100% / 16px 14px no-repeat, url('../images/setari/sfoara.webp') 0 4px / 16px 120px repeat-y content-box; padding: 5px 0; }
+.rope i { position: absolute; left: 2px; top: 0; width: 22px; height: 34px; background: url('../images/cards/semn-ghinda.webp') center / contain no-repeat; will-change: transform; cursor: grab; }
+.rope i::before { content: ''; position: absolute; inset: -6px; }
+.rope.held, .rope.held i { cursor: grabbing; }
+/* min-height lets it shrink, or it would push the buttons off the screen. What
+   goes on above or below fades out. */
+.paper > .foot, .sheet > .foot { position: relative; z-index: 1; }
+/* Three don't fit on a phone: the two that lead to a game stay side by side. */
+@media (min-width: 370px) and (max-width: 639px) { .foot > :first-child:nth-last-child(3) { order: 1; flex: 0 0 auto; margin: 0 30%; } }
+/* Hidden sideways: the map pokes out a little, and that's no reason for a bar. */
+.paper > .scroll, .sheet > .scroll { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 12px 4px; margin: -8px 0; -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); }
+.choices { display: flex; flex-direction: column; gap: 6px; }
+.people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.person { min-width: 0; padding: 6px 4px; border: 2px solid #a98a5a; border-radius: 4px; background: linear-gradient(#fbf3da, #ecdcb2); cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.person img { width: min(100%, 104px); height: auto; aspect-ratio: 1; }
+.person small { color: var(--soft); font-weight: 400; }
+.about-it, .how-hard { display: flex; flex-direction: column; gap: 14px; }
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) {
+  .setup > .paper { max-width: 1020px; }
+  .setup .scroll { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px 34px; align-items: start; }
+  .setup .how-hard { border-left: 1px solid var(--line); padding-left: 30px; }
+}
+details { border-top: 1px solid var(--line); }
+summary { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '▾'; color: var(--red); }
+details[open] summary::after { content: '▴'; }
+details .choices { margin-bottom: 12px; }
+.final { font: 400 1.5rem var(--title); display: flex; justify-content: center; align-items: baseline; gap: 10px; }
+.final b { font-size: 3rem; font-weight: 400; color: var(--red); }
+.said { list-style: none; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.said li, .quote { display: flex; align-items: center; gap: 12px; text-align: left; }
+.said img, .quote img { width: 76px; height: 76px; flex: none; }
+.said b, .said span, .quote b, .quote span { display: block; }
+.said span, .quote span { font-size: 1.125rem; }

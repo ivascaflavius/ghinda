@@ -1,7 +1,7 @@
 // lamp.js
 // One light for the whole game: as it is outside, by the lamp, or with the lamp
 // out. Touching a lamp, on the wall or on the table, is the same as choosing it
-// in the settings, and it stays that way. style.css does the rest.
+// in the settings, and it stays that way. css/light.css does the rest.
 
 import { getSettings, saveSettings } from './settings.js';
 

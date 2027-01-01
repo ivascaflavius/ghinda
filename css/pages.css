@@ -1,0 +1,130 @@
+/* Words, the year, places, the game of the day, a round told again. */
+
+/* Pictures that weren't here yet when their dialog opened. */
+.late { opacity: 0; }
+.here { animation: come .28s ease-out; }
+/* A dialog that has just been closed. */
+#parting { position: fixed; inset: 0; z-index: 21; pointer-events: none; }
+#parting:not(:empty) { animation: parting .18s ease-in both; }
+#parting *, #parting *::before { animation: none !important; }
+#parting .frame { animation: put-away .18s ease-in both !important; }
+@keyframes parting { to { opacity: 0; } }
+.wordlist { list-style: none; text-align: left; }
+.wordlist li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.wordlist p { flex: 1; min-width: 0; }
+.wordlist b { display: block; color: var(--red); font-size: 1.1875rem; line-height: 1.2; }
+.wordlist small, .wordlist q { display: block; font-size: 1rem; line-height: 1.3; margin-top: 2px; }
+.wordlist small { color: var(--soft); }
+.wordlist q { font-style: italic; quotes: '„' '”'; }
+:lang(en) q { quotes: '“' '”'; }
+/* Until it's heard, whoever might say it is only a shadow. */
+.wordlist img { width: 48px; height: 48px; border-radius: 50%; flex: none; filter: brightness(0); opacity: .16; }
+.wordlist .heard img { filter: none; opacity: 1; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px #5b3b1e; }
+.year { list-style: none; text-align: left; }
+.year li { display: flex; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.year img { width: 74px; height: 74px; object-fit: contain; flex: none; }
+.year p { flex: 1; min-width: 0; }
+.year b { display: block; color: var(--red); font-size: 1.1875rem; line-height: 1.2; }
+.year small { display: block; color: var(--soft); font-size: 1rem; }
+.year .now { margin: 0 -8px 6px; padding: 10px 8px; border: 2px solid var(--gold); border-radius: 8px; background: rgb(255 246 214 / .7); }
+.cries { display: grid; gap: 10px; }
+.cry { white-space: pre-line; font-style: italic; }
+.btn.cry { padding: 10px 14px; border: 2px solid #b08f55; border-radius: 9px; background: linear-gradient(#fbf1d6, #ead9ac); font-weight: 400; font-size: 1.125rem; line-height: 1.35; }
+blockquote.cry { padding: 10px 14px; border-left: 4px solid var(--red); text-align: left; font-size: 1.1875rem; line-height: 1.35; }
+blockquote.cry cite { display: block; font-size: 1rem; font-style: normal; color: var(--soft); }
+.tour { display: grid; gap: 14px; }
+.tour h4 { font: 400 1.15rem/1.2 var(--heads); color: var(--red); margin: 0 0 3px; }
+.exhibit { display: flex; align-items: center; gap: 14px; text-align: left; border-top: 1px solid var(--line); padding-top: 14px; }
+.exhibit img { width: 42%; max-width: 230px; height: auto; max-height: 300px; object-fit: contain; flex: none; }
+.exhibit:nth-of-type(even) { flex-direction: row-reverse; }
+.lands { text-align: left; border-top: 1px solid var(--line); padding-top: 14px; }
+.lands ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.lands li { display: flex; align-items: center; gap: 12px; break-inside: avoid; }
+.lands img { width: 34%; max-width: 150px; height: auto; flex: none; }
+.lands p { margin: 0; }
+.lands b { display: block; }
+.changes { text-align: left; }
+.changes h3 { margin: 16px 0 6px; font-size: 1.15rem; color: var(--red); text-align: left; }
+.changes dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
+.changes dt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.changes dd { margin: 0; }
+.btn .sign-for { width: 32px; height: 30px; margin-right: 9px; vertical-align: middle; }
+.notches { list-style: none; display: grid; gap: 4px 18px; text-align: left; }
+.notches li { display: flex; align-items: center; gap: 12px; min-height: 52px; color: var(--soft); border-bottom: 1px solid var(--line); }
+.notches img { width: 46px; height: 46px; object-fit: contain; flex: none; filter: brightness(0); opacity: .16; }
+.notches .cut { color: var(--ink); font-weight: 700; }
+.notches .cut img { filter: none; opacity: 1; }
+
+/* The game of the day */
+.today { display: flex; align-items: center; justify-content: center; gap: min(18px, 3vw); }
+@media (max-width: 359px) { .today .what { font-size: 1.2rem; } .today .calendar { width: 88px; } .today .calendar b { font-size: 38.4px; } }
+.calendar { position: relative; width: 104px; flex: none; transform: rotate(-3deg); }
+.calendar img { width: 100%; height: auto; filter: drop-shadow(0 4px 5px rgb(20 10 4 / .4)); }
+.calendar b { position: absolute; left: 0; right: 4%; top: 46%; font: 400 46.4px/1 var(--title); color: var(--red); }
+.calendar small { position: absolute; left: 0; right: 4%; top: 78%; font-size: 13px; font-weight: 700; }
+.what { font: 400 1.5rem/1.1 var(--heads); }
+.faces { display: flex; justify-content: center; margin-top: 8px; }
+.today > :last-child { min-width: 0; }
+.faces img { width: min(62px, 15vw); height: min(62px, 15vw); border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e; }
+.faces img + img { margin-left: -8px; }
+.sent { color: var(--green); font-weight: 700; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+
+/* Places and people */
+.telling { text-align: left; }
+.telling { display: flow-root; }
+.telling > img { width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+@media (min-width: 420px) { .telling > img { float: right; width: 46%; margin: 0 -4px 4px 14px; } .telling:nth-of-type(even) > img { float: left; margin: 0 14px 4px -4px; } }
+.telling h3 { font-size: 1.3rem; margin: 10px 0 4px; color: var(--red); }
+
+/* The last trick, once more */
+.lately { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; }
+.retold { list-style: none; text-align: left; margin: 0; padding: 0; }
+.retold li { padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
+.retold li > p:first-child { display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+.retold p > b { flex: 1; }
+.retold p > span { font: 400 1.25rem/1 var(--title); color: var(--red); }
+.retold p > small { min-width: 64px; text-align: right; color: var(--soft); font-size: 1rem; }
+.retold .lately { justify-content: flex-start; gap: 8px; }
+.retold .broke { border-left: 4px solid var(--red); padding-left: 8px; }
+.instead { display: flex; align-items: center; gap: 10px; margin-top: 8px; text-align: left; }
+.instead .card { width: 44px; flex: none; }
+.instead b { display: block; color: var(--red); }
+.retold figcaption { font-size: .8125rem; text-align: center; }
+.hans-says { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.hans-says .quote { width: 100%; }
+.at-game + .at-game { margin-top: 8px; }
+.called { margin-top: 6px; color: var(--red); font-weight: 700; }
+.about-round { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; }
+.about-round span { display: flex; align-items: center; gap: 7px; }
+.about-round .suit { height: 1.4em; }
+.lately figure { margin: 0; width: min(92px, calc((100% - 24px) / 4)); }
+.lately figcaption { margin-top: 5px; font-size: .9375rem; font-weight: 700; line-height: 1.1; }
+.lately .best .card { box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgb(0 0 0 / .5); }
+.costly { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.costly .samples { width: 100%; justify-content: center; }
+.costly .samples .card { max-width: 54px; }
+.taken { position: absolute; z-index: 3; left: 50%; bottom: 0; width: 46px; height: 46px; margin-left: -23px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.taken .back { position: absolute; left: 12px; top: 6px; width: 21px; height: 34px; margin: 0; transform: rotate(74deg); box-shadow: 0 0 0 1px var(--cream), 0 0 0 1.8px var(--ink), 0 2px 4px rgb(0 0 0 / .6); }
+.taken .back + .back { margin: 0; transform: rotate(98deg) translate(1px, -2px); }
+/* A question for the player comes first. */
+.table:has(.panel:not([hidden])) .taken { visibility: hidden; }
+.of-septic.two .taken { left: auto; right: 4px; margin: 0; }
+@media (min-aspect-ratio: 1/1) { .taken { left: calc(50% + min(var(--tw) * 1.45, 24vw)); bottom: 4px; margin: 0; } }
+
+/* Straight to the table, from the corner of a drawer. */
+.slot { position: relative; }
+.slot > .drawer { width: 100%; display: block; }
+.slot.going { z-index: 1; }
+.again { position: absolute; z-index: 2; right: 0; top: 0; width: 46px; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; }
+.again span { position: absolute; right: 5px; top: 5px; width: 31px; height: 31px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--cream), 0 2px 4px rgb(0 0 0 / .7); }
+.again span::after { content: ''; position: absolute; left: 12px; top: 8.5px; border: solid transparent; border-width: 7px 0 7px 11px; border-left-color: var(--cream); }
+hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
+
+/* The bear, crossing in front of the gate. */
+.wild { overflow: hidden; border-radius: 10px; }
+.sight .bear { position: absolute; bottom: 1%; left: 100%; width: 21%; height: auto; border-radius: 0; animation: passes 15s 1s linear both; }
+@keyframes passes { from { left: -24%; } to { left: 104%; } }
+/* Snow, only out of doors. */
+.snowing::after { content: ''; position: absolute; z-index: 0; inset: 0; pointer-events: none; border-radius: inherit; background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(2.5px 2.5px at 80px 70px, #fff, transparent), radial-gradient(1.6px 1.6px at 130px 20px, #fff, transparent), radial-gradient(2px 2px at 50px 110px, #fff, transparent), radial-gradient(1.6px 1.6px at 105px 125px, #fff, transparent); background-size: 150px 150px; animation: snow 9s linear infinite; }
+.play.snowing::after { bottom: auto; height: calc(var(--sky) - var(--sill)); }
+@keyframes snow { to { background-position: 40px 150px; } }

@@ -7,10 +7,11 @@ import { FEASTS, SEASONS, bowlOf, easters, feastOf, seasonOf } from '../js/holid
 import { lightOf, sunOf } from '../js/light.js';
 import { whoGoesBy } from '../js/ui/outside.js';
 import { T } from '../js/text.js';
-import { NOTCHES, carve, cut, earnedBy, earnedNow, falseAces, has, spotless, toasted, readAbout } from '../js/raboj.js';
+import { NOTCHES, carve, cut, earnedBy, earnedNow, has, spotless, toasted, readAbout } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 import { KINDS } from '../js/kinds.js';
 import { retell } from '../js/review.js';
+import { falseAces } from '../js/games/minti.js';
 import { createRandom } from '../js/random.js';
 import { pointsOf } from '../js/deck.js';
 import { saveSettings, showsPoints } from '../js/settings.js';
@@ -119,7 +120,7 @@ test('a round told again adds up to what was on the board', () => {
       const players = (Rules.OPTIONS.players ?? [2])[seed % (Rules.OPTIONS.players?.length ?? 1)];
       let state = Rules.create({ players, callOn: seed % 2 ? 'any' : 'lead' }, seed);
       while (state.phase !== 'summary') { const moves = Rules.legalMoves(state, state.turn); state = Rules.apply(state, moves[Math.floor(random() * moves.length)]); }
-      const told = retell(state, { teamOf: Rules.teamOf, worth: Rules.worth ?? pointsOf }, players);
+      const told = retell(state, { ...Rules, worth: Rules.worth ?? pointsOf }, players);
       assert.ok(told.length - state.tricks.length <= (id === 'saizecisase' ? 1 : 0));
       assert.deepEqual(told.at(-1).points, state.points, `${id} ${seed}`);
     }

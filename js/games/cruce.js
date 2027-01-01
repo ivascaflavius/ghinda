@@ -240,5 +240,4 @@ export function view(state, seat) {
   return { ...open, seat, seen, left: stock?.length ?? 0, hand: hands[seat].slice(0, seen), counts: hands.map((hand) => Math.min(hand.length, seen)) };
 }
 
-export const result = (state) => (state.phase === 'over' ? { winner: state.winner, score: state.score } : null);
 export const TOTAL = Object.values(POINTS).reduce((a, b) => a + b) * 4; // 120

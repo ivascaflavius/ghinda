@@ -1,0 +1,99 @@
+/* The things on the chest and on the wall, and the plank at the top. */
+
+/* On the lid: well in from its back edge, each with its shadow under it. */
+.on-lid { position: absolute; left: 4%; right: 6%; bottom: calc(100% - var(--dw) * .115); display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.on-lid .stands { position: relative; flex: none; cursor: pointer; pointer-events: auto; }
+.pours { display: flex; align-items: flex-end; gap: calc(var(--dw) * .045); }
+.stands .prop { position: relative; display: block; height: 100%; filter: none; }
+.stands::before { content: ''; position: absolute; left: 0; right: -14%; bottom: -5px; height: 15px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .85), rgb(0 0 0 / .5) 55%, transparent); }
+/* Small things, with room around them for a finger. */
+.stands::after { content: ''; position: absolute; inset: -8px -7px; }
+/* As wide asleep as with its back turned, so nothing else moves. The pictures
+   inside have the same names, and must not get the widths. */
+.on-lid > .pisica { width: calc(var(--dw) * .55); height: calc(var(--dw) * .33); }
+.pisica .prop { margin: 0 auto; }
+.pisica .prop { transform-origin: 40% 100%; }
+.on-lid > .offended { height: calc(var(--dw) * .5); margin-bottom: calc(var(--dw) * -.06); }
+.offended::before { display: none; }
+.stirs { animation: breathe .85s ease-in-out 3; }
+@keyframes breathe { 50% { transform: scale(1.02, 1.045); } }
+.pours > .sticla { height: calc(var(--dw) * .38); }
+.pours > .pahar { height: calc(var(--dw) * .16); }
+.on-lid > .cana { height: calc(var(--dw) * .2); }
+.on-lid > .blid { height: calc(var(--dw) * .32); }
+.on-lid > .trofeu { height: calc(var(--dw) * .3); }
+/* What's in them: the full one lies over the empty one, cut off at the top. */
+.stands .level { position: absolute; left: 0; top: 0; }
+.sticla .level { clip-path: inset(var(--gone) 0 0 0); transition: clip-path .7s .15s ease-out; }
+.pahar .level { opacity: 0; transition: opacity .35s .35s; }
+.full .level { opacity: 1; }
+.nudged { animation: wobble .4s ease-out; transform-origin: 50% 100%; }
+@keyframes wobble { 25% { rotate: 6deg; } 55% { rotate: -4deg; } 80% { rotate: 2deg; } }
+.drunk { animation: raised .9s ease-in-out; transform-origin: 50% 100%; }
+@keyframes raised { 30%, 60% { translate: 0 -34px; rotate: -38deg; } }
+/* What was under the jug. */
+.cana .bob { position: absolute; left: 36%; bottom: 0; width: 24%; height: auto; opacity: 0; }
+.lifted .bob { animation: found 2.4s; }
+.lifted .prop:not(.bob) { animation: lifted 2.4s ease-in-out; transform-origin: 100% 60%; }
+@keyframes found { 12%, 88% { opacity: 1; } }
+@keyframes lifted { 25%, 75% { translate: 0 -62%; rotate: 14deg; } }
+.ghost { pointer-events: none; opacity: .55; animation: sway 1.6s ease-in-out 2; }
+@keyframes sway { 0%, 100% { translate: 0; } 25% { translate: 17px -5px; rotate: 3deg; } 75% { translate: -15px 3px; rotate: -3deg; } }
+.crawls { height: 24px; left: 0; bottom: calc(100% - var(--dw) * .19); animation: crawl 17s linear forwards; }
+@keyframes crawl { from { left: 0; } to { left: calc(100% - 42px); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) and (max-width: 699px) { .on-lid, .furniture > .crawls { display: none; } }
+
+/* The room itself, laid exactly over its picture. */
+.room { position: fixed; inset: 0; overflow: hidden; }
+.screen.chest > :not(.room, .home) { position: relative; z-index: 1; }
+.hung { position: absolute; left: 50%; bottom: 0; height: max(104dvh, 216vw); aspect-ratio: 1000 / 1965; transform: translateX(-50%); }
+.dish, .lamp { position: absolute; cursor: pointer; border-radius: 50%; }
+.dish { left: var(--tall); top: 15.9%; width: 13.4%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.dish.far { display: none; }
+.rung { animation: ring .7s ease-out; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgb(255 240 200 / .8), inset 0 0 14px 6px rgb(255 240 200 / .75); } 100% { box-shadow: 0 0 0 16px rgb(255 240 200 / 0), inset 0 0 14px 6px rgb(255 240 200 / 0); } }
+.lamp { left: 6%; top: 26.5%; width: 17%; height: 17%; border-radius: 12px; }
+.hangs { display: none; pointer-events: auto; cursor: pointer; left: 45%; top: 21%; height: 11%; transform-origin: 50% 0; }
+.swings { animation: swing 1.8s ease-out; }
+@keyframes swing { 15% { rotate: 9deg; } 35% { rotate: -7deg; } 55% { rotate: 5deg; } 75% { rotate: -2deg; } }
+.room > .carried { height: min(150px, 24dvh); top: 58px; animation: carried 16s linear both; }
+@keyframes carried { 0% { left: -20%; rotate: -4deg; } 20% { rotate: 4deg; } 40% { rotate: -4deg; } 60% { rotate: 4deg; } 80% { rotate: -4deg; } 100% { left: 112%; rotate: 4deg; } }
+@media (min-width: 640px) { .hangs { display: block; } }
+@media (min-aspect-ratio: 1/1) {
+  .hung { height: max(104dvh, 54vw); aspect-ratio: 1900 / 988; }
+  .dish, .dish.far { display: block; left: var(--wide); top: 21%; width: 6.9%; }
+  .lamp { left: 4%; top: 29%; width: 8.5%; height: 25%; }
+  .hangs { left: 91%; top: 30%; height: 22%; }
+  .room > .carried { height: 44dvh; top: 9dvh; }
+}
+/* With the lamp out, all that shows is the cat. */
+.room::after { content: ''; position: absolute; inset: 0; background: rgb(8 7 14 / .74); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.out .chest .room::after { opacity: 1; }
+.chest > h2, .drawers, .lid, .feet, .places-to-go, .home, .stool, .stands .prop { transition: filter .5s; }
+.out .chest > h2, .out .chest > .home, .out .chest > .places-to-go, .out .chest .drawers, .out .chest .lid, .out .chest .feet, .out .chest .stool, .out .chest .stands .prop { filter: brightness(.5) saturate(.7); }
+.out .chest .pisica .prop { filter: brightness(.16); }
+.eyes { display: none; }
+.out .chest .eyes { display: block; position: absolute; left: 65%; top: 57%; width: 19%; height: 13%; background: radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 0 0 / 38% 100% no-repeat, radial-gradient(closest-side, #1a1204 22%, #ffe14d 30%, #e0a800 78%, transparent) 100% 60% / 38% 100% no-repeat; filter: drop-shadow(0 0 5px #ffd84a); animation: blink 4s infinite; }
+.out .chest .offended .eyes { display: none; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+
+/* Somebody puts in a word, up on the beam, where there's nothing to touch. */
+
+/* A new notch on the tally stick. */
+#notch { position: fixed; z-index: 60; left: 50%; top: max(8px, var(--top)); width: max-content; max-width: min(94vw, 420px); pointer-events: none; visibility: hidden; transform: translate(-50%, -160%); transition: transform .28s ease-in, visibility 0s .28s; filter: drop-shadow(0 4px 6px rgb(20 10 4 / .6)); }
+#notch.show { visibility: visible; transform: translate(-50%, 0); animation: comes-down .36s ease-out; }
+@keyframes comes-down { from { transform: translate(-50%, -160%); } }
+#notch button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 16px 6px 10px; border: solid transparent; border-width: 3px 3px 4px; border-image: url('../images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; color: var(--ink); line-height: 1.2; text-align: left; cursor: pointer; }
+#notch.show button { pointer-events: auto; }
+#notch img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+#notch .face { border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px #5b3b1e; }
+#notch b { display: block; }
+/* The button in the corner stays within reach. */
+/* On a phone on its side the buttons before a game are at the top, so it comes
+   from below, over what scrolls. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  #app:has(> .setup) ~ #notch { top: auto; bottom: 8px; transform: translate(-50%, 160%); }
+  #app:has(> .setup) ~ #notch.show { transform: translate(-50%, 0); animation-name: comes-up; }
+}
+@keyframes comes-up { from { transform: translate(-50%, 160%); } }
+@media (max-width: 560px) { #app:has(> :is(.chest, .play)) ~ #notch { left: calc(50% + 27px); top: max(3px, var(--top)); max-width: calc(100vw - 64px); } }

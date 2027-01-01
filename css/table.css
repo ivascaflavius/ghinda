@@ -1,0 +1,415 @@
+/* A card, and the table. */
+
+/* A card */
+.card { position: relative; container-type: inline-size; aspect-ratio: 320 / 520; border-radius: 6.5%; overflow: hidden; background: var(--paper); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 4px 8px rgb(0 0 0 / .28); padding: 0; border: 0; border-radius: 6% / 3.7%; }
+.card > img { width: 100%; height: 100%; }
+.sign { display: none; position: absolute; left: 0; top: 0; padding: 3cqw 4cqw 4cqw 3cqw; min-width: 33cqw; flex-direction: column; align-items: center; background: #fdf5e0; border-radius: 0 0 9cqw 0; box-shadow: 0 0 0 1px rgb(42 28 16 / .55); }
+.sign b { font: 400 29cqw/1 var(--title); letter-spacing: -.03em; }
+.sign .suit { height: 24cqw; width: auto; margin-top: 2cqw; }
+.signs .sign { display: flex; }
+/* Wear over the whole card: tools/images/patina.py. */
+.age, .card:has(> .back)::after { position: absolute; inset: 0; background: 0 0 / 100% 100%; pointer-events: none; opacity: .56; }
+.card:has(> .back)::after { content: ''; background-image: url('../images/cards/patina-3.webp'); }
+.age-0 { background-image: url('../images/cards/patina-0.webp'); } .age-1 { background-image: url('../images/cards/patina-1.webp'); } .age-2 { background-image: url('../images/cards/patina-2.webp'); } .age-3 { background-image: url('../images/cards/patina-3.webp'); } .age-4 { background-image: url('../images/cards/patina-4.webp'); } .age-5 { background-image: url('../images/cards/patina-5.webp'); }
+[data-cards='vechi'] .age, [data-cards='vechi'] .card:has(> .back)::after { opacity: 1; }
+[data-cards='noi'] .age, [data-cards='noi'] .card:has(> .back)::after, .tile .age { display: none; }
+.suit { height: 1.5em; width: auto; }
+
+/* The table */
+.play { background: url('../images/table-tall.webp') center / 100% 100%; }
+@media (min-aspect-ratio: 1/1) { .play, .setup, .end, .origin, .looks { background-image: url('../images/table-wide.webp'); } }
+/* Larger ones for large screens. They're fetched only there, and the ordinary
+   one stays underneath, for when there's no connection. */
+@media (min-aspect-ratio: 1/1) and (min-width: 2100px) {
+  .play, .setup, .end, .origin, .looks { background-image: url('../images/table-wide-mare.webp'), url('../images/table-wide.webp'); }
+  .cover { background-image: url('../images/cover-wide-mare.webp'), url('../images/cover-wide.webp'); }
+}
+.table { position: relative; height: 100%; overflow: clip; display: grid; grid-template: 'bar bar bar' auto 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding: max(6px, var(--top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+.bar { grid-area: bar; display: flex; align-items: stretch; gap: 6px; z-index: 4; }
+/* Planks too, like the menu: walnut, and oak where a suit has to stand out. */
+.icon, .slate, .box { border: solid transparent; border-width: 3px 3px 4px; border-image: url('../images/wood/nuc-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #5f3a22 border-box; border-radius: 5px; color: var(--chalk); text-shadow: 0 1px 2px #1a0d04; filter: drop-shadow(0 2px 3px rgb(20 10 4 / .6)); }
+.icon { width: 50px; min-height: 50px; padding: 0; display: grid; place-items: center; cursor: pointer; flex: none; }
+.icon img { height: 34px; width: auto; }
+.slate, .box { padding: 2px 9px; display: flex; flex-direction: column; justify-content: center; line-height: 1.15; }
+.score span { font-family: var(--heads); font-size: 1.0625rem; }
+.score { display: flex; align-items: baseline; gap: 5px; }
+.score b { font: 400 1.4rem/1 var(--title); margin-right: 4px; }
+.line, .box span { font-size: .8125rem; opacity: .85; white-space: nowrap; }
+.boxes { display: flex; flex: 1 0 auto; gap: 6px; }
+.slate { min-width: 0; overflow: hidden; }
+.box { flex: none; align-items: center; }
+.box:last-child { margin-left: auto; min-width: 62px; }
+@media (max-width: 359px) { .icon { width: 46px; } .slate, .box { padding: 2px 4px; } .score { gap: 3px; } .score span { font-size: .875rem; } .score b { font-size: 1.2rem; margin-right: 1px; } .box:last-child { min-width: 50px; } }
+.box span, .box b { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box .suit { height: 25px; }
+.box.known { border-image-source: url('../images/wood/stejar-simplu.webp'); background-color: #c08f50; color: var(--ink); text-shadow: none; }
+
+.seat { position: relative; display: flex; flex-direction: column; align-items: center; z-index: 2; }
+/* Whoever talks does it over the pack and the others, but not over a question. */
+.seat:has(.bubble:not([hidden])) { z-index: 3; }
+.seat.top { grid-area: top; flex-direction: row; justify-self: center; gap: 6px; margin-top: 12px; }
+.seat.left { grid-area: left; align-self: center; }
+.seat.right { grid-area: right; align-self: center; }
+.portrait { position: relative; width: var(--face); height: var(--face); border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 3px #5b3b1e, 0 3px 7px rgb(0 0 0 / .5); transition: box-shadow .2s; }
+.face { width: 100%; height: 100%; border-radius: 50%; }
+.turn .portrait { box-shadow: 0 0 0 4px var(--gold), 0 0 18px var(--gold); }
+.who { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.top .who { align-items: flex-start; }
+.name { color: var(--cream); font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 5px #000; line-height: 1.1; text-align: center; margin-top: 4px; }
+.top .name { margin-top: 0; }
+.mate { padding: 0 8px 1px; border-radius: 9px; background: var(--green); color: #fff; font-weight: 700; font-size: .875rem; line-height: 1.3; }
+.backs { display: flex; min-height: calc(var(--face) * .34); --back: calc(var(--face) * .21); }
+/* Room for all they were dealt, so nobody moves when there are fewer. */
+.backs:not(.open) { min-width: calc(var(--back) * (1 + .643 * (var(--dealt, 1) - 1))); justify-content: center; }
+.top .backs:not(.open) { justify-content: flex-start; }
+.back { width: calc(var(--face) * .21); height: calc(var(--face) * .34); flex: none; border-radius: 2px; box-shadow: 0 0 0 .5px var(--ink), 0 1px 2px rgb(0 0 0 / .5); }
+.back + .back { margin-left: calc(var(--face) * -.075); }
+/* More than four don't fit beside a small table: four of them, and how many there are. */
+@media not all and (min-width: 1200px) and (min-height: 640px) {
+  .backs:not(.open) { position: relative; min-width: calc(var(--back) * (1 + .643 * (min(var(--dealt, 1), 4) - 1))); }
+  .backs:not(.open) .back:nth-child(n + 5) { display: none; }
+  .backs:not(.open, [data-count=''])[data-count]::after { content: attr(data-count); position: absolute; left: calc(var(--back) * 1.465); top: 50%; translate: -50% -50%; min-width: 26px; padding: 0 7px 1px; border-radius: 12px; background: var(--walnut); color: var(--chalk); box-shadow: 0 0 0 2px var(--cream); font-weight: 700; font-size: .9375rem; line-height: 1.35; text-align: center; }
+  .left .backs:not(.open, [data-count=''])::after, .right .backs:not(.open, [data-count=''])::after { left: 50%; }
+}
+.dealer { position: absolute; left: -9px; bottom: 3px; width: 22px; height: 34px; transform: rotate(-9deg); }
+.dealer[hidden] { display: none; }
+.dealer .back { position: absolute; inset: 0; width: 100%; height: auto; margin: 0; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--cream), 0 0 0 2.5px var(--ink), 0 2px 4px rgb(0 0 0 / .5); }
+.dealer .back + .back { margin: 0; transform: translate(4px, -2px) rotate(9deg); }
+/* The pack from its side, to be cut anywhere. */
+.edge { position: relative; display: flex; width: min(330px, calc(100vw / var(--z) - 48px)); height: 58px; margin: 6px auto 10px; cursor: pointer; touch-action: none; }
+.edge .back { flex: 1 1 0; min-width: 0; width: 0; height: 100%; margin: 0; border-radius: 3px 0 0 3px; object-fit: cover; object-position: 0 50%; box-shadow: -1px 0 0 #3a2413; transition: translate .12s; }
+.edge .back:last-child { border-radius: 3px; }
+.edge .up { translate: -5px -9px; }
+@media (max-height: 480px) { .edge { height: 38px; margin: 2px auto 6px; } }
+.deck.waits { --dy: -7dvh; } /* over the question, to be knocked on */
+@media (min-aspect-ratio: 1/1) { .deck.waits { --dy: -13dvh; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .deck.waits.by-me { --dx: -28vw; --dy: 9dvh; } }
+.deck.waits, .deck.yours { cursor: pointer; pointer-events: auto; touch-action: none; }
+.deck.yours { animation: ready 1.4s ease-in-out infinite; }
+.deck.yours:active { scale: .97; }
+@keyframes ready { 50% { filter: drop-shadow(0 0 9px var(--gold)); } }
+.peek { position: absolute; inset: 0; width: 100%; animation: peek .6s ease-in-out both; }
+.peek .sign { display: none; }
+@keyframes peek { 0%, 22% { opacity: 0; } 30%, 58% { opacity: 1; } 66%, 100% { opacity: 0; } }
+/* The pack while it's shuffled, cut and dealt */
+.deck { --dw: calc(var(--sw) * .72); --dx: 0px; --dy: 0px; position: absolute; z-index: 1; width: var(--dw); height: calc(var(--dw) * 1.625); transform: translate(var(--dx), var(--dy)); transition: transform .32s ease-out; }
+.deck[hidden] { display: none; }
+.deck.by-me { --dy: 7dvh; } .deck.by-top { --dy: -9dvh; } .deck.by-left { --dx: -20vw; } .deck.by-right { --dx: 20vw; }
+.half { position: absolute; inset: 0; width: 100%; box-shadow: 0 0 0 .5px var(--ink), 2px 2px 0 #cbb488, 3px 3px 0 var(--ink), 5px 5px 8px rgb(0 0 0 / .5); }
+.half .back { width: 100%; height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
+.high { translate: 0 -4px; z-index: 1; }
+.mixing .high { animation: mix .4s ease-in-out 2; }
+.mixing .low { animation: mix .4s ease-in-out 2 reverse; }
+.cutting .high { animation: cut .6s ease-in-out; }
+.knocked { animation: knocked .3s ease-out; }
+@keyframes mix { 30% { translate: 56% -6%; rotate: 5deg; z-index: 1; } 60% { translate: 50% 4%; rotate: -3deg; z-index: 0; } 100% { translate: 0 -4px; z-index: 1; } }
+@keyframes cut { 45% { translate: 112% -10%; z-index: 2; } 60% { translate: 108% 6%; z-index: 0; } 100% { translate: 0 3px; z-index: 0; } }
+@keyframes knocked { 25% { translate: 0 5px; scale: .96; } 60% { translate: 0 -3px; } }
+.tag { position: absolute; right: -10px; top: -4px; min-width: 30px; padding: 2px 8px; border-radius: 15px; background: var(--walnut); color: var(--chalk); font-weight: 700; text-align: center; box-shadow: 0 0 0 2px var(--cream); }
+/* Who played first, with what they asked for. */
+.led { position: absolute; right: -11px; bottom: -6px; z-index: 2; min-width: 36px; height: 36px; padding: 0 4px; display: grid; place-items: center; border-radius: 18px; background: var(--cream); color: var(--ink); font: 400 1.3rem/1 var(--title); box-shadow: 0 0 0 3px var(--gold), 0 0 0 4px #5b3b1e, 0 3px 6px rgb(20 10 4 / .6); animation: pop .2s ease-out; }
+.led[hidden] { display: none; }
+.led .suit { height: 27px; }
+.status .suit { height: 1.35em; margin: -.2em .35em -.2em 0; display: inline-block; vertical-align: middle; }
+.tag.high { background: var(--red); }
+.bubble { position: absolute; z-index: 6; width: max-content; max-width: min(56vw / var(--z), 250px); min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 16px; background: var(--cream); font-size: 1.0625rem; line-height: 1.2; text-align: left; cursor: pointer; animation: pop .16s ease-out; box-shadow: 0 3px 8px rgb(0 0 0 / .4); }
+.bubble small { display: block; margin-top: 4px; color: var(--red); font-size: .9375rem; }
+.means { display: block; margin-top: 2px; font-size: .9375rem; line-height: 1.2; opacity: .8; }
+.bubble .means { color: inherit; }
+.bubble u, .sealed > span { text-decoration: underline dotted; text-underline-offset: 3px; }
+button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.top .bubble { max-width: min(calc(50vw / var(--z) - 26px), 250px); left: calc(var(--face) / var(--z) + 6px); top: 0; border-bottom-left-radius: 3px; }
+.left .bubble { left: 4px; bottom: calc(100% + 8px); border-bottom-left-radius: 3px; }
+.right .bubble { right: 4px; bottom: calc(100% + 8px); border-bottom-right-radius: 3px; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
+.middle { grid-area: middle; position: relative; display: grid; place-items: center; min-height: 0; }
+.trick { position: relative; width: var(--tw); height: calc(var(--tw) * 1.625); }
+.thrown { position: absolute; inset: 0; width: var(--tw); transform: translate(calc(var(--x) + var(--lap, 0) * 15%), calc(var(--y) + var(--lap, 0) * 4%)) rotate(var(--r)); animation: throw .24s cubic-bezier(.2, .8, .4, 1); transition: transform .3s ease-in, opacity .3s ease-in; }
+.from-me { --x: 6%; --y: 33%; --r: 3deg; --fx: 0; --fy: 42dvh; }
+.from-top { --x: -5%; --y: -33%; --r: -4deg; --fx: 0; --fy: -36dvh; }
+.from-left { --x: -61%; --y: -3%; --r: -7deg; --fx: -45vw; --fy: 0; }
+.from-right { --x: 61%; --y: 4%; --r: 6deg; --fx: 45vw; --fy: 0; }
+.thrown.mine { --fo: 1; animation-duration: .3s; }
+/* What a trick was worth, flying to the count. */
+.gain { position: absolute; left: 0; top: 0; z-index: 7; font: 400 2.25rem/1 var(--title); color: #ffe08a; text-shadow: 0 2px 3px #1a0d04, 0 0 8px #1a0d04; pointer-events: none; }
+.thrown.slam { animation: slam .34s cubic-bezier(.3, .1, .3, 1); }
+.thrown.slam.hard { animation: hard .34s cubic-bezier(.4, 0, .5, 1); }
+@keyframes hard { from { transform: translate(var(--fx), var(--fy)) rotate(var(--fr, 34deg)) scale(var(--fs, 1)); } 62% { transform: translate(var(--x), calc(var(--y) - 24%)) rotate(calc(var(--r) - 8deg)) scale(1.55); box-shadow: 0 30px 40px rgb(0 0 0 / .5); } 78% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.93); } }
+/* A fist on the table: what's on it jumps, each a little differently. */
+.thump .middle, .thump .hand { animation: jolt .3s ease-out; }
+.thump .portrait { animation: hop .32s ease-out; }
+.thump .right .portrait { animation-delay: .04s; }
+.thump .backs, .thump .pile { animation: hop .28s .03s ease-out; }
+.thump .prop { animation: rattle .42s linear; transform-origin: 50% 100%; }
+@keyframes jolt { 20% { translate: 0 5px; } 45% { translate: 0 -4px; } 70% { translate: 0 2px; } }
+@keyframes hop { 30% { translate: 0 -6px; } 65% { translate: 0 1px; } }
+@keyframes rattle { 20%, 60% { rotate: 2.2deg; } 40%, 80% { rotate: -1.8deg; } }
+.thrown.best { box-shadow: 0 0 0 3px var(--gold), 0 4px 12px rgb(0 0 0 / .5); }
+@keyframes throw { from { transform: translate(var(--fx), var(--fy)) rotate(var(--fr, 25deg)) scale(var(--fs, 1)); opacity: var(--fo, .4); } }
+@keyframes slam { from { transform: translate(var(--fx), var(--fy)) rotate(var(--fr, 30deg)) scale(var(--fs, 1)); } 60% { transform: translate(var(--x), calc(var(--y) - 12%)) rotate(var(--r)) scale(1.28); } 85% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.96); } }
+/* Whole hands on the table. Upright, each has a row of its own; on its side,
+   there's room beside. --at is the place in the fan. */
+.laid .thrown { --row: 0; --side: 0vw; width: calc(var(--tw) * .56); inset: 50% auto auto 50%; transform: translate(calc(-50% + var(--side) + var(--at) * 43%), calc(-50% + var(--row) * 106%)) rotate(calc(var(--at) * 3deg)); }
+.laid .from-top { --row: -1.5; }
+.laid .from-left { --row: -.5; --side: -7vw; }
+.laid .from-right { --row: .5; --side: 7vw; }
+.laid .from-me { --row: 1.5; }
+.trick.laid ~ .taken { visibility: hidden; }
+@media (max-aspect-ratio: 1/1) and (min-height: 740px) { .laid .thrown { width: calc(var(--tw) * .68); } }
+/* Down a little, towards where the hand was, or the first would be under a face. */
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .trick.laid { top: 5.5dvh; } }
+@media (min-aspect-ratio: 1/1) {
+  .laid .thrown { width: calc(var(--tw) * .8); }
+  .laid .from-top { --row: -.5; }
+  .laid .from-left { --row: 0; --side: -21vw; }
+  .laid .from-right { --row: 0; --side: 21vw; }
+  .laid .from-me { --row: .55; }
+}
+.to-me .thrown { transform: translate(0, 40dvh) scale(.4); opacity: 0; }
+.to-top .thrown { transform: translate(0, -36dvh) scale(.4); opacity: 0; }
+.to-left .thrown { transform: translate(-45vw, 0) scale(.4); opacity: 0; }
+.to-right .thrown { transform: translate(45vw, 0) scale(.4); opacity: 0; }
+.fresh { animation: drawn .28s ease-out backwards; animation-delay: calc(var(--i) * 35ms); }
+@keyframes drawn { from { transform: translateY(40%) rotate(-8deg); opacity: 0; } }
+/* The pack, with the trump under it in Sixty-six */
+.stock { --pw: calc(var(--sw) * .74); display: flex; flex-direction: column; align-items: center; gap: 18px; z-index: 2; }
+/* With two the pack lies on the left, and what's played still goes in the very middle. */
+.two > .middle { grid-column: 1 / -1; }
+.two > .stock { grid-area: left; align-self: center; min-width: calc(var(--sw) * 1.3); padding-left: 6px; }
+.middle > .stock { --pw: calc(var(--sw) * .5); position: absolute; left: 4px; bottom: 6px; }
+/* Clear of what's asked in the middle, which has a button for it. */
+@media (max-aspect-ratio: 1/1) { .of-american .middle > .stock { left: -30px; } }
+.of-douazecisiunu .middle > .stock { left: 50%; bottom: 50%; transform: translate(-50%, 50%); }
+.pile { position: relative; width: var(--pw); height: calc(var(--pw) * 1.625); }
+.pile.empty { visibility: hidden; }
+.pile .card { position: absolute; inset: 0; width: var(--pw); }
+.pile .up { transform: translate(30%, 24%) rotate(90deg); }
+.pile .pack { box-shadow: 0 0 0 .5px var(--ink), 2px 2px 0 #cbb488, 3px 3px 0 var(--ink), 5px 5px 8px rgb(0 0 0 / .5); }
+.pile .back { width: 100%; height: 100%; margin: 0; box-shadow: none; border-radius: 0; }
+.pile .count, .pile .closed { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); min-width: 30px; padding: 1px 8px; border-radius: 14px; background: var(--walnut); color: var(--chalk); text-align: center; box-shadow: 0 0 0 2px var(--cream); }
+.actions { display: flex; flex-direction: column; gap: 4px; }
+.btn.small { min-height: 46px; font-size: 1rem; padding: 0 2px; white-space: nowrap; }
+.two .from-me { --x: 14%; --y: 25%; }
+.two .from-top { --x: -14%; --y: -25%; }
+/* Games where everybody plays for themselves */
+.spelt { letter-spacing: .14em; margin-right: -.14em; }
+.spelt i { font-style: normal; opacity: .34; }
+.spelt .got { opacity: 1; color: #ffb59c; }
+.score .spelt i { opacity: .4; }
+.score .spelt .got { opacity: 1; }
+.purse { display: flex; align-items: center; gap: 5px; padding: 0 9px; border-radius: 10px; background: var(--walnut); color: var(--chalk); font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.score .corn { align-self: center; }
+.three .right, .three .left { margin-top: -6dvh; }
+/* On a short phone there's no room over them, under the slate, for a long line. */
+@media (max-aspect-ratio: 1/1) and (max-height: 680px) {
+  .three .seat.left .bubble, .three .seat.right .bubble { top: 0; bottom: auto; max-width: 52vw; }
+  .three .seat.left .bubble { left: calc(var(--face) + 6px); }
+  .three .seat.right .bubble { right: calc(var(--face) + 6px); }
+}
+@media (min-aspect-ratio: 1/1) { .three .right, .three .left { margin-top: 4dvh; } }
+.backs.open { display: flex; justify-content: center; max-width: 34vw; }
+/* On a large screen they grow less than the words around them. */
+.backs.open .card { width: calc(var(--face) * .46 * (.6 + .4 * var(--z)) / var(--z)); flex: none; }
+.backs.open .card + .card { margin-left: calc(var(--face) * -.14); }
+/* Two rows of them, or they'd go past the edge of a phone. */
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .backs.open.many .card + .card { margin-left: calc(var(--face) * -.26); } }
+@media (max-aspect-ratio: 1/1) and (min-height: 641px) { .backs.open.many { flex-wrap: wrap; justify-content: flex-start; row-gap: 3px; padding-left: calc(var(--face) * .14); } .backs.open.many .card { margin-left: calc(var(--face) * -.14); } }
+.backs.open .back { width: 100%; height: 100%; margin: 0; }
+.backs.open .sign { display: flex; min-width: 62cqw; padding: 4cqw 5cqw 7cqw; }
+.backs.open .sign b { font-size: 48cqw; }
+.backs.open .sign .suit { height: 40cqw; }
+.left .backs.open { align-self: flex-start; }
+.right .backs.open { align-self: flex-end; }
+.heap .thrown { --x: 0%; --y: 0%; --r: var(--tilt); }
+.thrown > .back { width: 100%; height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
+.passing { width: calc(var(--sw) * .55); inset: 20% auto auto 22%; animation: passing .34s ease-in-out both; }
+.on-me { --tx: 0; --ty: 34dvh; } .on-top { --tx: 0; --ty: -30dvh; } .on-left { --tx: -38vw; --ty: 0; } .on-right { --tx: 38vw; --ty: 0; }
+@keyframes passing { from { transform: translate(var(--fx), var(--fy)); opacity: 1; } to { transform: translate(var(--tx), var(--ty)) rotate(-14deg); opacity: .2; } }
+.hand { min-height: calc(var(--cw) * 1.625); }
+.of-minti .hand { min-height: calc(var(--cw) * 1.2); }
+.of-minti .held { width: calc(var(--cw) * .82); height: max-content; }
+.of-minti .hand { align-items: flex-start; }
+.held.still { cursor: default; }
+.hand.many { --step: min((var(--wide) - 14px - var(--cw)) / max(1, var(--cols) - 1), var(--cw) * .88); display: grid; grid-template-columns: repeat(var(--cols), var(--step)); grid-auto-rows: calc(var(--cw) * .78); justify-content: center; padding-right: calc(var(--cw) - var(--step)); min-height: calc(var(--cw) * 1.9); }
+.hand.many .held { margin: 0; transform: none; }
+.hand.many .held.can { transform: translateY(-5px); }
+.hand.many .held.lifted { transform: translateY(-18px); }
+.hand.counting::before { content: ''; position: absolute; z-index: 5; left: 50%; bottom: 100%; width: min(70vw, 320px); height: 6px; border-radius: 3px; background: var(--gold); box-shadow: 0 0 0 1px var(--ink); transform-origin: 0 50%; translate: -50% 0; animation: run-out var(--time) linear both; }
+.hand { position: relative; }
+@keyframes run-out { to { transform: scaleX(0); } }
+.of-minti .from-left { --x: -22%; } .of-minti .from-right { --x: 22%; }
+/* Words are wider than a number: they sit on the edge, off the face. */
+.portrait .tag.word { top: -16px; padding: 1px 8px; font-size: .9375rem; right: 50%; transform: translateX(50%); white-space: nowrap; }
+.strip { position: relative; z-index: 2; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-bottom: 4px; }
+.strip li { min-width: 34px; padding: 1px 5px; border-radius: 7px; background: var(--cream); color: var(--ink); text-align: center; line-height: 1.25; font-size: .875rem; }
+/* What they are, over them all. */
+.strip::before { content: attr(aria-label); flex: 0 0 100%; text-align: center; color: var(--cream); font-size: .9375rem; line-height: 1.2; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.strip b { font-family: var(--title); font-weight: 400; margin-right: 2px; }
+.strip .gone { opacity: .5; text-decoration: line-through; }
+.panel .btn small { display: inline-flex; align-items: center; gap: 2px; margin-left: 3px; font-weight: 400; font-size: .9375rem; }
+.panel .note { display: block; margin: 0; font-size: .875rem; line-height: 1.15; }
+.panel .btn:has(.note) { flex-direction: column; gap: 1px; }
+.panel .aside { font-weight: 400; font-size: .9375rem; line-height: 1.2; }
+/* A picture on top, then what it's called, then what it's worth. */
+.panel .tile { position: relative; flex-direction: column; gap: 2px; padding: 5px 4px 3px; font-size: 1.0625rem; line-height: 1.1; min-width: 74px; }
+.tile .suit { height: 40px; width: auto; }
+.panel .tile small { margin: 0; }
+.panel .tile small:not(.note) { font-size: 1rem; font-weight: 700; }
+.tile .bit { width: min(58px, 14vw); height: 40px; overflow: hidden; border-radius: 5px; box-shadow: 0 0 0 1px rgb(42 28 16 / .6), 0 2px 4px rgb(0 0 0 / .4); }
+.tile .card { width: 100%; box-shadow: none; border-radius: 0; }
+.tile .sign { display: flex; min-width: 46cqw; }
+.tile .sign b { font-size: 42cqw; }
+.tile .sign .suit { height: 28cqw; }
+.panel.wide .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.panel.wide .btn { min-width: 0; }
+.panel.wide .tile { padding: 4px 3px 2px; gap: 1px; }
+.panel .true { filter: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 5px var(--gold)); }
+/* On the card it's true of. */
+.panel .true .note { position: absolute; right: -3px; top: -7px; padding: 1px 7px 2px; border-radius: 9px; background: var(--red); color: var(--cream); font-weight: 700; white-space: nowrap; }
+@media (max-height: 620px) { .panel .aside { display: none; } .tile .bit { height: 32px; } .tile .suit { height: 30px; } }
+@media (max-height: 480px) { .panel.wide .row { grid-template-columns: repeat(8, 1fr); } .tile .bit { width: 50px; height: 40px; } .panel.wide .tile { font-size: 1rem; } }
+/* What the round came to, beside its button and not above it: the panel would
+   reach the open cards of the others. */
+.of-popa:has(.backs.open) .panel:not([hidden]):has(.red:not(.big)) { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5px 8px 5px 14px; max-width: min(460px, calc(100vw / var(--z) - 16px)); }
+.of-popa:has(.backs.open) .panel:has(.red:not(.big)) p { margin: 0; text-align: left; line-height: 1.2; }
+.of-popa:has(.backs.open) .panel:has(.red:not(.big)) .row { flex: none; }
+@media (max-width: 639px) { .of-popa:has(.backs.open) .panel:has(.red:not(.big)) p { font-size: 1rem; } }
+@media (max-height: 340px) and (min-aspect-ratio: 1/1) { .of-popa:has(.backs.open) .panel:not([hidden]):has(.red:not(.big)) { max-width: calc(100vw - 210px); } }
+@media (max-height: 340px) and (min-aspect-ratio: 1/1) { .panel.wide .tile .bit { height: 25px; } .panel.wide .note { top: -4px; } }
+.panel p { max-width: 430px; margin: 0 auto 4px; }
+.panel .red.big { font-size: 1.5rem; padding: 0 22px; }
+
+.right .portrait .tag.word { right: -4px; transform: none; }
+.left .portrait .tag.word { right: auto; left: -4px; transform: none; }
+/* On the far side of the face, clear of the name and of the bar above. */
+.top .portrait .tag:not(.word) { right: auto; left: -10px; }
+.top .portrait .tag.word { top: -9px; right: 10px; transform: none; }
+/* On its side a phone has no room above the panel, so what it would cover moves. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .top .portrait .tag.word { top: 0; right: calc(100% - 14px); transform: none; }
+  .of-douazecisiunu .middle > .stock { left: 14%; }
+  .of-minti .hand:empty, .of-douazecisiunu .hand:empty { min-height: 34px; }
+  .three .left, .three .right { margin-top: 44px; }
+  .deck.by-me { --dx: -13vw; --dy: 0px; } /* clear of what's said across the table */
+  .portrait .dealer { left: -15px; bottom: -8px; scale: .8; }
+  .sight { width: 56%; margin: 0 auto; }
+}
+
+/* A place won on the map is seen through a window. The table is pushed up to its
+   sill, and who sits across has their back to it. */
+.play.placed { --sill: 26px; --sky: calc(max(6px, var(--top)) + 68px + var(--face)); position: relative; background-position: 0 100%; background-size: 100% calc(100% - var(--sky) + 6px); background-repeat: no-repeat; background-color: #3b2716; }
+.play.placed::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--sky); background: url('../images/grinda.webp') 50% 100% / max(100%, 700px) var(--sill) no-repeat, linear-gradient(rgb(30 16 6 / .45), transparent 22%, transparent 70%, rgb(30 16 6 / .5)) 0 0 / 100% calc(100% - var(--sill)) no-repeat, var(--place) 50% var(--look, 70%) / cover, var(--soon) 50% var(--look, 70%) / cover; box-shadow: 0 2px 0 #1d1008, 0 12px 18px rgb(20 10 2 / .6); }
+@media (min-aspect-ratio: 1/1) { .play.placed { --sky: 25dvh; --look: 94%; } } /* the ground has to be seen, for what walks on it */
+.play.fairground { --look: 40%; } /* the stalls and the church */
+.outside { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sky) - var(--sill)); overflow: hidden; pointer-events: none; }
+.passer { position: absolute; left: 0; bottom: 1px; }
+.walks { height: 100%; width: auto; transform-origin: 50% 100%; animation: walks .9s ease-in-out infinite; filter: drop-shadow(0 1px 1px rgb(30 20 8 / .35)); }
+.hops { animation: hops .42s ease-in-out infinite; }
+.hurried .walks { animation-duration: .3s; }
+@keyframes walks { 0%, 100% { transform: rotate(-.8deg); } 25%, 75% { transform: translateY(-2%); } 50% { transform: rotate(.8deg); } }
+@keyframes hops { 0%, 100% { transform: rotate(4deg); } 50% { transform: translateY(-14%) rotate(-5deg); } }
+.banner { position: absolute; z-index: 5; top: 50%; left: 50%; width: max-content; max-width: min(86vw, 520px); padding: 8px 20px; transform: translate(-50%, -50%); background: var(--red); color: var(--cream); font: 400 1.5rem/1.15 var(--heads); text-align: center; border-radius: 6px; box-shadow: 0 0 0 3px var(--cream), 0 6px 16px rgb(0 0 0 / .5); opacity: 0; pointer-events: none; }
+.banner.show { animation: banner 1.9s ease-out; }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6) rotate(-4deg); } 10%, 82% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg); } }
+
+.mine-side { grid-area: mine; position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; }
+/* Over the hand: who deals on the left, what's to be done in the middle, and on
+   the right who looks on. Each has its own place, so nothing lies on another. */
+.words { display: grid; grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr); align-items: center; gap: 4px; width: 100%; min-height: 40px; padding: 0 2px; margin-bottom: 4px; }
+.by-left, .by-right { position: relative; z-index: 5; display: flex; align-items: center; gap: 8px; } /* over a card that is lifted */
+.by-left { justify-content: flex-start; }
+.by-right { justify-content: flex-end; }
+.words :is(.dealer, .led, .tag) { position: static; flex: none; }
+.words .dealer { position: relative; margin: 0 6px 0 8px; }
+.status { min-height: 1.5em; color: var(--cream); font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.hand { display: flex; justify-content: center; }
+@media (min-aspect-ratio: 1/1) { .hand { margin-bottom: 1.6dvh; } }
+.held { width: var(--cw); flex: none; cursor: pointer; transform: translateY(calc(var(--off) * var(--off) * 1.2px)) rotate(calc(var(--off) * 1.6deg)); transform-origin: 50% 120%; transition: transform .14s, filter .14s; }
+.held + .held { margin-left: calc(min((var(--wide) - 14px - var(--cw) * 1.26) / var(--gaps), var(--cw) * .88) * var(--open, 1) - var(--cw)); }
+/* As they were dealt, before they're picked up. */
+.hand.down .held { cursor: pointer; }
+.hand.down .held::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--verso) center / 100% 100%; }
+.hand.down .sign { visibility: hidden; }
+/* Still easy to read, only paler and a little lower than what can be given. */
+.held.off { filter: brightness(.84) saturate(.5); translate: 0 min(9px, 1.4dvh); }
+.held.can { transform: translateY(calc(var(--off) * var(--off) * 1.2px - 6px)) rotate(calc(var(--off) * 1.6deg)); }
+/* The button badea Vasile means. */
+.btn.advised { outline: 3px solid #9dbd4e; outline-offset: 2px; }
+/* What whoever looks on would give. */
+.held.advised { transform: translateY(-24px) rotate(calc(var(--off) * 1.6deg)); z-index: 2; box-shadow: 0 0 0 3px #7d9a3c, 0 8px 16px rgb(0 0 0 / .5); }
+.held.dragged { z-index: 8; transition: none; box-shadow: 0 14px 24px rgb(0 0 0 / .55); }
+.held { touch-action: none; }
+.held.moved { box-shadow: 0 10px 18px rgb(0 0 0 / .5); }
+.asker { flex: none; margin: -4px 0; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 2px solid #5b3b1e; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px rgb(20 10 4 / .6); cursor: pointer; pointer-events: auto; }
+.asker img { width: 34px; height: auto; }
+.tidy img { width: 32px; }
+.words:has(.tidy:not([hidden])) { grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr); }
+.held:focus-visible { z-index: 3; transform: translateY(-20px); }
+.held.lifted { transform: translateY(-24px); z-index: 2; box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgb(0 0 0 / .5); }
+.held.pair::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--gold); border-radius: inherit; }
+.panel { position: absolute; z-index: 7; bottom: calc(100% + 2px); padding: 2px 12px 6px; border-radius: 14px; background: rgb(28 17 8 / .8); color: var(--cream); text-align: center; font-weight: 700; width: max-content; max-width: calc(100vw / var(--z) - 16px); }
+.panel .row { gap: 4px; flex-wrap: nowrap; }
+.panel .btn { min-width: 50px; min-height: 52px; font-size: 1.25rem; padding: 0 9px; }
+.panel .pass { padding: 0 8px; }
+
+@media (min-aspect-ratio: 1/1) {
+  .table { grid-template: 'top top top' auto 'left middle right' minmax(0, 1fr) 'mine mine mine' auto / auto minmax(0, 1fr) auto; padding-left: max(3.5vw, env(safe-area-inset-left), 50vw - 92dvh); padding-right: max(3.5vw, env(safe-area-inset-right), 50vw - 92dvh); /* on a very wide one they'd sit too far apart */ }
+  .bar { position: absolute; left: max(12px, env(safe-area-inset-left), 50vw / var(--z) - 92dvh / var(--z)); right: max(12px, env(safe-area-inset-right), 50vw / var(--z) - 92dvh / var(--z)); top: max(10px, var(--top)); pointer-events: none; }
+  .icon, .slate { pointer-events: auto; }
+  .boxes { justify-content: flex-end; }
+  .box:last-child { margin-left: 0; }
+  .seat.top { margin-top: 2px; }
+  /* After everything that's by the face, and lower than the bar, so it covers
+     nothing. */
+  .top .bubble { left: calc(100% + 8px); top: 62px; max-width: min(23vw / var(--z), 250px); }
+  /* Beside the face, where there's room, and clear of the bar on top. */
+  .left .bubble { left: calc(var(--face) / var(--z) + 14px); top: 0; bottom: auto; max-width: min(24vw / var(--z), 250px); }
+  .right .bubble { right: calc(var(--face) / var(--z) + 14px); top: 0; bottom: auto; max-width: min(24vw / var(--z), 250px); }
+  /* On its side there's room beside the hand instead, right by the cards. */
+  .words { display: contents; }
+  .status { margin-bottom: 6px; }
+  .by-left, .by-right { position: absolute; bottom: 14px; flex-direction: column-reverse; }
+  .by-left { right: calc(50% + var(--half) / var(--z) + 10px); }
+  .by-right { left: calc(50% + var(--half) / var(--z) + 10px); }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .status { font-size: 1rem; min-height: 1.35em; margin-bottom: 4px; }
+  .hand { margin-bottom: 6px; } /* the outer cards hang a little lower */
+  .of-minti .hand { margin-bottom: -6px; } /* one card alone, under the most planks */
+  .btn.big { font-size: 1.3rem; }
+  .person { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 8px; }
+  .person img { width: 58px; }
+  .person small { width: 100%; }
+  .cover { gap: 6px; }
+  .tab { flex-direction: row; min-height: 44px; gap: 8px; }
+  .sheet > .tabs + .scroll { margin-top: -5px; }
+  .many .tab { flex-basis: 128px; font-size: 1rem; }
+  .many .tab img { width: 40px; height: 25px; flex: none; }
+  .tab img { height: 26px; }
+  /* The planks side by side, so the links under them still fit. */
+  .menu { display: grid; grid-template-columns: auto auto; gap: 6px 8px; align-self: flex-start; align-items: stretch; }
+  .menu > .red, .menu > .row, .menu > .btn:nth-child(2):nth-last-child(2) { grid-column: 1 / -1; }
+  .menu > .row { margin: 0; justify-content: space-between; }
+  .goes-on { flex-direction: row; gap: 10px; }
+  .left .bubble, .right .bubble { top: -10px; padding: 4px 10px; font-size: 1rem; } /* clear of the slate */
+  .three .left .bubble, .three .right .bubble { top: 2px; }
+  .paper, .frame, .frame.for-end { max-width: 660px; }
+  .paper, .sheet { --edge: 18px; gap: 6px; }
+  .paper h2, .sheet h2 { font-size: 1.35rem; }
+  /* The score first and whole, with the rest beside it. */
+  .frame.for-round { max-width: 700px; }
+  .sheet.round > .scroll { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; align-content: start; align-items: center; }
+  .sheet.round > .scroll > table { grid-column: 1; grid-row: 1 / span 6; align-self: start; }
+  .sheet.round > .scroll > :not(table) { grid-column: 2; }
+  .sheet.round th, .sheet.round td { padding-top: 4px; padding-bottom: 4px; }
+  .hand-of { height: 28px; }
+  .panel .btn.handed { flex-direction: row; gap: 6px; }
+}
+@media (min-width: 1000px) and (min-height: 620px) {
+  .bar { left: max(30px, 50vw / var(--z) - 92dvh / var(--z)); right: max(30px, 50vw / var(--z) - 92dvh / var(--z)); top: 22px; }
+  .slate, .box { padding: 8px 16px; }
+  .seat.top { margin-top: 14px; }
+  .top .bubble { top: 70px; }
+}
+@keyframes flicker { 40% { opacity: .93; } 55% { opacity: 1; } 70% { opacity: .96; } } /* not the filter: Safari may stop drawing it */

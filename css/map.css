@@ -1,0 +1,105 @@
+/* The map, the fair, and lists of who won what. */
+
+/* The map */
+@media (min-width: 640px) { .sheet.map .scroll > .soft { padding: 0 84px; } }
+.paper.wide { max-width: 760px; }
+/* Drawn as old maps were: ink, and a wash of colour that's darker at the edge. */
+.country { margin: 14px -12px 0; flex: none; align-self: center; width: min(100% + 24px, max(380px, (100dvh / var(--zp) - 342px) * .92)); container-type: inline-size; }
+.region-map { position: relative; width: 100%; }
+@media (min-width: 600px) and (orientation: portrait) { .country { width: 89%; } }
+/* Two lines as wide as each other, beside the framed one. */
+.names-over { display: grid; grid-template-columns: 28cqw 1fr; gap: 5cqw; align-items: center; margin: 0 4cqw -3cqw 3cqw; }
+.whole, .broad { display: flex; justify-content: space-between; font: 400 11cqw/1 var(--heads); word-spacing: normal; color: #4d3219; position: relative; }
+.broad { font-size: 7.4cqw; margin-top: 2.2cqw; color: var(--red); }
+.region-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.region-map path { fill: none; stroke: #3b2716; stroke-linecap: round; stroke-linejoin: round; }
+.region { --wash: #c98a2b; }
+.region.of-vasile { --wash: #6d8b3a; } .region.of-patru { --wash: #b4452e; } .region.of-ileana { --wash: #3f7793; } .region.of-hans { --wash: #83527a; } .region.of-aron { --wash: #2f7d6a; }
+.region-map .wash { fill: var(--wash); fill-opacity: .2; stroke: none; }
+.region-map .rim { stroke: var(--wash); stroke-width: 34; stroke-opacity: .34; }
+.region-map .won .wash { fill-opacity: .5; }
+.region-map .won .rim { stroke-opacity: .55; }
+.region-map .border { stroke-width: 3; }
+/* The country's own frontier is the strong line, and goes on around the rest. */
+.region-map .frontier { stroke-width: 5.5; }
+.region-map .land { fill: #d9c08a; fill-opacity: .38; stroke: none; }
+.region-map .land-rim { stroke: #a8763c; stroke-width: 30; stroke-opacity: .3; }
+.land-name { font: 400 32px/1 var(--heads); letter-spacing: .12em; text-anchor: middle; fill: #5a3d20; opacity: .9; }
+@media (max-width: 479px) { .land-name { font-size: 36px; letter-spacing: .06em; } }
+.region-map .old-border { stroke-width: 2.6; stroke-dasharray: 11 9; opacity: .7; }
+.region-map .river { stroke: #46718a; stroke-width: 3.6; opacity: .75; }
+.region-map .olt { stroke-width: 5; opacity: .9; }
+.country .guide { display: block; margin: -2cqw 12px 0; font-size: .8125rem; line-height: 1.25; text-align: center; text-wrap: balance; color: var(--soft); }
+/* Under the map at the very start: what each of them takes in. */
+.spans { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px 14px; }
+.spans button { width: 100%; min-height: 48px; padding: 5px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; line-height: 1.2; cursor: pointer; }
+.spans b { display: block; font: 400 1.0625rem/1.2 var(--heads); color: var(--red); }
+.spans span { font-size: .875rem; }
+.spans button:active { background: rgb(120 80 30 / .16); }
+@media (min-width: 560px) { .spans { grid-template-columns: 1fr 1fr; } }
+.region-map .peak { fill: #efe0b6; stroke-width: 3; }
+.region-map .shade { stroke-width: 2.4; opacity: .7; }
+.region-map .tree { fill: #7f9152; stroke-width: 2; opacity: .85; }
+.spot { --f: 46px; position: absolute; transform: translate(-50%, calc(var(--f) / -2)); min-width: 46px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1; white-space: nowrap; color: var(--ink); }
+.face-of { width: var(--f); height: var(--f); object-fit: cover; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e, 0 4px 7px rgb(20 10 4 / .6); }
+.spot b { margin-top: 5px; font: 400 .9375rem/1 var(--heads); text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper), 0 0 5px var(--paper), 0 0 6px var(--paper); }
+.spot b { white-space: pre; text-align: center; }
+.old .spot b { font-size: .8125rem; }
+/* What's been won with each, counted in corn. */
+.kernels { display: flex; gap: 1px; margin-top: -9px; padding: 2px 4px; border-radius: 9px; background: var(--walnut); box-shadow: 0 0 0 1.5px var(--paper); z-index: 1; }
+.kernels .corn { height: 9px; }
+.kernels .due { filter: grayscale(1) brightness(.62); opacity: .75; }
+.kernels + b { margin-top: 3px; }
+.spot.won .face-of { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--gold), 0 0 0 6px #5b3b1e, 0 4px 7px rgb(20 10 4 / .6); }
+.spot:active { filter: brightness(1.1); }
+@media (max-width: 359px) { .spot { --f: 38px; } .spot b { font-size: .8125rem; } .old .spot b { font-size: .6875rem; } .kernels .corn { height: 7px; } }
+@media (min-width: 560px) and (min-height: 560px) { .spot { --f: 76px; } .spot b, .old .spot b { font-size: 1.3rem; } .kernels .corn { height: 13px; } }
+/* A large window may still have a small map, beside what's told about a place. */
+@media (min-width: 560px) and (min-height: 560px) { @container (max-width: 460px) { .spot { --f: 48px; } .spot b { font-size: .9375rem; } .old .spot b { font-size: .8125rem; } .kernels .corn { height: 8px; } } }
+.host { position: absolute; right: 2px; top: 6px; width: 34% !important; aspect-ratio: 1; margin: 0 !important; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e; transform: scale(.86); }
+.sight { position: relative; }
+.sight > img:first-child { width: 100%; height: auto; border-radius: 10px; }
+.sight .host { width: 26% !important; height: auto; right: 8px; top: 8px; }
+.verso { position: absolute; left: 14px; bottom: -8px; width: 18%; height: auto; border-radius: 6% / 3.7%; transform: rotate(-6deg); box-shadow: 0 2px 6px rgb(0 0 0 / .5); }
+.targ.screen { background: url('../images/targ/in-picioare.webp') center / cover; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+@media (min-aspect-ratio: 1/1) { .targ.screen { background-image: url('../images/targ/pe-lat.webp'); } }
+/* The games of a fair or an evening: who's there with each, and which were won. */
+.stalls { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; }
+.stalls li { position: relative; width: calc((100% - 30px) / 4); max-width: 108px; }
+.stalls.few li { width: calc((100% - 20px) / 3); max-width: 130px; }
+.stalls span { position: relative; display: block; }
+.stalls span > img:first-child { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 1px 3px rgb(40 22 6 / .5); }
+.stalls b { display: block; margin-top: 8px; font-size: .9375rem; line-height: 1.1; text-wrap: balance; }
+.stalls.few b { font-size: 1.0625rem; }
+.stalls .who-with { position: absolute; right: -5px; bottom: -6px; width: 44%; height: auto; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px #5b3b1e; }
+.stalls .now span > img:first-child { box-shadow: 0 0 0 3px var(--red); }
+.stalls li:not(.now, .won, .lost, .gone) { opacity: .7; }
+.stalls :is(.lost, .gone) img { filter: saturate(.25) brightness(.85); }
+.stalls :is(.won, .lost)::after { content: '✓'; position: absolute; left: -5px; top: -7px; width: 25px; height: 25px; border-radius: 50%; background: var(--green); color: #fff; box-shadow: 0 0 0 2px var(--paper); font: 700 1rem/25px sans-serif; text-align: center; }
+.stalls .lost::after { content: '✕'; background: var(--red); }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .stalls li { width: calc((100% - 61px) / 7); } }
+.prize { display: grid; justify-items: center; gap: 6px; }
+.prize img { width: auto; height: 150px; filter: drop-shadow(0 4px 6px rgb(60 35 5 / .45)); animation: pop .5s ease-out; }
+.sezatoare.screen { background: linear-gradient(rgb(24 14 6 / .35), rgb(24 14 6 / .35)), url('../images/cover-tall.webp') 66% 45% / cover #1d140c; }
+@media (min-aspect-ratio: 1/1) { .sezatoare.screen { background-image: linear-gradient(rgb(24 14 6 / .35), rgb(24 14 6 / .35)), url('../images/cover-wide.webp'); } }
+.slate { cursor: pointer; }
+.house-rules { list-style: none; display: grid; gap: 4px; text-align: left; }
+.house-rules li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 8px 6px; border-bottom: 1px solid rgb(120 84 40 / .25); }
+.house-rules li:last-child { border-bottom: 0; }
+.house-rules p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+.house-rules b { margin-left: auto; text-align: right; }
+.house-rules small, .house-rules em { display: block; font-size: .9375rem; line-height: 1.25; opacity: .8; }
+.house-rules em { color: var(--red); font-style: normal; font-weight: 700; opacity: 1; }
+.house-rules .other { background: rgb(158 43 34 / .07); border-radius: 8px; }
+.at-host { text-align: left; display: grid; gap: 6px; }
+.at-host .label { display: flex; align-items: center; gap: 12px; }
+.at-host ul { list-style: none; display: grid; gap: 6px; }
+.at-host li { display: flex; align-items: center; gap: 12px; }
+.earned { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; font-weight: 700; color: var(--red); }
+.earned img { width: 62px; height: auto; border-radius: 6% / 3.7%; box-shadow: 0 2px 5px rgb(0 0 0 / .45); }
+.standing { list-style: none; margin: 0; padding: 0; font-size: 1.2rem; }
+.standing li { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; border-bottom: 1px solid var(--line); }
+.standing li:first-child { background: var(--walnut); color: var(--chalk); }
+.standing b { display: flex; align-items: center; gap: 6px; }
+.corn { height: .8em; width: auto; }
+.problem { color: var(--red); font-weight: 700; }

@@ -1,6 +1,6 @@
 // press.js
 // Every button goes down the same way: a little lower while it's held (in
-// style.css), and back up after the click. Many clicks draw the page again, and
+// css/base.css), and back up after the click. Many clicks draw the page again, and
 // with it the button, so the one that then lies in its place comes up instead.
 
 import { still } from './motion.js';

@@ -1,0 +1,75 @@
+/* The chest, its drawers and the menu. */
+
+/* The chest. The room behind it is as dark as in the picture. */
+/* The chest stands in the room, its feet on the floor and the menu before it. */
+.screen.chest { --dw: min(43.5vw, (100dvh - 254px - var(--more)) / 3.13, 290px); background: linear-gradient(var(--air, transparent), var(--air, transparent)), linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('../images/room-tall.webp') 50% 100% / auto max(104dvh, 216vw) no-repeat #3b2a19; color: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 0 max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.screen.chest > h2 { flex: none; align-self: stretch; margin: 0 calc(-8px / var(--zp)); min-height: 54px; padding: max(6px, var(--top)) 56px 8px; display: grid; place-items: center; font-size: 1.8rem; text-shadow: 0 2px 3px #000; background: url('../images/grinda.webp') center / 100% 100%; box-shadow: 0 6px 12px rgb(20 10 2 / .6); }
+.screen.chest > .furniture { margin-top: auto; margin-bottom: 32px; flex: none; filter: drop-shadow(0 6px 8px rgb(20 10 2 / .55)); }
+.places-to-go { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(100%, 372px); flex: none; }
+.places-to-go .btn { padding: 0 2px; }
+@media (min-width: 640px) { .places-to-go { display: flex; justify-content: center; gap: 10px; width: auto; } .places-to-go .btn { padding: 0 14px; } }
+@media (min-aspect-ratio: 1/1) and (max-width: 639px) { .places-to-go { display: flex; justify-content: center; gap: 4px; width: auto; } .places-to-go .btn { font-size: 1rem; padding: 0 3px; } .places-to-go .sign-of { height: 24px; margin-right: 4px; } }
+@media (max-width: 359px) { .places-to-go .btn { font-size: 1rem; } .places-to-go .sign-of { height: 24px; margin-right: 5px; } }
+.furniture { display: flex; flex-direction: column; align-items: center; }
+.lid, .feet { width: calc(100% + 26px); margin: 0 -13px; }
+.lid { height: calc(var(--dw) * .24); }
+.feet { height: calc(var(--dw) * .28); }
+.drawers { display: grid; grid-template-columns: repeat(2, var(--dw)); gap: 7px; padding: 7px; background: #7a4d2a url('../images/chest/lemn.webp') 0 0 / 300px 18px; box-shadow: inset 0 0 0 2px #14100b; }
+.drawer { position: relative; container-type: inline-size; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 5 / 4; box-shadow: 0 0 0 2px #14100b; transition: filter .12s; }
+.drawer > img { width: 100%; height: 100%; }
+.drawer:disabled { cursor: default; filter: brightness(.55) saturate(.7); }
+.plate { position: absolute; left: 11%; right: 11%; top: 70.5%; height: 18.5%; display: grid; place-items: center; color: var(--ink); font: 400 10.6cqw/1 var(--heads); word-spacing: .06em; padding-bottom: 1.6cqw; text-align: center; white-space: nowrap; }
+.plate.long { font-size: 8.6cqw; }
+.old .plate { font-size: 11.6cqw; padding-bottom: 0; } .old .plate.long { font-size: 7.7cqw; word-spacing: -.25em; }
+/* Said, not shown: a drawer that's been left open tells it well enough. */
+.drawer small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.inside { position: absolute; inset: 0 0 auto; height: 24cqw; overflow: hidden; background: linear-gradient(#0d0905, #2c1b0e 55%, #1a1008); box-shadow: inset 0 5cqw 5cqw -2cqw #000, inset 3cqw 0 3cqw -2cqw #000, inset -3cqw 0 3cqw -2cqw #000; }
+.inside .back { position: absolute; left: 25%; top: 3.4cqw; width: 19cqw; height: auto; margin: 0; border-radius: 1cqw; transform: rotate(-7deg); box-shadow: 0 0 0 .5px var(--ink), 0 1cqw 2cqw #000; }
+.inside .back:nth-child(2) { left: 41%; top: 2.2cqw; transform: rotate(3deg); }
+.inside .back:nth-child(3) { left: 55%; top: 4cqw; transform: rotate(11deg); }
+.going .front { translate: 0 8.6cqw; scale: 1.02 .93; }
+.going .plate { translate: 0 6.8cqw; }
+.going .front { position: relative; filter: drop-shadow(0 -1.4cqw 1cqw rgb(0 0 0 / .65)) drop-shadow(0 2.4cqw 1.6cqw rgb(0 0 0 / .7)); }
+@media (min-aspect-ratio: 1/1) { .screen.chest { background-image: linear-gradient(var(--air, transparent), var(--air, transparent)), linear-gradient(rgb(34 20 8 / .3), rgb(34 20 8 / .22)), url('../images/room-wide.webp'); background-size: auto, auto, auto max(104dvh, 54vw); --dw: min(28.5vw, (100dvh - 156px * var(--zp) - var(--more)) / 2.36, 760px); } .screen.chest > .furniture { margin-bottom: 0; } .furniture { --columns: 3; } .drawers { grid-template-columns: repeat(3, var(--dw)); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .screen.chest { gap: 4px; padding-top: max(6px, var(--top)); padding-bottom: 4px; --dw: min((100vw - 170px) / 3, (100dvh - 92px - var(--more)) / 2 * 1.25); } .screen.chest > h2, .lid, .feet { display: none; } }
+
+/* The stool with the cards for Popa: before the chest where that's as wide as
+   the screen, beside it wherever there's a floor to stand on. */
+.furniture { position: relative; }
+.stool { --w: max(68px, calc(var(--dw) * .56)); position: absolute; z-index: 2; right: -6px; bottom: -42px; width: var(--w); container-type: inline-size; aspect-ratio: 359 / 380; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .6)); }
+.sit { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; transition: transform .12s, filter .12s; }
+/* Above the cards, which are what it's about. */
+.stool > .again { right: -4px; top: -30px; }
+.sit > .wood { width: 100%; height: 100%; }
+.lying { position: absolute; left: 0; right: 0; top: 12.5%; perspective: 260cqw; }
+.lying img, .lying .back { position: absolute; left: 50%; top: 0; width: 27cqw; height: auto; margin: 0; border-radius: 6% / 3.7%; transform: translate(-50%, -50%) rotateX(56deg) translateX(var(--x)) rotateZ(var(--z)); transition: transform .15s; box-shadow: 0 0 0 .5px var(--ink), 1px 2px 3px rgb(0 0 0 / .7); }
+.lying > :nth-child(1) { --x: -28cqw; --z: -24deg; }
+.lying > :nth-child(2) { --x: -14cqw; --z: -10deg; }
+.lying > :nth-child(3) { --x: 28cqw; --z: 20deg; }
+.lying > :nth-child(4) { --x: 7cqw; --z: 5deg; }
+.left .lying > :nth-child(1) { --x: -27cqw; --z: 38deg; }
+.left .lying > :nth-child(2) { --x: -4cqw; --z: -74deg; }
+.left .lying > :nth-child(3) { --x: 28cqw; --z: 62deg; }
+.sit:active .lying > :nth-child(4) { transform: translate(-50%, -66%) rotateX(44deg) translateX(var(--x)) rotateZ(0deg); }
+.stool .plate, .old .stool .plate { left: -4%; right: -4%; top: 47%; height: 24%; background: url('../images/chest/placuta.webp') center / 100% 100%; font-size: 12.5cqw; }
+.stool .plate { font-size: 11.6cqw; } .old .stool .plate { word-spacing: -.2em; }
+@media (min-width: 640px) and (max-aspect-ratio: 1/1) { .screen.chest { --dw: min(30vw, (100dvh - 254px - var(--more)) / 3.13, 290px); } }
+@media (min-width: 640px), (min-aspect-ratio: 1/1) { .stool { --w: clamp(56px, calc((100vw - var(--dw) * var(--columns, 2) - 60px) / 2 - 24px), max(170px, var(--dw) * .84)); right: calc(100% + max(18px, var(--dw) * .08)); bottom: 0; } }
+/* Upright, the chest makes room for it: a little to the right of the middle. */
+@media (min-width: 640px) and (max-aspect-ratio: 1/1) { .screen.chest > .furniture { --aside: 42px; margin-left: calc(var(--aside) * 2); } .stool { --w: min(calc((100vw - var(--dw) * 2 - 40px) / 2 + var(--aside) - 44px), max(170px, var(--dw) * .84)); right: calc(100% + 21px); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .stool { right: calc(100% + 8px); } }
+/* A phone on its side: the planks stand in a column across from the stool, so
+   there's height for the top of the chest and what's on it. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) and (min-width: 700px) {
+  .screen.chest { --sides: calc(env(safe-area-inset-left) + env(safe-area-inset-right)); --dw: min((100vw - var(--sides) - 296px) / 3, (100dvh - 32px - var(--more)) / 2.17); }
+  .screen.chest .lid { display: block; }
+  .stool { --w: clamp(56px, calc((100vw - var(--sides) - var(--dw) * 3 - 60px) / 2 - 16px), var(--dw) * .8); right: calc(100% + 17px); }
+  .places-to-go { position: absolute !important; right: max(8px, env(safe-area-inset-right)); bottom: 8px; display: grid; grid-template-columns: 1fr; gap: 5px; width: 124px; }
+  .places-to-go .btn { padding: 0 1px; font-size: .9375rem; justify-content: flex-start; min-height: 44px; }
+  .places-to-go .sign-of { height: 22px; width: 32px; object-fit: contain; margin-right: 3px; }
+}
+
+.home { position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(6px, var(--top)); min-width: 48px; height: 48px; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 7px; border: 0; background: none; cursor: pointer; z-index: 3; color: var(--cream); font-weight: 700; font-size: 1.125rem; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
+.home img { height: 42px; width: auto; filter: drop-shadow(0 2px 3px #000); }
+/* On a phone the title is beside it, so the word goes under. */
+@media (max-width: 479px), (min-aspect-ratio: 1/1) and (max-width: 699px) { .home { flex-direction: column; justify-content: center; gap: 3px; padding: 0 4px; font-size: .8125rem; line-height: 1; } .home img { height: 31px; } }

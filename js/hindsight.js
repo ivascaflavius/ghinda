@@ -5,95 +5,35 @@
 // Then the round is played on with the cards everybody really had. He speaks
 // only if his choice does better both ways, so never when it'd come out the same.
 
-import * as Cruce from './games/cruce.js';
-import * as Septic from './games/septic.js';
-import * as Sase from './games/saizecisase.js';
-import { chooseMove as atCruce, weigh } from './ai/cruce.js';
-import { weighAlone } from './ai/cruce-singur.js';
-import { chances, chooseMove as atSeptic } from './ai/septic.js';
-import { chooseMove as atSase, weighCards } from './ai/saizecisase.js';
+import cruce from './hindsight/cruce.js';
+import septic from './hindsight/septic.js';
+import saizecisase from './hindsight/saizecisase.js';
 import { profile } from './ai/characters.js';
 import { createRandom, mixSeed } from './random.js';
-import { pointsOf, rankOf } from './deck.js';
 
-const hans = profile('hans', 'greu');
+export { again } from './hindsight/common.js';
+
 const AGAIN = 4; // times more he weighs it, before he's sure enough to say it
 const REPLAYS = 16; // with the real cards, each way
-/** This round once more, from before anything was played in it. */
-export const again = (Rules, state) => Rules.cut({ ...state, winner: null, score: state.score.map((s, i) => s - state.summary.change[i]) }, state.cut);
-// card: null for not going on. At Șeptic only the rank counts.
-const isSame = (game, move, card) => (!card || !move.card ? !card && !move.card : game === 'septic' ? rankOf(move.card) === rankOf(card) : move.card === card);
-const cardsOf = (can) => can.map((card) => ({ type: 'card', card }));
 
+// Each of them has:
 // choices(state): every choice the player made, [{ at, card, view, state }], at
 // being the trick and card null for not going on. weigh(choice, random): { moves,
-// worth }, how well each did on average. enough: what's worth saying.
-const GAMES = {
-  cruce: {
-    Rules: Cruce, chooseMove: atCruce, enough: 0.6,
-    choices(state) {
-      const { claimed, tricks, dealer, bids } = state;
-      const players = state.hands.length;
-      const out = [];
-      let now = again(Cruce, state);
-      for (let i = 1; i <= players; i++) now = Cruce.apply(now, { type: 'bid', value: bids[(dealer + i) % players] });
-      if (now.picking) now = Cruce.apply(now, state.snow === 'look' ? { type: 'look' } : { type: 'snow', value: now.hands[now.turn].indexOf(state.snow.card) - now.seen });
-      // What's laid down all at once was nobody's choice any more.
-      tricks.slice(0, tricks.length - (claimed?.cards.length ?? 0)).forEach(({ cards }, at) => cards.forEach(({ seat, card }) => {
-        if (seat === 0) { const view = Cruce.view(now, 0); out.push({ at, card, view, state: now, can: Cruce.playable(view.hand, view.trick, view.trump, view.options.mustBeat, Cruce.strict(view)) }); }
-        now = Cruce.apply(now, { type: 'card', card });
-      }));
-      return out;
-    },
-    // In points on the board.
-    weigh: ({ view, can }, random) => ({ moves: cardsOf(can), worth: (view.counts.length === 4 ? weigh : weighAlone)(view, hans, random, can) }),
-  },
-  septic: {
-    Rules: Septic, chooseMove: atSeptic, enough: 0.18,
-    choices(state) {
-      const out = [];
-      let now = again(Septic, state);
-      state.tricks.forEach(({ cards }, at) => {
-        const note = (card) => { if (now.turn === 0) out.push({ at, card, view: Septic.view(now, 0), state: now }); };
-        cards.forEach(({ card }) => { note(card); now = Septic.apply(now, { type: 'card', card }); });
-        if (now.trick.length) { note(null); now = Septic.apply(now, { type: 'stop' }); }
-      });
-      return out;
-    },
-    // In chances to take the round.
-    weigh: ({ view }, random) => chances(view, hans, random),
-  },
-  saizecisase: {
-    Rules: Sase, chooseMove: atSase, enough: 0.5,
-    choices(state) {
-      const { swapped, closed, tricks, trick } = state;
-      // Rounds from before it was written down when that happened.
-      if ([swapped, closed].some((one) => one && one.at === undefined)) return [];
-      const out = [];
-      let now = again(Sase, state);
-      [...tricks, ...(trick.length ? [{ cards: trick }] : [])].forEach(({ cards }, at) => {
-        if (swapped?.at === at) now = Sase.apply(now, { type: 'swap' });
-        if (closed?.at === at) now = Sase.apply(now, { type: 'close' });
-        cards.forEach(({ seat, card }) => {
-          if (seat === 0) { const view = Sase.view(now, 0); out.push({ at, card, view, state: now, can: Sase.playable(view.hand, view.trick, view.trump, Sase.strict(view)) }); }
-          now = Sase.apply(now, { type: 'card', card });
-        });
-      });
-      return out;
-    },
-    // In points on the board.
-    weigh: ({ view, can }, random) => ({ moves: cardsOf(can), worth: weighCards(view, hans, random, can) }),
-  },
-};
+// worth }, how well each did on average. enough: what's worth saying. slips:
+// the sorts of mistakes, and slipOf(found): which one it was. Where it isn't
+// the card itself that counts, same(a, b), and where it isn't the points on the
+// board, brought(change, mine).
+const GAMES = { cruce, septic, saizecisase };
+const isSame = (kind, move, card) => (!card || !move.card ? !card && !move.card : kind.same ? kind.same(move.card, card) : move.card === card);
 
 export const choices = (state) => (state.summary && GAMES[state.game]?.choices(state)) || [];
 
 const breath = () => new Promise((done) => { setTimeout(done, 0); });
 
 // What a finished round brought the player, and in all, against the others.
-function brought({ game, summary: { change } }, { Rules }, players) {
+function brought({ summary: { change } }, { Rules, brought: own }, players) {
   const mine = Rules.teamOf(0, players);
-  if (game === 'septic') { const own = change[mine] ? 1 : change.some(Boolean) ? 0 : 0.5; return { own, all: own }; }
+  if (own) return own(change, mine);
   const rest = change.filter((_, i) => i !== mine);
   return { own: change[mine], all: change[mine] - rest.reduce((a, b) => a + b) / rest.length };
 }
@@ -137,7 +77,7 @@ export async function turningPoint(state) {
     const { moves, worth } = kind.weigh(choice, createRandom(mixSeed(state.seed, i + 501)));
     if (moves.length < 2) continue;
     // Two cards may be as good as one, like two eights at Șeptic.
-    const mine = worth[moves.findIndex((move) => isSame(state.game, move, choice.card))];
+    const mine = worth[moves.findIndex((move) => isSame(kind, move, choice.card))];
     const best = Math.max(...worth);
     if (best - mine >= kind.enough) maybe.push({ i, choice, loss: best - mine, move: moves[worth.indexOf(best)] });
   }
@@ -151,7 +91,7 @@ export async function turningPoint(state) {
     for (let k = 0; k < AGAIN; k++) {
       await breath();
       const { moves, worth } = kind.weigh(choice, createRandom(mixSeed(state.seed, i * AGAIN + k + 1501)));
-      sure += (worth[moves.findIndex((one) => isSame(state.game, one, move.card))] - worth[moves.findIndex((one) => isSame(state.game, one, choice.card))]) / AGAIN;
+      sure += (worth[moves.findIndex((one) => isSame(kind, one, move.card))] - worth[moves.findIndex((one) => isSame(kind, one, choice.card))]) / AGAIN;
     }
     if (sure < kind.enough) continue;
     // The smaller of the two, so he never promises more than there was.
@@ -162,27 +102,6 @@ export async function turningPoint(state) {
   return worst;
 }
 
-export const SLIPS = {
-  cruce: ['incepi', 'nu_iei', 'iei', 'greu', 'mic'],
-  saizecisase: ['incepi', 'nu_iei', 'iei', 'greu', 'mic'],
-  septic: ['incepi', 'lasa', 'tine', 'tai', 'nu_tai', 'septar', 'dai', 'pastrezi', 'alta'],
-};
-function slipAtSeptic({ card, instead, view: { trick, options: { players } } }) {
-  if (!card) return 'lasa';
-  if (!instead) return 'tine';
-  if (!trick.length) return 'incepi';
-  const [did, better] = [card, instead].map((c) => ({ cuts: Septic.cuts(c, trick, players), seven: rankOf(c) === '7', worth: Septic.worth(c) }));
-  if (did.cuts !== better.cuts) return did.cuts ? 'tai' : 'nu_tai';
-  if (did.seven && !better.seven) return 'septar';
-  return did.worth > better.worth ? 'dai' : did.worth < better.worth ? 'pastrezi' : 'alta';
-}
+export const SLIPS = Object.fromEntries(Object.entries(GAMES).map(([game, { slips }]) => [game, slips]));
 /** What sort of a mistake it was. */
-export function slipOf(found, game = 'cruce') {
-  if (game === 'septic') return slipAtSeptic(found);
-  const { card, instead, view: { trick, trump } } = found;
-  if (!trick.length) return 'incepi';
-  const { winning } = game === 'cruce' ? Cruce : Sase;
-  const takes = (c) => winning([...trick, { seat: 0, card: c }], trump).seat === 0;
-  if (takes(card) !== takes(instead)) return takes(card) ? 'iei' : 'nu_iei';
-  return pointsOf(card) > pointsOf(instead) ? 'greu' : 'mic';
-}
+export const slipOf = (found, game = 'cruce') => GAMES[game].slipOf(found);

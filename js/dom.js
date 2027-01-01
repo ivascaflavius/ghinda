@@ -17,6 +17,7 @@ export function h(tag, props = {}, ...children) {
   return el;
 }
 export const button = (label, onclick, kind = '') => h('button', { type: 'button', class: `btn ${kind}`, onclick }, label);
+export const part = (cls, ...children) => h('div', { class: cls }, ...children);
 export const link = (label, href) => h('a', { class: 'btn quiet', href, target: '_blank', rel: 'noopener' }, label);
 
 export const cardName = (card) => (card === 'popa' ? T.popa : T.card(suitOf(card), rankOf(card)));

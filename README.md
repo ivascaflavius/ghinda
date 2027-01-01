@@ -29,12 +29,12 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 - **Prima rundă de Cruce**, învățată cu badea Vasile, și **60 de încuietori**: sfârșituri de rundă de dezlegat
 - **Partida zilei**, aceeași pentru toată lumea, cu rezultatul de trimis prietenilor
 - **Încă o dată**: o rundă pierdută se poate juca din nou cu aceleași cărți, iar o partidă întreagă se poate trimite cu un link
-- **Răbojul**, cu treizeci și una de isprăvi de crestat, și o cameră în care merită să atingi lucrurile
+- **Răbojul**, cu treizeci și trei de isprăvi de crestat, și o cameră în care merită să atingi lucrurile
 - **Locuri și oameni**, pe scurt despre Ardeal, Banat, Crișana și Maramureș, cu „țările” lor: Oașul, Moții, Hațegul, Almăjul, Făgărașul și altele
 - Trei niveluri și „regulile casei”, pentru că nu se joacă peste tot la fel
 - Calculatorul nu trișează: fiecare adversar știe doar ce ar vedea un om de pe locul lui
 
-Regulile și tot ce e hotărât sunt în [SPEC.md](SPEC.md).
+Regulile jocurilor sunt în [docs/reguli.md](docs/reguli.md), iar restul pornește din [SPEC.md](SPEC.md).
 
 ## Bine de știut
 
@@ -58,7 +58,7 @@ npm run test:browser    # pagina adevărată, la unsprezece mărimi de ecran, ș
 npm run test:update     # trecerea de la o versiune la alta, descărcând doar ce s-a schimbat
 ```
 
-Cărțile din `images/cards` se fac din planșele din `art/` cu `python3 tools/prepare_cards.py` (cele franțuzești cu `python3 tools/prepare_french.py`), iar celelalte imagini cu `python3 tools/prepare_pictures.py` și apoi `python3 tools/prepare_props.py`.
+Imaginile sunt gata făcute în repo. Se refac din planșele din `art/` cu `pip install -r tools/requirements.txt` și `python3 tools/make_images.py`. După orice fișier adăugat sau șters, `python3 tools/list_files.py` reface lista celor care merg fără internet.
 
 Fiecare push pe `main` rulează testele și publică pe GitHub Pages. Trebuie ca **Settings > Pages > Source** să fie **GitHub Actions**.
 

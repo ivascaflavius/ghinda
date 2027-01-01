@@ -1,7 +1,7 @@
 // ui/props.js
 // What's on the table besides the cards, all of it seen from above. The food
 // can be eaten, the drinks drunk, and the lamp turned down. The places are in
-// style.css. None of it covers a card or changes the game.
+// css/props.css. None of it covers a card or changes the game.
 
 import { h, prop } from '../dom.js';
 import { playSound } from '../audio.js';

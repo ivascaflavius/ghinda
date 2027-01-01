@@ -1,0 +1,122 @@
+/* Screen readers, the mouse, less motion, and screens that are small or on their side. */
+
+/* Only for screen readers. */
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.broken { position: fixed; inset: 0; z-index: 100; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; text-align: center; background: var(--paper); }
+/* Only with a mouse: on a touch screen a highlight would stay behind after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  .drawer:hover:not(:disabled) { filter: brightness(1.12); }
+  .sit:hover:not(:active) { transform: scale(1.04); filter: brightness(1.12); }
+  .spot:hover .face-of { filter: brightness(1.08); }
+  /* Light falls on the wood. It stays where it is and isn't drawn again, or its grain would seem to move. */
+  :is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut):hover:not(:disabled)::before { background: rgb(255 238 190 / .24); }
+  .btn.quiet:hover:not(:active) { background-color: color-mix(in srgb, currentcolor 10%, transparent); }
+  .shelf button:hover { color: var(--red); }
+  .btn.choice:hover::after { background: rgb(255 238 190 / .18); }
+  .home:hover span { text-decoration: underline; text-underline-offset: 4px; }
+  .person:hover { border-color: var(--red); }
+  .held.can:hover { transform: translateY(-20px) rotate(calc(var(--off) * 1.6deg)); z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } .banner.show { animation: none; opacity: 1; } }
+
+/* Minți! asks for more room than anything else: who sits beside moves up, clear
+   of the question. */
+@media (max-aspect-ratio: 1/1) {
+  .of-minti > .left, .of-minti > .right { align-self: start; margin-top: 0; }
+  /* Whoever sits across says it under their cards and what they've won. */
+  .top:has(.backs.open, .purse) .bubble { left: 50%; top: calc(100% + 6px); translate: -50% 0; width: max-content; max-width: min(62vw / var(--z), 280px); border-radius: 16px; border-top-left-radius: 3px; }
+}
+/* What the round came to is said lower down than their cards. */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  :is(.of-douazecisiunu, .of-popa) > :is(.left, .right) { align-self: start; margin-top: 0; }
+  .of-douazecisiunu .panel .btn.handed { flex-direction: row; gap: 6px; }
+  /* And they speak towards the middle, since right above them is somebody else. */
+  :is(.of-douazecisiunu, .of-popa) > .left .bubble { left: calc(var(--face) + 22px); top: 0; bottom: auto; max-width: 52vw; }
+  :is(.of-douazecisiunu, .of-popa) > .right .bubble { right: calc(var(--face) + 22px); top: 0; bottom: auto; max-width: 52vw; }
+}
+/* On a small one there's only room for all three in one row. */
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) {
+  .of-minti > .left, .of-minti > .right { grid-area: top; margin-top: 21px; }
+  .of-minti > .top { margin-top: 21px; align-self: start; }
+  .of-minti > .left { justify-self: start; }
+  .of-minti > .right { justify-self: end; }
+  .of-minti > .left .bubble { left: calc(var(--face) + 6px); top: 0; bottom: auto; }
+  .of-minti > .right .bubble { right: calc(var(--face) + 6px); top: 0; bottom: auto; }
+}
+/* On the smallest screens the result would lie over the cards shown at the sides. */
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) {
+  .table:has(.panel:not([hidden]) .red) { --aside: 52px; }
+  .of-popa:has(.panel:not([hidden]) .red) { --aside: 24px; }
+  .table > :is(.left, .right):has(.backs.open) { translate: 0 calc(var(--aside, 0px) * -1); }
+  .table > :is(.left, .right):has(.backs.open) .bubble { translate: 0 var(--aside, 0px); } /* or it would be over the cards at the top */
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 580px) { .of-minti .hand { min-height: 0; } .of-minti .held { width: calc(var(--cw) * .68); } }
+
+/* On its side a phone has little height: the leaves go down the left, the title
+   and what closes it share a line, and the rest is all for reading. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .frame.tall { max-width: 760px; height: 100%; }
+  .tall > .sheet { display: grid; grid-template: 'leaves head foot' auto 'leaves body body' minmax(0, 1fr) / auto minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; }
+  .tall > .sheet > h2 { grid-area: head; text-align: left; }
+  .tall > .sheet > .scroll { grid-area: body; align-self: stretch; margin: 0; }
+  .tall > .sheet > .foot { grid-area: foot; flex-wrap: nowrap; }
+  .tall > .sheet > .foot .btn { min-height: 44px; font-size: 1rem; }
+  /* What puts a paper away is always a cross in the same corner, after whatever
+     else there is. */
+  :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away, .tall > .sheet > .foot > .btn:only-child { order: 9; flex: none; width: 44px; min-width: 44px; min-height: 44px; border-radius: 5px; background: #93352a border-box; color: #fff6e0; border: solid transparent; width: 44px; min-width: 44px; padding: 0; font-size: 0; border-width: 3px 3px 4px; border-image: url('../images/wood/rosu-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
+  :is(:is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away, .tall > .sheet > .foot > .btn:only-child) > .sign-of { display: none; }
+  :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away::after, .tall > .sheet > .foot > .btn:only-child::after { content: '✕'; content: '✕' / ''; font: 700 1.25rem/1 sans-serif; }
+  .tall .tabs, .tall .tabs.many { grid-area: leaves; align-self: stretch; flex-direction: column; gap: 5px; width: 158px; margin: 0; padding: 2px 0; overflow: hidden auto; scrollbar-width: none; -webkit-mask: none; mask: none; }
+  .tall .tabs::before, .tall .tabs::after { display: none; }
+  .tall .tab, .tall .many .tab { flex: none; width: 100%; min-height: 46px; margin: 0; padding: 4px 8px; justify-content: flex-start; text-align: left; border: 2px solid var(--edge); border-radius: 10px; font-size: 1rem; }
+  .tall .tab[aria-pressed='true'] { border-left: 5px solid var(--red); background: #fbf3da; }
+  /* The buttons by the title, here too. What's chosen before a game goes in
+     two columns. */
+  .setup > .paper { max-width: 900px; height: 100%; display: grid; grid-template: 'head foot' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+  .setup > .paper > h2 { grid-area: head; text-align: left; }
+  .setup > .paper > .foot { grid-area: foot; flex-wrap: nowrap; }
+  .setup > .paper > .foot .btn { min-height: 44px; }
+  .setup > .paper > .scroll { grid-area: body; align-self: stretch; margin: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 10px 22px; align-items: start; }
+  .setup .people { gap: 6px; }
+  .setup .person { padding: 4px 2px; column-gap: 4px; }
+  .setup .person img { width: 44px; }
+  .setup .person b { font-size: 1rem; }
+  .setup .person small { font-size: .875rem; }
+}
+
+/* Upright on a phone, what was chosen the last time is one line, and the rest
+   only comes out when it's touched. */
+.brief { display: none; }
+@media (max-width: 639px) and (max-aspect-ratio: 1/1) {
+  .brief { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 12px 6px 8px; border: 2px solid #a98a5a; border-radius: 8px; background: linear-gradient(#fbf3da, #ecdcb2); color: var(--ink); text-align: left; line-height: 1.25; cursor: pointer; }
+  .brief img { width: 62px; height: 62px; flex: none; }
+  .brief span { flex: 1; }
+  .brief b, .brief small { display: block; }
+  .brief b { font-size: 1.1875rem; }
+  .brief small { font-size: 1rem; color: var(--soft); }
+  .brief::after { content: '▾'; color: var(--red); font-size: 1.25rem; }
+  .brief[aria-expanded='true']::after { content: '▴'; }
+  .brief[aria-expanded='false'] ~ * .later, .brief[aria-expanded='false'] ~ .later { display: none; }
+}
+
+/* The settings, a few at a time. */
+.group-of { font-size: 1.2rem; color: var(--red); text-align: left; margin: 4px 0 -4px; }
+
+/* Other ways into a game: a lesson, and at Cruce the locks. */
+/* One by itself is as wide as its words where there's room to spare. */
+/* In twos, one that's left over takes the whole row. */
+:is(.ways, .links, .pairs .row) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.links > .btn.small:last-child:nth-child(odd) { justify-content: center; }
+@media (min-width: 780px) and (min-aspect-ratio: 1/1) { .sheet .ways:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); } .sheet .ways > :nth-child(3):last-child { grid-column: auto; } }
+@media (min-width: 640px), (min-aspect-ratio: 1/1) { .scroll > .btn.plaque, .how-hard > .btn.plaque, .ways > :only-child { align-self: center; justify-self: center; min-width: min(100%, 280px); } }
+/* In the pause menu the sound is one more in the column of planks. */
+@media (min-width: 640px), (min-aspect-ratio: 1/1) { .sheet.pause .scroll > .setting { align-self: center; width: min(100%, 280px); border-bottom: 0; } }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ways .btn { padding: 4px 0; font-size: 1.0625rem; min-height: 58px; gap: 8px; }
+.ways .btn small { display: block; font-weight: 400; font-size: .9375rem; }
+.ways .sign-of { height: 38px; margin: 0; }
+.face-of { width: 44px; height: 44px; flex: none; }
+.btn > .face-of { margin-right: 6px; }
+.ways .btn > .face-of { margin: 0; }
+@media (max-width: 359px) { .ways { grid-template-columns: 1fr; } }
+@media (min-aspect-ratio: 1/1) and (max-width: 779px) { .setup .ways { grid-template-columns: 1fr; } }

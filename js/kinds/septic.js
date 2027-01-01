@@ -67,4 +67,6 @@ export default {
     const { points } = state.summary;
     return points[0] === points[1] ? null : { seat, glad: points[seat % 2] > 4 };
   },
+  // On the tally stick, for a round or one move in it.
+  notchesNow: ({ points }, over) => ({ opt: over && points[0] === 8 }),
 };

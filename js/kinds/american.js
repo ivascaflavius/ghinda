@@ -110,6 +110,8 @@ export default {
     if (seat && Rules.isOut(after, seat)) return 'runda_buna';
     return after.hands[seat].length === 1 && !before.options.sayLast ? 'ultima' : null;
   },
+  // On the tally stick, for a round or one move in it.
+  notchesNow: ({ owed, pile }) => ({ sase: owed >= 6 && pile.at(-1)?.seat === 0 && rankOf(pile.at(-1).card) === '2' }),
 };
 
 export function next(v) {

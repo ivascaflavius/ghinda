@@ -93,4 +93,11 @@ export default {
     const seat = state.hands.length === 4 ? 2 : 1;
     return { seat, glad: change[seat % 2] > 0 };
   },
+  // On the tally stick, for a round or one move in it.
+  notchesNow: (state, over) => ({
+    inchis: over && state.closed?.seat === 0 && state.summary.change[0] > 0,
+    patruzeci: state.calls.some((c) => c.seat === 0 && c.points === 40),
+  }),
+  goalOf: () => ({ value: Rules.GOAL, label: String(Rules.GOAL) }),
+  costly: true, // the dearest of the tricks that were lost can be told
 };

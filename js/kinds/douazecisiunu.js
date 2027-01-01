@@ -5,6 +5,7 @@ import { T } from '../text.js';
 import { DECK_32 } from '../deck.js';
 import * as Rules from '../games/douazecisiunu.js';
 import { chooseMove } from '../ai/douazecisiunu.js';
+import { turnedAt21 } from '../hans.js';
 import { next } from './american.js';
 
 const W = T.games.douazecisiunu.table;
@@ -78,4 +79,10 @@ export default {
     const seat = change.map((c, i) => [Math.abs(c), i]).filter(([c, i]) => c && i).sort((a, b) => b[0] - a[0])[0]?.[1];
     return seat ? { seat, moment: change[seat] > 0 ? 'runda_buna' : 'runda_rea' } : null;
   },
+  // On the tally stick, for a round or one move in it.
+  notchesNow: ({ hands }, over) => ({
+    douazeci: over && hands[0].length >= 4 && total(hands[0]) === 21,
+    foc: isFire(hands?.[0] ?? []),
+  }),
+  lookBack: turnedAt21, // what Hans finds in a round, at once
 };

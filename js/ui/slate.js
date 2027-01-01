@@ -3,14 +3,13 @@
 // A finger or the arrows go along it, and what's written below says how things
 // stood there.
 
-import { h } from '../dom.js';
+import { h, part } from '../dom.js';
 import { spread, telling } from '../path.js';
 
 const EDGE = 0.07; // above and below the lines, of the height
 const ROOMY = 0.15; // the same, with numbers there
 const MOST = 24; // rounds that can have a dot each
 const minus = (n) => String(n).replace('-', '−');
-const part = (cls, ...children) => h('div', { class: cls }, ...children);
 let drawn = 0;
 
 /** points: [[value by side]], from the start on. names: of the sides, the

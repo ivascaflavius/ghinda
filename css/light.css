@@ -1,0 +1,91 @@
+/* The light of the hour, and of the lamp. */
+
+/* The light of the hour, on the wood and on the room: js/light.js. */
+.props { isolation: isolate; }
+.props::after { content: ''; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: var(--light, none); }
+[data-light='dimineata'] { --light: linear-gradient(115deg, rgb(178 208 236 / .3), rgb(150 180 210 / .12) 45%, transparent 75%); --air: rgb(150 185 215 / .16); }
+[data-light='zi'] { --light: linear-gradient(115deg, rgb(255 246 220 / .16), transparent 60%); --air: rgb(255 244 214 / .1); }
+[data-light='amurg'] { --light: linear-gradient(115deg, rgb(255 150 60 / .2), rgb(190 80 30 / .12) 55%, rgb(50 20 30 / .22)); --air: rgb(230 120 40 / .14); }
+[data-light='noapte'] { --light: radial-gradient(ellipse at 50% 55%, transparent 35%, rgb(12 10 28 / .42)); --air: rgb(12 10 32 / .2); }
+
+/* Shadows fall away from the light: down and to the right of what comes in at
+   the top, and away from the lamp wherever one burns on the table. */
+/* From the middle of the hand to its edge, by how many cards there have been in
+   it, which the table says. */
+.table { --most: 1; --half: min(var(--cw) * (.44 * var(--most) + .16), var(--wide) / 2); }
+/* There the row of what's left is wider than the one card. */
+.table.of-minti { --half: max(175px * var(--z), var(--cw) * .5); }
+.table { --sx: 3px; --sy: 5px; --shade: rgb(18 9 2 / .5); }
+.table .portrait { box-shadow: 0 0 0 3px #5b3b1e, calc(var(--sx) * 1.6) calc(var(--sy) * 1.3) 9px 2px var(--shade); }
+.table .turn .portrait { box-shadow: 0 0 0 4px var(--gold), 0 0 18px var(--gold), calc(var(--sx) * 1.6) calc(var(--sy) * 1.3) 9px 2px var(--shade); }
+.table .thrown:not(.best), .table .pile .up { box-shadow: 0 0 0 .5px rgb(42 28 16 / .5), var(--sx) var(--sy) 7px var(--shade); }
+.table .prop { filter: drop-shadow(var(--sx) var(--sy) 5px var(--shade)); }
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
+  html:not(.out) .table { --sx: -5px; --sy: -4px; }
+  html:not(.out) .table :is(.snack, .paine) { --sx: -8px; --sy: 1px; }
+  html:not(.out) .table :is(.seat.right, .ulcior) { --sx: -1px; --sy: -7px; }
+  .table .props .lampa-sus { filter: drop-shadow(0 0 34px rgb(255 190 80 / .65)); }
+  .out .table .props .lampa-sus { filter: none; }
+}
+
+/* On a squarer screen, such as a tablet's, there's no room beside the hand: what
+   there is lies above it, and the rest stays in the pantry. */
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 31/20) {
+  .props .snack, .props.packed .snack, .props .lampa-sus { display: none; }
+  .props .tava, .props.packed .tava { height: 16dvh; max-width: none; bottom: calc(var(--cw) * 1.625 + 6px); }
+  .props .ulcior { height: 13dvh; max-width: none; bottom: calc(var(--cw) * 1.625 + 12px); }
+  html:not(.out) .table { --sx: 3px; --sy: 5px; } /* no lamp, so the light is the one from above */
+}
+
+/* By the light of the lamp alone, for who chose it: the cards are lit, the rest
+   stays in the shadow. The lamp is on the table on every screen then. */
+.lamplit .table { --lx: 9vw; --ly: calc(var(--sky, calc(var(--top) + 60px)) + 14px + 6.5dvh); --glow: 17dvh; --sx: 5px; --sy: 7px; --shade: rgb(8 3 0 / .8); }
+.lamplit .props::after { background:
+  radial-gradient(circle at var(--lx) var(--ly), rgb(255 200 100 / .5), rgb(255 160 60 / .2) var(--glow), transparent calc(var(--glow) * 2.4)),
+  radial-gradient(ellipse 75% 60% at 50% 52%, rgb(22 10 2 / .5), rgb(12 5 1 / .86)); animation: flicker-light 5s ease-in-out infinite; }
+.out .props::after { background: rgb(8 5 8 / .7); animation: none; }
+@keyframes flicker-light { 0%, 100% { opacity: 1; } 22% { opacity: .95; } 41% { opacity: 1; } 58% { opacity: .93; } 76% { opacity: .98; } }
+.lamplit .props .prop:not(.lampa-sus) { filter: brightness(.62) drop-shadow(var(--sx) var(--sy) 5px var(--shade)); }
+.lamplit .props .lampa-sus { display: block; height: 13dvh; left: calc(var(--lx) - 6.5dvh); top: calc(var(--ly) - 6.5dvh); right: auto; bottom: auto; filter: drop-shadow(0 0 24px rgb(255 190 80 / .8)); animation: flicker 5s ease-in-out infinite; }
+.out .props .lampa-sus { filter: none; animation: none; }
+.lamplit .table .face { transition: filter .4s; }
+.lamplit .table .seat:not(.turn) .face { filter: brightness(.68) sepia(.2); }
+.lamplit .table :is(.slate, .box, .bar .btn, .bar button) { filter: brightness(.85); }
+.lamplit .table .seat .backs:not(.open) { filter: brightness(.6); }
+.lamplit .table :is(.thrown, .pile .up) { box-shadow: 0 0 0 .5px rgb(42 28 16 / .5), 0 0 26px rgb(255 190 90 / .45), var(--sx) var(--sy) 9px var(--shade); }
+.lamplit .table .hand { filter: drop-shadow(0 0 16px rgb(255 180 80 / .3)); }
+@media (max-aspect-ratio: 1/1) {
+  /* At Minți! somebody sits there, so it takes the place of the food. */
+  .lamplit .of-minti { --ly: calc(100dvh - var(--cw) * 1.625 - 50px * var(--z) - 8dvh); }
+  .lamplit .of-minti .snack { display: none; }
+}
+@media (min-aspect-ratio: 1/1) {
+  /* On its side it takes the place of the food. */
+  .lamplit .table { --lx: calc(1.5vw + 12dvh); --ly: calc(100dvh - 15dvh); --glow: 26dvh; --sx: 5px; --sy: -4px; }
+  .lamplit .props .lampa-sus { height: 26dvh; left: 1.5vw; top: auto; bottom: 2dvh; }
+  .lamplit .props .snack, .lamplit .props.packed .snack { display: none; }
+}
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) {
+  .lamplit .table { --lx: calc(97.6vw - 11dvh); --ly: calc(97dvh - 11dvh); --sx: -6px; }
+  .lamplit .props .lampa-sus { height: 22dvh; left: auto; right: 2.4vw; bottom: 3dvh; }
+  .lamplit .props .snack, .lamplit .props.packed .snack { display: block; }
+}
+/* No room beside the hand, so it stands where the wine was. */
+@media (min-width: 1000px) and (min-height: 620px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 31/20) {
+  .lamplit .table { --lx: calc(98vw - 8dvh); --ly: calc(100dvh - var(--cw) * 1.625 - 14dvh); }
+  .lamplit .props .lampa-sus { height: 16dvh; max-width: none; right: 2vw; bottom: calc(var(--cw) * 1.625 + 6dvh); }
+  .lamplit .props .ulcior, .lamplit .props .snack, .lamplit .props.packed .snack, .lamplit .props.packed .tava { display: none; }
+}
+
+/* Everywhere else the same light falls over the whole page. It's one veil on top:
+   what's written stays as clear against its paper, and nothing under it has to
+   be drawn differently. The room has its own, and at the table the cards stay lit. */
+body::after { content: ''; position: fixed; inset: 0; z-index: 65; pointer-events: none; opacity: 0; transition: opacity .4s; background: rgb(12 6 2 / .34); }
+.lamplit body::after { background: radial-gradient(ellipse 80% 75% at 50% 50%, rgb(70 30 0 / .06) 35%, rgb(20 8 0 / .4)); }
+.out body::after { background: rgb(12 6 2 / .34); }
+.lamplit body:has(.backdrop, .screen:not(.play, .chest))::after { opacity: 1; }
+/* What a paper lies on is darker still. The shadow goes over the picture, and under what's on it. */
+.lamplit :is(.setup, .end, .origin, .looks, .sezatoare) { box-shadow: inset 0 0 0 100vmax rgb(16 7 1 / .45); }
+.out :is(.setup, .end, .origin, .looks, .sezatoare, .targ, .locks) { box-shadow: inset 0 0 0 100vmax rgb(9 6 8 / .66); }
+.out .chest > :is(h2, .places-to-go, .home) { filter: brightness(.7) saturate(.8); }
+.lamplit { --air: rgb(70 32 6 / .26); }

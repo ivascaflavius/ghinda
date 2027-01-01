@@ -5,6 +5,7 @@ import { T } from '../text.js';
 import { DECK_32, RANKS, rankOf, suitOf } from '../deck.js';
 import * as Rules from '../games/minti.js';
 import { chooseMove } from '../ai/minti.js';
+import { toldOfLies } from '../hans.js';
 import { next } from './american.js';
 import { letterOf } from '../franceze.js';
 
@@ -76,4 +77,9 @@ export default {
     return { plays: [{ seat, card }], ms: 2300, to: lied ? by : seat, moment: loser ? { seat: loser, moment: 'prins' } : null };
   },
   records: (state) => ({ lies: state.fooled[0] }),
+  // On the tally stick: for a whole game, and for a round or one move in it.
+  notches: (state) => ({ asul: Rules.falseAces(state) >= 3 }),
+  notchesNow: ({ log }, over) => ({ prinsi: over && log.filter((e) => e.by === 0 && e.lied).length >= 4 }),
+  told: toldOfLies, // what Hans says of the whole game
+  faceless: true, // there are no cards of the player's own to be read
 };

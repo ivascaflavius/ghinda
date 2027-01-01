@@ -1,0 +1,45 @@
+/* The cover. */
+
+/* The cover */
+.cover { background: url('../images/cover-tall.webp') 66% 45% / cover #1d140c; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: max(22px, var(--top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); position: relative; overflow-y: auto; }
+.cover::before { content: ''; position: fixed; inset: 0; background: linear-gradient(rgb(24 14 6 / .72), rgb(24 14 6 / .3) 22%, transparent 34%, transparent 62%, rgb(24 14 6 / .8) 88%); pointer-events: none; }
+.cover > * { position: relative; }
+.title { color: var(--cream); text-shadow: 0 2px 8px rgb(0 0 0 / .6); }
+.title h1 { font-size: clamp(3.6rem, 17vw, 7.5rem); }
+.title small { display: block; font-size: .95rem; opacity: .9; }
+.title p { font-size: clamp(1.15rem, 4.4vw, 1.7rem); font-weight: 700; margin-top: 6px; }
+.beneath { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.full-toggle { flex: none; width: 48px; height: 48px; padding: 10px; border: 2px solid rgb(251 241 214 / .55); border-radius: 10px; background: rgb(24 14 6 / .55); color: var(--cream); cursor: pointer; }
+.full-toggle:active { background: rgb(24 14 6 / .85); }
+.full-toggle svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentcolor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-aspect-ratio: 1/1) { .beneath { justify-content: flex-start; gap: 26px; } }
+.menu .quiet { padding: 8px 10px; }
+.menu .row { gap: 0; }
+.to-read .btn { flex: 1 1 auto; }
+/* Standing up there's no room beside the words, so the sign goes over them. */
+@media (max-aspect-ratio: 1/1) { .to-read .btn { flex-direction: column; gap: 3px; } .to-read .sign-of { margin: 0; } }
+/* Planks alike. The game that's waiting stands under the words, so a long name
+   doesn't make its plank any longer. */
+.menu { display: flex; flex-direction: column; align-self: center; align-items: stretch; min-width: 256px; gap: 10px; }
+.tongue { flex: none; min-width: 48px; min-height: 44px; margin-left: 6px; padding: 0 8px; border: 2px solid rgb(251 241 214 / .55); border-radius: 10px; background: rgb(24 14 6 / .55); color: var(--cream); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.tongue:active { background: rgb(24 14 6 / .85); }
+.goes-on { flex-direction: column; gap: 1px; }
+.goes-on small { font: 400 1rem/1.15 'Alegreya Sans', system-ui, sans-serif; word-spacing: normal; letter-spacing: normal; }
+@media (max-width: 359px) { .title h1 { font-size: 3.35rem; } .title p { font-size: 1.0625rem; } .beneath { gap: 6px; } .full-toggle { width: 44px; height: 44px; padding: 9px; } .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
+@media (min-aspect-ratio: 1/1) {
+  .cover { background-image: url('../images/cover-wide.webp'); background-position: 100% 55%; }
+  .cover::before { background: linear-gradient(90deg, rgb(24 14 6 / .82), rgb(24 14 6 / .5) 26%, transparent 48%), linear-gradient(rgb(24 14 6 / .55), transparent 34%); }
+  .title h1 { font-size: clamp(3.2rem, 17dvh, 16rem); }
+  .title p { font-size: clamp(1.1rem, 4dvh, 2rem); }
+  .menu { align-self: flex-start; }
+  .menu .row { margin-left: -12px; justify-content: flex-start; }
+}
+/* With room for it, one column of planks alike, as wide as the links under
+   them, and not pushed into the corner. */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (min-height: 520px) {
+  .cover { padding-left: max(3.2vw, 34px); padding-bottom: 5.5dvh; padding-top: max(3dvh, var(--top)); }
+  .menu { align-self: flex-start; align-items: stretch; min-width: 316px; }
+  .menu .btn.red.big { padding: 6px 12px; }
+  .menu .row { margin: 4px 0 0; justify-content: space-between; }
+  .menu .row .btn { padding: 8px 4px; }
+}

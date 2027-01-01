@@ -1,0 +1,187 @@
+/* What lies over the page, and what dialogs are made of. */
+
+/* What's dimmed, the dialog and its text are layers of their own, and stay so. If
+   the dialog only had one while it moves, all of it was thrown away and drawn
+   again as it came to rest, and on a phone it was gone for a moment. */
+.backdrop { will-change: transform; position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: max(8px, var(--top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.backdrop::before { content: ''; position: absolute; inset: 0; background: rgb(20 10 4 / .55); will-change: opacity; }
+.frame { will-change: transform, opacity; position: relative; width: 100%; max-width: 500px; max-height: 100%; min-height: 0; display: flex; flex-direction: column; animation: laid .26s cubic-bezier(.2, .8, .3, 1); }
+.falling::before { animation: dim .22s ease-out; }
+/* A dialog under another one: only the upper one dims the page. */
+#beneath .backdrop { z-index: 19; pointer-events: none; }
+#beneath .backdrop::before { opacity: 0; }
+.unseen #beneath .frame { visibility: hidden; }
+/* While the phone's own bars are over the game it's laid out anew, all layers at
+   once, and Chrome runs out of room for them. As one layer it's drawn whole. */
+.unseen *, .unseen *::before { will-change: auto !important; }
+/* Back to the one beneath: the shade changes hands at once, or it would lie over it. */
+#overlay .backdrop::before, #parting .backdrop::before { transition: none; }
+#parting.onto .backdrop::before { opacity: 0; }
+.backdrop::before { transition: opacity .2s ease-out; }
+@keyframes dim { from { opacity: 0; } }
+/* Only straight up: turned as well, the text under its mask was drawn again at the end. */
+@keyframes laid { from { transform: translateY(16px); opacity: 0; } }
+@keyframes put-away { to { transform: translateY(10px); opacity: 0; } }
+/* Another leaf of the same paper. */
+.turned > * { animation: come .14s ease-out; }
+.tab { position: relative; }
+.ribbon { position: absolute; left: -2px; top: -5px; height: 5px; border-radius: 9px 9px 0 0; background: var(--red); }
+.tab.ribboned { border-top-color: transparent; }
+.frame.for-hint, .frame.for-round { max-width: 430px; }
+.frame.for-end { max-width: 560px; }
+.frame.steady, .frame.for-end { animation: none; }
+/* As high as there's room for, whatever is in it. On a big screen, a page. */
+.frame.tall { height: min(100%, 860px); }
+/* The map needs the height more than the other pages do. */
+.frame.tall:has(> .sheet.map) { height: min(100%, 970px); }
+.frame.tall > .sheet { flex: 1 1 auto; }
+.frame.tall > .sheet > .scroll { flex: 1 1 0; }
+.frame > .sheet, .frame > .paper { flex: 0 1 auto; min-height: 0; max-width: none; position: relative; }
+
+/* Things left lying about. They stand behind the edge, so it hides their feet. */
+.prop { position: absolute; width: auto; height: auto; pointer-events: none; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .5)); }
+.frame .palarie-paie, .frame .palarie-neagra { width: 138px; left: 2px; top: -36px; transform: rotate(-11deg); }
+.frame .raboj { height: 104px; left: 30px; top: -72px; transform: rotate(-6deg); }
+.frame .tablita { height: 98px; right: 18px; top: -66px; }
+.frame .pisica-spate { height: 104px; right: 16px; top: -84px; }
+.frame .sticla { height: 94px; right: 96px; top: -82px; }
+.frame .cana { height: 50px; right: 22px; top: -38px; }
+.frame .pahare { height: 62px; right: 18px; top: -50px; }
+.frame .stergar { height: 84px; left: 16px; top: -9px; }
+/* A layer of their own all the time. Otherwise they got one whenever a button
+   under the mouse moved, and were drawn again, which could be seen. */
+.frame .prop { will-change: transform; }
+.frame.feast h2 { padding: 0 48px; }
+.frame.bare .prop { display: none; }
+/* With room beside it, the corner goes into the hat like a head. */
+@media (min-width: 640px) { .frame .palarie-paie, .frame .palarie-neagra { width: 160px; left: -70px; top: -30px; transform: rotate(-24deg); transform-origin: 44% 31%; } }
+@keyframes rise { from { transform: translateY(26px); opacity: 0; } }
+/* Leaves of paper, not planks: those are for what gets done. The open one runs
+   on into the sheet, the others lie behind it. */
+.tabs { display: flex; position: relative; z-index: 1; }
+.tabs::before, .tabs::after { content: ''; flex: 0 0 8px; border-bottom: 2px solid var(--edge); }
+.tabs { --edge: #a98a5a; }
+.tab { flex: 1 1 0; min-width: 0; min-height: 62px; margin-top: 7px; padding: 5px 3px 4px; border: 2px solid var(--edge); border-radius: 11px 11px 0 0; background: linear-gradient(#e6d3a5, #d3ba83); box-shadow: inset 0 -7px 7px -6px rgb(70 42 12 / .45); color: var(--ink); font-weight: 700; line-height: 1.1; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.tab + .tab { margin-left: -2px; }
+.tab img { height: 30px; width: auto; max-width: 54px; object-fit: contain; }
+.tab[aria-pressed='false'] img { opacity: .75; }
+.tab[aria-pressed='true'] { margin-top: 0; border-top: 5px solid var(--red); border-bottom-color: transparent; background: linear-gradient(rgb(255 250 232 / .75), transparent) no-repeat border-box; box-shadow: none; color: var(--red); }
+.sheet > .tabs + .scroll { margin-top: -10px; }
+/* More than fit go sideways, the last one cut off to show that there are others. */
+.tabs.many { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -6px; -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+.tabs.many::-webkit-scrollbar { display: none; }
+.many .tab { flex: 1 0 92px; font-size: .9375rem; }
+.many .tab img { width: 58px; height: 31px; max-width: none; object-fit: cover; object-position: 50% 8%; border-radius: 3px; }
+.many .tab img[src*='/cards/'], .many .tab img[src*='/raboj/'], .many .tab img[src*='/harta/'] { object-fit: contain; }
+@media (min-width: 760px) and (min-height: 481px) { .frame.for-help { max-width: 740px; } .many .tab { flex-basis: 78px; } }
+/* The second level: only words, so it isn't taken for more tabs or for buttons. */
+.shelf { display: flex; flex: none; justify-content: safe center; width: 100%; margin: 0 0 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; box-shadow: inset 0 -1px var(--line); }
+.shelf::-webkit-scrollbar { display: none; }
+.shelf button { flex: none; min-height: 46px; padding: 8px 13px 6px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.shelf button[aria-pressed='true'] { border-bottom-color: var(--red); color: var(--red); }
+.shelf { position: relative; }
+.shelf-of { position: relative; width: 100%; }
+.shelf-of::before, .shelf-of::after { position: absolute; z-index: 1; top: 0; height: 45px; width: 22px; display: grid; place-items: center; color: var(--red); font: 700 1.5rem/1 var(--title); pointer-events: none; }
+.shelf-of.before::before { content: '‹'; content: '‹' / ''; left: -7px; }
+.shelf-of.after::after { content: '›'; content: '›' / ''; right: -7px; }
+.before > .shelf { -webkit-mask: linear-gradient(90deg, transparent 12px, #000 34px); mask: linear-gradient(90deg, transparent 12px, #000 34px); }
+.after > .shelf { -webkit-mask: linear-gradient(270deg, transparent 12px, #000 34px); mask: linear-gradient(270deg, transparent 12px, #000 34px); }
+.before.after > .shelf { -webkit-mask: linear-gradient(90deg, transparent 12px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 12px)); mask: linear-gradient(90deg, transparent 12px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 12px)); }
+.setting { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 4px 12px; width: 100%; padding: 0 0 12px; text-align: left; border-bottom: 1px solid var(--line); }
+/* A taste of them, switched on or not. */
+.old-letters { font: 400 1.15em/1 'Arhaic Romanesc', var(--title); -webkit-text-stroke: .022em currentcolor; }
+.setting:last-child { border: 0; padding-bottom: 0; }
+.setting > .row, .setting > .pictures { grid-column: 1 / -1; margin-top: 4px; }
+.setting > .row { flex-wrap: nowrap; gap: 8px; }
+.setting > .row > .btn { flex: 1 1 auto; min-width: 0; padding: 4px 6px; }
+.setting .label small { display: block; margin-top: 2px; font-weight: 400; font-size: .9375rem; line-height: 1.25; color: var(--soft); }
+.rules { display: flex; flex-direction: column; gap: 14px; }
+.setup .rules > .setting:last-child { padding-bottom: 12px; }
+details .divider { margin: 2px auto 6px; }
+details > .setting { margin-top: 12px; }
+details > .btn { margin: 4px auto 0; display: flex; }
+summary .sign-for { width: 38px; height: 38px; }
+summary small { display: block; font-weight: 400; color: var(--red); line-height: 1.1; }
+.sign-for { width: 42px; height: 42px; object-fit: contain; }
+/* An acorn in a groove: to the right it's on. */
+.acorn { border-width: 0 0 1px; border-style: solid; background: none; min-height: 56px; cursor: pointer; }
+.acorn i { position: relative; display: block; width: 86px; height: 44px; background: url('../images/wood/nuc-simplu.webp') center / 100% 24px no-repeat; font-style: normal; font-weight: 700; font-size: .9375rem; }
+.acorn i::before { content: ''; position: absolute; left: 0; top: 0; width: 32px; height: 44px; background: url('../images/cards/semn-ghinda.webp') center / contain no-repeat; filter: grayscale(.75) brightness(.8) drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
+.acorn i::after { content: attr(data-word); position: absolute; top: 12px; line-height: 20px; right: 16px; color: var(--cream); opacity: .8; text-shadow: 0 1px 2px #1a0d04; }
+.acorn[aria-checked='true'] i::before { translate: 54px 0; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
+.acorn[aria-checked='true'] i::after { right: auto; left: 16px; opacity: 1; color: var(--gold); }
+/* About: short, with a picture where it helps. */
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.links .btn.small { min-width: 0; font-size: min(1rem, 4.1vw); justify-content: flex-start; padding: 2px 6px; white-space: normal; text-align: left; line-height: 1.1; }
+.links .sign-of { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.divider { display: block; width: min(78%, 330px); height: auto; margin: 0 auto; }
+.fact { display: flex; align-items: center; gap: 12px; text-align: left; }
+/* One above the other at the end of a page: alike, and not tight around the words. */
+.write, .sheet > .foot > .btn:only-child, :is(.newer, .to-history, .to-dev, .to-pack) > .btn { min-width: min(100%, 220px); }
+:is(.newer, .to-history, .to-dev, .to-pack) > .btn { padding-inline: 10px; }
+.fact.note { align-items: flex-start; margin-bottom: 14px; }
+.fact.note h3 { margin: 0 0 2px; text-align: left; }
+.fact.note > :is(.sign-of, .sign-for) { width: 46px; height: 46px; object-fit: contain; object-position: 50% 0; flex: none; }
+.fact .sign-of { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.about h3 { font-size: 1.25rem; color: var(--red); }
+.credits { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; text-align: left; line-height: 1.25; }
+.credits dt { font-weight: 700; }
+.credits dd { margin: 0; color: var(--soft); }
+/* The map: the whole country above it, a compass where there's nothing else, and flowers in the corners. */
+.blid-map { position: relative; pointer-events: none; }
+.blid-map img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgb(40 22 6 / .45)); }
+.blid-map svg { position: absolute; left: 15.4%; top: 18.7%; width: 69.2%; height: auto; }
+.blid-map :is(path, rect) { fill: none; stroke-width: 17; stroke-linejoin: round; }
+.blid-map .all { fill: #e3c98e; stroke: none; }
+.blid-map .here path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
+.blid-map .edge { stroke: #4d3219; }
+.blid-map .seen { stroke: #2f5a3c; stroke-width: 20; }
+.compass { position: absolute; left: 5%; top: 9.5%; width: 10%; pointer-events: none; }
+.compass img { width: 100%; height: auto; display: block; }
+.compass span { position: absolute; font: 400 clamp(.75rem, 2.6vmin, 1.15rem)/1 var(--title); color: var(--ink); transform: translate(-50%, -50%); }
+.compass span:nth-of-type(1) { left: 50%; top: -9%; } .compass span:nth-of-type(2) { left: 109%; top: 50%; } .compass span:nth-of-type(3) { left: 50%; top: 110%; } .compass span:nth-of-type(4) { left: -8%; top: 50%; }
+.small-one { position: absolute; height: auto; transform: translate(-50%, -50%); pointer-events: none; }
+.frame.for-map { max-width: 760px; }
+.sheet.map > h2::before, .sheet.map > h2::after { content: ''; position: absolute; top: 4px; left: 2px; width: min(15%, 118px); aspect-ratio: 1; background: url('../images/harta/colt.webp') 0 0 / contain no-repeat; pointer-events: none; }
+.sheet.map > h2::after { left: auto; right: 2px; transform: scaleX(-1); }
+@media (max-height: 480px) { .sheet.map > h2::before, .sheet.map > h2::after { display: none; } }
+.pictures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.picture { position: relative; min-width: 0; min-height: 44px; padding: 0 0 5px; border: 2px solid #a98a5a; border-radius: 6px; background: linear-gradient(#fbf3da, #ecdcb2); color: var(--ink); cursor: pointer; line-height: 1.15; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+.picture img { width: 100%; height: 54px; object-fit: cover; margin-bottom: 4px; }
+.picture.back-of img { height: 84px; object-fit: contain; padding-top: 5px; }
+.picture > .card { height: 79px; width: auto; margin: 5px 0 4px; flex: none; }
+.picture.back-of > .card > img { width: 100%; height: 100%; margin: 0; padding: 0; }
+.picture > .card .sign img { width: auto; height: 24cqw; margin: 2cqw 0 0; padding: 0; }
+/* The first questions about the cards: only two of each, so they can be larger. */
+.looks .pictures { grid-template-columns: 1fr 1fr; }
+.looks .picture.back-of > img { height: 128px; }
+.looks .picture > .card { height: 123px; }
+@media (min-aspect-ratio: 1/1) { .looks .scroll { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; align-items: start; } .looks .scroll > .soft { grid-column: 1 / -1; } .looks .setting { border: 0; padding-bottom: 0; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 419px), (max-aspect-ratio: 1/1) and (max-height: 639px) { .looks .picture.back-of > img { height: 84px; } .looks .picture > .card { height: 79px; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 339px), (max-aspect-ratio: 1/1) and (max-height: 599px) { .looks .picture.back-of > img { height: 64px; } .looks .picture > .card { height: 59px; } .looks .scroll { gap: 8px 20px; } }
+@media (max-width: 359px) { .picture { font-size: .875rem; } .pictures { gap: 7px; } }
+.picture.plain { grid-column: 1 / -1; padding: 5px; justify-content: center; }
+.picture[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red), 0 0 0 1px var(--red); font-weight: 700; color: var(--red); }
+.volume { display: grid; grid-template-columns: 42px 4.2em 1fr; align-items: center; gap: 12px; text-align: left; }
+.volume span { font-weight: 700; }
+.volume input { width: 100%; height: 44px; margin: 0; touch-action: pan-y; appearance: none; -webkit-appearance: none; background: url('../images/wood/nuc-simplu.webp') center / 100% 12px no-repeat; cursor: pointer; }
+/* The knob is an acorn, drawn over the real one: Safari on an iPad puts a pale
+   box behind whatever picture its own knob has. */
+.rail { position: relative; min-width: 0; }
+.rail i { position: absolute; left: calc((100% - 30px) * var(--at)); top: 1px; width: 30px; height: 42px; pointer-events: none; background: url('../images/cards/semn-ghinda.webp') center / contain no-repeat; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .6)); }
+.volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 42px; border: 0; background: none; box-shadow: none; opacity: 0; }
+.volume input::-moz-range-thumb { width: 30px; height: 42px; border: 0; background: none; opacity: 0; }
+.volume input::-moz-range-track { background: none; }
+.prose { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.prose h3 { font-size: 1.25rem; margin-top: 8px; color: var(--red); }
+.samples { display: flex; gap: 5px; }
+.samples.signs { justify-content: center; }
+.telling .samples { justify-content: center; margin: 8px 0 10px; }
+.samples .card { width: min(calc((100% - 25px) / 6), 80px); }
+table { border-collapse: collapse; width: 100%; font-size: 1.125rem; }
+th { font-weight: 400; }
+tbody th { text-align: left; }
+td, th { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+td { font-weight: 700; font-variant-numeric: tabular-nums; }
+.strong td { color: var(--red); font-size: 1.35rem; }
+.chalk th, .chalk td { background: var(--walnut); color: var(--chalk); font-size: 1.35rem; border: 0; }

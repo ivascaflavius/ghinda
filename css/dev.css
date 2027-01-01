@@ -1,0 +1,31 @@
+/* The dev mode, and where English needs more room. */
+
+/* js/dev.js: what the game is doing, and leaving one thing out at a time. */
+.newer { flex-direction: column; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; min-height: 48px; }
+/* The report on a slate of its own, which scrolls by itself: nothing until it's asked for. */
+.report { flex: none; margin: 0; padding: 8px 10px; max-height: min(40dvh, 320px); overflow: auto; overscroll-behavior: contain; border: solid transparent; border-width: 6px 6px 7px; border-image: url('../images/wood/stejar-simplu.webp') 12 12 14 / 6px 6px 7px stretch; background: linear-gradient(115deg, #343b38, #272c2a 60%, #30363a) padding-box; color: #eef0e6; font: 12px/1.4 ui-monospace, monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #b9beb0 transparent; -webkit-user-select: text; user-select: text; }
+.report:empty { display: none; }
+#dev { position: fixed; z-index: 90; left: max(6px, env(safe-area-inset-left)); bottom: calc(max(6px, env(safe-area-inset-bottom)) + var(--up)); width: max-content; max-width: min(440px, calc(100vw - 12px)); display: flex; flex-direction: column; border: solid transparent; border-width: 6px 6px 7px; border-image: url('../images/wood/stejar-simplu.webp') 12 12 14 / 6px 6px 7px stretch; background: linear-gradient(115deg, #343b38, #272c2a 60%, #30363a) padding-box; box-shadow: 0 3px 8px rgb(0 0 0 / .5); color: #eef0e6; font: 12px/1.4 ui-monospace, monospace; text-align: left; contain: layout; }
+#dev.open { width: min(440px, calc(100vw - 12px)); }
+#dev button { min-height: 32px; padding: 3px 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: ns-resize; touch-action: none; }
+#dev button::after { content: ' ▸'; }
+#dev.open button::after { content: ' ▾'; }
+#dev pre { display: none; margin: 0; padding: 4px 8px 6px; border-top: 1px dashed rgb(255 255 255 / .35); max-height: min(38dvh, 300px); overflow: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; scrollbar-width: thin; scrollbar-color: #b9beb0 transparent; }
+#dev.open pre { display: block; }
+body:has(.sheet.dev) #dev { display: none; } /* it would lie over the buttons */
+.beyond { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 10px; }
+.to-pack { justify-content: center; margin-top: 12px; }
+/* Buttons under one another, or in a row where there's room, all as wide as the widest. */
+.alike { display: grid; grid-template-columns: minmax(220px, auto); justify-content: center; gap: 10px; }
+.alike > .btn { padding-inline: 12px; }
+@media (min-width: 700px) { .alike { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; margin-inline: auto; } }
+.to-dev { scroll-margin-bottom: 18px; margin-bottom: 10px; }
+.no-umbre *, .no-umbre *::before, .no-umbre *::after { filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+/* Not 'none': some things are only cleared away once their animation has ended. */
+.no-animatii *, .no-animatii *::before, .no-animatii *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
+.no-straturi *, .no-straturi *::before { will-change: auto !important; }
+
+/* English is longer in places. */
+@media (max-aspect-ratio: 1/1) and (max-width: 520px) { :lang(en) .screen.chest > h2 { font-size: min(1.4rem, 5.4vw); padding-right: 8px; white-space: nowrap; } }
+@media (max-width: 359px) { .edition:has(.tongue) { gap: 5px; } .edition:has(.tongue) small { white-space: nowrap; font-size: .8125rem; } .edition .tongue { min-width: 44px; margin: 0; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 340px) { .cover:has(.tongue) { gap: 4px; padding-top: max(10px, var(--top)); padding-bottom: 6px; } .cover:has(.tongue) .title p { margin-top: 0; } }

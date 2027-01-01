@@ -93,7 +93,7 @@ jobs:
         with:
           node-version: 26
       # `npm test` checks that nothing the app needs is missing from this line.
-      - run: mkdir _site && cp -r index.html style.css manifest.webmanifest sw.js LICENSE js icons images fonts sounds _site/ && mkdir _site/art && cp art/share.jpg _site/art/
+      - run: mkdir _site && cp -r index.html css manifest.webmanifest sw.js LICENSE js icons images fonts sounds _site/ && mkdir _site/art && cp art/share.jpg _site/art/
       # Every publish is a new build, so open copies notice the update.
       # What's in each file is written down too, so only what changed is fetched.
       - run: node tools/stamp.mjs _site "$GITHUB_SHA" && grep -q "$GITHUB_SHA" _site/sw.js

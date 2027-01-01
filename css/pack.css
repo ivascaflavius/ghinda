@@ -1,0 +1,71 @@
+/* The pack, looked at outside any game. */
+
+/* What the game's name means, for whoever can't read it. */
+.soft.named { text-align: left; }
+
+/* The pack, looked at outside any game. */
+.on-lid > .cutie { height: calc(var(--dw) * .21); }
+/* The open one stands in its place: its lower half at once, the lid as it goes up. */
+.cutie .cutie { transition: opacity 0s .3s; }
+.cutie .cutie-deschisa { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.cutie .below { clip-path: inset(50% 0 0); opacity: 0; transition: opacity 0s .3s; }
+.cutie .raised { clip-path: inset(0 0 49%); transform-origin: 50% 51%; transform: scaleY(0); transition: transform .3s ease-in; }
+.opened .cutie { opacity: 0; transition: none; }
+.opened .below { opacity: 1; transition: none; }
+.opened .raised { transform: none; transition: transform .38s cubic-bezier(.3, 1.3, .6, 1); }
+.read-up { display: block; height: 1px; }
+/* With the golden acorn there as well, the cat curls up a little. */
+@media (max-width: 639px) { .on-lid:has(> .trofeu) > .pisica { width: calc(var(--dw) * .42); height: calc(var(--dw) * .255); } }
+.frame.for-pack, .frame.for-one { max-width: 760px; }
+@media (min-width: 1200px) and (min-height: 640px) { .frame.for-pack { max-width: 1000px; } .frame.for-one { max-width: 860px; } }
+.pack-does { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pack-does .btn { padding: 0 6px; white-space: normal; line-height: 1.05; }
+.pack-does .btn .sign-for { margin-right: 6px; flex: none; }
+/* As wide as the longer of its two names, so its picture stays where it is. */
+.either { display: inline-grid; }
+.either::after { content: attr(data-other); content: attr(data-other) / ''; height: 0; overflow: hidden; visibility: hidden; }
+@media (min-width: 560px) { .pack-does { grid-template-columns: repeat(4, auto); justify-content: center; } .pack-does .btn { padding: 0 12px; white-space: nowrap; } }
+.laid-out { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 600px) { .laid-out { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.laid-out .card { display: block; position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.flying-card { position: fixed; z-index: 22; border-radius: 6% / 3.7%; transform-origin: 0 0; will-change: transform; pointer-events: none; box-shadow: 0 6px 16px rgb(0 0 0 / .4); }
+.taken-out { visibility: hidden; }
+/* Still drawn, only not to be seen: its layers are ready when the card lands,
+   and what's above them doesn't change layers then (it was gone for a frame). */
+.stage.taken-out { visibility: visible; opacity: .004; }
+/* Only fades in: the card itself comes from its place in the pack. */
+.frame.for-one:not(.steady) { animation: come .3s ease-out; }
+#parting:has(.for-one) { animation-duration: .3s; }
+#parting .frame.for-one { animation: none !important; }
+.laid-out.backs-of { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (min-width: 600px) { .laid-out.backs-of { padding: 0 12%; } }
+.scene { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.scene img { width: 100%; height: auto; }
+.scene h3 { color: var(--red); font-size: 1.375rem; }
+@media (min-width: 1200px) and (min-height: 640px) { .sheet.pack .scroll:has(.scene) { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 36px; align-content: start; } .sheet.pack .scroll:has(.scene) > .soft { grid-column: 1 / -1; } }
+.viewer { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.stage { --high: min(50dvh / var(--zp), 560px); width: calc(var(--high) * .6158); height: var(--high); max-width: 100%; touch-action: pan-y; cursor: zoom-in; position: relative; will-change: opacity; -webkit-user-select: none; user-select: none; }
+.stage.near { overflow: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--ink); touch-action: pan-x pan-y; cursor: zoom-out; overscroll-behavior: contain; }
+/* Its layer stays, or Chrome on Android blinks when it's thrown away. */
+.slide { position: absolute; left: 0; top: 0; width: 100%; height: 100%; perspective: 1400px; will-change: transform, opacity; }
+.both { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s; }
+.near .slide { width: 230%; height: 230%; }
+.both.turned { transform: rotateY(180deg); }
+.side { position: absolute; inset: 0; border-radius: 6% / 3.7%; overflow: hidden; box-shadow: 0 0 0 1px var(--ink), 0 6px 14px rgb(20 10 4 / .45); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.side.other { transform: rotateY(180deg); }
+.side img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.viewer-does { will-change: transform; flex-wrap: nowrap; gap: 6px; }
+.viewer-does .btn { flex: 1 1 0; width: min(66px, 16.5vw); min-width: 0; padding: 0; }
+.viewer-does .sign-of { margin: 0; }
+.viewer-does .btn[aria-pressed='true'] { filter: brightness(.82); }
+.viewer-does .step { font: 700 1.9rem/1 sans-serif; }
+.about-card { will-change: opacity; display: flex; flex-direction: column; gap: 8px; }
+.about-card h3 { color: var(--red); font-size: 1.375rem; }
+.uses { display: grid; grid-template-columns: auto 1fr; margin: 0; text-align: left; }
+.uses dt { font-weight: 700; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.uses dd { margin: 0; padding: 5px 0 5px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+@media (min-width: 700px) { .sheet.one .scroll { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: start; align-content: start; } .stage { --high: min(60dvh / var(--zp), 600px); } }
+/* Nothing's told about a back, so it has the whole page: in the middle. */
+.about-card:empty { display: none; }
+.sheet.one .scroll:has(.about-card:empty) { grid-template-columns: auto; justify-content: center; align-content: safe center; }
+@media (max-height: 480px) { .stage { --high: calc(100dvh / var(--zp) - 130px); } .viewer { flex-direction: row; } .viewer-does { flex-direction: column; } .viewer-does .btn { flex: none; min-height: 44px; } }

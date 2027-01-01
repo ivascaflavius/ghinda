@@ -1,0 +1,168 @@
+/* Colours, letters, buttons, and how a screen arrives. */
+
+/* Colours only as variables, so nothing is missed when they change. One look:
+   an evening at the table, by the lamp. */
+@font-face { font-family: 'Abril Fatface'; src: url('../fonts/abril-fatface-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Abril Fatface'; src: url('../fonts/abril-fatface-latin-ext-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: 'Alegreya Sans'; src: url('../fonts/alegreya-sans-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url('../fonts/alegreya-sans-latin-ext-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; src: url('../fonts/alegreya-sans-latin-700-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; src: url('../fonts/alegreya-sans-latin-ext-700-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
+
+@font-face { font-family: 'Arhaic Romanesc'; src: url('../fonts/arhaic-romanesc.woff2') format('woff2'); font-display: swap; unicode-range: U+0020-002F, U+003A-007E, U+00C2, U+00CE, U+00E2, U+00EE, U+0102-0103, U+015E-015F, U+0162-0163, U+0218-021B, U+2013, U+2019; }
+
+:root {
+  color-scheme: only light; /* 'only' keeps browsers from darkening it themselves */
+  --wood: #4a3220; --paper: #f3e8c9; --ink: #2a1c10; --soft: #6b5138; --red: #96291f; --line: #cdb68c;
+  --cream: #fbf1d9; --walnut: #4a2b17; --chalk: #fbf1d9; --gold: #f2c14e; --green: #5d7430;
+  --title: 'Abril Fatface', Georgia, serif; /* also the signs on the cards and the scores */
+  --heads: var(--title);
+  /* The size of a card in the hand, on the table, and of a face. */
+  --cw: min(23.5vw, 17dvh, 190px); --sw: min(21vw, 14dvh, 150px); --tw: min(27vw, 16.5dvh, 210px); --face: min(17vw, 11dvh, 128px);
+  --wide: min(100vw, 1000px); /* the most a hand may take */
+  /* How much larger than on a phone: what's at the table, and what's on paper.
+     Without a unit, so it goes into zoom, and takes sizes of the screen back out. */
+  --z: 1; --zp: 1; --z0: 1; --zp0: 1;
+  /* What's kept free at the top, and how much more that is than usual. */
+  --top: env(safe-area-inset-top, 0px); --more: max(0px, var(--top) - 6px);
+}
+/* Over the whole screen the clock and the battery are ours to show: js/whole.js. */
+.full { --top: max(env(safe-area-inset-top, 0px), 24px); }
+#topline { display: none; }
+.full #topline { position: fixed; z-index: 70; inset: 0 0 auto; height: var(--top); padding: 0 max(26px, env(safe-area-inset-right)) 0 max(26px, env(safe-area-inset-left)); display: flex; align-items: center; justify-content: space-between; pointer-events: none; color: var(--cream); font-weight: 700; font-size: .9375rem; line-height: 1; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+/* On a Mac the window's buttons come down over that corner. */
+@media (hover: hover) and (pointer: fine) { .full #topline { padding-left: 100px; } }
+#battery { display: flex; align-items: center; gap: 5px; }
+#battery[hidden] { display: none; }
+#battery i { position: relative; width: 25px; height: 13px; padding: 2px; border: 1.5px solid; border-radius: 4px; filter: drop-shadow(0 1px 1px #000); }
+#battery i::before { content: ''; display: block; height: 100%; width: calc(var(--left, 1) * 100%); border-radius: 1.5px; background: currentcolor; }
+#battery i::after { content: ''; position: absolute; left: calc(100% + 2.5px); top: 3px; bottom: 3px; width: 2px; border-radius: 0 2px 2px 0; background: currentcolor; }
+#battery.low i::before { background: #ff6a4d; }
+#battery.filling i::before { background: #9ccb5a; }
+@media (min-aspect-ratio: 1/1) { :root { --cw: min(11.6vw, 19dvh); --sw: min(13vw, 16dvh); --tw: var(--sw); --face: min(11vw, 14dvh); --wide: 66vw; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { :root { --cw: min(11.6vw, 17.6dvh); } }
+@media (min-aspect-ratio: 1/1) and (max-height: 385px) { :root { --cw: min(11.6vw, 16.4dvh); } }
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) { :root { --z: 1.25; --z0: 1.25; } }
+@media (max-aspect-ratio: 1/1) and (min-width: 1000px) { :root { --z: 1.45; --z0: 1.45; --zp: 1.25; --zp0: 1.25; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (min-height: 620px) { :root { --z: 1.2; --z0: 1.2; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1600px) and (min-height: 940px) { :root { --z: 1.4; --z0: 1.4; --zp: 1.15; --zp0: 1.15; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1900px) and (min-height: 1250px) { :root { --z: 1.8; --z0: 1.8; --zp: 1.5; --zp0: 1.5; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 2800px) and (min-height: 1800px) { :root { --z: 2.6; --z0: 2.6; --zp: 2.2; --zp0: 2.2; } }
+/* Larger words, for whoever chose them: papers grow more than the table does. */
+[data-letters='mari'] { --z: calc(var(--z0) * 1.08); --zp: calc(var(--zp0) * 1.13); }
+[data-letters='foarte'] { --z: calc(var(--z0) * 1.16); --zp: calc(var(--zp0) * 1.27); }
+.bar, .panel, .strip, .words, .who, .bubble, .actions, .taken, .portrait > :not(.face), .banner { zoom: var(--z); }
+.screen > .paper, .frame, .menu, .edition, .title p, .places-to-go, .screen.chest > h2, .home, .lock-head, .lock-foot, .lock-status, #notch { zoom: var(--zp); }
+
+* { box-sizing: border-box; }
+html, body { position: fixed; inset: 0; height: 100dvh; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--wood); color: var(--ink); font: 1.0625rem/1.4 'Alegreya Sans', system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+/* The old Romanian letters, for those who switch them on: headings only, since
+   it has nothing but capitals. */
+.old { --heads: 'Arhaic Romanesc', 'Abril Fatface', Georgia, serif; }
+.old :is(h1, h2, h3, .plate, .big) { letter-spacing: 0; word-spacing: -.12em; -webkit-text-stroke: .022em currentcolor; }
+.title h1 { display: flex; align-items: center; gap: .14em; }
+.title h1 img { height: 1.28em; width: auto; margin: -.14em 0; filter: drop-shadow(0 0 7px rgb(255 205 120 / .35)) drop-shadow(0 2px 5px rgb(0 0 0 / .65)); }
+.title h1 { line-height: 1.15; }
+h1, h2, h3 { font-family: var(--heads); font-weight: 400; line-height: 1.1; word-spacing: .08em; }
+img { display: block; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+#app { height: 100%; touch-action: manipulation; }
+.screen { height: 100%; }
+.screen:focus { outline: none; } /* takes the focus only so that Tab starts there */
+.soft { color: var(--soft); }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.label { font-weight: 700; }
+
+/* Buttons: carved oak, and painted red for the main step. Small ones and those
+   in a row at the table are plain planks. The colour under the wood hides the
+   hairlines some screens show between the parts of a border image. */
+.btn { min-height: 48px; min-width: 48px; border: 0; background: none; font-weight: 700; font-size: 1.125rem; line-height: 1.15; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+.btn.plaque, .btn.red, .btn.pass, .btn.walnut { position: relative; border: solid transparent; border-width: 3px 20px 4px; border-image: url('../images/wood/stejar.webp') 12 88 14 fill / 3px 20px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 2px 6px; isolation: isolate; box-shadow: 0 2px 3px rgb(20 10 4 / .5); }
+/* The light on them comes at once, and their shadow is no filter: what fades or
+   is filtered gets a layer of its own in Safari, and the planks beside it are
+   drawn again, which could be seen as a flicker. */
+:is(.btn.plaque, .btn.red, .btn.pass, .btn.walnut)::before, .btn.choice::after { content: ''; position: absolute; inset: -3px calc(var(--end, 20px) * -1) -4px; border-radius: 5px; z-index: -1; /* on the wood, under the words */ pointer-events: none; }
+.btn.red { border-image-source: url('../images/wood/rosu.webp'); background-color: #93352a; color: #fff6e0; text-shadow: 0 1px 2px rgb(40 8 4 / .7); }
+.btn.walnut { border-image-source: url('../images/wood/nuc.webp'); background-color: #5f3a22; color: var(--cream); text-shadow: 0 1px 2px #1a0d04; }
+.btn.small, .panel .btn, .btn.walnut.plain { --end: 3px; border-width: 3px 3px 4px; border-image: url('../images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
+.panel .btn.red { border-image-source: url('../images/wood/rosu-simplu.webp'); }
+.btn.walnut.plain { border-image-source: url('../images/wood/nuc-simplu.webp'); }
+.with-sign { display: inline-flex; align-items: center; justify-content: center; }
+.big .with-sign > .sign-of { height: 1.1em; }
+:is(.btn, .with-sign) > .sign-of { flex: none; height: 30px; width: auto; max-width: 44px; object-fit: contain; margin-right: 8px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
+/* A hand doing it, over the words. It leans on the plank's grain, so it needs no frame. */
+.panel .btn.handed, .btn.small.handed { flex-direction: column; gap: 1px; padding-top: 3px; padding-bottom: 1px; }
+.hand-of { height: 34px; max-width: 62px; width: auto; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(30 14 4 / .45)); }
+.btn.small .hand-of { height: 30px; }
+.btn.red.big .hand-of { height: 44px; max-width: 80px; }
+/* The leaf for today. In px, since the picture doesn't grow with the letters. */
+.sheet-of { position: relative; flex: none; margin-right: 8px; }
+.sheet-of img { height: 34px; width: auto; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
+.sheet-of::after { content: attr(data-day); position: absolute; left: 0; right: 4%; top: 50%; font: 400 14.4px/1 var(--title); color: var(--red); text-align: center; }
+.btn.big { font-family: var(--heads); font-weight: 400; font-size: 1.6rem; padding: 6px 26px; }
+.btn.quiet, .btn.choice { padding: 8px 14px; border-radius: 10px; }
+.btn.quiet.light { color: var(--cream); text-shadow: 0 1px 3px #000; }
+.btn.choice { position: relative; border: solid transparent; border-width: 3px 3px 4px; border-image: url('../images/wood/stejar-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; background: #c08f50 border-box; border-radius: 5px; padding: 4px 11px; font-size: 1rem; min-height: 46px; --end: 3px; isolation: isolate; box-shadow: 0 1px 3px rgb(20 10 4 / .45); }
+.btn.choice[aria-pressed='true'] { border-image-source: url('../images/wood/nuc-simplu.webp'); background-color: #5f3a22; color: var(--cream); font-weight: 700; text-shadow: 0 1px 2px #1a0d04; }
+/* A kernel of corn on what's chosen, as on a bet. It lies on the corner, so choosing something never moves the others. */
+.btn.choice[aria-pressed='true']::before { content: ''; position: absolute; right: -7px; top: -14px; width: 25px; height: 31px; background: url('../images/things/bob.webp') center / contain no-repeat; rotate: 24deg; filter: drop-shadow(0 0 1px #2a1408) drop-shadow(0 2px 2px rgb(20 10 4 / .7)); }
+.choices .row { gap: 10px; }
+/* Many of them stand in columns of one width. */
+.choices .row > .btn { min-width: 64px; flex-grow: 1; }
+@media (max-width: 639px) { .setting.pairs .row { display: grid; grid-template-columns: 1fr 1fr; } .setting.pairs .row > .btn { min-width: 0; width: auto; } }
+.choices .row:has(> :nth-child(5)) { display: grid; grid-template-columns: 1fr 1fr; padding: 0 3px; }
+.choices .row:has(> :nth-child(5)) > .btn { padding: 4px 1px; min-width: 0; }
+.choices .row:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .choices .row:has(> :nth-child(5)) { grid-template-columns: repeat(3, 1fr); }
+  .choices .row:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: auto; }
+  .choices .row:has(> :nth-child(5)) > :last-child:nth-child(3n + 1) { grid-column: 2; }
+}
+.keys { display: grid; grid-template-columns: 146px 1fr; gap: 9px 16px; align-items: center; text-align: left; margin: 0; }
+.keys dt { display: flex; gap: 4px; justify-content: flex-end; }
+.keys dd { margin: 0; line-height: 1.25; }
+kbd { min-width: 30px; padding: 3px 7px 4px; border-radius: 5px; background: linear-gradient(#fdf5dc, #e6d3a3); box-shadow: 0 0 0 1.5px #8a6a3c, 0 3px 0 .5px #8a6a3c; font: 700 1rem/1.2 'Alegreya Sans', system-ui, sans-serif; text-align: center; }
+/* The browser's own bar is never shown: see js/ui/rope.js. */
+.scroll { scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.person[aria-pressed='true'] { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red); font-weight: 700; }
+.btn:disabled { opacity: .42; cursor: default; }
+/* Every button goes down alike; js/ui/press.js brings it back up. What's lifted,
+   turned or slid by the hand answers in its own way. */
+button:active:not(:disabled, .card, .held, .sit, .haul, .bubble, .acorn, .tab), a.btn:active, .tab:active > * { translate: 0 2px; }
+.btn.quiet:active:not(:disabled) { background-color: color-mix(in srgb, currentcolor 16%, transparent); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+/* The loading screen: a groove that fills with corn. */
+#boot { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 42%, #5a3d25, #2c1c10 55%, #1d140c); color: var(--cream); transition: opacity .4s; }
+#boot.gone { opacity: 0; pointer-events: none; }
+#boot img { height: min(30dvh, 210px); width: auto; filter: drop-shadow(0 0 22px rgb(255 205 120 / .3)) drop-shadow(0 5px 10px rgb(0 0 0 / .6)); }
+#boot p { font-weight: 700; font-size: 1.15rem; text-shadow: 0 2px 4px #000; }
+#boot [role=progressbar] { width: min(272px, 76vw); padding: 5px 8px; border-radius: 19px; background: linear-gradient(#170d06, #3a2415); box-shadow: inset 0 3px 6px #000, 0 0 0 3px #6b4526, 0 0 0 4px #1a0f07, 0 4px 8px 4px rgb(0 0 0 / .45); }
+#boot i { display: block; height: 26px; width: calc(var(--at, 0) * 100%); background: url('../images/things/bob.webp') 0 50% / 21px 26px repeat-x; transition: width .25s ease-out; }
+#boot .btn { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); }
+/* The version under the title, and next to it the way to a newer one. */
+.edition { display: flex; align-items: center; gap: 12px; margin-top: 3px; min-height: 26px; }
+.edition .btn { animation: come .5s; }
+.edition .sign-of { height: 26px; width: auto; margin-right: 6px; }
+
+/* Coming in: the room first, then what stands in it. */
+.screen.coming { pointer-events: none; }
+.screen.coming, .screen.coming > * { opacity: 0; }
+#app { background: #1d140c; }
+#app:has(> .coming)::after { content: ''; position: fixed; left: 50%; top: 50%; width: 46px; height: 74px; margin: -37px 0 0 -23px; background: url('../images/cards/semn-ghinda.webp') center / contain no-repeat; opacity: 0; animation: waiting 1.5s .5s ease-in-out infinite; }
+@keyframes waiting { 50% { opacity: .85; transform: rotate(7deg); } }
+.screen.came { animation: come .45s ease-out; }
+@keyframes come { from { opacity: 0; } }
+.came > .furniture { animation: stand .5s .12s ease-out backwards; }
+.came > .places-to-go { animation: come .4s .4s ease-out backwards; }
+@keyframes stand { from { opacity: 0; transform: translateY(12px); } }
+.came .slot { animation: shut .32s ease-out backwards; }
+.came .slot:nth-child(1) { animation-delay: .3s; } .came .slot:nth-child(2) { animation-delay: .36s; } .came .slot:nth-child(3) { animation-delay: .42s; }
+.came .slot:nth-child(4) { animation-delay: .48s; } .came .slot:nth-child(5) { animation-delay: .54s; } .came .slot:nth-child(6) { animation-delay: .6s; }
+@keyframes shut { from { transform: translateY(7px) scale(1.035); filter: brightness(.7); } }
+.came > .paper, .came > .frame { animation: rise .3s ease-out; }
+.screen > .paper { will-change: transform, opacity; }

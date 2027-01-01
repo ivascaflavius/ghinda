@@ -16,9 +16,11 @@ const laid = (id, options, change) => {
   return { ...Rules.cut(Rules.create(options, 1787), 0), ...change };
 };
 
-// people; begin() -> the state; moves: everybody's, in order.
+// people; begin() -> the state; moves: everybody's, in order; whole: from the
+// first card of a round to its last.
 export const LESSONS = {
   cruce: {
+    whole: true,
     people: inFour,
     begin: () => laid('cruce', {}),
     moves: [...[2, 0, 0, 0].map((value) => ({ type: 'bid', value })), ...cards(`

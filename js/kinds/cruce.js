@@ -130,4 +130,17 @@ export default {
     const seat = state.bidder || (players === 4 ? 2 : 1);
     return { seat, glad: (Rules.teamOf(seat, players) === state.summary.team) === state.summary.kept };
   },
+  // On the tally stick: for a whole game, and for a round or one move in it.
+  notches: ({ score }, won) => ({ zero: won && Math.max(...score.slice(1)) <= 0 }),
+  notchesNow: (state, over) => ({
+    maini: over && state.tricks.length > 0 && state.tricks.every(({ winner }) => Rules.teamOf(winner, state.hands.length) === 0),
+    licitatie: !!state.summary && state.bidder === 0 && state.bid >= 4 && state.summary.kept,
+    patruzeci: state.calls.some((c) => c.seat === 0 && c.points === 40),
+  }),
+  // What the player bid in a round that's over, and what came of it.
+  bidOf: ({ bidder, bid, summary: { made, kept } }) => (bidder === 0 ? { bid, made: made[0], kept } : null),
+  // How far the points had to go.
+  goalOf: ({ bid }) => ({ value: bid * Rules.LEVEL, label: T.path.bid(bid, bid * Rules.LEVEL) }),
+  costly: true, // the dearest of the tricks that were lost can be told
+  locks: true,
 };

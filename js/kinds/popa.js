@@ -66,4 +66,6 @@ export default {
   won: ({ loser }) => loser !== 0,
   glad: ({ loser }, seat) => loser !== seat,
   title: ({ loser }, names) => (loser === 0 ? W.youAre : W.is(names[loser])),
+  // On the tally stick, for a whole game.
+  notches: ({ score }, won) => ({ popa: won && score[0] === 0 }),
 };

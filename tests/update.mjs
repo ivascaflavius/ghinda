@@ -100,13 +100,13 @@ try {
   await page.evaluate(() => fetch('images/places/aron-vara.webp').then((r) => r.blob()));
   await until(async () => !!await caches.match('images/places/aron-vara.webp'));
 
-  const second = publish('v2', (folder) => { version('0.0.2')(folder); appendFileSync(join(folder, 'style.css'), '\n/* 2 */\n'); });
-  assert.deepEqual(await move('v2', second, '0.0.2'), ['js/version.js', 'style.css']);
+  const second = publish('v2', (folder) => { version('0.0.2')(folder); appendFileSync(join(folder, 'css/base.css'), '\n/* 2 */\n'); });
+  assert.deepEqual(await move('v2', second, '0.0.2'), ['css/base.css', 'js/version.js']);
   assert.ok(await page.evaluate(async () => !!await caches.match('images/places/aron-vara.webp')), 'the season is lost');
 
   // Something damaged on the device is fetched again, and what's new as well.
   await page.evaluate(async () => { const cache = await caches.open('ghinda-v2'); await cache.put('js/deck.js', new Response('nonsense', { headers: { 'content-type': 'text/javascript' } })); });
-  const third = publish('v3', (folder) => { version('0.0.3')(folder); appendFileSync(join(folder, 'style.css'), '\n/* 2 */\n'); writeFileSync(join(folder, 'js/nou.js'), '// new\n'); edit(folder, 'sw.js', 'FILES = [\n', "FILES = [\n  'js/nou.js',\n"); });
+  const third = publish('v3', (folder) => { version('0.0.3')(folder); appendFileSync(join(folder, 'css/base.css'), '\n/* 2 */\n'); writeFileSync(join(folder, 'js/nou.js'), '// new\n'); edit(folder, 'sw.js', 'FILES = [\n', "FILES = [\n  'js/nou.js',\n"); });
   // The page itself can't start with a damaged file, so the worker is asked directly.
   site = third;
   asked = [];
@@ -120,9 +120,9 @@ try {
   await whole(third);
 
   // Interrupted: the older one goes on working, and the next try carries on.
-  const fourth = publish('v4', (folder) => { version('0.0.4')(folder); appendFileSync(join(folder, 'style.css'), '\n/* 4 */\n'); });
+  const fourth = publish('v4', (folder) => { version('0.0.4')(folder); appendFileSync(join(folder, 'css/base.css'), '\n/* 4 */\n'); });
   site = fourth;
-  broken = 'style.css';
+  broken = 'css/base.css';
   await page.goto(address);
   await shows('0.0.3');
   broken = null;

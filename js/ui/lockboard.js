@@ -3,7 +3,7 @@
 // has to be reached. What's right is worked out in locks.js.
 
 import { T } from '../text.js';
-import { cardFace, cardName, h } from '../dom.js';
+import { cardFace, cardName, h, part } from '../dom.js';
 import { portrait } from '../speech.js';
 import { playSound } from '../audio.js';
 import { suitOf } from '../deck.js';
@@ -16,7 +16,6 @@ const LOOK = 1000;
 // people: ids by seat, the first null. onEnd({ open, helped, wrong }): wrong is
 // the trick at which it was lost, counted from 1.
 export function createBoard({ lock, people, onEnd, say }) {
-  const part = (cls, ...children) => h('div', { class: cls }, ...children);
   const known = new Map();
   let state = Locks.start(lock);
   let timer = null;

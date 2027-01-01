@@ -18,7 +18,28 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="icon" href="icons/tab-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="icons/tab-96.png" type="image/png" sizes="96x96">
-  <link rel="stylesheet" href="style.css">
+  <!-- In this order: later ones add to the earlier. -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/cover.css">
+  <link rel="stylesheet" href="css/paper.css">
+  <link rel="stylesheet" href="css/chest.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/dialogs.css">
+  <link rel="stylesheet" href="css/room.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/props.css">
+  <link rel="stylesheet" href="css/light.css">
+  <link rel="stylesheet" href="css/table.css">
+  <link rel="stylesheet" href="css/fitting.css">
+  <link rel="stylesheet" href="css/slate.css">
+  <link rel="stylesheet" href="css/locks.css">
+  <link rel="stylesheet" href="css/traces.css">
+  <link rel="stylesheet" href="css/wide.css">
+  <link rel="stylesheet" href="css/pack.css">
+  <link rel="stylesheet" href="css/dev.css">
+  <!-- These bring many others, so asking for them at once saves waiting on a first visit. -->
+  <link rel="modulepreload" href="js/play.js">
+  <link rel="modulepreload" href="js/kinds.js">
   <script src="js/errors.js"></script>
 </head>
 <body>
