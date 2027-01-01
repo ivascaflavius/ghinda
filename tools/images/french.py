@@ -1,15 +1,12 @@
 """Makes images/franceze, the French-suited pack, from the sheets in
 art/franceze: three half figures for each suit, and the four signs. The frame,
 the letters, the numbers and the aces are put together here, on the same paper
-as the other pack. A card keeps the name it has there: a king is a pătrar.
-
-    python3 tools/prepare_french.py      (needs what prepare_cards.py needs, and scipy)
-"""
+as the other pack. A card keeps the name it has there: a king is a pătrar."""
 import numpy as np
 from PIL import Image, ImageDraw
 
-from prepare_cards import FRAME, H, LAYOUT, ROOT, W, blank, both_ways, font, places, save
-from prepare_pictures import each_on, off_magenta
+from cards import FRAME, H, LAYOUT, ROOT, W, blank, both_ways, font, places, save
+from pictures import each_on, off_magenta
 
 OUT, BIG = ROOT / 'images' / 'franceze', ROOT / 'images' / 'mari-franceze'
 SUITS = {'ghinda': 'trefla', 'verde': 'pica', 'rosu': 'cupa', 'duba': 'caro'}
@@ -38,6 +35,8 @@ def corner(img, suit, rank, sign):
 
 
 def main():
+    for folder in (OUT, BIG):
+        folder.mkdir(parents=True, exist_ok=True)
     signs = dict(zip(SUITS, each_on(off_magenta('franceze/semne', .3), 4, 5000)))
     for suit, sheet in SUITS.items():
         sign = signs[suit]
@@ -72,5 +71,4 @@ def main():
 
 
 if __name__ == '__main__':
-    OUT.mkdir(parents=True, exist_ok=True)
     main()

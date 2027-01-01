@@ -1,14 +1,13 @@
 """Makes the pictures of "Pachetul" from art/pachet: four scenes and the box
-the cards are kept in.
+the cards are kept in."""
+from shutil import copyfile
 
-    python3 tools/prepare_deck.py      (needs pillow, numpy, scipy, opencv-python)
-"""
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from prepare_pictures import ART, OUT, each_on, off_magenta
+from pictures import ART, OUT, each_on, off_magenta
 
 # Scribbles that look like letters, as parts of the picture.
 SCRIBBLES = {'jucatori': [(.297, .098, .316, .118)], 'negustor': [(.536, .659, .553, .678)]}
@@ -29,7 +28,7 @@ def right_suits(img):
     return img
 
 
-def main():
+def scenes():
     folder = OUT / 'pachet'
     folder.mkdir(exist_ok=True)
     for name in ('atelier', 'teatru', 'negustor', 'jucatori'):
@@ -77,8 +76,14 @@ def notches():
     fan(['verde-9', 'rosu-3', 'ghinda-7', 'duba-2'], 'douazeci', 13)
     for source, name in (('things/cana', 'cana'), ('maini/toate', 'maini'), ('maini/inchid', 'inchis'), ('maini/minti', 'prinsi'), ('table/cozonac', 'sarbatori'), ('setari/semne', 'curat'), ('icons/noroc', 'oaspeti'), ('things/cutie-deschisa', 'poveste'), ('icons/harta', 'tinuturi')):
         put(Image.open(OUT / f'{source}.webp').convert('RGBA'), name)
+    # Put together by hand, from the single kernel.
+    copyfile(ART / 'semne' / 'boabe.webp', OUT / 'raboj' / 'boabe.webp')
+
+
+def main():
+    scenes()
+    notches()
 
 
 if __name__ == '__main__':
     main()
-    notches()

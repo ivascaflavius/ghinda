@@ -1,19 +1,16 @@
 """Makes the wear that lies over the cards: hands, stains, bent corners. Six
 kinds, so no two cards in a hand are alike. The game shows them faintly on worn
-cards and fully on old ones (.age in style.css).
-
-    python3 tools/prepare_patina.py      (needs pillow, opencv-python, numpy)
-"""
+cards and fully on old ones (.age in css/table.css)."""
 from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parent.parent / 'images'
+OUT = Path(__file__).resolve().parent.parent.parent / 'images'
 W, H = 320, 520
 KINDS = 6
-WORN = .56  # the same as in style.css
+WORN = .56  # the same as in css/table.css
 
 def noise(r,s,k=1):
     n=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype(np.float32),(0,0),s); return n/np.abs(n).max()

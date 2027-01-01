@@ -3,10 +3,7 @@
 The sheets are lovely but not playable as they are: the number cards have the
 wrong number of signs, the two halves differ and the names mix languages. So
 the pictures keep their top half, turned round for the bottom one, and the
-number cards are put together here from a single sign.
-
-    python3 tools/prepare_cards.py      (needs pillow, opencv-python, numpy, fonttools, brotli)
-"""
+number cards are put together here from a single sign."""
 import io
 from pathlib import Path
 
@@ -15,7 +12,7 @@ import numpy as np
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / 'images' / 'cards'
 W, H = 500, 812          # working size
 FRAME, RADIUS = 28, 26   # the thin line around the picture

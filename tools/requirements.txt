@@ -1,0 +1,9 @@
+# For tools/make_images.py and tools/make_map.py. Other versions work too, but
+# may pack the same pictures into slightly different files.
+pillow==13.0.0
+numpy==2.5.3
+scipy==1.18.1
+opencv-python-headless==5.0.0.93
+fonttools==4.67.0
+brotli==1.2.1
+shapely==2.2.0

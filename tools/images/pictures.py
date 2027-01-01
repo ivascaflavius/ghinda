@@ -1,7 +1,4 @@
-"""Makes everything in images/ and icons/ except the cards, from art/.
-
-    python3 tools/prepare_pictures.py      (needs pillow, numpy, fonttools, brotli)
-"""
+"""Makes everything in images/ and icons/ except the cards, from art/."""
 import io
 from pathlib import Path
 
@@ -10,7 +7,7 @@ from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 ART, OUT, ICONS = ROOT / 'art', ROOT / 'images', ROOT / 'icons'
 # The centre of each face and how much to show around it, on the 2048 px originals.
 FACES = {'florea': (1030, 590), 'vasile': (1030, 560), 'ileana': (1010, 560), 'hans': (1010, 520), 'aron': (1030, 600)}
@@ -74,7 +71,7 @@ SUN = np.array([.905, .86, .745])
 
 def people():
     # uica Pătru has a sheet of his own, all five faces in a row.
-    for face, one in zip(('normal', 'vesel', 'ingrijorat', 'banuitor', 'siret'), each_on(off_magenta('patru'), 5, 5000)):
+    for face, one in zip(('normal', 'vesel', 'ingrijorat', 'banuitor', 'siret'), each_on(off_magenta('people/patru'), 5, 5000)):
         x = one.width // 2
         tile = Image.new('RGBA', (540, 540), (0, 0, 0, 0))
         tile.paste(one, (270 - x, 26))
@@ -88,10 +85,10 @@ def people():
 
 
 def tables():
-    save(Image.open(ART / 'table-tall.jpg').resize((900, 1600), Image.LANCZOS), 'table-tall', 68)
-    save(Image.open(ART / 'table-wide.jpg').resize((1920, 1080), Image.LANCZOS), 'table-wide', 66)
-    save(Image.open(ART / 'table-wide.jpg'), 'table-wide-mare', 62)  # for screens over 2100 px
-    whole = Image.open(ART / 'cover-wide.jpg').convert('RGB').resize((520, 292), Image.LANCZOS)  # the sign of the whole screen
+    save(Image.open(ART / 'masa' / 'table-tall.jpg').resize((900, 1600), Image.LANCZOS), 'table-tall', 68)
+    save(Image.open(ART / 'masa' / 'table-wide.jpg').resize((1920, 1080), Image.LANCZOS), 'table-wide', 66)
+    save(Image.open(ART / 'masa' / 'table-wide.jpg'), 'table-wide-mare', 62)  # for screens over 2100 px
+    whole = Image.open(ART / 'coperta' / 'cover-wide.jpg').convert('RGB').resize((520, 292), Image.LANCZOS)  # the sign of the whole screen
     corners = Image.new('L', whole.size, 0)
     ImageDraw.Draw(corners).rounded_rectangle((0, 0, 519, 291), 34, fill=255)
     whole.putalpha(corners)
@@ -99,24 +96,24 @@ def tables():
 
 
 def cover():
-    save(Image.open(ART / 'cover-tall.jpg').resize((1180, 2098), Image.LANCZOS), 'cover-tall', 72)
-    save(Image.open(ART / 'cover-wide.jpg').resize((2100, 1181), Image.LANCZOS), 'cover-wide', 72)
-    save(Image.open(ART / 'cover-wide.jpg'), 'cover-wide-mare', 66)
+    save(Image.open(ART / 'coperta' / 'cover-tall.jpg').resize((1180, 2098), Image.LANCZOS), 'cover-tall', 72)
+    save(Image.open(ART / 'coperta' / 'cover-wide.jpg').resize((2100, 1181), Image.LANCZOS), 'cover-wide', 72)
+    save(Image.open(ART / 'coperta' / 'cover-wide.jpg'), 'cover-wide-mare', 66)
 
 
 KERNEL = (.22, .73, .43, 1)  # where one corn kernel lies by itself
 
 
 def things():
-    img = Image.open(ART / 'things.webp').convert('RGBA')
+    img = Image.open(ART / 'camera' / 'things.webp').convert('RGBA')
     alpha = np.array(img)[:, :, 3] > 40
     labels, count = ndimage.label(ndimage.binary_dilation(alpha, iterations=9))
     found = [s for s in ndimage.find_objects(labels) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 8000]
     assert len(found) == 6, len(found)
     found.sort(key=lambda s: (s[0].start > 460, s[1].start))
-    for name, spot in zip(['boabe', 'cana', 'sticla', 'lampa', 'tablita', 'raboj'], found):
+    for name, spot in zip(['boabe', '', '', '', 'tablita', 'raboj'], found):
         one = img.crop((spot[1].start, spot[0].start, spot[1].stop, spot[0].stop))
-        if name == 'lampa':  # from the side: the table has one seen from above
+        if not name:  # the jug and the bottle are on newer sheets, and the lamp is seen from above
             continue
         if name != 'boabe':
             one.thumbnail((300, 340), Image.LANCZOS)
@@ -134,7 +131,7 @@ def things():
 
 
 def more_things():
-    img = Image.open(ART / 'things-2.webp').convert('RGBA')
+    img = Image.open(ART / 'camera' / 'things-2.webp').convert('RGBA')
     labels, _ = ndimage.label(ndimage.binary_dilation(np.array(img)[:, :, 3] > 40, iterations=5))
     found = [(s, i + 1) for i, s in enumerate(ndimage.find_objects(labels)) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 8000]
     assert len(found) == 8, len(found)
@@ -167,20 +164,21 @@ def cut_out(name, least, join=3):
 
 def food():
     """All seen from above, for the table."""
-    found = cut_out('food', 20000, 9)
+    found = cut_out('masa/food', 20000, 9)
     assert len(found) == 12, len(found)
     found.sort(key=lambda f: (round(f[0] / 420), f[1]))
-    names = ['slanina', 'paine', 'ceapa', 'rosii', 'branza', 'muraturi', 'nuci', 'sare', 'tava', 'pahar-gol', 'ulcior', 'lampa-sus']
+    # The onion isn't used, and the other empty ones are on sheets of their own.
+    names = ['slanina', 'paine', '', 'rosii', 'branza', '', 'nuci', 'sare', '', '', '', 'lampa-sus']
     for name, (_, _, one) in zip(names, found):
-        if name in ('tava', 'pahar-gol', 'ulcior', 'muraturi'):
-            continue  # on newer sheets, below
+        if not name:
+            continue
         one.thumbnail((300, 300), Image.LANCZOS)
         save(one, f'table/{name}', 80)
 
 
 def drinks():
     """How they look full, on the way, and with nothing left."""
-    glass = off_magenta('sticla-pahar', .02).astype(float)
+    glass = off_magenta('masa/sticla-pahar', .02).astype(float)
     # What's seen through is grey, not the pink of the sheet.
     r, g, b, a = [glass[:, :, i] for i in range(4)]
     pink = np.clip((np.minimum(r, b) - g) / 14, 0, 1)[..., None]
@@ -191,14 +189,14 @@ def drinks():
     for one, other, name, size in ((bottle, no_bottle, 'sticla', (160, 396)), (shot, no_shot, 'pahar', (150, 194))):
         save(as_big(one, size), 'things/sticla' if name == 'sticla' else 'things/pahar-plin', 84)
         save(as_big(other, size), f"things/{name}-{'goala' if name == 'sticla' else 'gol'}", 84)
-    *_, above, drained = each_on(off_magenta('cana'), 5, 5000)
+    *_, above, drained = each_on(off_magenta('masa/cana'), 5, 5000)
     # On the chest it's seen from as low as the glass and the bowl.
-    for one, name in zip(each_on(off_magenta('cana-lada'), 3, 5000), ('cana', 'cana-1', 'cana-2')):
+    for one, name in zip(each_on(off_magenta('camera/cana-lada'), 3, 5000), ('cana', 'cana-1', 'cana-2')):
         save(as_big(lower(one), (300, 248)), f'things/{name}', 82)
     for one, name in ((above, 'ulcior'), (drained, 'ulcior-gol')):
         save(as_big(one, (320, round(320 * above.height / above.width))), f'table/{name}', 82)
     for sheet in ('tava', 'muraturi'):
-        for i, one in enumerate(each_on(off_magenta(sheet), 4, 1000)):
+        for i, one in enumerate(each_on(off_magenta(f'masa/{sheet}'), 4, 1000)):
             save(as_big(one, (360, 360) if sheet == 'tava' else (300, 300)), f"table/{sheet}{f'-{i}' if i else ''}", 82)
 
 
@@ -219,7 +217,7 @@ def lower(img, mouth=0.29, foot=0.1):
 def marks():
     """What's left on the wood by an evening of cards. White lets the table
     through; what's solid stays so."""
-    img = np.array(Image.open(ART / 'urme.jpg').convert('RGB')).astype(np.float32)
+    img = np.array(Image.open(ART / 'masa' / 'urme.jpg').convert('RGB')).astype(np.float32)
     img = np.clip(img / np.array([246, 247, 242]), 0, 1) * 255
     h, w = img.shape[:2]
     names = ('cerc', 'vin', 'balta', 'firimituri', 'coji', 'varsat')
@@ -244,7 +242,7 @@ def marks():
 
 def fans():
     """The hand each of them holds their cards in."""
-    for who, one in zip(FACES_ON_SHEET, each_on(off_magenta('maini-evantai'), 6, 740)):
+    for who, one in zip(FACES_ON_SHEET, each_on(off_magenta('masa/maini-evantai'), 6, 740)):
         save(as_big(one, (round(260 * one.width / one.height), 260)), f'maini/tine-{who}', 82)
 
 
@@ -252,7 +250,7 @@ FACES_ON_SHEET = ('florea', 'vasile', 'patru', 'ileana', 'hans', 'aron')
 
 
 def icons_drawn():
-    found = cut_out('icons', 40000)
+    found = cut_out('semne/icons', 40000)
     assert len(found) == 9, len(found)
     found.sort(key=lambda f: (f[0] // 480, f[1]))
     names = ['harta', 'raboj', 'carte', 'cheie', 'usa', 'carti', 'clepsidra', 'talanga', 'noroc']
@@ -262,22 +260,22 @@ def icons_drawn():
 
 
 def wood_and_paper():
-    found = cut_out('wood', 100000)
+    found = cut_out('semne/wood', 100000)
     assert len(found) == 4, len(found)
     found.sort(key=lambda f: (f[0] // 700, f[1]))
-    planks = dict(zip(['stejar', 'rosu', 'nuc', 'placa'], [one for _, _, one in found]))
+    planks = dict(zip(['stejar', 'rosu', 'nuc'], [one for _, _, one in found]))
     for name, one in planks.items():
-        if name != 'placa':  # without the carving, for buttons too small for it
-            w, h = one.size
-            plain = Image.new('RGBA', (w - 2 * 150, h))
-            plain.paste(one.crop((0, 0, 26, h)), (0, 0))
-            plain.paste(one.crop((176, 0, w - 176, h)), (26, 0))
-            plain.paste(one.crop((w - 26, 0, w, h)), (plain.width - 26, 0))
-            plain.thumbnail((300, 300), Image.LANCZOS)
-            save(plain, f'wood/{name}-simplu', 82)
+        # Without the carving too, for buttons too small for it.
+        w, h = one.size
+        plain = Image.new('RGBA', (w - 2 * 150, h))
+        plain.paste(one.crop((0, 0, 26, h)), (0, 0))
+        plain.paste(one.crop((176, 0, w - 176, h)), (26, 0))
+        plain.paste(one.crop((w - 26, 0, w, h)), (plain.width - 26, 0))
+        plain.thumbnail((300, 300), Image.LANCZOS)
+        save(plain, f'wood/{name}-simplu', 82)
         one.thumbnail((440, 440), Image.LANCZOS)
         save(one, f'wood/{name}', 82)
-    (_, _, sheet), = cut_out('paper', 1000000)
+    (_, _, sheet), = cut_out('semne/paper', 1000000)
     sheet.thumbnail((900, 1000), Image.LANCZOS)
     save(sheet, 'hartie', 80)
 
@@ -286,7 +284,7 @@ def room():
     """The wall behind the chest. The floor goes on further down, so there's
     room for the menu on it, and the wide one loses some of its bare wall."""
     for name, floor, size, bare in (('tall', 2285, 1000, None), ('wide', 1318, 1900, (880, 1100))):
-        img = np.array(Image.open(ART / f'room-{name}.jpg').convert('RGB')).astype(float)
+        img = np.array(Image.open(ART / 'camera' / f'room-{name}.jpg').convert('RGB')).astype(float)
         if bare:
             top, low, soft = *bare, 70
             fade = np.linspace(1, 0, soft)[:, None, None]
@@ -304,7 +302,7 @@ def room():
         print(name, 'floor from', (floor / out.height).__round__(3), out.size)
         out = out.resize((size, round(out.height * size / out.width)), Image.LANCZOS)
         save(out, f'room-{name}', 70)
-    beam = Image.open(ART / 'room-tall.jpg').crop((0, 78, 1040, 210))
+    beam = Image.open(ART / 'camera' / 'room-tall.jpg').crop((0, 78, 1040, 210))
     save(beam.resize((1000, 91), Image.LANCZOS), 'grinda', 74)
 
 
@@ -312,7 +310,7 @@ def old_font():
     """Arhaic Romanesc, by Liviu / Zamolxis. It has the Romanian letters under
     their old codes, and no capital I or T of its own for them, although all
     its letters are capitals."""
-    font = TTFont(ART / 'arhaic-romanesc.ttf')
+    font = TTFont(ART / 'font' / 'arhaic-romanesc.ttf')
     for table in font['cmap'].tables:
         if table.isUnicode():
             c = table.cmap
@@ -414,11 +412,11 @@ ACROSS, DOWN = ((219, 837), (890, 1508)), ((421, 891), (945, 1418), (1472, 1945)
 
 
 def drawers(sheet):
-    old = cut_out('drawers', 100000)
+    old = cut_out('camera/drawers', 100000)
     assert len(old) == 6, len(old)
     old.sort(key=lambda f: (round(f[0] / 600), f[1]))
     old = [front.resize((752, 620), Image.LANCZOS) for _, _, front in old]
-    plate = np.array(each_on(off_magenta('placuta'), 1)[0])
+    plate = np.array(each_on(off_magenta('camera/placuta'), 1)[0])
     h, w = plate.shape[:2]
     for x in (round(w * .044), round(w * .956)):  # its nails would stand among the letters
         r = round(w * .019)
@@ -447,7 +445,7 @@ def drawers(sheet):
         if i in (0, 3):
             shaded(what, lifted(old[i]), (0, -8) if i == 0 else (0, -14))
         if i in (2, 5):
-            someone = [one for one in each_on(off_magenta('sertare-oameni'), 3, 5000) if one.width > 300][0 if i == 2 else 1]
+            someone = [one for one in each_on(off_magenta('camera/sertare-oameni'), 3, 5000) if one.width > 300][0 if i == 2 else 1]
             high = 262 if i == 2 else 320
             someone = someone.resize((round(high * someone.width / someone.height), high), Image.LANCZOS)
             shaded(what, someone, ((752 - someone.width) // 2, 436 - high))
@@ -479,15 +477,36 @@ def drawers(sheet):
 def chest():
     """Plain carved wood, all from one sheet. What's on the drawers is laid on
     them here."""
-    drawers(Image.open(ART / 'dulap.jpg').convert('RGB'))
-    whole = Image.fromarray(off_magenta('dulap'), 'RGBA')
+    drawers(Image.open(ART / 'camera' / 'dulap.jpg').convert('RGB'))
+    whole = Image.fromarray(off_magenta('camera/dulap'), 'RGBA')
     save(whole.crop((106, 218, 1622, 371)).resize((1000, 104), Image.LANCZOS), 'chest/capac', 80)
     feet = whole.crop((118, 1962, 1612, 2150)).resize((1000, 132), Image.LANCZOS)
     under = Image.new('RGBA', feet.size)
     ImageDraw.Draw(under).rectangle((120, 40, 880, 126), fill=(20, 12, 6, 175))
     under.alpha_composite(feet)
     save(under, 'chest/picioare', 80)
-    save(Image.open(ART / 'dulap.jpg').convert('RGB').crop((240, 899, 840, 935)), 'chest/lemn', 70)
+    save(Image.open(ART / 'camera' / 'dulap.jpg').convert('RGB').crop((240, 899, 840, 935)), 'chest/lemn', 70)
+
+
+def title_plate():
+    """The plate with the acorn and its towel, beside the title. It's cut out of
+    the wooden wall by being pale: what's inside its outline comes along."""
+    one = Image.open(ART / 'coperta' / 'title-plate.jpg').convert('RGB')
+    pale = ndimage.binary_closing(np.array(one).min(-1) > 112, iterations=9)
+    names, _ = ndimage.label(pale)
+    pale = names == np.bincount(names.ravel())[1:].argmax() + 1
+    names, count = ndimage.label(ndimage.binary_fill_holes(pale) & ~pale)
+    for i, (y, x) in enumerate(ndimage.center_of_mass(names > 0, names, range(1, count + 1)), 1):
+        # The wall is seen between the knot and the plate.
+        if not (900 < x < 1150 and y < 420):
+            pale |= names == i
+    # The dark outline, and no steps where the embroidery reaches the edge.
+    whole = ndimage.binary_dilation(ndimage.binary_opening(pale, iterations=5), iterations=8)
+    alpha = np.clip(ndimage.gaussian_filter(whole.astype(float), 7) * 6 - 2.5, 0, 1) * 255
+    one.putalpha(Image.fromarray(alpha.astype(np.uint8)))
+    one = one.crop(one.getbbox())
+    one.thumbnail((460, 460), Image.LANCZOS)
+    save(one, 'ghinda', 86)
 
 
 def painted_plate():
@@ -559,14 +578,14 @@ def places():
 
 def fair():
     """The fair behind the paper, what's seen of it from the table, and its prize."""
-    wide = Image.open(ART / 'fair-wide.jpg').convert('RGB')
+    wide = Image.open(ART / 'targ' / 'fair-wide.jpg').convert('RGB')
     save(wide.resize((1920, 1080), Image.LANCZOS), 'targ/pe-lat', 66)
-    save(Image.open(ART / 'fair-tall.jpg').convert('RGB').resize((1080, 1920), Image.LANCZOS), 'targ/in-picioare', 66)
+    save(Image.open(ART / 'targ' / 'fair-tall.jpg').convert('RGB').resize((1080, 1920), Image.LANCZOS), 'targ/in-picioare', 66)
     w, h = wide.size
     tall = round(w * 559 / 1200)
     save(wide.crop((0, round(.13 * h), w, round(.13 * h) + tall)).resize((1200, 559), Image.LANCZOS), 'targ/priveliste', 60)
     # The two acorns stand side by side on white.
-    img = np.array(Image.open(ART / 'golden-acorn.jpg').convert('RGB'))
+    img = np.array(Image.open(ART / 'targ' / 'golden-acorn.jpg').convert('RGB'))
     paper, _ = ndimage.label(img.min(axis=2) > 238)
     edges = np.unique(np.concatenate([paper[0], paper[-1], paper[:, 0], paper[:, -1]]))
     outside = np.isin(paper, edges[edges > 0])
@@ -608,7 +627,7 @@ PLATE, MIDDLE = 631, 455  # how far the plate goes from its centre, and its whit
 def plate(radius, size):
     """The painted plate the game starts with, cut out of its cloth."""
     at = 1024
-    whole = Image.open(ART / 'title-plate.jpg').convert('RGB').crop((at - radius, at - radius, at + radius, at + radius)).resize((size, size), Image.LANCZOS)
+    whole = Image.open(ART / 'coperta' / 'title-plate.jpg').convert('RGB').crop((at - radius, at - radius, at + radius, at + radius)).resize((size, size), Image.LANCZOS)
     mask = Image.new('L', (size * 4, size * 4), 0)
     ImageDraw.Draw(mask).ellipse((2, 2, size * 4 - 3, size * 4 - 3), fill=255)
     whole.putalpha(mask.resize((size, size), Image.LANCZOS))
@@ -670,7 +689,7 @@ def rope():
     knot.resize((wide * 4, 14 * 4), Image.LANCZOS).save(ROOT / 'images/setari/nod.webp', quality=88, method=6)
 
 
-if __name__ == '__main__':
+def main():
     people()
     tables()
     things()
@@ -685,9 +704,14 @@ if __name__ == '__main__':
     room()
     old_font()
     chest()
+    title_plate()
     painted_plate()
     places()
     fair()
     cover()
     icons()
     rope()
+
+
+if __name__ == '__main__':
+    main()

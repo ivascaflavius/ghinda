@@ -13,7 +13,7 @@ await page.setContent(`<!doctype html><meta charset="utf-8"><style>
   @font-face { font-family: Arhaic; src: url(${data('fonts/arhaic-romanesc.woff2', 'font/woff2')}); }
   @font-face { font-family: Alegreya; font-weight: 700; src: url(${data('fonts/alegreya-sans-latin-ext-700-normal.woff2', 'font/woff2')}); unicode-range: U+100-24F; }
   @font-face { font-family: Alegreya; font-weight: 700; src: url(${data('fonts/alegreya-sans-latin-700-normal.woff2', 'font/woff2')}); unicode-range: U+0-FF; }
-  body { margin: 0; width: ${W}px; height: ${H}px; position: relative; overflow: hidden; color: #fbf1d6; background: url(${data('art/cover-wide.jpg', 'image/jpeg')}) 100% 62% / 1280px auto; }
+  body { margin: 0; width: ${W}px; height: ${H}px; position: relative; overflow: hidden; color: #fbf1d6; background: url(${data('art/coperta/cover-wide.jpg', 'image/jpeg')}) 100% 62% / 1280px auto; }
   body::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(24 14 6 / .84), rgb(24 14 6 / .5) 30%, transparent 52%), linear-gradient(rgb(24 14 6 / .6), transparent 42%); }
   header { position: absolute; left: 44px; top: 30px; }
   h1 { margin: 0; display: flex; align-items: center; gap: 20px; font: 400 148px/1.05 Arhaic; -webkit-text-stroke: .022em currentcolor; text-shadow: 0 3px 10px rgb(0 0 0 / .65); }

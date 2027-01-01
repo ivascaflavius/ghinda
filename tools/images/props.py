@@ -1,16 +1,13 @@
 """Makes the things that can be used up or that turn up by surprise, from the
-pictures that prepare_pictures.py has made: food that's eaten bit by bit, an
-empty bottle, a cat with one eye open. The rest is cut out of its sheets.
-
-    python3 tools/prepare_props.py      (needs pillow, numpy, scipy)
-"""
+pictures that pictures.py has made: food that's eaten bit by bit, an
+empty bottle, a cat with one eye open. The rest is cut out of its sheets."""
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage
 
-from prepare_pictures import ART, OUT, save
+from pictures import ART, OUT, save
 
 rng = np.random.default_rng(1886)
 INK = (42, 28, 16)
@@ -199,7 +196,7 @@ EYE = (.811, .672)
 
 
 def wall():
-    img = Image.open(ART / 'things-2.webp').convert('RGBA')
+    img = Image.open(ART / 'camera' / 'things-2.webp').convert('RGBA')
     pixels = np.array(img)
     names, _ = ndimage.label(ndimage.binary_dilation(pixels[:, :, 3] > 40, iterations=5))
     found = [(s, i + 1) for i, s in enumerate(ndimage.find_objects(names)) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 8000]
@@ -258,47 +255,28 @@ def from_grid(name, columns, rows, gaps=True):
         yield one.crop(one.getbbox())
 
 
-def title_plate():
-    """The plate with the acorn and its towel, beside the title. It's cut out of
-    the wooden wall by being pale: what's inside its outline comes along."""
-    one = Image.open(ART / 'title-plate.jpg').convert('RGB')
-    pale = ndimage.binary_closing(np.array(one).min(-1) > 112, iterations=9)
-    names, _ = ndimage.label(pale)
-    pale = names == np.bincount(names.ravel())[1:].argmax() + 1
-    names, count = ndimage.label(ndimage.binary_fill_holes(pale) & ~pale)
-    for i, (y, x) in enumerate(ndimage.center_of_mass(names > 0, names, range(1, count + 1)), 1):
-        # The wall is seen between the knot and the plate.
-        if not (900 < x < 1150 and y < 420):
-            pale |= names == i
-    # The dark outline, and no steps where the embroidery reaches the edge.
-    whole = ndimage.binary_dilation(ndimage.binary_opening(pale, iterations=5), iterations=8)
-    alpha = np.clip(ndimage.gaussian_filter(whole.astype(float), 7) * 6 - 2.5, 0, 1) * 255
-    one.putalpha(Image.fromarray(alpha.astype(np.uint8)))
-    one = one.crop(one.getbbox())
-    one.thumbnail((460, 460), Image.LANCZOS)
-    save(one, 'ghinda', 86)
-
-
 def surprises():
-    *plates, arm = on_white('eggs-and-paw', 4)
+    *plates, arm = on_white('masa/eggs-and-paw', 4)
     for name, one in zip(('oua', 'oua-1', 'oua-3'), plates):
         one.thumbnail((300, 300), Image.LANCZOS)
         save(one, f'table/{name}', 80)
     arm.thumbnail((460, 460), Image.LANCZOS)
     save(arm, 'table/laba', 80)
-    found = sorted(on_white('bear-snail-star', 3), key=lambda one: one.width / one.height)
+    found = sorted(on_white('camera/bear-snail-star', 3), key=lambda one: one.width / one.height)
     for name, one, size in zip(('steaua', 'urs', 'melc'), found, (340, 280, 150)):
         one.thumbnail((size, size), Image.LANCZOS)
         save(one, f'things/{name}', 84)
-    boards = sorted(on_white('cozonac-calendar', 4), key=lambda one: one.width < one.height)
+    boards = sorted(on_white('masa/cozonac-calendar', 4), key=lambda one: one.width < one.height)
     for name, one in zip(('cozonac', 'cozonac-1', 'cozonac-2'), boards):
         one.thumbnail((360, 360), Image.LANCZOS)
         save(one, f'table/{name}', 80)
     boards[3].thumbnail((260, 260), Image.LANCZOS)
     save(boards[3], 'things/calendar', 84)
-    # In the order of NOTCHES in js/raboj.js.
-    notches = ['prima', 'toate', 'greu', 'serie', 'licitatie', 'patruzeci', 'zero', 'foc', 'asul', 'popa', 'nunta', 'zi', 'zile', 'oaspeti', 'sticla', 'blide', 'pisica', 'lampa', 'furt', 'urs']
-    for name, one in zip(notches, from_grid('emblems', 5, 4)):
+    # Two have another picture now: one from the fair and one from deck.py.
+    notches = ['prima', 'toate', 'greu', 'serie', 'licitatie', 'patruzeci', 'zero', 'foc', 'asul', 'popa', '', 'zi', 'zile', '', 'sticla', 'blide', 'pisica', 'lampa', 'furt', 'urs']
+    for name, one in zip(notches, from_grid('semne/emblems', 5, 4)):
+        if not name:
+            continue
         one.thumbnail((120, 120), Image.LANCZOS)
         save(one, f'raboj/{name}', 82)
 
@@ -316,15 +294,15 @@ def white_to_clear(one):
 def settings():
     names = ['viteza', 'atingere', 'taiat', 'puncte', 'indicii', 'semne', 'litere', 'casa', 'efecte', 'muzica', 'fara', 'vorba']
     white = ['casa', 'vorba', 'litere', 'semne', 'fara']  # white themselves, so what's white in them stays
-    fine = from_grid('settings', 4, 3, gaps=8)  # the slit between the bow and its hair
-    for name, cut, whole, thin in zip(names, from_grid('settings', 4, 3), from_grid('settings', 4, 3, gaps=False), fine):
+    fine = from_grid('semne/settings', 4, 3, gaps=8)  # the slit between the bow and its hair
+    for name, cut, whole, thin in zip(names, from_grid('semne/settings', 4, 3), from_grid('semne/settings', 4, 3, gaps=False), fine):
         one = whole if name in white else thin if name == 'muzica' else cut
         one.thumbnail((130, 130), Image.LANCZOS)
         save(one, f'setari/{name}', 84)
         if name == 'vorba':
             save(one, 'raboj/vorbe', 84)  # magpies on the tally stick as well
     # And the left one by itself, with the branch broken off after it.
-    pair = list(from_grid('settings', 4, 3, gaps=False))[-1]
+    pair = list(from_grid('semne/settings', 4, 3, gaps=False))[-1]
     w, h = pair.size
     keep_in = Image.new('L', pair.size, 0)
     ImageDraw.Draw(keep_in).polygon([(0, 0), (.505 * w, 0), (.505 * w, .5 * h), (.55 * w, .57 * h), (.535 * w, .63 * h), (.555 * w, .66 * h), (.54 * w, .72 * h), (.5 * w, h), (0, h)], 255)
@@ -338,7 +316,7 @@ def hands():
     """What's drawn on the buttons at the table. The edge of the table and the
     hatching under things are too thin for this size, so only what's solid stays."""
     names = ['trag', 'stau', 'pas', 'cred', 'minti', 'bat', 'inchid', 'schimb', 'ultima', 'toate', 'iau', 'pastrez']
-    img = Image.open(ART / 'hands.jpg').convert('RGB')
+    img = Image.open(ART / 'masa' / 'hands.jpg').convert('RGB')
     img.thumbnail((1600, 1600), Image.LANCZOS)
     w, h = img.width / 4, img.height / 3
     for i, name in enumerate(names):
@@ -387,7 +365,7 @@ def seasons():
 def animals():
     # Too wide for a grid, so where each stands: left, right and which row.
     spots = {'gaina': (.06, .32, 0), 'oaie': (.37, .63, 0), 'gaste': (.655, .96, 0), 'caruta': (.035, .385, 1), 'barza': (.41, .6, 1), 'bou': (.652, .965, 1), 'caine': (.04, .33, 2), 'iepure': (.385, .6, 2), 'sanie': (.625, .975, 2)}
-    cut, whole = on_white('animale', None, gaps=15), on_white('animale', None, gaps=False)
+    cut, whole = on_white('camera/animale', None, gaps=15), on_white('camera/animale', None, gaps=False)
     for name, (left, right, row) in spots.items():
         one = cut if name in ('caruta', 'sanie', 'iepure') else whole  # the others are white themselves
         w, h = one.size
@@ -401,7 +379,7 @@ def feasts():
     # In the order of FEASTS in js/holidays.js, without Christmas and Easter.
     names = ['farsang', 'martisor', 'sangeorz', 'sambra', 'rusalii', 'sanziene', 'cununa', 'prune', 'cules', 'andrei', 'nicolae', 'ignat']
     whole = {'farsang', 'sambra', 'andrei', 'ignat'}  # white in themselves
-    for name, cut, full in zip(names, from_grid('calendar-sat', 4, 3), from_grid('calendar-sat', 4, 3, gaps=False)):
+    for name, cut, full in zip(names, from_grid('muzeu/calendar-sat', 4, 3), from_grid('muzeu/calendar-sat', 4, 3, gaps=False)):
         one = full if name in whole else cut
         one.thumbnail((260, 260), Image.LANCZOS)
         save(one, f'calendar/{name}', 84)
@@ -413,15 +391,15 @@ def museum():
     # The same places in the same order as the customs.
     # In the food the only big gap is the one under the handle.
     for sheet, size, back in (('port', (420, 440), False), ('bucate', (460, 330), 9000), ('obiecte', (420, 340), True)):
-        for name, one in zip(['florea', 'vasile', 'patru', 'ileana', 'hans', 'aron'], from_grid(sheet, 3, 2, gaps=back)):
+        for name, one in zip(['florea', 'vasile', 'patru', 'ileana', 'hans', 'aron'], from_grid(f'muzeu/{sheet}', 3, 2, gaps=back)):
             if (sheet, name) == ('obiecte', 'florea'):
                 # The one on the sheet has a body, and a real horn violin has none.
-                one = on_white('vioara-cu-goarna', None)
+                one = on_white('muzeu/vioara-cu-goarna', None)
                 one = one.crop(one.getbbox())
             one.thumbnail(size, Image.LANCZOS)
             save(one, f'muzeu/{sheet}-{"sasi" if name == "hans" else name}', 84)
     for source, sheet, size in (('port-marginime', 'port', (420, 440)), ('branza-in-coaja', 'bucate', (460, 330)), ('icoana-pe-sticla', 'obiecte', (420, 340))):
-        one = on_white(source, None, 9000 if sheet == 'port' else False)
+        one = on_white(f'muzeu/{source}', None, 9000 if sheet == 'port' else False)
         one = one.crop(one.getbbox())
         one.thumbnail(size, Image.LANCZOS)
         save(one, f'muzeu/{sheet}-hans', 84)
@@ -429,9 +407,9 @@ def museum():
 
 def map_and_about():
     places = {'busola': 260, 'colt': 260, 'ornament': 700, 'biserica': 150, 'cetate': 170, 'car': 170, 'oi': 170, 'indicator': 130, 'scule': 130, 'litere-plumb': 130, 'lacat': 130, 'pergament': 130}
-    for i, ((name, size), one) in enumerate(zip(places.items(), from_grid('map-and-about', 4, 3))):
+    for i, ((name, size), one) in enumerate(zip(places.items(), from_grid('harta/map-and-about', 4, 3))):
         if name in ('colt', 'ornament'):
-            sheet = Image.open(ART / 'map-and-about.jpg').convert('RGB')
+            sheet = Image.open(ART / 'harta' / 'map-and-about.jpg').convert('RGB')
             w, h = sheet.width / 4, sheet.height / 3
             one = white_to_clear(sheet.crop((round(i * w), 0, round((i + 1) * w), round(h))))
             one = one.crop(Image.fromarray((np.array(one)[:, :, 3] > 60).astype(np.uint8) * 255).getbbox())
@@ -483,7 +461,7 @@ def heaped(one, empty, up, outline):
 def bowls():
     """What's in the bowl on the chest, by season: full, and nearly eaten."""
     names = ['primavara', 'vara', 'toamna', 'primavara-1', 'vara-1', 'toamna-1', 'iarna', 'iarna-1', 'gol']
-    found = dict(zip(names, from_grid('blide-sezon', 3, 3, gaps=90)))  # between the stems too
+    found = dict(zip(names, from_grid('camera/blide-sezon', 3, 3, gaps=90)))  # between the stems too
     for name, (up, outline) in HEAPS.items():
         found[name] = heaped(found[name], found['gol'], up, outline)
     wide, high = max(one.width for one in found.values()), max(one.height for one in found.values())
@@ -493,7 +471,7 @@ def bowls():
         whole.paste(one, ((wide - one.width) // 2, high - one.height))
         whole.thumbnail((240, 240), Image.LANCZOS)
         save(whole, f'blid/{name}', 84)
-    stool, = on_white('scaunel', 1)
+    stool, = on_white('camera/scaunel', 1)
     stool.thumbnail((380, 380), Image.LANCZOS)
     save(stool, 'things/scaunel', 84)
 
@@ -518,12 +496,12 @@ def scene(one, size):
 
 
 def customs():
-    img = Image.open(ART / 'customs.jpg').convert('RGB')
+    img = Image.open(ART / 'muzeu' / 'customs.jpg').convert('RGB')
     w, h = img.width / 3, img.height / 2
     for i, name in enumerate(['florea', 'vasile', 'patru', 'ileana', 'sasi', 'aron']):
         x, y = i % 3 * w, i // 3 * h
         save(scene(img.crop((round(x), round(y), round(x + w), round(y + h))), 460), f'obiceiuri/{name}', 76)
-    junii = Image.open(ART / 'junii.jpg').convert('RGB')
+    junii = Image.open(ART / 'muzeu' / 'junii.jpg').convert('RGB')
     junii.thumbnail((900, 900), Image.LANCZOS)
     save(scene(junii, 460), 'obiceiuri/hans', 76)
 
@@ -534,28 +512,27 @@ LANDS = [['beius', 'zarand', 'oas', 'almaj', 'clisura', 'campie'], ['maramures',
 
 def small_lands():
     for number, names in enumerate(LANDS, 1):
-        img = Image.open(ART / f'tari-{number}.jpg').convert('RGB')
+        img = Image.open(ART / 'muzeu' / f'tari-{number}.jpg').convert('RGB')
         # The gaps between them aren't quite at a third of the sheet.
         across = [round(img.width * at) for at in (0, .3435, .6563, 1)]
         for i, name in enumerate(names):
             x, y = i % 3, i // 3 * img.height // 2
             save(scene(img.crop((across[x], y, across[x + 1], y + img.height // 2)), 320), f'tari/{name}', 78)
     # The last four came later, two by two.
-    img = Image.open(ART / 'tari-4.jpg').convert('RGB')
+    img = Image.open(ART / 'muzeu' / 'tari-4.jpg').convert('RGB')
     w, h = img.width // 2, img.height // 2
     for i, name in enumerate(['codru', 'chioar', 'scaune', 'niraj']):
         x, y = i % 2 * w, i // 2 * h
         save(scene(img.crop((x, y, x + w, y + h)), 320), f'tari/{name}', 78)
-    img = Image.open(ART / 'tari-5.jpg').convert('RGB')
+    img = Image.open(ART / 'muzeu' / 'tari-5.jpg').convert('RGB')
     for i, name in enumerate(['silvania', 'cris']):
         save(scene(img.crop((i * img.width // 2, 0, (i + 1) * img.width // 2, img.height)), 320), f'tari/{name}', 78)
 
 
-if __name__ == '__main__':
+def main():
     food()
     cat()
     wall()
-    title_plate()
     surprises()
     settings()
     hands()
@@ -567,3 +544,7 @@ if __name__ == '__main__':
     customs()
     small_lands()
     bowls()
+
+
+if __name__ == '__main__':
+    main()

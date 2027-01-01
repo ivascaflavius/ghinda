@@ -113,7 +113,7 @@ def halves(area, line, inside):
 
 def lands(county, others, rivers):
     """The six the game goes to, and the four beside them."""
-    old = {name: Polygon(p).buffer(0) for name, p in json.loads((ROOT / 'art' / 'hotare.json').read_text())['lands'].items()}
+    old = {name: Polygon(p).buffer(0) for name, p in json.loads((ROOT / 'art' / 'harta' / 'hotare.json').read_text())['lands'].items()}
     whole = {**county, **others}
     country = unary_union([g.buffer(0.004) for g in whole.values()]).buffer(-0.004)
     # The traced ones don't reach the frontier everywhere, so each takes what's next to it.
@@ -150,7 +150,7 @@ def between(a, b):
 
 
 def main():
-    data = json.loads((ROOT / 'art' / 'map.json').read_text())
+    data = json.loads((ROOT / 'art' / 'harta' / 'map.json').read_text())
     county = {name: shape(g).buffer(0) for name, g in data['counties'].items()}
     others = {name: shape(g).buffer(0) for name, g in data['others'].items()}
     region, beside, _ = lands(county, others, data['rivers'])

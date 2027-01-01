@@ -6,7 +6,7 @@
 import { h } from '../dom.js';
 
 const ACORN = 34; // as high as it is in the styles
-const [WAVE, BEND] = [120, 2.4]; // the string isn't straight: as it's drawn in tools/prepare_pictures.py
+const [WAVE, BEND] = [120, 2.4]; // the string isn't straight: as it's drawn in tools/images/pictures.py
 const FADES = 10; // the page fades at its two ends, and the string stays between them
 const ropes = new WeakMap(); // page → what puts its acorn in its place
 
