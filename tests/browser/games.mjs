@@ -28,7 +28,7 @@ for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) {
     if (await page.evaluate(() => { const all = [...document.querySelectorAll('.end .number')]; return all.length && !all.some((el) => el.style.visibility !== 'hidden'); })) problems.push(`${name}: no numbers on the slate`);
     if (await page.evaluate(() => { const [a, b] = ['.lines', '.plot'].map((one) => document.querySelector(one).clientHeight); return a !== b; })) problems.push(`${name}: the lines are cut off`);
     await look(`${name}-end`);
-    await press(page, 'Încă una');
+    await press(page, name === 'Cruce' ? 'Încă una' : 'Revanșa'); // in two it's the same thing
     await wait(page);
     await context.close();
   });
@@ -322,4 +322,36 @@ job('by the keyboard', async () => {
   }
   if (!given || !await page.locator('#overlay .sheet.round').count()) problems.push(`by the keyboard ${given} cards were given`);
   await context.close();
+});
+
+// The page after a game: what's new on the tally stick, what's closest from
+// here, and the same people once more, who remember how it went.
+job('the end and the rematch', async () => {
+  for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1], [844, 390, 1], [1366, 650, 0]]) for (const won of [true, false]) {
+    const { page, context, look } = await open(width, height, touch, { hints: false, from: 'vasile', rules: 'deloc', chatter: 'molcom' });
+    await page.evaluate(async (won) => {
+      const { app } = await import('/js/app.js');
+      const Progress = await import('/js/progress.js');
+      const Raboj = await import('/js/raboj.js');
+      Progress.addWin('florea');
+      ['vasile', 'florea', 'ileana'].forEach((id) => Progress.noteMeeting(id, won, '2027-01-01'));
+      Raboj.carve('prima', 'intoarcere', 'mustata');
+      app.ending = { game: 'cruce', hans: { match: 1, rounds: [] }, sat: null, code: 'x', path: null, won, level: 'mediu', earned: null, title: 'X', party: null, bear: false, daily: null, sides: ['Noi', 'Ei'], score: won ? [11, 10] : [4, 11], standing: null,
+        notches: won ? ['intoarcere', 'mustata'] : [], cutting: won, lines: ['vasile', 'florea', 'ileana'].map((id) => ({ id, glad: !won, face: 'vesel', line: 'No!' })), cry: null,
+        again: { id: 'cruce', people: [null, 'vasile', 'florea', 'ileana'], guest: 'florea', level: 'mediu', options: (await import('/js/games/cruce.js')).DEFAULTS } };
+      (await import('/js/view.js')).go('end');
+    }, won);
+    await look(`end-${won ? 'won' : 'lost'}`);
+    if (await page.locator('.crowned').count() !== (won ? 1 : 0)) problems.push(`${width}x${height}: the garland is not where it should be`);
+    if (await page.locator('.newly .deep').count() !== (won ? 2 : 0)) problems.push(`${width}x${height}: the new notches are not on the stick`);
+    if (!await page.locator('.ahead').count()) problems.push(`${width}x${height}: nothing is ahead`);
+    await press(page, 'Revanșa');
+    await page.locator('.table').waitFor();
+    await page.locator('.bubble:not([hidden])').first().waitFor({ timeout: 4000 }).catch(() => {});
+    const names = await page.locator('.seat .name').allTextContents();
+    if (names.join() !== 'badea Vasile,Florea,Ileana') problems.push(`${width}x${height}: others came for the rematch: ${names}`);
+    const said = await page.locator('.bubble:not([hidden])').allTextContents();
+    if (!said.join().startsWith('Adineauri')) problems.push(`${width}x${height}: nobody remembers: ${said}`);
+    await context.close();
+  }
 });

@@ -98,3 +98,6 @@ export function view(state, seat) {
 // same order as what was said.
 export const falseAces = ({ log, drawn }) => log.filter((e) => e.seat === 0)
   .filter((e, i) => e.rank === 'as' && e.by === null && !drawn[0][i].endsWith('-as')).length;
+
+/** Whether the player has never said anything but the truth, and said something. */
+export const onlyTruth = ({ log, drawn }) => ((own) => own.length > 0 && own.every((e, i) => e.rank === rankOf(drawn[0][i])))(log.filter((e) => e.seat === 0));

@@ -28,6 +28,7 @@
 @media (min-width: 370px) and (max-width: 639px) { .foot > :first-child:nth-last-child(3) { order: 1; flex: 0 0 auto; margin: 0 30%; } }
 /* Two stay side by side on every page; a long name goes on two lines instead. */
 @media (max-width: 639px) { .foot:has(> :nth-child(2):last-child) { flex-wrap: nowrap; } .foot:has(> :nth-child(2):last-child) > .btn { flex: 0 1 auto; min-width: 0; padding-left: 4px; padding-right: 4px; line-height: 1.1; } .foot:has(> :nth-child(2):last-child) > .plaque.away { flex-shrink: 0; } }
+@media (max-width: 369px) { .foot:has(> :nth-child(3):last-child) .sign-of { display: none; } .foot > :first-child:nth-last-child(3) { order: 1; margin: 0 30%; } .foot:has(> :nth-child(3):last-child) > .btn { padding-left: 6px; padding-right: 6px; } }
 @media (max-width: 359px) { .foot:has(> :nth-child(2):last-child) .sign-of { display: none; } }
 /* Hidden sideways: the map pokes out a little, and that's no reason for a bar. */
 .paper > .scroll, .sheet > .scroll { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 12px 4px; margin: -8px 0; -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); }
@@ -101,3 +102,8 @@ details .choices { margin-bottom: 12px; }
 .said img, .quote img { width: 76px; height: 76px; flex: none; }
 .said b, .said span, .quote b, .quote span { display: block; }
 .said span, .quote span { font-size: 1.125rem; }
+/* What's closest from here. */
+.ahead { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; text-align: left; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.ahead > img { width: 46px; height: 60px; object-fit: contain; }
+.ahead .label { text-align: left; }
+.ahead .btn { grid-column: 1 / -1; justify-self: center; margin-top: 4px; }

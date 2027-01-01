@@ -9,7 +9,8 @@ import { LOCKS } from '../data/locks.js';
 import { createBoard, goalOf } from '../ui/lockboard.js';
 import { app } from '../app.js';
 import { go, open, render } from '../view.js';
-import { say } from '../tell.js';
+import { carve, OPENED } from '../raboj.js';
+import { notched, say } from '../tell.js';
 
 // The buttons under a lock: other ones once it's over.
 function lockFoot() {
@@ -31,7 +32,10 @@ export function openLock(n) {
 function lockDone(end) {
   lockEnd = end;
   const { done, at } = Progress.getLocks();
-  if (end.open && !end.helped && !done.includes(app.lockAt)) Progress.setLocks({ done: [...done, app.lockAt], at });
+  if (end.open && !end.helped && !done.includes(app.lockAt)) {
+    Progress.setLocks({ done: [...done, app.lockAt], at });
+    if (done.length + 1 >= OPENED) notched(carve('lacatus'));
+  }
   document.querySelector('.lock-foot')?.replaceWith(lockFoot());
 }
 let lockEnd = null; // how the lock on the table came out

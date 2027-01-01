@@ -7,11 +7,11 @@ import { FEASTS, SEASONS, bowlOf, easters, feastOf, seasonOf } from '../js/holid
 import { lightOf, sunOf } from '../js/light.js';
 import { whoGoesBy } from '../js/ui/outside.js';
 import { T } from '../js/text.js';
-import { NOTCHES, carve, cut, earnedBy, earnedNow, has, spotless, toasted, readAbout } from '../js/raboj.js';
+import { NOTCHES, carve, cut, earnedBy, earnedNow, has, keptWord, spotless, wonAt, toasted, readAbout } from '../js/raboj.js';
 import { IDS } from '../js/ai/characters.js';
 import { KINDS } from '../js/kinds.js';
 import { retell } from '../js/review.js';
-import { falseAces } from '../js/games/minti.js';
+import { falseAces, onlyTruth } from '../js/games/minti.js';
 import { createRandom } from '../js/random.js';
 import { pointsOf } from '../js/deck.js';
 import { saveSettings, showsPoints } from '../js/settings.js';
@@ -62,6 +62,27 @@ test('what earns a notch, and what just misses', () => {
   assert.deepEqual(earnedNow({ ...kept, bidder: 2, calls: [{ seat: 2, points: 40 }] }), []);
   const log = [{ seat: 0, rank: 'as', by: null }, { seat: 1, rank: 'as', by: null }, { seat: 0, rank: 'as', by: null }, { seat: 0, rank: 'as', by: 2 }];
   assert.equal(falseAces({ log, drawn: [['rosu-9', 'duba-as', 'duba-2']] }), 1);
+});
+test('what was added with the forty', () => {
+  const base = { level: 'mediu', won: true, best: {}, games: ['cruce'] };
+  const cruce = (score, points, more) => earnedBy({ ...base, state: { game: 'cruce', score }, points, ...more });
+  assert.ok(cruce([11, 7], [[0, 0], [1, 7], [11, 7]]).includes('intoarcere'));
+  assert.ok(!cruce([11, 7], [[0, 0], [2, 7], [11, 7]]).includes('intoarcere'));
+  assert.ok(!cruce([4, 11], [[0, 0], [1, 7], [4, 11]], { won: false }).includes('intoarcere'));
+  assert.ok(cruce([11, 10], []).includes('mustata') && !cruce([11, 9], []).includes('mustata'));
+  assert.ok(!earnedBy({ ...base, state: { game: 'popa', score: [1, 0], loser: 1 } }).includes('mustata'));
+  assert.ok(cruce([11, 4], [], { hour: 2 }).includes('noapte') && !cruce([11, 4], [], { hour: 23 }).includes('noapte'));
+  const log = [{ seat: 0, rank: '9' }, { seat: 1, rank: 'as' }, { seat: 0, rank: 'as' }];
+  assert.ok(onlyTruth({ log, drawn: [['rosu-9', 'duba-as'], ['duba-7']] }));
+  assert.ok(!onlyTruth({ log, drawn: [['rosu-9', 'duba-8'], ['duba-7']] }));
+  assert.ok(!onlyTruth({ log: [log[1]], drawn: [[], ['duba-7']] }));
+  const kept = new Map();
+  globalThis.localStorage = { getItem: (name) => kept.get(name) ?? null, setItem: (name, value) => kept.set(name, value), removeItem: (name) => kept.delete(name) };
+  [1, 1, 1, 1, 0, 1, 1, 1, 1].forEach((yes) => assert.deepEqual(keptWord(yes), []));
+  assert.deepEqual(keptWord(true), ['cuvant']);
+  ['florea', 'vasile', 'patru', 'ileana', 'hans', 'hans'].forEach((id) => assert.deepEqual(wonAt(id), []));
+  assert.deepEqual(wonAt('aron'), ['gazde']);
+  delete globalThis.localStorage;
 });
 test('the notches from the games themselves', () => {
   const over = { phase: 'summary', summary: { change: [1, 0] } };

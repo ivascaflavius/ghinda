@@ -85,4 +85,5 @@ export default {
     foc: isFire(hands?.[0] ?? []),
   }),
   lookBack: turnedAt21, // what Hans finds in a round, at once
+  close: true, // it can be won by a single point
 };

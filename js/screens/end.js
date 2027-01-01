@@ -11,7 +11,8 @@ import { app } from '../app.js';
 import { go, open, render } from '../view.js';
 import { PARTIES, PRIZE, trophy } from '../flow/parties.js';
 import { sendDaily, sendGame } from '../flow/sending.js';
-import { newGame, playDaily, SIT_DOWN } from '../flow/starts.js';
+import { ahead } from '../flow/ahead.js';
+import { newGame, playDaily, revenge, SIT_DOWN } from '../flow/starts.js';
 import { framed } from '../ui/paper.js';
 import { inTongue, signOf } from '../ui/parts.js';
 import { stickOf } from '../ui/stick.js';
@@ -26,6 +27,7 @@ export default {
     const first = app.seen !== 'end'; // what moves, moves once
     const cutting = app.ending.cutting;
     app.ending.cutting = false;
+    const way = !party && app.ending.again && ahead(app.ending.again.guest);
     const words = party && PARTIES[party].words;
     const now = party && PARTIES[party].get();
     const done = party && now.at >= PARTIES[party].order().length;
@@ -51,6 +53,7 @@ export default {
         app.ending.cry && (app.ending.cry.text
           ? h('blockquote', { class: 'cry' }, h('p', {}, app.ending.cry.text), app.ending.cry.id && h('cite', {}, T.people[app.ending.cry.id].name))
           : part('cries', h('p', { class: 'label' }, T.strigaturi.pick), app.ending.cry.choice.map((text) => button(text, () => { app.ending.cry = { text }; playSound('good'); render(); }, 'cry')))),
+        way && part('ahead', h('img', { src: 'images/icons/drum.webp', alt: '', draggable: 'false' }), h('div', {}, h('p', { class: 'label' }, T.ahead.title), h('p', {}, way.text)), way.label && button(way.label, way.act, 'plaque small')),
         app.ending.bear && part('sight wild', h('img', { src: 'images/places/aron-mic.webp', alt: T.end.bear, width: 420, height: 220 }), h('img', { class: 'bear', src: 'images/things/urs.webp', alt: '', width: 280, height: 188 })),
         app.ending.code && button([signOf('vorba'), T.sent.send], () => sendGame(app.ending.code, T.games[app.chosen].name), 'plaque small'),
         app.shared && h('p', { class: 'sent', role: 'status' }, app.shared),
@@ -59,6 +62,9 @@ export default {
         ? part('row foot', button(signed('back', words.leave), () => (party === 'targ' ? go('map') : go('cover')), 'plaque'), button(signed('play', done ? words.again : words.go), () => (done || party === 'targ' ? go(party) : SIT_DOWN[party]()), 'red'))
         : app.ending.daily ? part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'plaque'),
           Progress.getDays()?.result?.day === app.ending.daily ? button(signed('send', T.daily.share), sendDaily, 'red') : button(signed('again', T.daily.again), () => playDaily(app.ending.daily), 'red'))
-        : part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'plaque'), button(signed('carti', T.end.again), newGame, 'red'))));
+        : part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'plaque'),
+          // With the same people it's another go at it; where others may come to the table, that's a choice too.
+          app.ending.again?.people.length > 2 && button(signed('carti', T.end.again), newGame, 'plaque'),
+          app.ending.again ? button(signed('revansa', T.end.revenge), revenge, 'red') : button(signed('carti', T.end.again), newGame, 'red'))));
   },
 };

@@ -41,6 +41,7 @@ function noteDaily({ people, daily, state }, won, own) {
 
 export function finish() {
   const { state, level, people, hans, alone } = app.game;
+  const ending = { points: app.game.path?.points ?? [], home: app.game.home };
   const { winner, score } = state;
   const { kind, sides, names } = app.play;
   const won = kind.won ? kind.won(state) : winner === 0;
@@ -76,6 +77,8 @@ export function finish() {
     sat: ((at) => (at > 0 ? { role: roleOf({ mate: !own && people.length === 4 && at === 2, won, his: glad(at) }), n: state.seed % 2 } : null))(people.indexOf('hans')),
     code: !party && !app.game.daily ? codeOf(app.game) : null,
     path: app.game.path?.points.length >= LEAST ? { points: app.game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(app.game.path.points, winner), tale: kind.staked ? null : taleOf(app.game.path.points, won), team: !own && people.length === 4, fresh: true } : null,
+    // The same people and the same rules, once more.
+    again: !party && !app.game.daily && !app.game.sent ? { id: app.chosen, people, guest, level, options: state.options, home: app.game.home } : null,
     won, level, earned, title, party, bear, daily: app.game.daily ?? null, sides: own ? null : sides, score,
     standing: own ? names.map((name, i) => ({ name, value: kind.purse({ ...state, score }, i), points: score[i] })).sort((a, b) => (kind.live ? a.points - b.points : b.points - a.points)) : null,
     corn: !!kind.corn, count: !kind.corn && !kind.live, letters: !!kind.live,
@@ -115,7 +118,7 @@ export function finish() {
     choose(getSettings().last);
   } else app.game = null;
   const feast = party === 'targ' && Progress.getFair();
-  const fresh = !counts ? [] : Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0 }), ...(bear ? ['urs'] : []), ...(app.ending.hans.rounds && !app.ending.hans.waits && Raboj.spotless(app.ending.hans.rounds) ? ['curat'] : []), ...(Raboj.understood({ won, alone, chatter: getSettings().chatter, foreign: app.ending.lines.some(({ id }) => hasTongue(id)) }) ? ['talmaci'] : []));
+  const fresh = !counts ? [] : [...Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0, points: ending.points, hour: new Date().getHours() }), ...(bear ? ['urs'] : []), ...(app.ending.hans.rounds && !app.ending.hans.waits && Raboj.spotless(app.ending.hans.rounds) ? ['curat'] : []), ...(Raboj.understood({ won, alone, chatter: getSettings().chatter, foreign: app.ending.lines.some(({ id }) => hasTongue(id)) }) ? ['talmaci'] : [])), ...(won && ending.home ? Raboj.wonAt(ending.home) : [])];
   if (fresh.length) { Object.assign(app.ending, { notches: fresh, cutting: true }); playSound('cutit', 1.5); }
   if (earned) app.spread = earned; // it's coloured the next time the map is looked at
   go('end');

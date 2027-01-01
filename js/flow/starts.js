@@ -8,6 +8,7 @@ import * as Progress from '../progress.js';
 import { gameOf } from '../daily.js';
 import { gamesOf } from '../evening.js';
 import { again } from '../hindsight.js';
+import { rulesAt } from '../hosts.js';
 import { LESSONS } from '../lesson.js';
 import { encode } from '../sent.js';
 import { app } from '../app.js';
@@ -17,10 +18,12 @@ import { atStall, eveningNow, fairNow, hostAt, partyNow } from './parties.js';
 import { atDaily, choose, DAILY, EVENING, FAIR, loadGame, ORDER, placeOf, seat, SENT } from './saved.js';
 import { startTable } from './table.js';
 
-function begin(id, guest, options, slot) {
+// Whose rules it's played by, if they're somebody's own.
+const homeOf = (id, guest) => (Object.keys(rulesAt(guest, id)).length ? guest : null);
+function begin(id, guest, options, slot, more = {}) {
   const { Rules, seats } = KINDS[id];
   const seed = Math.floor(Math.random() * 2 ** 32);
-  app.game = { people: seat(seats(options), guest), guest, level: getSettings().level, slot, seed, cuts: [], state: Rules.create(options, seed) };
+  app.game = { people: seat(seats(options), guest), guest, level: getSettings().level, slot, seed, cuts: [], state: Rules.create(options, seed), ...more };
   save(slot, app.game);
   startTable();
 }
@@ -62,7 +65,14 @@ export function startLesson(id) {
   startTable();
 }
 export function newGame() {
-  begin(app.chosen, getSettings().partner, optionsNow(), placeOf(app.chosen));
+  const { partner, hosts } = getSettings();
+  begin(app.chosen, partner, optionsNow(), placeOf(app.chosen), { home: hosts ? homeOf(app.chosen, partner) : null });
+}
+// The same people in the same places, by the same rules. They haven't forgotten.
+export function revenge() {
+  const { id, people, guest, level, options, home } = app.ending.again;
+  app.chosen = id;
+  begin(id, guest, options, placeOf(id), { people, level, home, revenge: true });
 }
 export function playDaily(day) {
   const { game: id, guest, others, seed, level } = gameOf(day);
@@ -93,7 +103,7 @@ function fairGame() {
   if (app.game) { startTable(); return; }
   const kind = KINDS[app.chosen];
   const host = hostAt(party, party.at);
-  begin(app.chosen, host, atStall(kind, host), FAIR);
+  begin(app.chosen, host, atStall(kind, host), FAIR, { home: homeOf(app.chosen, host) });
 }
 function eveningGame() {
   const party = eveningNow();

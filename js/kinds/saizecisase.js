@@ -101,4 +101,5 @@ export default {
   goalOf: () => ({ value: Rules.GOAL, label: String(Rules.GOAL) }),
   trumps: true,
   costly: true, // the dearest of the tricks that were lost can be told
+  close: true, // it can be won by a single point
 };

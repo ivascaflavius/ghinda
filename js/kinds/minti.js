@@ -78,7 +78,7 @@ export default {
   },
   records: (state) => ({ lies: state.fooled[0] }),
   // On the tally stick: for a whole game, and for a round or one move in it.
-  notches: (state) => ({ asul: Rules.falseAces(state) >= 3 }),
+  notches: (state, won) => ({ asul: Rules.falseAces(state) >= 3, cinstit: won && Rules.onlyTruth(state) }),
   notchesNow: ({ log }, over) => ({ prinsi: over && log.filter((e) => e.by === 0 && e.lied).length >= 4 }),
   told: toldOfLies, // what Hans says of the whole game
   faceless: true, // there are no cards of the player's own to be read

@@ -69,4 +69,5 @@ export default {
   },
   // On the tally stick, for a round or one move in it.
   notchesNow: ({ points }, over) => ({ opt: over && points[0] === 8 }),
+  close: true, // it can be won by a single point
 };

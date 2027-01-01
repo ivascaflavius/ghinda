@@ -9,8 +9,8 @@ import { IDS, LEVELS } from './ai/characters.js';
 import { KINDS } from './kinds.js';
 
 // In the order they're listed. The hidden ones only say so until they're cut.
-export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'curat', 'licitatie', 'patruzeci', 'zero', 'maini', 'opt', 'inchis', 'sase', 'foc', 'douazeci', 'asul', 'prinsi', 'popa', 'nunta', 'zi', 'zile', 'vorbe', 'talmaci', 'tinuturi', 'poveste', 'oaspeti', 'sarbatori', 'sticla', 'cana', 'pisica', 'lampa', 'furt', 'urs', 'boabe'];
-export const HIDDEN = ['furt', 'urs', 'boabe'];
+export const NOTCHES = ['prima', 'toate', 'greu', 'serie', 'curat', 'licitatie', 'patruzeci', 'zero', 'maini', 'opt', 'inchis', 'sase', 'foc', 'douazeci', 'asul', 'prinsi', 'popa', 'intoarcere', 'mustata', 'cuvant', 'cinstit', 'nunta', 'zi', 'zile', 'vorbe', 'talmaci', 'tinuturi', 'poveste', 'oaspeti', 'sarbatori', 'sticla', 'cana', 'pisica', 'lampa', 'lacatus', 'gazde', 'noapte', 'furt', 'urs', 'boabe'];
+export const HIDDEN = ['noapte', 'furt', 'urs', 'boabe'];
 
 // Until 2.4 there was one for a tune on the plates, which few screens show. It
 // counts for the jug that took its place.
@@ -39,17 +39,36 @@ export function readAbout(id) {
   return lands.length >= IDS.length ? carve('tinuturi') : [];
 }
 
+const IN_A_ROW = 5; // bids kept, one after the other
+/** After a round in which the player bid the most. */
+export function keptWord(kept) {
+  const row = kept ? (all().words ?? 0) + 1 : 0;
+  save('raboj.v1', { ...all(), words: row });
+  return row >= IN_A_ROW ? carve('cuvant') : [];
+}
+
+// Won by the rules of somebody's own house.
+export function wonAt(id) {
+  const homes = [...new Set([...(all().homes ?? []), id])];
+  save('raboj.v1', { ...all(), homes });
+  return homes.length >= IDS.length ? carve('gazde') : [];
+}
+
+export const OPENED = 20; // locks without help, for the one with the padlock
 const names = (earned) => Object.entries(earned).filter(([, yes]) => yes).map(([id]) => id);
 /** What a finished game was worth. best: the records after it. What only one
  *  game can bring is in its kind (notches and notchesNow in js/kinds/). */
-export function earnedBy({ state, level, won, best, games, daily = 0, party = null }) {
+export function earnedBy({ state, level, won, best, games, daily = 0, party = null, points = [], hour = 12 }) {
   const played = (id) => Object.keys(LEVELS).some((l) => getRecord(id, l).won);
   return names({
     prima: won,
     toate: games.every(played),
     greu: won && level === 'greu',
     serie: (best.streak ?? 0) >= 5,
-    ...KINDS[state.game].notches?.(state, won),
+    // By one point, where points are gathered.
+    mustata: won && !!KINDS[state.game].close && state.score[0] - Math.max(...state.score.slice(1)) === 1,
+    noapte: hour < 5,
+    ...KINDS[state.game].notches?.(state, won, points),
     nunta: party >= 4,
     zi: daily >= 1,
     zile: daily >= 3,

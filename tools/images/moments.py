@@ -83,7 +83,7 @@ LAMP_WIDE = (.677, .6)
 
 
 def emblems():
-    names = [''] * 12
+    names = ['raboj/intoarcere', 'raboj/mustata', 'raboj/cuvant', 'raboj/cinstit', 'raboj/lacatus', 'raboj/gazde', 'raboj/noapte', '', '', '', 'icons/revansa', 'icons/drum']
     for name, one in zip(names, from_grid('semne/emblems-2', 4, 3)):
         if not name:
             continue

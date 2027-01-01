@@ -131,7 +131,11 @@ export default {
     return { seat, glad: (Rules.teamOf(seat, players) === state.summary.team) === state.summary.kept };
   },
   // On the tally stick: for a whole game, and for a round or one move in it.
-  notches: ({ score }, won) => ({ zero: won && Math.max(...score.slice(1)) <= 0 }),
+  notches: ({ score }, won, points) => ({
+    zero: won && Math.max(...score.slice(1)) <= 0,
+    intoarcere: won && points.some(([mine, ...others]) => Math.max(...others) - mine >= 6),
+  }),
+  close: true,
   notchesNow: (state, over) => ({
     maini: over && state.tricks.length > 0 && state.tricks.every(({ winner }) => Rules.teamOf(winner, state.hands.length) === 0),
     licitatie: !!state.summary && state.bidder === 0 && state.bid >= 4 && state.summary.kept,

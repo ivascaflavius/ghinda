@@ -36,11 +36,14 @@ De la 1200 px lățime și 640 px înălțime, în `css/wide.css`:
 
 ### Răbojul
 
-Treizeci și trei de crestături pentru isprăvi, în `js/raboj.js`: momente din fiecare joc, partide câștigate în feluri aparte, partida zilei, lucruri găsite prin cameră și două pentru citit: toate cele șase regiuni și povestea cărților, amândouă până la ultimul rând, unde se stă o clipă. **Fiecare se poate face pe telefon, pe tabletă și pe calculator:** niciuna nu cere ceva ce se vede doar pe unele ecrane (blidele de pe perete, pâinea, cana cu vin și lampa de pe masă). „Oala de lut” a luat locul melodiei de pe blide, iar cine o avea pe aceea o păstrează. Trei sunt ascunse până vin (pisica hoață, ursul și boabele de sub blid), iar în locul lor scrie câte un indiciu. Nu dau niciun avantaj. Deasupra listei stau bețele de răboj (`js/ui/stick.js`), câte zece crestături pe fiecare, iar la sfârșitul partidei cea nouă se taie pe băț cu cuțitul.
+Patruzeci de crestături pentru isprăvi, în `js/raboj.js`: momente din fiecare joc, partide câștigate în feluri aparte, partida zilei, lucruri găsite prin cameră și două pentru citit: toate cele șase regiuni și povestea cărților, amândouă până la ultimul rând, unde se stă o clipă. **Fiecare se poate face pe telefon, pe tabletă și pe calculator:** niciuna nu cere ceva ce se vede doar pe unele ecrane (blidele de pe perete, pâinea, cana cu vin și lampa de pe masă). „Oala de lut” a luat locul melodiei de pe blide, iar cine o avea pe aceea o păstrează. Patru sunt ascunse până vin (pisica hoață, ursul, boabele de sub blid și partida terminată după miezul nopții), iar în locul lor scrie câte un indiciu. Nu dau niciun avantaj. Deasupra listei stau bețele de răboj (`js/ui/stick.js`), câte zece crestături pe fiecare, iar la sfârșitul partidei cea nouă se taie pe băț cu cuțitul.
 
 ### Sfârșitul partidei
 
 Câștigul și pierderea arată altfel. Câștigată: două ramuri de stejar lângă titlu, boabe care cad și portretele celor bucuroși care tresar, plus patru măsuri cântate pe instrumentul celui ales la masă. Pierdută: aceeași foaie, cu lumina mai mică. Scorul mai mare e roșu, oricine l-ar avea.
+
+- **Drumul tău** (`js/flow/ahead.js`): un singur rând cu ce e mai aproape: locul celui de la masă, târgul, alt loc început, partida zilei, încuietorile sau răbojul. Nimic nu se pierde dacă nu-l urmezi.
+- **Revanșa:** aceiași oameni, pe aceleași locuri și cu aceleași reguli, iar unul dintre ei ține minte cum a fost adineauri. „Încă una” rămâne când la masă sunt mai mult de doi, fiindcă aduce alți oameni.
 
 ### Ajutor la masă
 

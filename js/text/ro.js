@@ -103,7 +103,7 @@ export const ro = {
     carols: ['ileana', 'Bat la ușă colindătorii. Îi primim?'],
     wishes: ['vasile', 'Mulțam frumos! Sărbători cu bine!'],
   },
-  when: { yesterday: 'Ieri', before: 'Rândul trecut' },
+  when: { now: 'Adineauri', yesterday: 'Ieri', before: 'Rândul trecut' },
   daily: {
     title: 'Partida zilei',
     done: 'Partida zilei: jucată',
@@ -301,6 +301,7 @@ export const ro = {
     note: 'Pe răboj se crestau socotelile. Aici se crestează isprăvile.',
     hidden: {
       furt: 'O surpriză. Stai cu ochii pe pisică.',
+      noapte: 'O surpriză pentru cine nu se îndură să se culce.',
       urs: 'O surpriză din pădure, pentru cine câștigă pe Greu.',
       boabe: 'O surpriză. Uită-te sub blid, zi de zi.',
     },
@@ -324,6 +325,10 @@ export const ro = {
       asul: 'Trei ași mincinoși crezuți într-o partidă de Minți!',
       prinsi: 'Patru minciuni prinse într-o partidă de Minți!',
       popa: 'Popa prostu\' câștigat fără nicio literă',
+      intoarcere: 'Întoarcerea: ai câștigat la Cruce după ce ai fost cu cel puțin șase puncte în urmă',
+      mustata: 'La mustață: ai câștigat cu un singur punct',
+      cuvant: 'Cuvânt de om: cinci licitații la rând, toate ținute',
+      cinstit: 'Fără minciună: ai câștigat la Minți! spunând numai adevărul',
       nunta: 'Ghinda de aur, câștigată la târg',
       zi: 'O partidă a zilei dusă până la capăt',
       zile: 'Partida zilei, trei zile la rând',
@@ -337,6 +342,9 @@ export const ro = {
       cana: 'Ai golit oala de lut de pe ladă și ai găsit bobul de sub ea',
       pisica: 'Ai supărat pisica',
       lampa: 'Ai stins lampa',
+      lacatus: 'Lăcătuș: douăzeci de încuietori deschise fără ajutor',
+      gazde: 'Om de casă: ai câștigat după regulile fiecăruia dintre cei șase',
+      noapte: 'Ai terminat o partidă după miezul nopții',
       furt: 'Pisica ți-a furat gustarea',
       urs: 'Ai văzut ursul lui Áron',
       boabe: 'Șapte boabe strânse de sub blid',
@@ -1257,10 +1265,24 @@ export const ro = {
     bear: 'Prin Harghita a trecut ursul.',
     record: (won, played, level) => `La nivelul ${level} ai câștigat până acum ${won} din ${played}.`,
     again: 'Încă una',
+    revenge: 'Revanșa',
     home: 'La ladă',
     standing: 'Boabele la sfârșit',
     scores: 'Scorul la sfârșit',
     letters: 'Literele la sfârșit',
+  },
+
+  // După o partidă: ce e mai aproape.
+  ahead: {
+    title: 'Drumul tău',
+    place: (name, place, n) => `Încă ${n === 1 ? 'o victorie' : `${n} victorii`} cu ${name} la masă și câștigi locul: ${place}.`,
+    with: (name) => `Joacă cu ${name}`,
+    fair: 'Ai toate locurile, așa că ești chemat la târg.',
+    fairOn: (n) => `La târg te așteaptă masa a ${n}-a.`,
+    toFair: 'Hai la târg',
+    daily: 'Partida zilei încă te așteaptă.',
+    locks: (n) => `Încă ${n === 1 ? 'o încuietoare' : `${n} încuietori`} fără ajutor și ești lăcătuș.`,
+    notches: (n) => `Mai ${n === 1 ? 'e o crestătură' : `sunt ${n} crestături`} de tăiat pe răboj.`,
   },
 
   // O partidă anume, trimisă altcuiva.
@@ -1281,7 +1303,7 @@ export const ro = {
       ['icons/carti', 'Pachetul', 'Toate cărțile, de amestecat, de întors și de văzut de aproape, cu povestea lor. Îl găsești în „Cum se joacă” și la Despre.'],
       ['franceze/semn-rosu', 'Cărți franțuzești', 'Dacă la voi se joacă cu ele, le alegi din Setări, la Înfățișare. Sunt desenate cu oameni de pe la noi.'],
       ['semne', 'Ce a văzut Hans', 'La sfârșitul partidei îți spune cum ai jucat: la Cruce, Șeptic, Șaizeci și șase, Douăzeci și unu și Minți!'],
-      ['icons/raboj', 'Răbojul', 'Treizeci și trei de crestături, multe din momente de joc. Toate se pot face pe orice ecran.'],
+      ['icons/raboj', 'Răbojul', 'Patruzeci de crestături, multe din momente de joc. Toate se pot face pe orice ecran.'],
     ],
   },
 

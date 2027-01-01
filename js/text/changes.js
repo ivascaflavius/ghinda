@@ -4,6 +4,7 @@
 // x.y needs a line here; tests/release.test.js notices when it's missing.
 
 export const CHANGES = [
+  ['4.6', '2027-01-01', 'Revanșa cu aceiași oameni, drumul tău după fiecare partidă și șapte crestături noi, patruzeci cu toatele.', 'A rematch with the same people, the road ahead after each game, and seven new notches: forty in all.'],
   ['4.5', '2027-01-01', 'Coperta prinde viață, răbojul se crestează cu cuțitul, iar boabele trec de la unul la altul.', 'The cover comes alive, notches are cut with a knife, and the corn goes from one to another.'],
   ['4.4', '2026-12-31', 'La Șeptic american puteți juca până la ultimul, iar pe ecranele mici se vede câte cărți are fiecare.', 'In Șeptic american you can play until one is left, and small screens show how many cards everyone has.'],
   ['4.3', '2026-12-31', 'Sătmarul, cu Oașul și Codrul, stă acum lângă Maramureș, iar hotarele de pe hartă sunt mai exacte.', 'Sătmar, with Oaș and Codru, is now beside Maramureș, and the borders on the map are more exact.'],

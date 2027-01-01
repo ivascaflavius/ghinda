@@ -29,11 +29,11 @@ import { preload } from '../ui/arrive.js';
 // Somebody who's playing against you, and hasn't since another day.
 function remembers() {
   const { people } = app.game;
-  const known = people.map((id, i) => ({ id, seat: i, old: id && !(people.length === 4 && !KINDS[app.chosen].solo && i === 2) && Progress.lastWith(id) })).filter(({ old }) => old && old.day !== today());
-  if (!known.length || Math.random() < 0.15) return null;
+  const known = people.map((id, i) => ({ id, seat: i, old: id && !(people.length === 4 && !KINDS[app.chosen].solo && i === 2) && Progress.lastWith(id) })).filter(({ old }) => old && (app.game.revenge || old.day !== today()));
+  if (!known.length || (!app.game.revenge && Math.random() < 0.15)) return null;
   const { id, seat: at, old } = known.find((k) => k.id === app.game.guest) ?? known[0];
   const { batut, pierdut, serie } = remembered(id);
-  const when = old.day === dayBefore(today()) ? T.when.yesterday : T.when.before;
+  const when = old.day === today() ? T.when.now : old.day === dayBefore(today()) ? T.when.yesterday : T.when.before;
   const line = old.won ? (old.row >= 3 ? serie(old.row) : batut(when)) : pierdut(when);
   return { seat: at, line, face: old.won ? 'banuitor' : 'siret' };
 }
@@ -130,6 +130,7 @@ function noteRound(state) {
   const bid = KINDS[state.game].bidOf?.(state);
   if (bid) {
     Habits.noteBid(bid, today());
+    if (!app.game.sent) notched(Raboj.keptWord(bid.kept));
     if (bid.kept) Progress.noteBest('bid', bid.bid);
   }
   // Hans has a look at it in any case, once the result has been read.
