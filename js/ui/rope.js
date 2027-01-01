@@ -55,7 +55,8 @@ function hang(page) {
   const drop = () => { held = null; rope.classList.remove('held'); };
   rope.addEventListener('pointerup', drop);
   rope.addEventListener('pointercancel', drop);
-  return fit;
+  // The page may have been written anew since.
+  return () => { [...page.children].forEach((one) => watch.observe(one)); fit(); };
 }
 
 /** A string beside every page that's now to be seen. */

@@ -165,7 +165,7 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .volume { display: grid; grid-template-columns: 42px 4.2em 1fr; align-items: center; gap: 12px; text-align: left; }
 .volume span { font-weight: 700; }
 .volume { transition: opacity .2s; }
-.silent { opacity: .42; filter: grayscale(1); }
+.silent { opacity: .38; }
 .silent input { cursor: default; }
 .volume input { width: 100%; height: 44px; margin: 0; touch-action: pan-y; appearance: none; -webkit-appearance: none; background: url('../images/wood/nuc-simplu.webp') center / 100% 12px no-repeat; cursor: pointer; }
 /* The knob is an acorn, drawn over the real one: Safari on an iPad puts a pale

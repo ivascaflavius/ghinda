@@ -36,6 +36,7 @@ export default {
     const backs = IDS.filter(Progress.hasBack);
     const places = IDS.filter(Progress.hasPlace);
     return {
+      calm: true, // each of these does the same as long as it looks the same
       title: T.settings,
       top: tabs(T.setting.parts, { masa: 'icons/carti', vedere: 'raboj/blide', sunet: 'setari/muzica' }, T.setting.tabs, tab, (id) => { tab = id; }),
       body: [

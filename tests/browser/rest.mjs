@@ -287,3 +287,32 @@ job('the album and the challenge', async () => {
     await context.close();
   }
 });
+
+// After a choice the sheet is the same one: a phone that draws it anew shows
+// what's under it for a moment.
+job('the sheet stays', async () => {
+  const { page, context, look } = await open(390, 844, 1, { hints: false, from: 'florea' });
+  await press(page, 'Setări');
+  await page.evaluate(() => { const sheet = document.querySelector('#overlay .sheet'); window.kept = [sheet, ...['h2', '.scroll', '.foot', '.rope'].map((one) => sheet.querySelector(one))]; });
+  const same = (when) => page.evaluate(() => window.kept.every((one) => one.isConnected && document.querySelector('#overlay').contains(one)) && document.querySelectorAll('#overlay .rope').length === 1).then((yes) => { if (!yes) problems.push(`the sheet is drawn anew ${when}`); });
+  await page.locator('#overlay .tab').last().click();
+  await same('with another leaf');
+  const sound = page.locator('#overlay .acorn').first();
+  for (const on of ['false', 'true']) {
+    await page.evaluate(() => { window.bird = document.querySelectorAll('#overlay .setting.acorn')[1]; });
+    await sound.click();
+    if (await sound.getAttribute('aria-checked') !== on) problems.push('the sound does not switch');
+    if (await page.locator('.volume input:disabled').count() !== (on === 'true' ? 0 : 3)) problems.push('the volumes do not go with the sound');
+    if (!await page.evaluate(() => window.bird.isConnected)) problems.push('what did not change was drawn anew');
+    await same('with the sound');
+  }
+  await look('sound');
+  // Further down, a choice leaves the page where it was.
+  const at = () => page.evaluate(() => document.querySelector('#overlay .scroll').scrollTop);
+  await page.evaluate(() => { document.querySelector('#overlay .scroll').scrollTop = 120; });
+  const was = await at();
+  await page.locator('#overlay .setting .row .btn:visible').last().click();
+  if (Math.abs(await at() - was) > 2) problems.push('the page jumps after a choice');
+  await same('further down');
+  await context.close();
+});

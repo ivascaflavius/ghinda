@@ -92,6 +92,31 @@ function liftCard(from, to) {
   return null;
 }
 
+// How something looks, whatever comeIn() has noted on its pictures meanwhile.
+const looks = (one) => (one.outerHTML ?? one.textContent).replace(/ class="(late|here)"| (late|here)(?=")| decoding="sync"/g, '');
+// The same dialog after a choice. Its sheet stays where it is and only what's on
+// it is changed: made anew, a phone shows the screen beneath for a moment, until
+// it has drawn all of the paper again. Returns false if it isn't there.
+// calm: what looks the same may stay as well, since it does the same.
+function rewrite(overlay, { title, top, body, end, calm }) {
+  const sheet = app.dialog === app.shown && overlay.querySelector('.sheet');
+  if (!sheet) return false;
+  const [head, page, foot] = ['h2', '.scroll', '.foot'].map((one) => sheet.querySelector(`:scope > ${one}`));
+  const over_ = h('div', {}, top).childNodes;
+  const was = [...sheet.children].filter((one) => one !== head && one.compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING);
+  sheet.setAttribute('aria-label', title);
+  if (head.textContent !== title) head.textContent = title;
+  was.forEach((one) => one.remove());
+  head.after(...over_);
+  const now = [...h('div', {}, body).childNodes];
+  const before = [...page.childNodes];
+  if (calm && now.length === before.length) now.forEach((one, i) => { if (looks(one) !== looks(before[i])) before[i].replaceWith(one); });
+  else page.replaceChildren(...now);
+  foot.replaceChildren(...h('div', {}, end).childNodes);
+  page.classList.remove('turned');
+  return true;
+}
+
 // fresh: something else is shown in the same place, so start at its top.
 export function render(fresh = false) {
   wear();
@@ -133,15 +158,15 @@ export function render(fresh = false) {
     const settled = app.dialog === app.shown || (swap && !above); // it doesn't come in: it was there all along
     if (!ready) {
     const at = (app.dialog === app.shown && !fresh) || again ? overlay.querySelector('.scroll').scrollTop : 0;
-    const { title, leaves, top = leaves && tabs(...leaves), body = [], end = [button(signed('back', T.close), () => open(null), 'plaque away')] } = dialogs[app.dialog]();
+    const { title, leaves, top = leaves && tabs(...leaves), body = [], end = [button(signed('back', T.close), () => open(null), 'plaque away')], calm = false } = dialogs[app.dialog]();
     const was = app.dialog === app.shown ? switches(overlay) : null;
     const from = app.dialog === app.shown && fresh ? overlay.querySelector('.tab[aria-pressed="true"]')?.getBoundingClientRect() : null;
-    overlay.replaceChildren(h('div', { class: `backdrop${app.dialog === app.shown ? '' : ' falling'}` }, framed(`for-${app.dialog}${settled ? ' steady' : ''}${TALL.includes(app.dialog) ? ' tall' : ''}`, app.dialog, h('div', { class: `sheet ${app.dialog}${app.dialog === app.shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    if (!rewrite(overlay, { title, top, body, end, calm })) overlay.replaceChildren(h('div', { class: `backdrop${app.dialog === app.shown ? '' : ' falling'}` }, framed(`for-${app.dialog}${settled ? ' steady' : ''}${TALL.includes(app.dialog) ? ' tall' : ''}`, app.dialog, h('div', { class: `sheet ${app.dialog}${app.dialog === app.shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('h2', {}, title), top, h('div', { class: 'scroll' }, body), h('div', { class: 'row foot' }, end)))));
     comeIn(overlay);
     overlay.querySelector('.scroll').scrollTop = at;
     if (was) slideOver(overlay, was);
-    if (fresh) overlay.querySelector('.scroll').classList.add('turned');
+    if (fresh) { const page = overlay.querySelector('.scroll'); void page.offsetWidth; page.classList.add('turned'); } // starts the animation again
     overlay.querySelectorAll(".many > [aria-pressed='true'], .shelf > [aria-pressed='true']").forEach((one) => {
       const row = one.parentNode;
       row.scrollLeft = one.offsetLeft - (row.clientWidth - one.offsetWidth) / 2;
