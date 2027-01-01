@@ -9,7 +9,7 @@ import { button, h, part, signed } from '../dom.js';
 import * as Progress from '../progress.js';
 import { portrait } from '../speech.js';
 import { rulesAt } from '../hosts.js';
-import { LOCKS } from '../data/locks.js';
+import { beginAt, placesOf } from '../lockset.js';
 import { app } from '../app.js';
 import { go, open, render } from '../view.js';
 import { openHelp } from '../dialogs/help.js';
@@ -69,7 +69,7 @@ export default {
         part('how-hard',
         part('ways',
           button([h('img', { class: 'face-of', src: portrait('vasile'), alt: '', width: 300, height: 300, draggable: 'false' }), T.lesson.title], () => { app.learning = app.chosen; open('lesson'); }, 'plaque'),
-          kind.locks && button([aboutSign('lacat'), h('span', {}, T.locks.title, h('small', {}, T.locks.count(Progress.getLocks().done.length, LOCKS.length)))], () => { app.lockAt = Progress.getLocks().at; go('locks'); }, 'plaque')),
+          kind.locks && button([aboutSign('lacat'), h('span', {}, T.locks.title, h('small', {}, ((all) => T.locks.count(Progress.getLocks().done.filter((at) => all.includes(at)).length, all.length))(placesOf(app.chosen))))], () => { app.lockAt = beginAt(app.chosen, Progress.getLocks()); go('locks'); }, 'plaque')),
         part('later rules', setting('raboj/greu', T.setup.level, planks(T.setup.levels, level, (id) => set({ level: id }))),
           kind.main.filter((name) => name !== 'players').map(rule)),
         hosts && kind.house.length > 0 && atHost(partner, kind, words),

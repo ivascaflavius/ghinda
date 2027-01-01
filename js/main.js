@@ -38,9 +38,10 @@ import aboutDialogs from './dialogs/about.js';
 import lessonsDialogs from './dialogs/lessons.js';
 import roundDialogs from './dialogs/round.js';
 import gameDialogs from './dialogs/game.js';
+import albumDialogs from './dialogs/album.js';
 
 Object.assign(screens, coverScreens, chestScreens, setupScreens, gatheringScreens, locksScreens, endScreens);
-Object.assign(dialogs, helpDialogs, settingsDialogs, recordsDialogs, museumDialogs, packDialogs, aboutDialogs, lessonsDialogs, roundDialogs, gameDialogs);
+Object.assign(dialogs, helpDialogs, settingsDialogs, recordsDialogs, museumDialogs, packDialogs, aboutDialogs, lessonsDialogs, roundDialogs, gameDialogs, albumDialogs);
 app.game = loadGame(app.chosen);
 
 addEventListener('resize', makeRoom);

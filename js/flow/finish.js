@@ -15,6 +15,8 @@ import { notice } from '../ui/notice.js';
 import { dayBefore, finishDay, NO_DAYS, streakOn } from '../daily.js';
 import { hasTongue } from '../tongue.js';
 import * as Habits from '../habits.js';
+import { dareOf, isMet } from '../challenge.js';
+import { weekOf } from '../evening.js';
 import { roleOf } from '../hans.js';
 import { app } from '../app.js';
 import { go, render } from '../view.js';
@@ -46,6 +48,9 @@ export function finish() {
   const { kind, sides, names } = app.play;
   const won = kind.won ? kind.won(state) : winner === 0;
   const party = partyNow();
+  const dare = dareOf(weekOf(today()));
+  const met = !app.game.sent && !Progress.getDares().includes(dare.week) && isMet(dare, { won, level, state, people });
+  if (met) Progress.noteDare(dare.week);
   const own = kind.solo || people.length === 3; // everybody for themselves
   const guest = app.game.guest ?? people[2] ?? people[1];
   // One that was sent may have been seen before, so it's only for fun.
@@ -79,6 +84,7 @@ export function finish() {
     path: app.game.path?.points.length >= LEAST ? { points: app.game.path.points, names: (own ? names : sides).map(shortName), game: state.game, target: state.options.target, turn: turnOf(app.game.path.points, winner), tale: kind.staked ? null : taleOf(app.game.path.points, won), team: !own && people.length === 4, fresh: true } : null,
     // The same people and the same rules, once more.
     again: !party && !app.game.daily && !app.game.sent ? { id: app.chosen, people, guest, level, options: state.options, home: app.game.home } : null,
+    dare: met ? dare : null,
     won, level, earned, title, party, bear, daily: app.game.daily ?? null, sides: own ? null : sides, score,
     standing: own ? names.map((name, i) => ({ name, value: kind.purse({ ...state, score }, i), points: score[i] })).sort((a, b) => (kind.live ? a.points - b.points : b.points - a.points)) : null,
     corn: !!kind.corn, count: !kind.corn && !kind.live, letters: !!kind.live,

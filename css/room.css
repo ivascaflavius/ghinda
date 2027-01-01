@@ -99,4 +99,6 @@
 /* At the table it would hide the score and the trump, and at the end the title. */
 @media (max-aspect-ratio: 1/1) { #app:has(> .play) ~ #notch { top: calc(max(3px, var(--top)) + 62px); } }
 @media (min-height: 481px) { #app:has(> .end) ~ #notch { top: auto; bottom: max(84px, env(safe-area-inset-bottom) + 84px); transform: translate(-50%, 50dvh); } #app:has(> .end) ~ #notch.show { transform: translate(-50%, 0); animation-name: comes-up; } }
+/* Three buttons go on two rows there. */
+@media (min-height: 481px) and (max-width: 639px) { #app:has(> .end) ~ #notch { bottom: max(142px, env(safe-area-inset-bottom) + 142px); } }
 @media (max-width: 560px) { #app:has(> :is(.chest, .play)) ~ #notch { left: calc(50% + 27px); max-width: calc(100vw - 64px); } #app:has(> .chest) ~ #notch { top: max(3px, var(--top)); } }

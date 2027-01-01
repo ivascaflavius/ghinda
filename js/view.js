@@ -36,7 +36,7 @@ export const tabs = (label, signs, names, now, pick) => h('div', { class: `tabs$
 
 // These are read or gone through, so they're all as high as the screen lets
 // them be, and what's on top doesn't jump when the rest gets shorter.
-const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans', 'pack', 'one', 'history'];
+const TALL = ['settings', 'help', 'about', 'note', 'records', 'map', 'lexicon', 'visit', 'review', 'lesson', 'story', 'locklist', 'hans', 'filed', 'pack', 'one', 'history'];
 
 // What the screen under a dialog was made from.
 let beneath = '';

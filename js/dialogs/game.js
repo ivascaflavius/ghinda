@@ -10,17 +10,27 @@ import { portrait } from '../speech.js';
 import { hasKeys } from '../keys.js';
 import { updateSound } from '../audio.js';
 import { gameOf, NO_DAYS, streakOn } from '../daily.js';
+import { dareOf } from '../challenge.js';
 import { weekOf } from '../evening.js';
 import { differing } from '../hosts.js';
 import { app } from '../app.js';
 import { go, open, over, render } from '../view.js';
 import { openHelp } from './help.js';
 import { eveningNow, PARTIES, partyNow } from '../flow/parties.js';
-import { atDaily, atEvening, atFair, seat, today } from '../flow/saved.js';
+import { choose, atDaily, atEvening, atFair, seat, today } from '../flow/saved.js';
 import { codeOf, sendDaily, sendGame } from '../flow/sending.js';
 import { leaveTable, playDaily, playSent } from '../flow/starts.js';
 import { acorn, RULE_SIGNS, signOf } from '../ui/parts.js';
 
+// One a week, the same for everybody.
+function weekly() {
+  const dare = dareOf(weekOf(today()));
+  const met = Progress.getDares().includes(dare.week);
+  const all = Progress.getDares().length;
+  return part('weekly', h('h3', {}, T.dare.title), part('quote', h('img', { src: portrait(dare.host, met ? 'vesel' : 'siret'), alt: '', width: 300, height: 300 }), h('p', {}, h('b', {}, T.people[dare.host].name), h('span', {}, T.dare.what[dare.id](T.people[dare.host].name)))),
+    h('p', { class: 'soft' }, met ? T.dare.met : T.dare.note, all > 0 && ` ${T.dare.count(all)}`),
+    button([h('img', { class: 'sign-of', src: `images/icons/provocare${met ? '-gata' : ''}.webp`, alt: '', draggable: 'false' }), met ? T.dare.again : T.dare.go], () => { saveSettings({ partner: dare.host }); choose(dare.game); go('setup'); }, 'plaque'));
+}
 const sound = () => acorn(getSettings().muted ? 'fara' : 'efecte', T.audible, !getSettings().muted, (on) => { saveSettings({ muted: !on }); updateSound(); render(); });
 
 export default {
@@ -77,6 +87,7 @@ export default {
         streak > 1 && h('p', { class: 'soft' }, T.daily.streak(streak)),
         h('p', { class: 'soft' }, T.daily.note, ' ', old ? T.daily.old : !done && T.daily.once),
         app.shared && h('p', { class: 'sent', role: 'status' }, app.shared),
+        !old && weekly(),
         !old && Progress.eveningOpen() && part('weekly', h('h3', {}, T.evening.title), h('p', {}, T.evening.text), eveningNow().first?.week === weekOf(today()) && h('p', { class: 'soft' }, T.evening.best(eveningNow().first.won)),
           button([signOf('casa'), ((at) => (at ? T.map.eveningOn(at + 1) : T.map.evening))(eveningNow().at)], () => go('sezatoare'), 'plaque')),
       ],

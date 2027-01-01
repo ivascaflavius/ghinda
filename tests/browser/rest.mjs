@@ -234,3 +234,56 @@ job('small things', async () => {
   await page.waitForFunction(() => !document.querySelector('#parting').firstElementChild);
   await context.close();
 });
+
+// One lock of each game, as large as they come, opened with help; and the list.
+job('the locks of each game', async () => {
+  for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1], [844, 390, 1], [1366, 650, 0]]) {
+    const { page, context, look } = await open(width, height, touch, { hints: false, from: 'florea' });
+    for (const at of [40, 62, 80, 88, 106]) {
+      await page.evaluate(async (at) => { const { app } = await import('/js/app.js'); app.lockAt = at; app.seen = null; (await import('/js/view.js')).go('locks'); }, at);
+      await page.locator('.lock-table').waitFor();
+      let looked = false;
+      for (let i = 0; i < 400 && !await page.locator('.opened, .stuck').count(); i++) {
+        await page.clock.runFor(300);
+        if (!await page.locator('.mine-card:not(.off), .lock-told .btn:not([hidden])').count()) { await page.waitForTimeout(5); continue; }
+        if (!looked) { looked = true; await look(`lock-${at}`); }
+        await press(page, 'Arată-mi');
+        await page.evaluate(() => document.querySelector('.lock-table .advised')?.click());
+      }
+      if (!await page.locator('.opened').count()) problems.push(`${width}x${height}: lock ${at} does not open`);
+      await look(`lock-${at}-open`);
+    }
+    await press(page, 'Alege');
+    await look('lock-list');
+    for (const name of ['Cruce', 'Șeptic', 'Șaizeci și șase']) await page.locator('#overlay .tab').getByText(name, { exact: true }).click();
+    if (await page.locator('.lock-no').count() !== 24) problems.push(`${width}x${height}: the list is not whole`);
+    await context.close();
+  }
+});
+
+// A round put in the album from its own page, seen again and taken out; and
+// the challenge of the week.
+job('the album and the challenge', async () => {
+  for (const [width, height, touch] of [[320, 568, 1], [390, 844, 1], [568, 320, 1], [1366, 650, 0]]) {
+    const { page, context, look } = await open(width, height, touch, { speed: 'iute', hints: false, from: 'florea', level: 'usor', ritual: false, rules: 'deloc' });
+    await press(page, 'Partida zilei');
+    await look('challenge');
+    await press(page, 'Mă prind!');
+    await page.locator('.screen.setup').waitFor();
+    await page.evaluate(async () => { (await import('/js/flow/saved.js')).choose('septic'); (await import('/js/view.js')).go('setup'); });
+    await page.locator('#app .foot .red').click();
+    await playOn(page, 'round');
+    await press(page, 'Cum a fost runda');
+    await press(page, 'Pune în album');
+    if (!await page.locator('.in-album').count()) problems.push(`${width}x${height}: it does not say that the round was kept`);
+    await look('kept');
+    await page.evaluate(async () => { const { app } = await import('/js/app.js'); app.leaf = 'album'; app.under = []; app.dialog = null; (await import('/js/view.js')).over('records'); });
+    await look('album');
+    await page.locator('.filed-one').click();
+    for (let i = 0; i < 20 && await page.locator('.turner').last().isEnabled(); i++) await page.locator('.turner').last().click();
+    await look('filed');
+    await press(page, 'Scoate din album');
+    if (await page.locator('.filed-one').count()) problems.push(`${width}x${height}: it is still in the album`);
+    await context.close();
+  }
+});

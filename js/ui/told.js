@@ -32,12 +32,12 @@ export function roundSlate(state, tricks) {
   return createSlate({ title: T.path.round, points, names, goal, fresh: app.dialog !== app.shown, told: (i) => `${T.path.trick(i)}: ${standing(names, points[i])}` });
 }
 
+export const tricksOf = (state, players) => { const { Rules } = KINDS[state.game]; return retell(state, { ...Rules, worth: Rules.worth ?? pointsOf }, players); };
 // Every trick of a finished round, and who took it.
 export function toldAgain(state) {
-  const { Rules, best } = app.play.kind;
   const { length } = app.game.people;
-  return h('ol', { class: 'retold' }, retell(state, { ...Rules, worth: Rules.worth ?? pointsOf }, length).map(({ cards, winner, worth, bonus, calls, points }, i) => {
-    const top = winner === null ? null : best(cards, state.trump, length);
+  return h('ol', { class: 'retold' }, tricksOf(state, length).map(({ cards, winner, worth, bonus, calls, points }, i) => {
+    const top = winner === null ? null : app.play.kind.best(cards, state.trump, length);
     return h('li', { class: app.thought.key === roundKey(state) && app.thought.found?.at === i ? 'broke' : '' },
       h('p', {}, h('b', {}, `${i + 1}. ${winner === null ? T.review.ended : T.review.took(app.play.names[winner], winner === 0)}`), h('span', {}, winner !== null && `+${worth}`), h('small', {}, points.join(' – '))),
       part('lately signs', cards.map(({ seat: at, card }) => h('figure', { class: card === top ? 'best' : '' }, part('card', cardFace(card)), h('figcaption', {}, shortName(app.play.names[at]))))),

@@ -45,6 +45,7 @@ export default {
         app.ending.standing
           ? h('ol', { class: 'standing', 'aria-label': app.ending.letters ? T.end.letters : app.ending.count ? T.end.scores : T.end.standing }, app.ending.standing.map(({ name, value }) => h('li', {}, h('span', {}, name), h('b', {}, value, app.ending.corn && corn()))))
           : h('p', { class: 'final' }, app.ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', { class: app.ending.score[i] === Math.max(...app.ending.score) ? 'most' : '' }, String(app.ending.score[i]))])),
+        app.ending.dare && part('newly dared', h('ul', {}, h('li', {}, h('img', { src: 'images/icons/provocare-gata.webp', alt: '', draggable: 'false' }), h('span', {}, T.dare.done(T.people[app.ending.dare.host].name))))),
         notches.length > 0 && part('newly', h('p', { class: 'label' }, T.raboj.fresh), stickOf(notches, cutting), h('ul', {}, notches.map((id) => h('li', {}, h('img', { src: `images/raboj/${id}.webp`, alt: '', draggable: 'false' }), h('span', {}, T.raboj.notches[id]))))),
         app.ending.path && pathSlate(app.ending.path),
         hansAtEnd(),

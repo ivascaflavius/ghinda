@@ -17,7 +17,7 @@ Parte din [specificație](../SPEC.md).
 11. **Locuri și oameni**, din Hartă și din Despre: un mic muzeu. Câteva rânduri despre regiune, apoi alegi un loc și vezi obiceiul, graiul, portul, bucatele și un obiect, apoi **„țările” de aici** (`region.lands`), fiecare cu un singur lucru, cel mai al ei, și cine mai trăiește acolo. La Hans, portul, bucatele și obiectul sunt ale românilor din Mărginime, Bran și Sibiel, iar **moștenirea săsească** are partea ei. Se spun lucrurile bune: fără războaie, deportări sau alte nenorociri. File sus: Împreună (regiunea și povestea cărților), cele șase locuri și Peste an, **calendarul satului** cu 14 sărbători și munci, cea de acum prima. Scurt și pe margine, că jocul e lucrul principal.
     **De știut**, din Despre: că jocul e făcut din pasiune, că nu încurajează pariurile, păcănelele sau jocurile de noroc pe bani, nici consumul de alcool în exces, că poate avea greșeli și lipsuri, că nu susține idei separatiste sau iredentiste, că vrea să arate conviețuirea celor de aici și că nu vrea să jignească pe nimeni: Áron și Hans vorbesc maghiara și germana standard, nu graiurile locului, fiindcă sunt mai ușor de recunoscut. Cu un buton spre GitHub pentru cine găsește o greșeală.
 12. **Vorbe de pe la noi**, din Hartă, Cum se joacă, Despre și Locuri și oameni: lexiconul, pe trei file (de la masă, de la cărți, din sat). Înțelesurile se văd toate de la început. Când cineva zice o vorbă la masă, umbra lui devine portret și se trece replica. Originea se scrie numai unde se știe. La douăzeci de vorbe auzite, o crestătură pe răboj.
-13. **Trei file la un loc:** Recorduri, Răbojul și Cum joci tu stau în aceeași fereastră. La fel Harta, Locuri și Vorbe, de oriunde le-ai deschide; numai în timpul jocului vorbele stau singure. Ce e înăuntrul unei file se alege dintr-un rând de cuvinte subliniate, care merge în lateral și are o săgeată unde mai e ceva. Șezătoarea se găsește la Partida zilei.
+13. **Mai multe file la un loc:** Recorduri, Răbojul, Cum joci tu și Albumul stau în aceeași fereastră. La fel Harta, Locuri și Vorbe, de oriunde le-ai deschide; numai în timpul jocului vorbele stau singure. Ce e înăuntrul unei file se alege dintr-un rând de cuvinte subliniate, care merge în lateral și are o săgeată unde mai e ceva. Șezătoarea se găsește la Partida zilei.
 14. **O partidă trimisă** (`js/sent.js`): din pauză și de la sfârșit, un link (`?joc=...`) duce oamenii, regulile, cărțile și cum s-a tăiat pachetul la fiecare rundă. Are locul ei de salvat și nu se trece la recorduri. O regulă nouă a casei se pune la sfârșitul listei `OPTIONS` a jocului, cu felul în care se juca până atunci ca primă valoare: așa se deschid și linkurile de dinainte.
 15. **Ce e nou:** un buton pe copertă după o versiune mare, până e citit. Rămâne în Despre.
 16. **Cât de mare e scrisul:** trei mărimi, din Setări > Înfățișare. Hârtiile cresc mai mult decât masa.
@@ -44,6 +44,11 @@ Câștigul și pierderea arată altfel. Câștigată: două ramuri de stejar lâ
 
 - **Drumul tău** (`js/flow/ahead.js`): un singur rând cu ce e mai aproape: locul celui de la masă, târgul, alt loc început, partida zilei, încuietorile sau răbojul. Nimic nu se pierde dacă nu-l urmezi.
 - **Revanșa:** aceiași oameni, pe aceleași locuri și cu aceleași reguli, iar unul dintre ei ține minte cum a fost adineauri. „Încă una” rămâne când la masă sunt mai mult de doi, fiindcă aduce alți oameni.
+
+### Provocarea gazdei și albumul
+
+- **Provocarea gazdei** (`js/challenge.js`), la Partida zilei: una pe săptămână, aceeași pentru toți, schimbată lunea: ceva de făcut la un joc cu unul dintre cei șase la masă. Nu dă premii, iar una sărită nu se pierde de undeva. Lista ei și ordinea nu se schimbă la mijloc de săptămână.
+- **Albumul** (`js/album.js`), a patra filă din Recorduri: cel mult 20 de runde de Cruce, Șeptic sau 66, puse de jucător din „Cum a fost runda” și revăzute mână cu mână. Stau pe dispozitiv și în fișierul salvat.
 
 ### Ajutor la masă
 
@@ -81,7 +86,7 @@ O fereastră cu două file, deschisă din „Cum se joacă”, din Harta → Loc
 
 ### Încuietori
 
-60 de sfârșituri de rundă la Cruce, cu 3, 4 sau 5 cărți și toate pe față: iei toate mâinile, ultima mână sau un număr de puncte. Ceilalți doi răspund mereu cel mai bine pentru ei (`js/locks.js`). Prima alegere adevărată are o singură carte bună, care nu e cea la îndemână. Se fac cu `tools/make_locks.mjs`, iar un test le deschide pe toate. Cele deschise cu ajutor nu se numără.
+60 de sfârșituri de rundă la Cruce, cu 3, 4 sau 5 cărți și toate pe față: iei toate mâinile, ultima mână sau un număr de puncte. Ceilalți doi răspund mereu cel mai bine pentru ei (`js/locks.js`). Prima alegere adevărată are o singură carte bună, care nu e cea la îndemână. Pe lângă ele sunt câte 24 la Șeptic, în patru, unde cine a început mâna poate da mai departe, și la 66, în doi, cu pachetul gata, perechi și zece puncte la ultima mână. Se fac cu `tools/make_locks.mjs`, care le lasă cum sunt pe cele vechi, fiindcă ce s-a deschis se ține minte după numărul lor (`js/lockset.js`), iar un test le deschide pe toate. Cele deschise cu ajutor nu se numără.
 
 ### Poveștile gazdelor
 

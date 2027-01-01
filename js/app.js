@@ -18,9 +18,10 @@ export const app = {
   hint: null, // the tip being shown
   ending: null, // what the page after a game tells, see flow/finish.js
   learning: 'cruce', // the game that badea Vasile teaches
-  leaf: 'records', // of the results: records | tally | habits
+  leaf: 'records', // of the results: records | tally | habits | album
   atlas: 'map', // of the map: map | region | lexicon
   held: null, // the game that's waiting while a round of it is tried once more
+  filed: null, // the round from the album that's being looked at: { key, at }
   sent: null, // a game somebody sent, as decode() gives it
   visited: null, // the place that's being looked at on the map
   unpacked: null, // a file waiting for a yes
@@ -31,6 +32,7 @@ export const app = {
   shared: null, // what came of sending a result
   fair: null, // drawn before the first game of it, so that the stalls can be seen
   lockAt: 0, // which lock is on the table
+  lockGame: null, // whose locks are in the list, if not that one's
   board: null, // and its board
   choosing: false, // on a phone, whether the choices before a game are out
   thought: { key: null, found: null, done: false }, // what Hans finds in a round, see flow/thinking.js

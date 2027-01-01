@@ -67,7 +67,11 @@ export const eveningOpen = () => !!getEvening()?.open || getBest().wedding > 0;
 export const getLocks = () => fit(load('incuietori.v1'), { done: [], at: 0 });
 export const setLocks = (value) => save('incuietori.v1', value);
 
-const NAMES = ['settings.v1', 'records.v1', 'wins.v1', 'best.v1', 'wedding.v1', 'sezatoare.v1', 'meet.v1', 'daily.v1', 'raboj.v1', 'palinca.v1', 'vorbe.v1', 'joc.v1', 'incuietori.v1', 'boabe.v1'];
+// The weeks in which the host's challenge was met.
+export const getDares = () => fit(load('provocare.v1'), { done: [] }).done.filter((week) => typeof week === 'string');
+export const noteDare = (week) => save('provocare.v1', { done: [...getDares().filter((one) => one !== week), week].slice(-200) });
+
+const NAMES = ['settings.v1', 'records.v1', 'wins.v1', 'best.v1', 'wedding.v1', 'sezatoare.v1', 'meet.v1', 'daily.v1', 'raboj.v1', 'palinca.v1', 'vorbe.v1', 'joc.v1', 'incuietori.v1', 'boabe.v1', 'provocare.v1', 'album.v1'];
 export const packUp = () => JSON.stringify({ app: 'ghinda', version: 1, data: Object.fromEntries(NAMES.map((name) => [name, load(name)])) });
 // Null if it isn't a file of ours.
 export function unpack(text) {

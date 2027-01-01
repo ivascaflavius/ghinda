@@ -7,9 +7,11 @@ import { button, cardFace, h, part, signed } from '../dom.js';
 import * as Progress from '../progress.js';
 import { portrait } from '../speech.js';
 import { LOCKS } from '../data/locks.js';
+import { gameOf, LOCK_GAMES, numberOf, placesOf } from '../lockset.js';
 import { app } from '../app.js';
-import { open } from '../view.js';
+import { open, tabs } from '../view.js';
 import { leaveTable, startLesson } from '../flow/starts.js';
+import { pictured } from '../ui/parts.js';
 import { openLock } from '../screens/locks.js';
 
 export const afterLesson = () => [button(signed('again', T.lesson.again), () => startLesson(app.game.lesson), 'plaque'), button(signed('play', T.lesson.play), () => { saveSettings({ partner: 'vasile' }); leaveTable('setup'); }, 'red')];
@@ -27,12 +29,17 @@ export default {
   }),
   locklist: () => {
     const { done } = Progress.getLocks();
+    const game = app.lockGame ?? gameOf(app.lockAt);
+    const all = placesOf(game);
+    const sizes = [...new Set(all.map((at) => LOCKS[at].hands[0].length))];
     return {
       title: T.locks.title,
+      // Another game's are shown at once, and only opened once one is chosen.
+      top: tabs(T.locks.title, Object.fromEntries(LOCK_GAMES.map((id) => [id, pictured(id)])), Object.fromEntries(LOCK_GAMES.map((id) => [id, T.games[id].name])), game, (id) => { app.lockGame = id; }),
       body: [
-        h('p', {}, T.locks.note),
-        h('p', { class: 'label' }, T.locks.count(done.length, LOCKS.length)),
-        [3, 4, 5].map((size) => [h('h3', {}, T.locks.size(size)), part('lock-list', LOCKS.map((lock, i) => lock.hands[0].length === size && h('button', { type: 'button', class: `lock-no${done.includes(i) ? ' done' : ''}`, 'aria-current': i === app.lockAt ? 'true' : null, 'aria-label': done.includes(i) ? `${i + 1}, ${T.locks.isOpen}` : null, onclick: () => openLock(i) }, String(i + 1))))]),
+        h('p', {}, T.locks.notes[game]),
+        h('p', { class: 'label' }, T.locks.count(all.filter((at) => done.includes(at)).length, all.length)),
+        sizes.map((size) => [h('h3', {}, T.locks.size(size)), part('lock-list', all.filter((at) => LOCKS[at].hands[0].length === size).map((at) => h('button', { type: 'button', class: `lock-no${done.includes(at) ? ' done' : ''}`, 'aria-current': at === app.lockAt ? 'true' : null, 'aria-label': done.includes(at) ? `${numberOf(at)}, ${T.locks.isOpen}` : null, onclick: () => openLock(at) }, String(numberOf(at)))))]),
       ],
     };
   },

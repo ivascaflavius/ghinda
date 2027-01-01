@@ -9,6 +9,7 @@ import { button, h, part, signed } from '../dom.js';
 import * as Progress from '../progress.js';
 import { portrait } from '../speech.js';
 import * as Raboj from '../raboj.js';
+import { album } from './album.js';
 import { SLIPS } from '../hindsight.js';
 import * as Habits from '../habits.js';
 import { app } from '../app.js';
@@ -20,6 +21,7 @@ import { hansQuote } from '../ui/told.js';
 import { sticks } from '../ui/stick.js';
 
 const results = {
+  album,
   records: () => {
     const levels = Object.keys(T.setup.levels);
     const rows = Object.keys(KINDS).map((id) => [id, levels.map((level) => getRecord(id, level))]).filter(([, list]) => list.some((r) => r.played));
@@ -98,8 +100,8 @@ function overTime(game, own) {
 
 export default {
   records: () => {
-    const has = { records: 'raboj/prima', tally: 'icons/raboj', habits: 'setari/indicii' };
-    return { ...results[app.leaf](), top: tabs(T.records.title, has, { records: T.records.title, tally: T.raboj.title, habits: T.habits.title }, app.leaf, (id) => { app.leaf = id; app.problem = null; }) };
+    const has = { records: 'raboj/prima', tally: 'icons/raboj', habits: 'setari/indicii', album: 'icons/album' };
+    return { ...results[app.leaf](), top: tabs(T.records.title, has, { records: T.records.title, tally: T.raboj.title, habits: T.habits.title, album: T.album.title }, app.leaf, (id) => { app.leaf = id; app.problem = null; }) };
   },
   wipe: () => ({
     title: T.records.wipe,

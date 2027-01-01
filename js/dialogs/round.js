@@ -7,15 +7,14 @@ import { LESSONS } from '../lesson.js';
 import { button, cardFace, h, minus, part, signed, suitImage } from '../dom.js';
 import { portrait } from '../speech.js';
 import { LEAST } from '../path.js';
-import { retell } from '../review.js';
-import { pointsOf } from '../deck.js';
 import { app } from '../app.js';
+import { keeper } from './album.js';
 import { closeAll, over } from '../view.js';
 import { afterLesson } from './lessons.js';
 import { finish } from '../flow/finish.js';
 import { backToGame, tryAgain } from '../flow/starts.js';
 import { inTongue, isWide, shortName, signOf } from '../ui/parts.js';
-import { costly, hansSays, roundSlate, toldAgain } from '../ui/told.js';
+import { costly, hansSays, roundSlate, toldAgain, tricksOf } from '../ui/told.js';
 
 export default {
   round: () => {
@@ -50,8 +49,7 @@ export default {
   // Only from the result, so it tells nothing to whoever is still playing.
   review: () => {
     const { state, people } = app.game;
-    const { Rules } = app.play.kind;
-    const tricks = retell(state, { ...Rules, worth: Rules.worth ?? pointsOf }, people.length);
+    const tricks = tricksOf(state, people.length);
     return {
       title: T.review.title,
       body: [
@@ -60,6 +58,7 @@ export default {
         tricks.length + 1 >= LEAST && roundSlate(state, tricks),
         h('p', { class: 'about-round' }, h('span', {}, state.trump && [`${T.table.trump}:`, suitImage(state.trump), T.suits[state.trump]]), h('span', {}, app.play.sides.map(shortName).join(' – '))),
         toldAgain(state),
+        keeper(state),
       ],
     };
   },

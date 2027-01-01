@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOCKS } from '../js/data/locks.js';
+import { LOCK_GAMES, numberOf, placesOf } from '../js/lockset.js';
 import * as Locks from '../js/locks.js';
 import { LESSONS, same } from '../js/lesson.js';
 import { KINDS } from '../js/kinds.js';
@@ -12,14 +13,16 @@ import { createRandom } from '../js/random.js';
 import { choices, SLIPS, turningPoint } from '../js/hindsight.js';
 
 test('every lock can be opened, and only by the right first choice', () => {
-  assert.equal(LOCKS.length, 60);
-  assert.equal(new Set(LOCKS.map((lock) => JSON.stringify(lock.hands))).size, 60);
+  assert.deepEqual(LOCK_GAMES.map((game) => placesOf(game).length), [60, 24, 24]);
+  assert.equal(new Set(LOCKS.map((lock) => JSON.stringify(lock.hands))).size, 108);
+  // What's saved goes by these numbers, so they never change.
+  assert.deepEqual([placesOf('cruce')[0], placesOf('septic')[0], placesOf('saizecisase')[0], numberOf(60), numberOf(107)], [0, 60, 84, 1, 24]);
   for (const [i, lock] of LOCKS.entries()) {
     const known = new Map();
     let state = Locks.start(lock);
     const cards = lock.hands.flat();
     assert.equal(new Set(cards).size, cards.length);
-    assert.ok(cards.length === lock.hands[0].length * 4);
+    assert.ok(cards.length === lock.hands[0].length * (lock.game === 'saizecisase' ? 2 : 4));
     let choice = false;
     while (Locks.outcome(state) === null) {
       if (state.turn === 0) {
