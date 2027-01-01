@@ -74,7 +74,7 @@ export default {
         ],
         sunet: () => [
           ...volumes(['efecte', 'muzica', 'icons/talanga']),
-          acorn('fara', T.mute, s.muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); }),
+          acorn(s.muted ? 'fara' : 'efecte', T.audible, !s.muted, (on) => { saveSettings({ muted: !on }); updateSound(); render(); }),
           canFeel() && acorn('maini/bat', T.setting.haptics, feels(), (on) => { set({ haptics: on }); feel('pound'); }, T.setting.hapticsNote),
           some('vorba', T.setting.chatter, T.setting.chatters, s.chatter, (id) => set({ chatter: id })),
           inPairs(some('litere', T.setting.tongue, T.setting.tongues, s.tongue, (id) => { if (id !== 'singur') explained(); set({ tongue: id }); })),

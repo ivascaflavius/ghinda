@@ -3,11 +3,14 @@
 // top.
 
 import { T } from './text.js';
+import { playSound } from './audio.js';
 import { notice } from './ui/notice.js';
 
 // Cut on the tally stick.
 export function notched(ids) {
-  if (ids.length) notice({ picture: `images/raboj/${ids[0]}.webp`, title: T.raboj.fresh, text: ids.map((id) => T.raboj.notches[id]).join('. '), ms: 4600, say });
+  if (!ids.length) return;
+  playSound('cutit', 0.2);
+  notice({ picture: `images/raboj/${ids[0]}.webp`, title: T.raboj.fresh, text: ids.map((id) => T.raboj.notches[id]).join('. '), ms: 4600, say });
 }
 
 // For screen readers: what changed by itself, or as a result. The element is

@@ -26,6 +26,9 @@
 .paper > .foot, .sheet > .foot { position: relative; z-index: 1; }
 /* Three don't fit on a phone: the two that lead to a game stay side by side. */
 @media (min-width: 370px) and (max-width: 639px) { .foot > :first-child:nth-last-child(3) { order: 1; flex: 0 0 auto; margin: 0 30%; } }
+/* Two stay side by side on every page; a long name goes on two lines instead. */
+@media (max-width: 639px) { .foot:has(> :nth-child(2):last-child) { flex-wrap: nowrap; } .foot:has(> :nth-child(2):last-child) > .btn { flex: 0 1 auto; min-width: 0; padding-left: 4px; padding-right: 4px; line-height: 1.1; } .foot:has(> :nth-child(2):last-child) > .plaque.away { flex-shrink: 0; } }
+@media (max-width: 359px) { .foot:has(> :nth-child(2):last-child) .sign-of { display: none; } }
 /* Hidden sideways: the map pokes out a little, and that's no reason for a bar. */
 .paper > .scroll, .sheet > .scroll { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 12px 4px; margin: -8px 0; -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 14px), transparent); }
 .choices { display: flex; flex-direction: column; gap: 6px; }
@@ -46,7 +49,53 @@ summary::after { content: '▾'; color: var(--red); }
 details[open] summary::after { content: '▴'; }
 details .choices { margin-bottom: 12px; }
 .final { font: 400 1.5rem var(--title); display: flex; justify-content: center; align-items: baseline; gap: 10px; }
-.final b { font-size: 3rem; font-weight: 400; color: var(--red); }
+.final b { font-size: 3rem; font-weight: 400; color: var(--soft); }
+.final .most { color: var(--red); }
+
+/* A game that was won: an oak garland over the title, corn falling, and whoever
+   is glad jumps. One that was lost: the same page, with less light. */
+.crowned { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 62px; margin: -8px -10px 0; }
+.crowned::before, .crowned::after { content: ''; flex: none; width: 58px; height: 71px; background: url('../images/things/ghirlanda.webp') 0 0 / 200% 100%; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .3)); }
+.crowned::after { background-position: 100% 0; }
+.at-first .crowned::before, .at-first .crowned::after { animation: hung .7s .1s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+@media (max-height: 480px) { .crowned { min-height: 0; margin: -14px 0 -8px; } .crowned::before, .crowned::after { width: 46px; height: 57px; } }
+@keyframes hung { from { transform: scale(.4) rotate(20deg); opacity: 0; } }
+.corn-rain { position: absolute; inset: calc(var(--edge) * -1) 0 0; overflow: hidden; z-index: 3; pointer-events: none; }
+.corn-rain .corn { position: absolute; top: -30px; width: 20px; height: auto; animation: rained 1.7s cubic-bezier(.5, .1, .9, .7) both; }
+@keyframes rained { 0% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(105dvh) rotate(var(--spin)); opacity: 0; } }
+.at-first .glad > img { animation: jumps .5s ease-out 2 .5s; }
+.at-first .glad + .glad > img { animation-delay: .68s; }
+@keyframes jumps { 40% { transform: translateY(-11px) rotate(-3deg); } 70% { transform: translateY(1px); } }
+.end:has(.lost)::before { content: ''; position: absolute; inset: 0; background: rgb(18 10 4 / .46); pointer-events: none; }
+.end { position: relative; }
+.lost > .paper::before { filter: brightness(.93) saturate(.85); }
+
+/* The tally stick. */
+.sticks { display: grid; gap: 6px 14px; }
+@media (min-width: 720px) { .sticks { grid-template-columns: 1fr 1fr; } }
+.stick { position: relative; width: 100%; max-width: 560px; margin: 0 auto; }
+.bat { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 2px rgb(20 10 4 / .4)); }
+.nick { position: absolute; top: 16%; width: 1.7%; height: 62%; transform: translateX(-50%) rotate(var(--lean)); border-left: 1.5px dotted rgb(74 44 20 / .35); margin-left: .8%; }
+.nick.deep { margin-left: 0; width: 2.5%; border: 0; top: 10%; height: 74%; background: linear-gradient(90deg, #3a200d, #7b4b22 45%, #c99a5d 60%, #f7e8c4); clip-path: polygon(0 0, 100% 0, 66% 100%, 34% 100%); }
+.being-cut { margin: 26px auto 10px; }
+.being-cut .new-one { animation: cut-in .7s 2.1s ease-in both; }
+@keyframes cut-in { from { clip-path: polygon(0 0, 100% 0, 50% 0, 50% 0); } }
+.knife { position: absolute; top: 0; width: 34%; animation: knife-in 2.9s .6s ease-in-out both; }
+.knife > :first-child { display: block; width: 100%; height: auto; transform: rotate(-16deg); transform-origin: 0 50%; }
+@keyframes knife-in { 0% { transform: translate(60%, -160%); opacity: 0; } 18% { opacity: 1; } 32% { transform: translate(0, -50%); } 42% { transform: translate(-3%, 10%); } 48% { transform: translate(1%, -34%); } 58% { transform: translate(-3%, 24%); } 64% { transform: translate(1%, -24%); } 74% { transform: translate(-3%, 36%); } 84% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(50%, -150%); opacity: 0; } }
+.chip { position: absolute; left: 0; top: 30%; width: 24px; height: auto; animation: chips .9s 2.1s ease-out both; }
+.chip + .chip { animation-name: chips-off; animation-delay: 2.4s; }
+.chip + .chip + .chip { animation-name: chips-by; animation-delay: 2.7s; }
+@keyframes chips { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-44px, 30px) rotate(-200deg); } }
+@keyframes chips-off { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(30px, 38px) rotate(160deg); } }
+@keyframes chips-by { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-16px, 46px) rotate(-120deg); } }
+.newly { border: 2px solid var(--gold); border-radius: 10px; padding: 8px 12px 10px; background: rgb(255 246 214 / .6); }
+.newly ul { list-style: none; display: grid; gap: 6px; margin-top: 6px; }
+.newly li { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; text-align: left; }
+.newly li img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+@media (prefers-reduced-motion: reduce) { .knife, .corn-rain { display: none; }   .newly .new-one, .crowned::before, .crowned::after, .glad > img { animation: none !important; } }
+.nothing-yet { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.nothing-yet > img { width: min(210px, 60%); height: auto; }
 .said { list-style: none; display: flex; flex-direction: column; gap: 6px; text-align: left; }
 .said li, .quote { display: flex; align-items: center; gap: 12px; text-align: left; }
 .said img, .quote img { width: 76px; height: 76px; flex: none; }

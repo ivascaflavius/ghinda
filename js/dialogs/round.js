@@ -44,7 +44,7 @@ export default {
         !app.game.lesson && !app.game.trial && change[0] < Math.max(...change) && button([signOf('maini/iau'), h('span', {}, T.round.again)], tryAgain, 'plaque'),
         app.game.trial && h('p', { class: 'soft' }, T.round.trial),
       ],
-      end: app.game.lesson ? afterLesson() : app.game.trial ? [button(signed('again', T.round.again), tryAgain, 'quiet'), button(signed('play', T.round.back), backToGame, 'red')] : [button(signed('next', last ? T.round.end : T.round.next), () => { if (last) finish(); else { closeAll(); app.play.nextDeal(); } }, 'red')],
+      end: app.game.lesson ? afterLesson() : app.game.trial ? [button(signed('again', T.round.again), tryAgain, 'plaque'), button(signed('play', T.round.back), backToGame, 'red')] : [button(signed('next', last ? T.round.end : T.round.next), () => { if (last) finish(); else { closeAll(); app.play.nextDeal(); } }, 'red')],
     };
   },
   // Only from the result, so it tells nothing to whoever is still playing.

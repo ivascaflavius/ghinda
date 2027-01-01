@@ -7,6 +7,7 @@ import { getSettings, saveSettings } from '../settings.js';
 import { IDS } from '../ai/characters.js';
 import { button, h, part, signed } from '../dom.js';
 import * as Progress from '../progress.js';
+import { seasonOf } from '../holidays.js';
 import { canGoFull } from '../whole.js';
 import { regionMap } from '../ui/region.js';
 import * as Updates from '../updates.js';
@@ -31,6 +32,8 @@ function enter() { go(getSettings().from ? 'chest' : 'origin'); }
 
 export default {
   cover: () => [
+    // Past the window, and the light of the lamp: css/cover.css.
+    h('div', { class: `window in-${seasonOf(new Date()).name}`, 'aria-hidden': 'true' }, h('i')), h('div', { class: 'flame', 'aria-hidden': 'true' }),
     h('header', { class: 'title' }, h('h1', {}, h('img', { src: 'images/ghinda.webp', alt: '', draggable: 'false' }), T.title),
       part('beneath', part('', h('p', {}, T.tagline),
       // Only here, so an update never interrupts anything.

@@ -16,9 +16,11 @@ const REPEAT = 0.05; // the same effect again sooner than this only adds loudnes
 export const EFFECTS = {
   card: 4, slam: 3, pound: 3, draw: 4, collect: 2, shuffle: 2, cut: 2, knuckles: 3, corn: 3,
   chalk: 2, drawer: 2, door: 2, scaun: 1, tap: 3, no: 1, clink: 2, purr: 1, page: 3, leaf: 2, musca: 2, toarna: 1, sorbi: 2, blid: 1, ou: 2, fitil: 1, colinda: 1,
-  cotcodac: 2, gagait: 2, latrat: 2, talanga: 2, zurgalai: 2, copite: 1, clampanit: 1, pornit: 2, oprit: 2, bob: 3, fila: 3, treapta: 2, degete: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
+  cotcodac: 2, gagait: 2, latrat: 2, talanga: 2, zurgalai: 2, copite: 1, clampanit: 1, pornit: 2, oprit: 2, bob: 3, putine: 2, multe: 2, cutit: 2, foiala: 2, fila: 3, treapta: 2, degete: 2, call: 1, good: 1, bad: 1, caught: 1, honest: 1,
+  // The end of a game that was won, on what's played at each place.
+  'gata-crisana': 1, 'gata-ardeal': 1, 'gata-banat': 1, 'gata-maramures': 1, 'gata-sibiu': 1, 'gata-harghita': 1,
 };
-const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune
+const PITCHED = ['call', 'good', 'bad', 'caught', 'honest']; // these stay in tune, and so do the endings
 // Each brings the music of their own place; the fair has a polka. There are
 // three recordings of each: the tune, the same with somebody else in front, and
 // a slow one. One time it's the tune and then its other self, the next time the
@@ -163,7 +165,7 @@ export async function playSound(name, wait = 0, rate = 0, loud = 1) {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   if (rate) source.playbackRate.value = rate;
-  else if (!PITCHED.includes(name)) source.playbackRate.value = 0.95 + Math.random() * 0.1;
+  else if (!PITCHED.includes(name) && !name.startsWith('gata-')) source.playbackRate.value = 0.95 + Math.random() * 0.1;
   if (loud === 1) source.connect(effects);
   else { const far = ctx.createGain(); far.gain.value = loud; source.connect(far).connect(effects); }
   const from = Math.max(at, ctx.currentTime);

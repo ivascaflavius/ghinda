@@ -21,7 +21,7 @@ import { codeOf, sendDaily, sendGame } from '../flow/sending.js';
 import { leaveTable, playDaily, playSent } from '../flow/starts.js';
 import { acorn, RULE_SIGNS, signOf } from '../ui/parts.js';
 
-const mute = () => acorn('fara', T.mute, getSettings().muted, (on) => { saveSettings({ muted: on }); updateSound(); render(); });
+const sound = () => acorn(getSettings().muted ? 'fara' : 'efecte', T.audible, !getSettings().muted, (on) => { saveSettings({ muted: !on }); updateSound(); render(); });
 
 export default {
   // What's played by at this table. Only to be read: they don't change halfway.
@@ -46,18 +46,18 @@ export default {
         !kind.house.length && h('p', { class: 'soft' }, T.setup.asUsual),
         part('row', button(signed('carte', T.help), () => openHelp(app.chosen), 'plaque')),
       ],
-      end: button(signed('back', T.close), () => open(null), 'red'),
+      end: button(signed('back', T.close), () => open(null), 'plaque away'),
     };
   },
   pause: () => ({
     title: T.paused,
     body: [
-      button(signed('carte', T.help), () => openHelp(app.chosen), 'plaque'), button([signOf('casa'), T.house.title], () => over('rules'), 'plaque'), button(signed('cheie', T.settings), () => over('settings'), 'plaque'), hasKeys() && button([signOf('atingere'), T.keys.title], () => over('keys'), 'plaque'), mute(),
+      button(signed('carte', T.help), () => openHelp(app.chosen), 'plaque'), button([signOf('casa'), T.house.title], () => over('rules'), 'plaque'), button(signed('cheie', T.settings), () => over('settings'), 'plaque'), hasKeys() && button([signOf('atingere'), T.keys.title], () => over('keys'), 'plaque'), sound(),
       !partyNow() && !atDaily() && !app.game.lesson && codeOf(app.game) && button([signOf('vorba'), T.sent.send], () => sendGame(codeOf(app.game), T.games[app.chosen].name), 'plaque'),
       app.shared && h('p', { class: 'sent', role: 'status' }, app.shared),
       h('p', { class: 'soft' }, app.game.trial ? T.round.trial : app.game.sent ? T.sent.stay : T.leaveNote, ' ', partyNow() && PARTIES[partyNow()].words.game(PARTIES[partyNow()].get().at + 1), atDaily() && T.daily.title),
     ],
-    end: [button(signed('usa', T.leave), () => leaveTable(atFair() ? 'map' : atEvening() ? 'cover' : atDaily() || app.game.sent ? 'cover' : 'chest'), 'quiet'), button(signed('play', T.resume), () => open(null), 'red')],
+    end: [button(signed('usa', T.leave), () => leaveTable(atFair() ? 'map' : atEvening() ? 'cover' : atDaily() || app.game.sent ? 'cover' : 'chest'), 'plaque'), button(signed('play', T.resume), () => open(null), 'red')],
   }),
   daily: () => {
     const { game: id, guest, others } = gameOf(app.dailyDay);
@@ -81,7 +81,7 @@ export default {
           button([signOf('casa'), ((at) => (at ? T.map.eveningOn(at + 1) : T.map.evening))(eveningNow().at)], () => go('sezatoare'), 'plaque')),
       ],
       end: [
-        button(signed('back', T.close), () => open(null), 'quiet away'),
+        button(signed('back', T.close), () => open(null), 'plaque away'),
         done && button(signed('send', T.daily.share), sendDaily, 'plaque'),
         button(signed('play', done ? T.daily.again : T.daily.play), () => playDaily(app.dailyDay), 'red'),
       ],
@@ -100,7 +100,7 @@ export default {
         h('p', { class: 'label' }, [T.setup.levels[app.sent.level], ...[...kind.main, ...kind.house].filter((rule) => rule !== 'players' && (kind.main.includes(rule) || app.sent.options[rule] !== kind.Rules.DEFAULTS[rule])).map((rule) => (app.sent.options[rule] === true ? rules[rule].label : `${rules[rule].label}: ${rules[rule].values[app.sent.options[rule]]}`))].join(' · ')),
         h('p', { class: 'soft' }, T.sent.note),
       ],
-      end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('play', T.daily.play), playSent, 'red')],
+      end: [button(signed('back', T.close), () => open(null), 'plaque away'), button(signed('play', T.daily.play), playSent, 'red')],
     };
   },
 };

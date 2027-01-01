@@ -14,6 +14,7 @@ import { sendDaily, sendGame } from '../flow/sending.js';
 import { newGame, playDaily, SIT_DOWN } from '../flow/starts.js';
 import { framed } from '../ui/paper.js';
 import { inTongue, signOf } from '../ui/parts.js';
+import { stickOf } from '../ui/stick.js';
 import { hansAtEnd, pathSlate } from '../ui/told.js';
 
 export default {
@@ -21,12 +22,16 @@ export default {
   play: () => app.play.el,
 
   end: () => {
-    const { party } = app.ending;
+    const { party, won, notches = [] } = app.ending;
+    const first = app.seen !== 'end'; // what moves, moves once
+    const cutting = app.ending.cutting;
+    app.ending.cutting = false;
     const words = party && PARTIES[party].words;
     const now = party && PARTIES[party].get();
     const done = party && now.at >= PARTIES[party].order().length;
-    return framed(`for-end${done ? ' feast' : ''}`, done ? 'feast' : app.ending.won ? 'won' : 'lost', part('paper',
-      h('h2', {}, done ? words.done(now.won) : app.ending.title),
+    return framed(`for-end${done ? ' feast' : won ? ' won' : ' lost'}${first ? ' at-first' : ''}`, done ? 'feast' : app.ending.won ? 'won' : 'lost', part('paper',
+      won && first && part('corn-rain', Array.from({ length: 16 }, (_, i) => { const one = corn(); one.alt = ''; one.style.cssText = `left: ${(i * 37 + 5) % 100}%; animation-delay: ${(i * 53) % 90 * 10}ms; --spin: ${((i * 71) % 9 - 4) * 90}deg`; return one; })),
+      h('h2', { class: won ? 'crowned' : '' }, done ? words.done(now.won) : app.ending.title),
       part('scroll',
         done && h('p', { class: 'label' }, words.result(now.won)),
         done && party === 'targ' && part('prize', now.won >= PRIZE && h('img', { src: trophy(now.won), alt: '', width: 300, height: 400 }), h('p', {}, words.prize(now.won, app.ending.prize === 'first'))),
@@ -37,10 +42,11 @@ export default {
         app.ending.earned && button(signed('carte', T.stories.of(T.people[app.ending.earned].name)), () => { app.visited = app.ending.earned; open('story'); }, 'plaque'),
         app.ending.standing
           ? h('ol', { class: 'standing', 'aria-label': app.ending.letters ? T.end.letters : app.ending.count ? T.end.scores : T.end.standing }, app.ending.standing.map(({ name, value }) => h('li', {}, h('span', {}, name), h('b', {}, value, app.ending.corn && corn()))))
-          : h('p', { class: 'final' }, app.ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', {}, String(app.ending.score[i]))])),
+          : h('p', { class: 'final' }, app.ending.sides.flatMap((name, i) => [h('span', {}, name), h('b', { class: app.ending.score[i] === Math.max(...app.ending.score) ? 'most' : '' }, String(app.ending.score[i]))])),
+        notches.length > 0 && part('newly', h('p', { class: 'label' }, T.raboj.fresh), stickOf(notches, cutting), h('ul', {}, notches.map((id) => h('li', {}, h('img', { src: `images/raboj/${id}.webp`, alt: '', draggable: 'false' }), h('span', {}, T.raboj.notches[id]))))),
         app.ending.path && pathSlate(app.ending.path),
         hansAtEnd(),
-        h('ul', { class: 'said' }, app.ending.lines.map(({ id, face, line }) => h('li', {}, h('img', { src: portrait(id, face), alt: '', width: 300, height: 300 }),
+        h('ul', { class: 'said' }, app.ending.lines.map(({ id, face, line, glad }) => h('li', { class: glad ? 'glad' : '' }, h('img', { src: portrait(id, face), alt: '', width: 300, height: 300 }),
           h('p', {}, h('b', {}, T.people[id].name), line && inTongue(id, line))))),
         app.ending.cry && (app.ending.cry.text
           ? h('blockquote', { class: 'cry' }, h('p', {}, app.ending.cry.text), app.ending.cry.id && h('cite', {}, T.people[app.ending.cry.id].name))
@@ -50,9 +56,9 @@ export default {
         app.shared && h('p', { class: 'sent', role: 'status' }, app.shared),
         !party && !app.ending.daily && h('p', { class: 'soft' }, (({ won, played }) => T.end.record(won, played, T.setup.levels[app.ending.level]))(getRecord(app.chosen, app.ending.level)))),
       party
-        ? part('row foot', button(signed('back', words.leave), () => (party === 'targ' ? go('map') : go('cover')), 'quiet'), button(signed('play', done ? words.again : words.go), () => (done || party === 'targ' ? go(party) : SIT_DOWN[party]()), 'red'))
-        : app.ending.daily ? part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'quiet'),
+        ? part('row foot', button(signed('back', words.leave), () => (party === 'targ' ? go('map') : go('cover')), 'plaque'), button(signed('play', done ? words.again : words.go), () => (done || party === 'targ' ? go(party) : SIT_DOWN[party]()), 'red'))
+        : app.ending.daily ? part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'plaque'),
           Progress.getDays()?.result?.day === app.ending.daily ? button(signed('send', T.daily.share), sendDaily, 'red') : button(signed('again', T.daily.again), () => playDaily(app.ending.daily), 'red'))
-        : part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'quiet'), button(signed('carti', T.end.again), newGame, 'red'))));
+        : part('row foot', button(signed('usa', T.end.home), () => go('chest'), 'plaque'), button(signed('carti', T.end.again), newGame, 'red'))));
   },
 };

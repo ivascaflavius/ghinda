@@ -41,7 +41,9 @@ function keep(state, note) {
     if (app.game.slot && app.game.state.phase !== 'over') save(app.game.slot, app.game);
   } else if (app.ending?.game === state.game && app.ending.hans.match === state.seed) {
     app.ending.hans = { ...app.ending.hans, rounds: add(app.ending.hans.rounds), waits: false };
-    if (Raboj.spotless(app.ending.hans.rounds)) notched(Raboj.carve('curat'));
+    const fresh = Raboj.spotless(app.ending.hans.rounds) ? Raboj.carve('curat') : [];
+    if (fresh.length) Object.assign(app.ending, { notches: [...(app.ending.notches ?? []), ...fresh], cutting: false });
     if (app.screen === 'end') render();
+    if (fresh.length && (app.screen !== 'end' || app.dialog)) notched(fresh);
   }
 }

@@ -3,7 +3,7 @@
 // And what can be done with all that was saved.
 
 import { T } from '../text.js';
-import { getRecord, wipe } from '../settings.js';
+import { getRecord, getSettings, wipe } from '../settings.js';
 import { KINDS } from '../kinds.js';
 import { button, h, part, signed } from '../dom.js';
 import * as Progress from '../progress.js';
@@ -12,11 +12,12 @@ import * as Raboj from '../raboj.js';
 import { SLIPS } from '../hindsight.js';
 import * as Habits from '../habits.js';
 import { app } from '../app.js';
-import { open, over, render, tabs } from '../view.js';
+import { go, open, over, render, tabs } from '../view.js';
 import { chooseFile, saveFile } from '../flow/files.js';
 import { ORDER, today } from '../flow/saved.js';
 import { planks, shelf } from '../ui/parts.js';
 import { hansQuote } from '../ui/told.js';
+import { sticks } from '../ui/stick.js';
 
 const results = {
   records: () => {
@@ -28,7 +29,7 @@ const results = {
       body: [
         rows.length ? h('table', {},
           h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, T.records.game), levels.map((level) => h('th', { scope: 'col' }, T.setup.levels[level])))),
-          h('tbody', {}, rows.map(([id, list]) => h('tr', {}, h('th', { scope: 'row' }, T.games[id].name), list.map(({ won, played }) => h('td', {}, played ? `${won}/${played}` : '–')))))) : h('p', {}, T.records.none),
+          h('tbody', {}, rows.map(([id, list]) => h('tr', {}, h('th', { scope: 'row' }, T.games[id].name), list.map(({ won, played }) => h('td', {}, played ? `${won}/${played}` : '–')))))) : part('nothing-yet', h('img', { src: 'images/things/pisica.webp', alt: '', draggable: 'false' }), h('p', {}, T.records.none), button(signed('play', T.records.first), () => go(getSettings().from ? 'chest' : 'origin'), 'red')),
         best.streak > 0 && h('p', {}, T.records.streak(best.streak)),
         best.bid > 0 && h('p', {}, T.records.bid(best.bid)),
         best.lies > 0 && h('p', {}, T.records.lies(best.lies)),
@@ -44,6 +45,7 @@ const results = {
     body: [
       h('p', { class: 'label' }, T.raboj.count(Raboj.cut(), Raboj.NOTCHES.length)),
       h('p', { class: 'soft' }, T.raboj.note),
+      sticks(),
       h('ul', { class: 'notches' }, Raboj.NOTCHES.map((id) => {
         const done = Raboj.has(id);
         return h('li', { class: done ? 'cut' : '' }, h('img', { src: `images/raboj/${id}.webp`, alt: done ? T.raboj.done : '', draggable: 'false' }), h('span', {}, done || !Raboj.HIDDEN.includes(id) ? T.raboj.notches[id] : T.raboj.hidden[id]));
@@ -102,11 +104,11 @@ export default {
   wipe: () => ({
     title: T.records.wipe,
     body: [h('p', {}, T.records.wipeSure), h('p', { class: 'soft' }, T.records.wipeNote), part('row', button(signed('keep', T.records.save), saveFile, 'plaque'))],
-    end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('restart', T.records.wipeAll), () => { app.play?.stop(); app.play = null; wipe(); location.reload(); }, 'red')],
+    end: [button(signed('back', T.close), () => open(null), 'plaque away'), button(signed('restart', T.records.wipeAll), () => { app.play?.stop(); app.play = null; wipe(); location.reload(); }, 'red')],
   }),
   replace: () => ({
     title: T.records.load,
     body: [h('p', {}, T.records.sure)],
-    end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('take', T.records.replace), () => { Progress.restore(app.unpacked); location.reload(); }, 'red')],
+    end: [button(signed('back', T.close), () => open(null), 'plaque away'), button(signed('take', T.records.replace), () => { Progress.restore(app.unpacked); location.reload(); }, 'red')],
   }),
 };

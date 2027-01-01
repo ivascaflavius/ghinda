@@ -9,7 +9,7 @@ import { LEVELS } from '../ai/characters.js';
 import * as Progress from '../progress.js';
 import { createSpeech, faceFor, portrait } from '../speech.js';
 import { LEAST, taleOf, turnOf } from '../path.js';
-import { playSound } from '../audio.js';
+import { playSound, TUNES } from '../audio.js';
 import * as Raboj from '../raboj.js';
 import { notice } from '../ui/notice.js';
 import { dayBefore, finishDay, NO_DAYS, streakOn } from '../daily.js';
@@ -18,7 +18,7 @@ import * as Habits from '../habits.js';
 import { roleOf } from '../hans.js';
 import { app } from '../app.js';
 import { go, render } from '../view.js';
-import { notched, say } from '../tell.js';
+import { say } from '../tell.js';
 import { remindToSave } from './files.js';
 import { PARTIES, partyNow, PRIZE } from './parties.js';
 import { choose, ORDER, today } from './saved.js';
@@ -81,7 +81,7 @@ export function finish() {
     corn: !!kind.corn, count: !kind.corn && !kind.live, letters: !!kind.live,
     lines: people.slice(1).map((id, i) => {
       const moment = glad(i + 1) ? 'castiga' : 'pierde';
-      return { id, face: faceFor(moment), line: talk(id, moment, getSettings().chatter) };
+      return { id, glad: glad(i + 1), face: faceFor(moment), line: talk(id, moment, getSettings().chatter) };
     }),
   };
   const any = (list) => list[Math.floor(Math.random() * list.length)];
@@ -97,7 +97,8 @@ export function finish() {
   app.play.stop();
   app.play = null;
   app.mood = null;
-  playSound(won ? 'good' : 'bad');
+  // Won, it's rounded off by whoever was asked to the table, on what they play.
+  playSound(won ? `gata-${TUNES[guest]}` : 'bad');
   if (party) {
     const { get, set, order } = PARTIES[party];
     const now = get();
@@ -115,8 +116,10 @@ export function finish() {
   } else app.game = null;
   const feast = party === 'targ' && Progress.getFair();
   const fresh = !counts ? [] : Raboj.carve(...Raboj.earnedBy({ state, level, won, best: Progress.getBest(), games: ORDER, daily: days ? streakOn(days, today()) : 0, party: feast ? feast.won : 0 }), ...(bear ? ['urs'] : []), ...(app.ending.hans.rounds && !app.ending.hans.waits && Raboj.spotless(app.ending.hans.rounds) ? ['curat'] : []), ...(Raboj.understood({ won, alone, chatter: getSettings().chatter, foreign: app.ending.lines.some(({ id }) => hasTongue(id)) }) ? ['talmaci'] : []));
+  if (fresh.length) { Object.assign(app.ending, { notches: fresh, cutting: true }); playSound('cutit', 1.5); }
+  if (earned) app.spread = earned; // it's coloured the next time the map is looked at
   go('end');
-  notched(fresh);
+  if (fresh.length) say(`${T.raboj.fresh}: ${fresh.map((id) => T.raboj.notches[id]).join('. ')}`);
   remindToSave();
   // Said once, after the first game with one of them. A tap is a yes, and the
   // lines on this page are at once in the other language.

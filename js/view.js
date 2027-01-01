@@ -133,7 +133,7 @@ export function render(fresh = false) {
     const settled = app.dialog === app.shown || (swap && !above); // it doesn't come in: it was there all along
     if (!ready) {
     const at = (app.dialog === app.shown && !fresh) || again ? overlay.querySelector('.scroll').scrollTop : 0;
-    const { title, leaves, top = leaves && tabs(...leaves), body = [], end = [button(signed('back', T.close), () => open(null), 'red')] } = dialogs[app.dialog]();
+    const { title, leaves, top = leaves && tabs(...leaves), body = [], end = [button(signed('back', T.close), () => open(null), 'plaque away')] } = dialogs[app.dialog]();
     const was = app.dialog === app.shown ? switches(overlay) : null;
     const from = app.dialog === app.shown && fresh ? overlay.querySelector('.tab[aria-pressed="true"]')?.getBoundingClientRect() : null;
     overlay.replaceChildren(h('div', { class: `backdrop${app.dialog === app.shown ? '' : ' falling'}` }, framed(`for-${app.dialog}${settled ? ' steady' : ''}${TALL.includes(app.dialog) ? ' tall' : ''}`, app.dialog, h('div', { class: `sheet ${app.dialog}${app.dialog === app.shown ? ' steady' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },

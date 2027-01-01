@@ -70,11 +70,11 @@ export default {
         regionMap(IDS, (id) => {
           const wins = Progress.winsWith(id);
           const { place, name } = T.people[id];
-          return { picture: portrait(id), name: place, wins: Math.min(wins, Progress.NEEDED), of: Progress.NEEDED, won: Progress.hasPlace(id), spoken: `${place}, ${name}, ${T.map.winsSpoken(wins)}`, onclick: () => { app.visited = id; if (isWide()) { render(); } else over('visit'); } };
+          return { picture: portrait(id), name: place, wins: Math.min(wins, Progress.NEEDED), of: Progress.NEEDED, won: Progress.hasPlace(id), fresh: app.spread === id, spoken: `${place}, ${name}, ${T.map.winsSpoken(wins)}`, onclick: () => { app.visited = id; if (isWide()) { render(); } else over('visit'); } };
         }),
         isWide() && besideMap(),
-      ],
-      end: [button(signed('back', T.close), () => open(null), 'quiet away'), fair],
+      ].map((one) => { app.spread = null; return one; }),
+      end: [button(signed('back', T.close), () => open(null), 'plaque away'), fair],
     };
   },
   story: () => ({
@@ -132,7 +132,7 @@ export default {
         Progress.hasBack(id) && button(signed('play', T.map.back + used(Progress.currentBack() === id)), () => set({ back: id }), 'plaque'),
         Progress.hasPlace(id) && (Progress.currentPlace() === id ? button(signed('home', T.map.inside), () => set({ place: null }), 'plaque') : button(signed('stool', T.map.table), () => set({ place: id }), 'plaque')),
       ],
-      end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('play', T.map.playHere), () => { saveSettings({ partner: id }); go('chest'); }, 'red')],
+      end: [button(signed('back', T.close), () => open(null), 'plaque away'), button(signed('play', T.map.playHere), () => { saveSettings({ partner: id }); go('chest'); }, 'red')],
     };
   },
 };

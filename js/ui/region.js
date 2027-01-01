@@ -55,9 +55,11 @@ export function regionMap(ids, place) {
       draw('path', { class: 'frontier', d: COUNTRY }))),
     // The old lands next to them, written small: nobody plays there.
     ...Object.entries(BESIDE).map(([id, [x, y, turn = 0]]) => draw('text', { class: 'land-name', x, y, transform: `rotate(${turn} ${x} ${y})` }, T.map.beside[id])),
-    ...places.map(([id, { won }]) => draw('g', { class: `region of-${id}${won ? ' won' : ''}` },
+    ...places.map(([id, { won, fresh }]) => draw('g', { class: `region of-${id}${won ? ' won' : ''}${fresh ? ' spreads' : ''}` },
       draw('path', { class: 'wash', d: REGIONS[id] }),
       // Old maps were painted darker along the border, on the inside.
+      // Just won: the colour spreads from the face, like paint on wet paper.
+      ...(fresh ? [[0, 0, 0], [55, 30, 1], [-45, 40, 2]].map(([x, y, n]) => draw('g', { 'clip-path': `url(#in-${id})` }, draw('circle', { class: `drop drop-${n}`, cx: SPOTS[id][0] * SIZE[0] / 100 + x, cy: SPOTS[id][1] * SIZE[1] / 100 + y, r: 420 }))) : []),
       draw('path', { class: 'rim', d: REGIONS[id], 'clip-path': `url(#in-${id})` }))),
     ...ids.map((id) => draw('path', { class: 'border', d: REGIONS[id] })),
     draw('path', { class: 'tree', d: TREES }),

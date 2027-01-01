@@ -77,7 +77,7 @@ export default {
       part('row', button(signed('restart', T.dev.restart), () => location.reload(), 'plaque small'), button(signed('back', T.dev.stop), () => { Dev.setDev(false); open(null); }, 'plaque small')),
       h('pre', { class: 'report', tabindex: 0 }),
     ],
-    end: [button(signed('back', T.close), () => open(null), 'quiet away'), button(signed('news', T.dev.copy), async () => {
+    end: [button(signed('back', T.close), () => open(null), 'plaque away'), button(signed('news', T.dev.copy), async () => {
       const text = await Dev.report();
       const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false);
       const place = document.querySelector('.report');
@@ -88,7 +88,7 @@ export default {
   news: () => ({
     title: T.news.title,
     body: [T.news.parts.map(([sign, title, text]) => part('fact note', signOf(sign), h('div', {}, h('h3', {}, title), h('p', {}, text))))],
-    end: [button(signed('back', T.close), () => { saveSettings({ news: T.news.version }); open(null); }, 'red')],
+    end: [button(signed('back', T.close), () => { saveSettings({ news: T.news.version }); open(null); }, 'plaque away')],
   }),
   // Every version, under the day it came.
   history: () => {
@@ -97,7 +97,7 @@ export default {
       title: T.history.title,
       body: [h('p', { class: 'soft' }, T.history.note), days.map((day) => h('section', { class: 'changes' }, h('h3', {}, T.history.day(day)),
         h('dl', {}, CHANGES.filter(([, date]) => date === day).map(([version, , ro, en]) => [h('dt', {}, version), h('dd', {}, language === 'ro' ? ro : en)]))))],
-      end: [button(signed('back', T.close), () => open(null), 'quiet away')],
+      end: [button(signed('back', T.close), () => open(null), 'plaque away')],
     };
   },
   note: () => ({

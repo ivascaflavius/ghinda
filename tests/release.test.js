@@ -129,6 +129,7 @@ test('no picture is left over', () => {
     maini: (stem) => IDS.some((id) => stem === `tine-${id}`) || all(stem),
     setari: (stem) => ['noi', 'purtate', 'vechi'].some((age) => stem === `carti-${age}`) || all(stem),
     table: (stem) => /^urma-(vin|cerc|firimituri|coji|balta)$/.test(stem) || in_('js/ui/props.js', 'js/lamp.js')(stem),
+    things: (stem) => /^(gramada|aschie)-[1-3]$/.test(stem) || all(stem),
     wood: in_(...styles),
   };
   const left = inside('images', '.webp').filter((file) => {

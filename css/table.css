@@ -119,6 +119,9 @@
 .bubble u, .sealed > span { text-decoration: underline dotted; text-underline-offset: 3px; }
 button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
 .top .bubble { max-width: min(calc(50vw / var(--z) - 26px), 250px); left: calc(var(--face) / var(--z) + 6px); top: 0; border-bottom-left-radius: 3px; }
+/* Standing up there's room under the one across, so the name, the partner's sign
+   and how many cards are left can still be seen. */
+@media (max-aspect-ratio: 1/1) { .table:not(.lesson) > .top .bubble { left: 50%; top: calc(100% + 6px); translate: -50% 0; width: max-content; max-width: min(66vw / var(--z), 280px); border-radius: 16px; border-top-left-radius: 3px; } }
 .left .bubble { left: 4px; bottom: calc(100% + 8px); border-bottom-left-radius: 3px; }
 .right .bubble { right: 4px; bottom: calc(100% + 8px); border-bottom-right-radius: 3px; }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } }
@@ -322,6 +325,9 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
 .by-right { justify-content: flex-end; }
 .words :is(.dealer, .led, .tag) { position: static; flex: none; }
 .words .dealer { position: relative; margin: 0 6px 0 8px; }
+/* A card that's raised would hide the words over it, so they go up with it. */
+.middle-words { transition: translate .14s; }
+.mine-side:has(.held.lifted) .middle-words { translate: 0 -24px; }
 .status { min-height: 1.5em; color: var(--cream); font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .hand { display: flex; justify-content: center; }
 @media (min-aspect-ratio: 1/1) { .hand { margin-bottom: 1.6dvh; } }
@@ -413,3 +419,10 @@ button.sealed:not(.bubble) { min-height: 44px; margin: -6px 0; padding: 0; borde
   .top .bubble { top: 70px; }
 }
 @keyframes flicker { 40% { opacity: .93; } 55% { opacity: 1; } 70% { opacity: .96; } } /* not the filter: Safari may stop drawing it */
+
+/* Corn in heaps, and the kernels that change hands. */
+.heap-of { width: calc(20px + 14px * var(--much)); height: auto; align-self: center; flex: none; }
+.kernel, .great { position: absolute; z-index: 7; left: 0; top: 0; width: 17px; height: auto; pointer-events: none; }
+/* The trump as it's told, before it goes to its corner. */
+.great { width: auto; height: 108px; filter: drop-shadow(0 4px 8px rgb(20 10 4 / .7)); }
+.trump-comes .box.known .suit { opacity: 0; }

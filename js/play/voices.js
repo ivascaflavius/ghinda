@@ -86,6 +86,7 @@ export function addVoices(run) {
   function reactToTrick({ cards, winner }) {
     say(T.table.takes(table.names[winner]));
     if (!kind.big(cards.map((p) => p.card))) return;
+    if (Math.random() < 0.6) playSound('foiala', 0.3); // nobody sits still at that
     // Nobody has ever heard Áron laugh twice in an evening.
     if (people[winner] === 'aron' && !laughed && getSettings().chatter !== 'tace' && Math.random() < 0.05) { laughed = true; table.speak(winner, T.table.laugh, 'vesel', 2600); return; }
     const lost = cards.find(({ seat, card }) => seat !== 0 && Rules.teamOf(seat, people.length) !== Rules.teamOf(winner, people.length) && kind.fat(card));

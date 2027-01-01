@@ -103,3 +103,12 @@
 .standing b { display: flex; align-items: center; gap: 6px; }
 .corn { height: .8em; width: auto; }
 .problem { color: var(--red); font-weight: 700; }
+
+/* A place that was just won is painted while it's being looked at. */
+.region-map .spreads .wash { fill-opacity: .2; }
+.region-map .drop { fill: var(--wash); fill-opacity: .15; stroke: none; transform-box: fill-box; transform-origin: center; animation: spreads-out 2.6s .5s cubic-bezier(.2, .6, .3, 1) both; }
+.region-map .drop-1 { animation-duration: 3.2s; } .region-map .drop-2 { animation-duration: 3.7s; }
+.region-map .spreads .rim { animation: darkens 2s 2s both; }
+@keyframes spreads-out { from { transform: scale(0); } }
+@keyframes darkens { from { stroke-opacity: .34; } }
+@media (prefers-reduced-motion: reduce) { .region-map .spreads :is(.drop, .rim) { animation: none; } }

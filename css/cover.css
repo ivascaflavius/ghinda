@@ -3,7 +3,24 @@
 /* The cover */
 .cover { background: url('../images/cover-tall.webp') 66% 45% / cover #1d140c; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: max(22px, var(--top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); position: relative; overflow-y: auto; }
 .cover::before { content: ''; position: fixed; inset: 0; background: linear-gradient(rgb(24 14 6 / .72), rgb(24 14 6 / .3) 22%, transparent 34%, transparent 62%, rgb(24 14 6 / .8) 88%); pointer-events: none; }
-.cover > * { position: relative; }
+.cover > :not(.window, .flame) { position: relative; }
+/* What moves in the picture lies on it at the same size and place, so it stays
+   where it belongs on any screen. Lying down there's no window in it. */
+.window, .flame { position: fixed; inset: 0; pointer-events: none; }
+.window { background: 66% 45% / cover; -webkit-mask: url('../images/coperta/geam.webp') 66% 45% / cover; mask: url('../images/coperta/geam.webp') 66% 45% / cover; overflow: hidden; }
+.in-primavara { background-image: url('../images/coperta/primavara.webp'); }
+.in-vara { background-image: url('../images/coperta/vara.webp'); }
+.in-toamna { background-image: url('../images/coperta/toamna.webp'); }
+.window i { position: absolute; inset: -240px 0 0 -60px; background: url('../images/coperta/iarna-cade.webp') 0 0 / 120px; animation: falls 11s linear infinite; will-change: transform; }
+.in-primavara i { background-image: url('../images/coperta/primavara-cade.webp'); animation-duration: 16s; }
+.in-toamna i { background-image: url('../images/coperta/toamna-cade.webp'); animation: rains .9s linear infinite; }
+.in-vara i { background-image: url('../images/coperta/vara-cade.webp'); animation: glows 7s ease-in-out infinite; }
+@keyframes falls { to { transform: translate(-60px, 240px); } }
+@keyframes rains { to { transform: translate(-30px, 120px); } }
+@keyframes glows { 0%, 100% { transform: none; opacity: .15; } 30% { opacity: 1; } 50% { transform: translate(14px, -10px); opacity: .3; } 75% { opacity: .9; } }
+.flame { background: url('../images/coperta/lumina-tall.webp') 66% 45% / cover; animation: flickers 5.3s linear infinite; will-change: opacity; }
+@keyframes flickers { 0%, 100% { opacity: .55; } 7% { opacity: .8; } 11% { opacity: .5; } 23% { opacity: .9; } 31% { opacity: .62; } 46% { opacity: .78; } 52% { opacity: .42; } 55% { opacity: .84; } 71% { opacity: .6; } 84% { opacity: .95; } 90% { opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .window i { display: none; } .flame { animation: none; opacity: .5; } }
 .title { color: var(--cream); text-shadow: 0 2px 8px rgb(0 0 0 / .6); }
 .title h1 { font-size: clamp(3.6rem, 17vw, 7.5rem); }
 .title small { display: block; font-size: .95rem; opacity: .9; }
@@ -28,6 +45,8 @@
 @media (max-width: 359px) { .title h1 { font-size: 3.35rem; } .title p { font-size: 1.0625rem; } .beneath { gap: 6px; } .full-toggle { width: 44px; height: 44px; padding: 9px; } .menu .btn { font-size: 1rem; } .menu .plaque, .menu .red:not(.big) { min-height: 44px; border-left-width: 16px; border-right-width: 16px; } .menu .quiet { padding: 8px 4px; } .menu { gap: 7px; } }
 @media (min-aspect-ratio: 1/1) {
   .cover { background-image: url('../images/cover-wide.webp'); background-position: 100% 55%; }
+  .window { display: none; }
+  .flame { background: url('../images/coperta/lumina-wide.webp') 100% 55% / cover; }
   .cover::before { background: linear-gradient(90deg, rgb(24 14 6 / .82), rgb(24 14 6 / .5) 26%, transparent 48%), linear-gradient(rgb(24 14 6 / .55), transparent 34%); }
   .title h1 { font-size: clamp(3.2rem, 17dvh, 16rem); }
   .title p { font-size: clamp(1.1rem, 4dvh, 2rem); }

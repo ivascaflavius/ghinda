@@ -63,7 +63,7 @@
   .tall > .sheet > .foot .btn { min-height: 44px; font-size: 1rem; }
   /* What puts a paper away is always a cross in the same corner, after whatever
      else there is. */
-  :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away, .tall > .sheet > .foot > .btn:only-child { order: 9; flex: none; width: 44px; min-width: 44px; min-height: 44px; border-radius: 5px; background: #93352a border-box; color: #fff6e0; border: solid transparent; width: 44px; min-width: 44px; padding: 0; font-size: 0; border-width: 3px 3px 4px; border-image: url('../images/wood/rosu-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
+  :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away, .tall > .sheet > .foot > .btn:only-child { order: 9; flex: none; width: 44px; min-width: 44px; min-height: 44px; border-radius: 5px; background: #5f3a22 border-box; color: #fff6e0; border: solid transparent; width: 44px; min-width: 44px; padding: 0; font-size: 0; border-width: 3px 3px 4px; border-image: url('../images/wood/nuc-simplu.webp') 12 12 14 fill / 3px 3px 4px stretch; }
   :is(:is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away, .tall > .sheet > .foot > .btn:only-child) > .sign-of { display: none; }
   :is(.tall > .sheet, .sheet.map, .setup > .paper) > .foot > .away::after, .tall > .sheet > .foot > .btn:only-child::after { content: '✕'; content: '✕' / ''; font: 700 1.25rem/1 sans-serif; }
   .tall .tabs, .tall .tabs.many { grid-area: leaves; align-self: stretch; flex-direction: column; gap: 5px; width: 158px; margin: 0; padding: 2px 0; overflow: hidden auto; scrollbar-width: none; -webkit-mask: none; mask: none; }

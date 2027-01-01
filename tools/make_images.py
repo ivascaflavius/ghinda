@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / 'images'))
-STEPS = ['cards', 'pictures', 'props', 'french', 'deck', 'patina', 'lamp']
+STEPS = ['cards', 'pictures', 'props', 'moments', 'french', 'deck', 'patina', 'lamp']
 
 wanted = sys.argv[1:] or STEPS
 unknown = [name for name in wanted if name not in STEPS]

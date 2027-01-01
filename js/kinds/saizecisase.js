@@ -99,5 +99,6 @@ export default {
     patruzeci: state.calls.some((c) => c.seat === 0 && c.points === 40),
   }),
   goalOf: () => ({ value: Rules.GOAL, label: String(Rules.GOAL) }),
+  trumps: true,
   costly: true, // the dearest of the tricks that were lost can be told
 };

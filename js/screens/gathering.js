@@ -37,7 +37,7 @@ function gathering(id) {
       h('p', { class: 'label' }, words.next(T.games[games[on?.at ?? 0]].name)),
       host && ((kind) => { const at = atStall(kind, host); const other = differing(kind, at, getOptions(kind.id)); return other.length > 0 && h('p', { class: 'soft' }, `${other.map(inWords(kind.id, at)).join('. ')}.`); })(KINDS[games[on.at]]),
       typeof best() === 'number' && best() >= least && h('p', { class: 'soft' }, words.best(best()))),
-    part('row foot', button(signed('back', T.back), () => go(id === 'targ' ? 'map' : 'cover'), 'quiet away'), button(signed('play', on?.at > 0 ? words.go : words.start), start, 'red')));
+    part('row foot', button(signed('back', T.back), () => go(id === 'targ' ? 'map' : 'cover'), 'plaque away'), button(signed('play', on?.at > 0 ? words.go : words.start), start, 'red')));
 }
 
 export default {

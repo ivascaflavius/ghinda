@@ -79,7 +79,7 @@ export default {
           kind.house.map(rule),
           changed.length > 0 && button(signed('home', T.setup.usual), () => { saveOptions(app.chosen, Object.fromEntries(kind.house.map((name) => [name, kind.Rules.DEFAULTS[name]]))); render(); }, 'quiet')),
         button(signed('help', T.help), () => openHelp(app.chosen), 'plaque'))),
-      part('row foot', button(signed('back', T.back), () => go('chest'), 'quiet away'),
+      part('row foot', button(signed('back', T.back), () => go('chest'), 'plaque away'),
         app.game && button(signed('play', T.resumeGame), startTable, 'plaque'),
         button(signed('play', app.game ? T.newGame : T.setup.start), newGame, 'red')));
   },

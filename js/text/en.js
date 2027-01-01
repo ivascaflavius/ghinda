@@ -359,7 +359,8 @@ export const en = {
   },
   records: {
     title: 'Records',
-    none: 'You haven’t finished a game yet.',
+    none: 'You haven’t finished a game yet. The cat has nothing to count.',
+    first: 'Play your first game',
     game: 'Game',
     streak: (n) => `Longest run: ${count(n, 'one game', 'games')}`,
     bid: (n) => `Highest bid kept: ${n}`,
@@ -1034,7 +1035,7 @@ export const en = {
     yes: 'Yes',
     no: 'No',
   },
-  mute: 'Sound off',
+  audible: 'Sound',
   volumes: { sound: 'Effects', music: 'Music', around: 'Around' },
 
   author: 'An idea by Flavius Ivașca, developed and built with the help of AI.',

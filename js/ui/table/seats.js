@@ -3,13 +3,13 @@
 // say.
 
 import { T } from '../../text.js';
-import { cardBack, cardFace, cardName, corn, h, part, suitImage } from '../../dom.js';
+import { cardBack, cardFace, cardName, h, part, suitImage } from '../../dom.js';
 import { letterOf } from '../../franceze.js';
 import { portrait } from '../../speech.js';
 import { rareWords } from '../../lexicon.js';
 import { spoken } from '../../tongue.js';
 import { still } from '../motion.js';
-import { spelt } from './count.js';
+import { heap, spelt } from './count.js';
 
 export function addSeats(table) {
   const { people, own, places, names, two, kind, onMeant } = table;
@@ -48,7 +48,7 @@ export function addSeats(table) {
       if (!seat) return;
       seat.el.classList.toggle('turn', view.turn === i && ['bid', 'play'].includes(view.phase));
       seat.el.querySelector('.dealer').hidden = view.dealer !== i;
-      seat.purse?.replaceChildren(kind.corn ? corn() : '', kind.letters ? spelt(kind.letters(view, i)) : h('b', {}, kind.purse(view, i)));
+      seat.purse?.replaceChildren(kind.corn ? heap(kind.purse(view, i)) : '', kind.letters ? spelt(kind.letters(view, i)) : h('b', {}, kind.purse(view, i)));
       const cards = kind.open?.(view, i);
       if (cards) { showOpen(seat, cards); return; }
       if (seat.backs.dataset.now) { seat.backs.replaceChildren(); seat.backs.dataset.now = ''; }

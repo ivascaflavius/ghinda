@@ -75,7 +75,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   // busy: something is still moving, or the trick is being looked at.
   function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, dull = null, laid = null, dealing = false, ask: mayAsk = false } = {}) {
     asker.hidden = !mayAsk;
-    table.showScore(view, showPoints);
+    table.showScore(view, showPoints, dealing);
     if (dealing) boxes.replaceChildren();
     last.hidden = dealing || !kind.led || !view.tricks?.length || !['play', 'summary'].includes(view.phase);
     table.showSeats(view);

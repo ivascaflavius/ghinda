@@ -1185,6 +1185,73 @@ def scaun():
 AROUND = {vrabii: -31, cuc: -29, greieri: -33, caini: -29, bufnita: -29, vant: -31, zapada: -31, lemn: -28, clopot: -30, acordaj: -28}
 
 
+# ---------- the corn that changes hands, the knife and the end of a game
+
+def grains(count, spread):
+    """Kernels poured on the table: the first ones on wood, the rest on corn."""
+    x = silence(spread + 0.4)
+    for i, d in enumerate(np.sort(spread * rng.beta(1.6, 2.2, count))):
+        g = rng.uniform(0.35, 1) * (1 if i < 8 else 0.7)
+        put(x, modes([(1480, 0.5, 0.03), (2260, 0.4, 0.022), (3350, 0.2, 0.014)], 0.08, 0.2), d, 0.28 * g)
+        put(x, wood(0.14 * g, 0.9, 0.15), d)
+    return x
+
+
+def putine():
+    return grains(4, 0.16)
+
+
+def multe():
+    return grains(34, 0.75)
+
+
+def cutit():
+    """A notch: the blade goes in, rocks, and a chip comes off."""
+    x = silence(0.95)
+    for d, long, g in ((0, 0.13, 0.8), (0.27, 0.16, 1.0), (0.56, 0.1, 0.7)):
+        long = near(long, 0.1)
+        put(x, rub(long, 700, 3600, 150, 0.7), d, 0.42 * g)
+        put(x, rub(long, 240, 800, 110, 0.7), d, 0.5 * g)
+        put(x, tick(0.004, 900, 4200), d + long, 0.3 * g)
+        put(x, modes([(410, 0.6, 0.05), (690, 0.5, 0.035), (1120, 0.3, 0.02)], 0.15), d + long, 0.22 * g)
+    return x
+
+
+def foiala():
+    """Everybody moves a little on their benches."""
+    x = silence(1.1)
+    for d in (0.02, 0.2, 0.47):
+        put(x, rub(near(0.3, 0.2), 260, 1500, 30, 0.45), near(d + 0.02, 0.3), 0.3)
+    put(x, lowpass(creak(0.34, [34, 52], [(330, 1.0, 0.05), (610, 0.6, 0.035), (980, 0.3, 0.02)]), 1500), 0.3, 0.3)
+    put(x, wood(0.25, 7), 0.72)
+    return x
+
+
+# Four beats of each place, on its own instrument, as if somebody had been
+# waiting for the last card.
+ENDINGS = {
+    'crisana': ('vioara', [('A4', 0.16), ('C#5', 0.16), ('E5', 0.16), ('D5', 0.16), ('C#5', 0.16), ('B4', 0.16), ('A4', 0.7)], ('A2', 'E3', 'A3', 'C#4')),
+    'ardeal': ('fluier', [('G5', 0.3), ('A5', 0.15), ('B5', 0.15), ('A5', 0.3), ('F#5', 0.2), ('G5', 0.8)], ('G2', 'D3', 'B3', 'D4')),
+    'banat': ('taragot', [('D5', 0.18), ('E5', 0.18), ('F#5', 0.18), ('G5', 0.18), ('E5', 0.18), ('C#5', 0.18), ('D5', 0.75)], ('D3', 'A3', 'D4', 'F#4')),
+    'maramures': ('vioara', [('D5', 0.14), ('F#5', 0.14), ('G#5', 0.14), ('A5', 0.28), ('F#5', 0.14), ('E5', 0.14), ('D5', 0.7)], ('D3', 'A3', 'D4', 'A4')),
+    'sibiu': ('titera', [('G4', 0.24), ('B4', 0.24), ('D5', 0.24), ('F#4', 0.24), ('G4', 0.8)], ('G2', 'D3', 'B3')),
+    'harghita': ('tambal', [('A4', 0.15), ('C5', 0.15), ('E5', 0.15), ('D5', 0.15), ('B4', 0.15), ('G#4', 0.15), ('A4', 0.8)], ('A2', 'E3', 'A3', 'C4')),
+}
+
+
+def ending(lead, notes, chord):
+    x = silence(sum(long for _, long in notes) + 1.3)
+    at, before = 0.0, None
+    for i, (note, long) in enumerate(notes):
+        last = i == len(notes) - 1
+        play_part(lead, x, note, long, at, 0.6 if last else 0.52, 1, False, before)
+        if last or i == 0:
+            for j, one in enumerate(chord):
+                put(x, pluck(hz(one), 1.5 if last else 0.6, 'chitara', 0.34 if last else 0.22), at + j * 0.014)
+        at, before = at + long, hz(note)
+    return lowpass(x, 5200) * np.minimum(1, np.linspace(6, 0, len(x)))
+
+
 def ear(x):
     """How loud it is where it's loudest, in dB, as an ear hears it: a tenth of
     a second counts, deep tones less and those around 3 kHz the most."""
@@ -1217,6 +1284,7 @@ EFFECTS = {
     musca: (-31, 2), toarna: (-30, 1), sorbi: (-30, 2), blid: (-28, 1), ou: (-32, 2), fitil: (-33, 1), colinda: (-24, 1),
     cotcodac: (-30, 2), gagait: (-30, 2), latrat: (-28, 2), talanga: (-31, 2), zurgalai: (-31, 2), copite: (-35, 1), clampanit: (-33, 1),
     pornit: (-36, 2), oprit: (-37, 2), bob: (-38, 3), fila: (-37, 3), treapta: (-40, 2), degete: (-36, 2), scaun: (-31, 1),
+    putine: (-34, 2), multe: (-31, 2), cutit: (-31, 2), foiala: (-38, 2),
 }
 STRUMS = {
     'call': (lambda: soft(['A3', 'D4', 'F4'], 0.08, 1.5, 2600), -28), 'good': (lambda: soft(['D3', 'A3', 'D4', 'F#4', 'A4'], 0.09, 1.9, 2400), -27),
@@ -1231,6 +1299,9 @@ def effects(only=None):
     for name, (make, loud) in STRUMS.items():
         if not only or name in only:
             write_heard(f'{name}-1', trimmed(in_room(make(), 0.2, 0.5)), loud)
+    for name, how in ENDINGS.items():
+        if not only or 'gata' in only:
+            write_heard(f'gata-{name}-1', trimmed(in_room(ending(*how), 0.2, 0.5)), -27)
 
 
 if __name__ == '__main__':

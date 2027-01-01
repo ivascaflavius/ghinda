@@ -143,4 +143,5 @@ export default {
   goalOf: ({ bid }) => ({ value: bid * Rules.LEVEL, label: T.path.bid(bid, bid * Rules.LEVEL) }),
   costly: true, // the dearest of the tricks that were lost can be told
   locks: true,
+  trumps: true, // one suit beats the others, and it's shown as soon as it's known
 };

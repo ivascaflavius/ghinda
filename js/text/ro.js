@@ -664,7 +664,8 @@ export const ro = {
   },
   records: {
     title: 'Recorduri',
-    none: 'Încă n-ai terminat nicio partidă.',
+    none: 'Încă n-ai terminat nicio partidă. Mâța n-are ce număra.',
+    first: 'Joacă prima partidă',
     game: 'Jocul',
     streak: (n) => `Cea mai lungă serie: ${count(n, 'o partidă', 'partide')}`,
     bid: (n) => `Cea mai mare licitație ținută: ${n}`,
@@ -1446,7 +1447,7 @@ export const ro = {
     yes: 'Da',
     no: 'Nu',
   },
-  mute: 'Fără sunet',
+  audible: 'Sunet',
   volumes: { sound: 'Efecte', music: 'Muzică', around: 'Din jur' },
 
   author: 'O idee de Flavius Ivașca, dezvoltată și construită cu ajutorul AI.',
