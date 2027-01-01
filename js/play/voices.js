@@ -7,7 +7,7 @@ import { getSettings, pace } from '../settings.js';
 import { createRandom, mixSeed } from '../random.js';
 import { IDS, moodOf, profile } from '../ai/characters.js';
 import { createSpeech, faceFor } from '../speech.js';
-import { advice } from '../tongue.js';
+import { advice, toThem } from '../tongue.js';
 import { playSound } from '../audio.js';
 import { applyLight } from '../lamp.js';
 
@@ -59,6 +59,15 @@ export function addVoices(run) {
     return !!line;
   }
 
+  // To somebody else at the table, by the name they go by between them.
+  function speakTo(seat, other, what) {
+    const line = people[other] && !game.lesson && getSettings().chatter !== 'tace' && toThem(people[seat], what, people[other]);
+    if (!line) return false;
+    onSaid(people[seat], line);
+    table.speak(seat, line, what === 'luat' ? 'ingrijorat' : 'vesel', Math.max(2600, pace(3400)));
+    return true;
+  }
+
   // The last rounds, when somebody may soon have won.
   const near = () => !kind.solo && Math.max(...run.state.score) >= run.state.options.target * NEAR;
 
@@ -90,7 +99,7 @@ export function addVoices(run) {
     // Nobody has ever heard Áron laugh twice in an evening.
     if (people[winner] === 'aron' && !laughed && getSettings().chatter !== 'tace' && Math.random() < 0.05) { laughed = true; table.speak(winner, T.table.laugh, 'vesel', 2600); return; }
     const lost = cards.find(({ seat, card }) => seat !== 0 && Rules.teamOf(seat, people.length) !== Rules.teamOf(winner, people.length) && kind.fat(card));
-    if (lost && Math.random() < 0.5) speak(lost.seat, 'pierde_mana');
+    if (lost && Math.random() < 0.5) { if (Math.random() >= 0.4 || !speakTo(lost.seat, winner, 'luat')) speak(lost.seat, 'pierde_mana'); }
     else if (winner !== 0) speak(winner, 'ia');
     else if (people.length === 4) speak(2, 'bravo');
   }
@@ -104,5 +113,5 @@ export function addVoices(run) {
     run.lit = setTimeout(() => { applyLight(); playSound('fitil'); }, 2800);
   }
 
-  Object.assign(run, { advise, toast, speak, mayAsk, near, flinch, blow, thump, reactToTrick, moods, blownOut, lost, talk });
+  Object.assign(run, { advise, toast, speak, speakTo, mayAsk, near, flinch, blow, thump, reactToTrick, moods, blownOut, lost, talk });
 }

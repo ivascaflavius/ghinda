@@ -4,7 +4,7 @@
 
 import { T } from '../text.js';
 import { cardFace, cardName, h, part } from '../dom.js';
-import { portrait } from '../speech.js';
+import { portrait, shortName } from '../speech.js';
 import { playSound } from '../audio.js';
 import { KINDS } from '../kinds.js';
 import { placesFor } from './table.js';
@@ -33,7 +33,7 @@ export function createBoard({ lock, people, onEnd, say }) {
   const hands = PLACES.map(() => part('lock-hand'));
   const el = part('lock-table',
     PLACES.map((place, seat) => h('section', { class: `lock-seat at-${place}`, 'aria-label': seat ? T.people[people[seat]].name : T.you },
-      seat > 0 && h('p', { class: 'lock-who' }, h('img', { src: portrait(people[seat]), alt: '', width: 300, height: 300 }), h('b', {}, T.people[people[seat]].name.split(' ').at(-1)), PLACES.length === 4 && seat === 2 && h('small', { class: 'mate' }, T.table.mate)),
+      seat > 0 && h('p', { class: 'lock-who' }, h('img', { src: portrait(people[seat]), alt: '', width: 300, height: 300 }), h('b', {}, shortName(T.people[people[seat]].name)), PLACES.length === 4 && seat === 2 && h('small', { class: 'mate' }, T.table.mate)),
       hands[seat])),
     trick, part('lock-told', status, stopper));
 

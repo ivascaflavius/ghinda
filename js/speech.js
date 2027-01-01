@@ -17,6 +17,9 @@ export const DRAWN = ['vesel', 'ingrijorat', 'banuitor', 'siret'];
 export const faceFor = (moment) => FACES[moment] ?? 'normal';
 export const portrait = (id, face = 'normal') => `images/people/${id}-${face}.webp`;
 
+/** Vasile, not badea Vasile, and Áron, not Áron bácsi. */
+export const shortName = (name) => name.replace(/^(badea|uica) | bácsi$/, '');
+
 export function createSpeech(random = Math.random) {
   const said = {};
   return function line(id, moment, chatter) {

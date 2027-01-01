@@ -16,7 +16,8 @@ export function addMiddle(table) {
 
   // Cards already on the table stay as they are, so only the new one moves.
   // laid: whole hands instead, each in a fan before whoever had it.
-  function showTrick(plays, trump, slam, laid, dull) {
+  function showTrick(plays, trump, slam, laid, dull, turned) {
+    const lay = turned && trick.querySelector('.thrown')?.style.getPropertyValue('--tilt'); // it's turned over where it lies
     trick.classList.toggle('laid', !!laid);
     const wanted = new Set([...plays, ...(laid ?? []).flatMap(({ cards }) => cards.map((card) => ({ card })))].map((p) => p.card));
     [...trick.children].forEach((c) => { if (!wanted.has(c.dataset.card) && !c.classList.contains('passing')) c.remove(); });
@@ -28,6 +29,7 @@ export function addMiddle(table) {
       item.style.setProperty('--lap', Math.floor(i / people.length)); // a later round lies a little further
       trick.append(item);
       if (card === dull) { item.prepend(cardBack()); item.classList.add('dull'); }
+      if (card === turned) { item.prepend(cardBack()); item.classList.add('revealed'); if (lay) item.style.setProperty('--tilt', lay); }
       if (seat === 0) table.leaves(item, card);
     });
     laid?.forEach(({ seat, cards }) => cards.forEach((card, i) => {

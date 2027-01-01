@@ -176,7 +176,7 @@ Jocul ascuns de pe capacul lăzii. Tu și trei personaje, partide de un minut, p
 | `patru` | uica Pătru | Banat | mândru | ține la licitație, riscă pentru scor mare |
 | `ileana` | Ileana | Maramureș și Sătmar | ageră | ține minte cărțile jucate |
 | `hans` | Hans, dascălul | Sudul Ardealului | exact | numără punctele, joacă la procent |
-| `aron` | Áron | Secuime | tăcut, sec | răbdător, lovește la final |
+| `aron` | Áron bácsi | Secuime | tăcut, sec | răbdător, lovește la final |
 
 ### Cum gândesc
 

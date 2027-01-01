@@ -5,6 +5,7 @@
 
 import { T } from '../text.js';
 import { backImage, h, part, suitImage } from '../dom.js';
+import { shortName } from '../speech.js';
 import { currentBack } from '../progress.js';
 import { createProps } from './props.js';
 import { addSeats } from './table/seats.js';
@@ -23,7 +24,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   };
   const names = people.map((id) => (id ? T.people[id].name : T.you));
   // On the planks at the top there's room for "Vasile", not for "badea Vasile".
-  const calls = names.map((name) => name.split(' ').at(-1));
+  const calls = names.map(shortName);
   const places = placesFor(people.length);
   const two = people.length === 2;
   const own = kind.solo || people.length === 3; // everybody for themselves
@@ -73,7 +74,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
   el.style.setProperty('--dealt', size); // as many as the others hold, so nobody moves as theirs grow fewer
 
   // busy: something is still moving, or the trick is being looked at.
-  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, dull = null, laid = null, dealing = false, ask: mayAsk = false } = {}) {
+  function render(view, { plays = kind.plays ? kind.plays(view) : view.trick, busy = false, taps = 'one', showPoints = true, slam = 0, dull = null, turned = null, laid = null, dealing = false, ask: mayAsk = false } = {}) {
     asker.hidden = !mayAsk;
     table.showScore(view, showPoints, dealing);
     if (dealing) boxes.replaceChildren();
@@ -83,7 +84,7 @@ export function createTable({ kind, people, target, size = 1, onMove, onPause, o
     table.showRounds();
     const packAt = !stock.hidden && !pile.classList.contains('empty') && pile.offsetWidth ? pile.getBoundingClientRect() : null;
     table.showStock(view, busy, dealing);
-    table.showTrick(plays, view.trump, slam, laid, dull);
+    table.showTrick(plays, view.trump, slam, laid, dull, turned);
     table.showHand(view, { taps, busy, loose: dealing, packAt });
     table.showPanel(view, busy);
     table.showStrip(view);

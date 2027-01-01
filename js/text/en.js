@@ -760,6 +760,32 @@ export const en = {
   },
 
   theCard,
+  address: {
+    calls: {
+      florea: { vasile: 'badea Vasile', patru: 'uica Pătru', hans: 'schoolmaster', aron: 'Áron bácsi', ileana: 'Ileana' },
+      vasile: { florea: 'young Florea', patru: 'neighbour Pătru', hans: 'schoolmaster', aron: 'Áron', ileana: 'Ileana' },
+      patru: { florea: 'young Florea', vasile: 'badea Vasile', hans: 'schoolmaster', aron: 'Áron', ileana: 'Ileana' },
+      ileana: { florea: 'Florea', vasile: 'badea Vasile', patru: 'uica Pătru', hans: 'schoolmaster', aron: 'Áron bácsi' },
+      hans: { florea: 'Florea', vasile: 'Mr Vasile', patru: 'Mr Pătru', aron: 'Mr Áron', ileana: 'Miss Ileana' },
+      aron: { florea: 'Florea', vasile: 'Vasile', patru: 'Pătru', hans: 'schoolmaster', ileana: 'Ileana' },
+    },
+    start: {
+      florea: (who) => `Servus, ${who}! Let’s see how this goes!`,
+      vasile: (who) => `Well, ${who}, good luck to us.`,
+      patru: (who) => `Come and sit down, ${who}!`,
+      ileana: (who) => `Good luck, ${who}! I’m keeping the score.`,
+      hans: (who) => `Welcome, ${who}. We start on time.`,
+      aron: (who) => `Good, ${who}. Let’s play.`,
+    },
+    luat: {
+      florea: (who) => `Tulai, ${who}, I wanted that one!`,
+      vasile: (who) => `Well, ${who}, a fine trick.`,
+      patru: (who) => `Never mind, ${who}, my turn will come!`,
+      ileana: (who) => `Right, ${who}, I’ll remember that one.`,
+      hans: (who) => `Correct, ${who}. It is noted.`,
+      aron: (who) => `Hm. Good trick, ${who}.`,
+    },
+  },
   mateSays: {
     florea: { bine: (card) => `Woohoo, brother, that cut with ${theCard(card)}! They’ll talk about it for years!`, rau: (card) => `Brother, what did you give them ${theCard(card)} for?` },
     vasile: { bine: (card) => `Good cut, that, with ${theCard(card)}.`, rau: (card) => `Well now, ${theCard(card)} was better kept.` },

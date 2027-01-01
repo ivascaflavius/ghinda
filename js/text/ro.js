@@ -1096,6 +1096,35 @@ export const ro = {
     aron: { bine: (card) => `Hm. ${theCard(card)[0].toUpperCase()}${theCard(card).slice(1)}. Bine.`, rau: (card) => `... ${theCard(card)}. La ei.` },
   },
 
+  // Cum își zic unul altuia la masă. calls: cine, apoi cui.
+  address: {
+    calls: {
+      florea: { vasile: 'bade Vasile', patru: 'uică Pătru', hans: 'domnu\' dascăl', aron: 'Áron bácsi', ileana: 'Ileană' },
+      vasile: { florea: 'măi Florea', patru: 'vecine Pătru', hans: 'domnu\' dascăl', aron: 'Áron', ileana: 'Ileană' },
+      patru: { florea: 'măi Florea', vasile: 'bade Vasile', hans: 'domnu\' dascăl', aron: 'Áron', ileana: 'Ileană' },
+      ileana: { florea: 'Florea', vasile: 'bade Vasile', patru: 'uică Pătru', hans: 'domnu\' dascăl', aron: 'Áron bácsi' },
+      hans: { florea: 'Florea', vasile: 'domnule Vasile', patru: 'domnule Pătru', aron: 'domnule Áron', ileana: 'domnișoară Ileana' },
+      aron: { florea: 'Florea', vasile: 'Vasile', patru: 'Pătru', hans: 'domnu\' dascăl', ileana: 'Ileana' },
+    },
+    start: {
+      florea: (who) => `Servus, ${who}! Hai să videm ce-o ieși!`,
+      vasile: (who) => `No, ${who}, să fie cu noroc.`,
+      patru: (who) => `Poftim la masă, ${who}!`,
+      ileana: (who) => `Noroc bun, ${who}! Scorul îl țin eu.`,
+      hans: (who) => `Bun venit, ${who}. Începem la timp.`,
+      aron: (who) => `Bun, ${who}. Să jucăm.`,
+    },
+    // I-a luat o carte bună.
+    luat: {
+      florea: (who) => `Tulai, ${who}, pe asta o voiam io!`,
+      vasile: (who) => `Apăi, ${who}, faină mână.`,
+      patru: (who) => `Lasă, ${who}, că vine ea și a mea!`,
+      ileana: (who) => `No, ${who}, pe asta o țin minte.`,
+      hans: (who) => `Corect, ${who}. Se notează.`,
+      aron: (who) => `Hm. Bună mână, ${who}.`,
+    },
+  },
+
   // Chibițul: cineva care nu joacă și se uită peste umărul tău.
   chibit: {
     ask: 'Ce-ai da tu?',
@@ -1770,7 +1799,7 @@ export const ro = {
       },
     },
     aron: {
-      name: 'Áron', from: 'din Harghita', place: 'Secuime', about: 'Tăcut și răbdător. Lovește la final.',
+      name: 'Áron bácsi', from: 'din Harghita', place: 'Secuime', about: 'Tăcut și răbdător. Lovește la final. „Bácsi” se zice la maghiari după nume, cu respect, cum zicem noi „badea”.',
       lines: {
         start: ['Hát... să jucăm.', 'Bun. Dă.', 'Am venit.', 'No. Cărți.'],
         licitez: ['Da.', 'Atât.', 'Hát, atât.', 'Zic.'],

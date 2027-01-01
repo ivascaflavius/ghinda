@@ -185,7 +185,7 @@ export const people = {
     },
   },
   aron: {
-    from: 'from Harghita', place: 'Szekler Land', about: 'Silent and patient. Strikes at the end.',
+    from: 'from Harghita', place: 'Szekler Land', about: '“Bácsi” is “uncle” in Hungarian, said after the name with respect. Silent and patient. Strikes at the end.',
     lines: {
       start: ['Hát... let’s play.', 'Good. Deal.', 'I’m here.', 'Well. Cards.'],
       licitez: ['Yes.', 'That much.', 'Hát, that much.', 'I say.'],

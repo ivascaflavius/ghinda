@@ -19,7 +19,7 @@ Nu descarci nimic și nu îți faci cont. Merge în browser, pe telefon, tablet�
 - **Douăzeci și unu**, pe boabe de porumb, cu banca ținută pe rând
 - **Minți!**: iei o carte, spui ce ai luat și poți să minți
 - **Popa prostu'**, cartea uitată pe ladă: strângi patru la fel și bați în masă
-- **Șase adversari**: Florea din Crișana, badea Vasile din Ardealul de mijloc, uica Pătru din Banat, Ileana din Maramureș, Hans din Sibiu și Áron din Harghita
+- **Șase adversari**: Florea din Crișana, badea Vasile din Ardealul de mijloc, uica Pătru din Banat, Ileana din Maramureș, Hans din Sibiu și Áron bácsi din Harghita
 - **Harta**, cu versouri, locuri și povești de câștigat, iar la capăt **târgul**: șapte mese, câte un joc scurt la fiecare, și Ghinda de aur pentru patru câștigate
 - **Șezătoarea**, după primul târg: trei jocuri scurte pe săptămână, aceleași pentru toți
 - **Ce-ai da tu?** Cineva din spate îți șoptește o carte, iar după rundă Hans îți arată unde s-a rupt, la Cruce, Șeptic și 66

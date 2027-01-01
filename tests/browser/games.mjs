@@ -355,3 +355,26 @@ job('the end and the rematch', async () => {
     await context.close();
   }
 });
+
+// At Minți! the card that wasn't believed is turned over, and nobody says what
+// it was before it's seen.
+job('the card turned over', async () => {
+  for (const speed of ['normal', 'iute']) {
+    const { page, context } = await open(390, 844, 1, { speed, hints: false, from: 'florea', partner: 'aron', ritual: false, rules: 'deloc', chatter: 'tace' });
+    await press(page, 'No, dă!');
+    await begin(page, 'Minți!', null, ['trei']);
+    let seen = false;
+    for (let i = 0; i < 200 && !seen; i++) {
+      await page.clock.runFor(100);
+      const accuse = page.locator('.panel:not([hidden]) .btn.red.handed:enabled');
+      if (await accuse.count()) await accuse.click();
+      else if (await page.locator('.panel:not([hidden]) .btn.true').count()) await page.locator('.panel .btn.true').first().click();
+      seen = await page.locator('.revealed').count() > 0;
+    }
+    if (!seen) { problems.push(`${speed}: no card was turned over`); await context.close(); continue; }
+    if (await page.locator('.banner.show').count()) problems.push(`${speed}: it is told before it is seen`);
+    await page.clock.runFor(1000);
+    if (!await page.locator('.revealed').count() || !await page.locator('.banner.show').count()) problems.push(`${speed}: it is not told while the card is there`);
+    await context.close();
+  }
+});

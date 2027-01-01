@@ -25,6 +25,7 @@ const THINK = 750;
 const LOOK = 1300; // how long a finished trick stays
 const HURRY = 22000;
 const TURNED = 2300; // and one whose last card has to be turned over first, whatever the speed
+const SEEN = 950; // until a card that's turned over shows its face: css/traces.css
 const LANDS = 260; // how long a slammed card is in the air
 const CAT = 0.14; // how likely the cat is to try, with each new deal
 const GUST = 0.03; // that the wind blows the lamp out, with each new deal
@@ -240,22 +241,28 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       if (called) { table.announce(called); say(called); }
     } else {
       const { announce, sound, then, moment, say: text = announce } = kind.react(before, run.state, seat, step, table.names);
-      if (announce) table.announce(announce);
+      // What's on a card that's turned over isn't told before it can be seen.
+      const known = kind.show?.(before, run.state)?.turned ? SEEN : 0;
+      const tellIt = () => { if (announce) table.announce(announce); if (then) playSound(then); if (text) say(text); };
+      clearTimeout(run.reveal);
+      if (known) run.reveal = setTimeout(tellIt, known);
+      else if (announce) table.announce(announce);
       if (sound === 'pound') run.thump(); else if (sound) playSound(sound);
-      if (then) playSound(then, 0.55);
+      if (then && !known) playSound(then, 0.55);
       if (moment) run.speak(seat, moment);
-      if (text) say(text);
+      if (text && !known) say(text);
     }
     const extra = kind.moment?.(before, run.state, seat, step, tell);
     if (extra && !run.speak(seat, extra, tell) && tell) table.look(seat, profiles[seat].gol, 2600);
     const show = kind.show?.(before, run.state);
     if (show) {
-      run.looking = show;
+      run.looking = show.turned ? { ...show, ms: Math.max(show.ms, TURNED / pace(1)) } : show;
+      if (show.turned) playSound('draw', 0.4);
       const then = Rules.view(before, 0);
       if (show.without === 0) then.hand = [];
       if (show.without !== undefined) then.counts = then.counts.map((n, i) => (i === show.without ? 0 : n));
       if (show.laid) run.looking.view = { ...then, turn: -1 };
-      else table.render({ ...then, turn: -1, claimer: before.claimer, claim: before.claim ?? step.rank }, { plays: show.plays, busy: true, showPoints: showsPoints(level) });
+      else table.render({ ...then, turn: -1, claimer: before.claimer, claim: before.claim ?? step.rank }, { plays: show.plays, turned: show.turned ? show.plays[0].card : null, busy: true, showPoints: showsPoints(level) });
     } else if (run.state.tricks?.length > before.tricks?.length && run.state.dealNo === before.dealNo) {
       const last = run.state.tricks.at(-1);
       run.looking = { to: last.winner, ms: LOOK, gain: kind.solo || Rules.teamOf(last.winner, people.length) ? 0 : run.state.points[0] - before.points[0] };
@@ -317,7 +324,11 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
         const old = getSettings().chatter !== 'tace' && remembers();
         if (old) onSaid(people[old.seat], old.line);
         if (old) table.speak(old.seat, old.line, old.face, Math.max(3000, pace(3800)));
-        else run.speak(people.length === 2 ? 1 : 2, 'start');
+        else {
+          const seat = people.length === 2 ? 1 : 2;
+          // They may greet each other first.
+          if (people.length === 2 || Math.random() >= 0.5 || !run.speakTo(seat, people.length === 4 && Math.random() < 0.5 ? 3 : 1, 'start')) run.speak(seat, 'start');
+        }
       }
       carryOn();
     },
@@ -333,7 +344,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       return { id, line: talk(id, moment, getSettings().chatter), face: faceFor(moment) };
     },
     nextDeal,
-    pause() { run.paused = true; run.hurried = null; run.picked = null; run.handed = null; table.dealing(false); clearTimeout(run.aside); clearTimeout(run.timer); clearTimeout(hurry); run.hush(); table.countdown(0); },
+    pause() { run.paused = true; clearTimeout(run.reveal); run.hurried = null; run.picked = null; run.handed = null; table.dealing(false); clearTimeout(run.aside); clearTimeout(run.timer); clearTimeout(hurry); run.hush(); table.countdown(0); },
     // Playing again without carrying on yet: the next step comes from elsewhere.
     free() { run.paused = false; },
     resume() {
@@ -343,7 +354,7 @@ export function startPlay(game, { onChange, onPause, onRound, onTaught, onEnd, o
       carryOn();
     },
     redraw: draw,
-    stop() { run.paused = true; clearTimeout(run.lit); applyLight(); clearTimeout(run.aside); clearTimeout(run.timer); clearTimeout(hurry); run.hush(); table.destroy(); },
+    stop() { run.paused = true; clearTimeout(run.reveal); clearTimeout(run.lit); applyLight(); clearTimeout(run.aside); clearTimeout(run.timer); clearTimeout(hurry); run.hush(); table.destroy(); },
   };
 }
 

@@ -172,9 +172,13 @@ export const PLAIN_WITH = {
       patru: { bine: (card) => `Măi, cu ${card} ai tăiat ca la noi, în Banat!`, rau: (card) => `Ce-ai făcut, măi, cu ${card}? L-au luat ei.` },
       ileana: { bine: (card) => `Tare i-ai tăiat cu ${card}!`, rau: (card) => `${theFirst(card)} s-a dus la ei. Am văzut.` },
     },
+    start: { florea: (who) => `Salut, ${who}! Hai să vedem ce iese!`, vasile: (who) => `${theFirst(who)}, să fie cu noroc.` },
+    luat: { florea: (who) => `Vai, ${who}, pe asta o voiam eu!`, vasile: (who) => `${theFirst(who)}, frumoasă mână.`, ileana: (who) => `${theFirst(who)}, pe asta o țin minte.` },
     chibit: { florea: (what) => `Eu aș ${what}, frate.`, patru: (what) => `Eu aș ${what}, măi.`, ileana: (what) => `Eu aș ${what}.` },
   },
   en: {
+    start: { florea: (who) => `Hello, ${who}! Let’s see how this goes!` },
+    luat: { florea: (who) => `Oh no, ${who}, I wanted that one!` },
     tine: {
       florea: { batut: (c) => `${c} you beat me, brother. Now it’s my turn!`, serie: (n) => `${n} times in a row, brother? That’s enough!` },
       vasile: { batut: (c) => `${c} you played well. Let’s see now.`, pierdut: (c) => `${c} the luck was with me. No trouble.`, serie: (n) => `Well, ${n} in a row. You’ve got the knack of it.` },

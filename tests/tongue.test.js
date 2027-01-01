@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { NATIVE, NOW_AND_THEN, TONGUES } from '../js/text/native.js';
 import { PLAIN, PLAIN_WITH } from '../js/text/plain.js';
 import { understood } from '../js/raboj.js';
-import { spoken } from '../js/tongue.js';
+import { shortName } from '../js/speech.js';
+import { spoken, toThem } from '../js/tongue.js';
 import { T, TEXTS, language } from '../js/text.js';
 
 const IDS = Object.keys(TEXTS.ro.people);
@@ -91,4 +92,20 @@ test('the notch for understanding them', () => {
   const all = { won: true, alone: true, chatter: 'molcom', foreign: true };
   assert.ok(understood(all));
   for (const no of [{ won: false }, { alone: false }, { alone: undefined }, { chatter: 'tace' }, { foreign: false }]) assert.ok(!understood({ ...all, ...no }), JSON.stringify(no));
+});
+
+test('everybody has a name for each of the others, and it fits in a bubble', () => {
+  for (const code of ['ro', 'en']) {
+    const { calls, start, luat } = TEXTS[code].address;
+    for (const id of IDS) {
+      assert.deepEqual(Object.keys(calls[id]).sort(), IDS.filter((other) => other !== id).sort(), `${code} ${id}`);
+      for (const say of [start, luat]) for (const who of Object.values(calls[id])) assert.ok(say[id](who).length <= 58 && say[id](who).includes(who), say[id](who));
+    }
+  }
+  assert.equal(toThem('ileana', 'start', 'aron'), 'Noroc bun, Áron bácsi! Scorul îl țin eu.');
+  assert.equal(toThem('vasile', 'luat', 'hans'), "Apăi, domnu' dascăl, faină mână.");
+  assert.equal(toThem('hans', 'start', null), null);
+});
+test('short names leave the title out, wherever it stands', () => {
+  assert.deepEqual(IDS.map((id) => shortName(TEXTS.ro.people[id].name)).sort(), ['Florea', 'Hans', 'Ileana', 'Pătru', 'Vasile', 'Áron']);
 });

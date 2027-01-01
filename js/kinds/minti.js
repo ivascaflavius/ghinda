@@ -74,7 +74,7 @@ export default {
     const { seat, card, by, lied } = after.log.at(-1);
     if (!card) return { plays: [{ seat, card: `x${before.log.length}`, hidden: true }], ms: 650, to: seat };
     const loser = lied ? seat : by;
-    return { plays: [{ seat, card }], ms: 2300, to: lied ? by : seat, moment: loser ? { seat: loser, moment: 'prins' } : null };
+    return { plays: [{ seat, card }], turned: true, ms: 2300, to: lied ? by : seat, moment: loser ? { seat: loser, moment: 'prins' } : null };
   },
   records: (state) => ({ lies: state.fooled[0] }),
   // On the tally stick: for a whole game, and for a round or one move in it.

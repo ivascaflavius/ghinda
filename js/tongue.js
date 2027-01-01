@@ -49,5 +49,15 @@ export function spoken(id, line, how = getSettings().tongue) {
 const asked = (what, id) => (getSettings().tongue === 'deloc' && PLAIN_WITH[language][what][id]) || {};
 /** What they say with a number or a card in it. */
 export const remembered = (id) => ({ ...T.people[id].tine, ...asked('tine', id) });
+/** What somebody says to another one at the table, by the name they have for
+ *  them. Null where they'd speak a language of their own, which has no such line. */
+export function toThem(id, what, other) {
+  const { tongue } = getSettings();
+  const who = T.address.calls[id]?.[other];
+  if (!who || (['toata', 'singur'].includes(tongue) && hasTongue(id))) return null;
+  // Said plainly everybody has their name, or the word from the books.
+  const name = tongue === 'deloc' ? (language === 'ro' ? who.replace('domnu\'', 'domnule') : who) : who;
+  return ((tongue === 'deloc' && PLAIN_WITH[language][what]?.[id]) || T.address[what][id])(name);
+}
 export const ofCard = (id, how, card) => { const line = asked('mate', id)[how]; return line ? line(T.theCard(card)) : T.mateSays[id][how](card); };
 export const advice = (id, what) => { const line = asked('chibit', id); return typeof line === 'function' ? line(what) : T.chibit.says[id](what); };

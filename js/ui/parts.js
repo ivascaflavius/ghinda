@@ -7,6 +7,7 @@ import { DRAWERS } from '../kinds.js';
 import { button, cardFace, h, part } from '../dom.js';
 import { signsOn } from '../play.js';
 import { isFull, setFull } from '../whole.js';
+import { shortName } from '../speech.js';
 import { spoken } from '../tongue.js';
 import { pictureOf, redress } from '../franceze.js';
 import { render } from '../view.js';
@@ -24,7 +25,7 @@ export const choices = (label, options, chosen, pick) => h('div', { class: 'choi
   part('row', Object.entries(options).map(([id, text]) => toggle(text, String(id) === String(chosen), () => pick(id)))));
 
 export const signOf = (name) => h('img', { class: 'sign-for', src: `images/${name.includes('/') ? name : `setari/${name}`}.webp`, alt: '', draggable: 'false' });
-export const shortName = (name) => name.split(' ').at(-1); // Vasile, not badea Vasile
+export { shortName };
 
 // By the title: four corners pointing out, or in once it's there.
 export function fullToggle() {
