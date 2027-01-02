@@ -49,7 +49,7 @@ export function createRoom({ onNotch, say, prize = null, stool = true }) {
   const glass = h('span', { class: 'stands pahar' }, prop('pahar-gol'), prop('pahar-plin', 'level'));
   const show = () => {
     bottle.style.setProperty('--gone', rest === FULL ? '0%' : `${38 + (1 - rest / FULL) * 58}%`);
-    glass.classList.toggle('full', full);
+    glass.classList.toggle('poured', full); // not 'full', which is what the page is when it takes the whole screen
   };
   bottle.onclick = () => {
     again(bottle, 'nudged');

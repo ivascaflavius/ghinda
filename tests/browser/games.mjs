@@ -333,8 +333,9 @@ job('the end and the rematch', async () => {
       const { app } = await import('/js/app.js');
       const Progress = await import('/js/progress.js');
       const Raboj = await import('/js/raboj.js');
+      const { today } = await import('/js/flow/saved.js');
       Progress.addWin('florea');
-      ['vasile', 'florea', 'ileana'].forEach((id) => Progress.noteMeeting(id, won, '2027-01-01'));
+      ['vasile', 'florea', 'ileana'].forEach((id) => Progress.noteMeeting(id, won, today()));
       Raboj.carve('prima', 'intoarcere', 'mustata');
       app.ending = { game: 'cruce', hans: { match: 1, rounds: [] }, sat: null, code: 'x', path: null, won, level: 'mediu', earned: null, title: 'X', party: null, bear: false, daily: null, sides: ['Noi', 'Ei'], score: won ? [11, 10] : [4, 11], standing: null,
         notches: won ? ['intoarcere', 'mustata'] : [], cutting: won, lines: ['vasile', 'florea', 'ileana'].map((id) => ({ id, glad: !won, face: 'vesel', line: 'No!' })), cry: null,

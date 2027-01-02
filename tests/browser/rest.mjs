@@ -316,3 +316,45 @@ job('the sheet stays', async () => {
   await same('further down');
   await context.close();
 });
+
+// Between the sizes every test has: windows that are nearly square, and a map
+// just wide enough for its words to have jumped to another size once.
+job('sizes in between', async () => {
+  for (const [width, height] of [[1024, 768], [1280, 972], [1440, 1088], [1660, 1250], [1920, 1440], [2440, 1310], [2440, 1320], [2560, 1300]]) {
+    const { page, context, look } = await open(width, height, 0, { hints: false, from: 'florea' });
+    await page.evaluate(async () => (await import('/js/view.js')).go('chest'));
+    await look('chest');
+    const [stool, drawer, left, right] = await page.evaluate(() => { const at = (one) => document.querySelector(one).getBoundingClientRect(); return [at('.stool').width, at('.drawers > *').width, at('.stool').left, innerWidth - at('.lid').right]; });
+    if (stool < drawer * 0.4) problems.push(`${width}x${height}: the stool is ${Math.round(stool)} px beside a drawer of ${Math.round(drawer)}`);
+    if (left < 0 || right < 0) problems.push(`${width}x${height}: ${left < 0 ? 'the stool' : 'the chest'} goes out of the window`);
+    await page.evaluate(async () => (await import('/js/view.js')).open('map'));
+    await look('map');
+    const [face, word] = await page.evaluate(() => { const map = document.querySelector('.region-map').offsetWidth; return [document.querySelector('.face-of').offsetWidth / map, parseFloat(getComputedStyle(document.querySelector('.spot b')).fontSize) / map]; });
+    if (word > 0.035 || face < 0.09) problems.push(`${width}x${height}: a word is ${word.toFixed(3)} of the map and a face ${face.toFixed(3)}`);
+    await context.close();
+  }
+});
+
+// On the whole screen the page is called 'full', and the glass isn't.
+job('the glass on the whole screen', async () => {
+  const { page, context } = await open(390, 844, 1, { hints: false, from: 'florea' });
+  await page.evaluate(async () => (await import('/js/view.js')).go('chest'));
+  await page.evaluate(() => document.documentElement.classList.add('full'));
+  const level = async (want, when) => { await page.waitForTimeout(900); const is = await page.evaluate(() => getComputedStyle(document.querySelector('.pahar .level')).opacity); if (is !== want) problems.push(`the glass is at ${is} ${when}`); };
+  await level('0', 'before anything is poured');
+  await page.locator('.pours > .sticla').click();
+  await level('1', 'when it is poured');
+  await page.locator('.pours > .pahar').click();
+  await level('0', 'when it is drunk');
+  await context.close();
+});
+
+// The corn of the loading screen, stopped at each step.
+job('whole kernels', async () => {
+  for (const width of [320, 352, 353, 390, 1366]) {
+    const { page, context } = await open(width, 640, 1, {});
+    const wide = await page.evaluate(() => { const el = document.createElement('div'); el.id = 'boot'; el.innerHTML = '<div role="progressbar" style="--at: 1"><i></i></div>'; document.body.append(el); const all = el.querySelector('i').getBoundingClientRect().width; el.remove(); return all; });
+    if (Math.abs(wide / 21 - Math.round(wide / 21)) > 0.01) problems.push(`${width}: ${wide / 21} kernels`);
+    await context.close();
+  }
+});

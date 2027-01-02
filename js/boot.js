@@ -11,6 +11,7 @@ import * as Updates from './updates.js';
 import { without } from './dev.js';
 
 const PATIENCE = 12000; // then the game starts with what there is
+const KERNEL = 21; // px, as in css/base.css
 const LONGEST = 45000; // for a new version, unless somebody would rather play
 
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -40,7 +41,9 @@ export async function boot(onChange) {
   const [words, bar] = [el.querySelector('p'), el.querySelector('[role=progressbar]')];
   words.textContent = T.boot.table; // not in the page itself, which doesn't know the language
   bar.setAttribute('aria-label', T.boot.table);
-  const show = (part) => { bar.style.setProperty('--at', part); bar.setAttribute('aria-valuenow', Math.round(part * 100)); };
+  const grains = Math.round((bar.clientWidth - 16) / KERNEL);
+  // One whole kernel after another.
+  const show = (part) => { bar.style.setProperty('--at', Math.floor(part * grains + 1e-6) / grains); bar.setAttribute('aria-valuenow', Math.round(part * 100)); };
 
   const turned = innerWidth >= innerHeight ? '-tall.' : '-wide.';
   const older = Updates.hasOlder();

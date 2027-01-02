@@ -40,22 +40,22 @@
 .region-map .peak { fill: #efe0b6; stroke-width: 3; }
 .region-map .shade { stroke-width: 2.4; opacity: .7; }
 .region-map .tree { fill: #7f9152; stroke-width: 2; opacity: .85; }
-.spot { --f: 46px; position: absolute; transform: translate(-50%, calc(var(--f) / -2)); min-width: 46px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1; white-space: nowrap; color: var(--ink); }
-.face-of { width: var(--f); height: var(--f); object-fit: cover; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e, 0 4px 7px rgb(20 10 4 / .6); }
-.spot b { margin-top: 5px; font: 400 .9375rem/1 var(--heads); text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper), 0 0 5px var(--paper), 0 0 6px var(--paper); }
+/* What's on the map goes by how wide the map is, without a step anywhere: at
+   one, the words would suddenly be too large for it. */
+.spot { --f: clamp(44px, 10.6cqw, 76px); position: absolute; transform: translate(-50%, calc(var(--f) / -2)); min-width: 46px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1; white-space: nowrap; color: var(--ink); }
+.spot .face-of { width: var(--f); height: var(--f); } /* css/fitting.css has another size for the rest */
+.face-of { object-fit: cover; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e, 0 4px 7px rgb(20 10 4 / .6); }
+.spot b { margin-top: 5px; font: 400 clamp(.9375rem, 3.3cqw, 1.5rem)/1 var(--heads); text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper), 0 0 5px var(--paper), 0 0 6px var(--paper); }
 .spot b { white-space: pre; text-align: center; }
-.old .spot b { font-size: .8125rem; }
+.old .spot b { font-size: clamp(.8125rem, 2.9cqw, 1.3rem); }
 /* What's been won with each, counted in corn. */
 .kernels { display: flex; gap: 1px; margin-top: -9px; padding: 2px 4px; border-radius: 9px; background: var(--walnut); box-shadow: 0 0 0 1.5px var(--paper); z-index: 1; }
-.kernels .corn { height: 9px; }
+.kernels .corn { height: clamp(8px, 1.85cqw, 13px); }
 .kernels .due { filter: grayscale(1) brightness(.62); opacity: .75; }
 .kernels + b { margin-top: 3px; }
 .spot.won .face-of { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--gold), 0 0 0 6px #5b3b1e, 0 4px 7px rgb(20 10 4 / .6); }
 .spot:active { filter: brightness(1.1); }
-@media (max-width: 359px) { .spot { --f: 38px; } .spot b { font-size: .8125rem; } .old .spot b { font-size: .6875rem; } .kernels .corn { height: 7px; } }
-@media (min-width: 560px) and (min-height: 560px) { .spot { --f: 76px; } .spot b, .old .spot b { font-size: 1.3rem; } .kernels .corn { height: 13px; } }
-/* A large window may still have a small map, beside what's told about a place. */
-@media (min-width: 560px) and (min-height: 560px) { @container (max-width: 460px) { .spot { --f: 48px; } .spot b { font-size: .9375rem; } .old .spot b { font-size: .8125rem; } .kernels .corn { height: 8px; } } }
+@media (max-width: 359px) { .spot b { font-size: .8125rem; } .old .spot b { font-size: .6875rem; } .kernels .corn { height: 7px; } }
 .host { position: absolute; right: 2px; top: 6px; width: 34% !important; aspect-ratio: 1; margin: 0 !important; border-radius: 50%; background: radial-gradient(#e9d3a4, #a98352); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #5b3b1e; transform: scale(.86); }
 .sight { position: relative; }
 .sight > img:first-child { width: 100%; height: auto; border-radius: 10px; }
