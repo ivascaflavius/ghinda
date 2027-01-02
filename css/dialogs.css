@@ -133,7 +133,7 @@ summary small { display: block; font-weight: 400; color: var(--red); line-height
 .blid-map svg { position: absolute; left: 15.4%; top: 18.7%; width: 69.2%; height: auto; }
 .blid-map :is(path, rect) { fill: none; stroke-width: 17; stroke-linejoin: round; }
 .blid-map .all { fill: #e3c98e; stroke: none; }
-.blid-map .here path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
+.blid-map .ours path { fill: #b4452e; stroke: #b4452e; stroke-width: 6; }
 .blid-map .edge { stroke: #4d3219; }
 .blid-map .seen { stroke: #2f5a3c; stroke-width: 20; }
 .compass { position: absolute; left: 5%; top: 9.5%; width: 10%; pointer-events: none; }

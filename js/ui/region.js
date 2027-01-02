@@ -34,7 +34,7 @@ const [CX, CY, R] = [640, 474, 800];
 const wholeCountry = (ids) => h('div', { class: 'blid-map', 'aria-hidden': 'true' }, h('img', { src: 'images/harta/blid.webp', alt: '', width: 413, height: 460, draggable: 'false' }),
   draw('svg', { viewBox: `${CX - R} ${CY - R} ${2 * R} ${2 * R}` },
     draw('path', { class: 'all', d: COUNTRY }),
-    draw('g', { class: 'here' }, ...ids.map((id) => draw('path', { d: REGIONS[id] }))),
+    draw('g', { class: 'ours' }, ...ids.map((id) => draw('path', { d: REGIONS[id] }))),
     draw('path', { class: 'edge', d: COUNTRY }),
     draw('rect', { class: 'seen', x: -14, y: -4, width: SIZE[0] + 14, height: SIZE[1] + 14, rx: 90 })));
 

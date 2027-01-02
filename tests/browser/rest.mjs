@@ -358,3 +358,22 @@ job('whole kernels', async () => {
     await context.close();
   }
 });
+
+// Beside the map another place is told about; the map itself doesn't move.
+job('the map stays', async () => {
+  const { page, context, look } = await open(1366, 768, 0, { hints: false, from: 'florea' });
+  await page.evaluate(async () => (await import('/js/view.js')).open('map'));
+  await look('beside');
+  await page.evaluate(() => { window.map = document.querySelector('#overlay .country'); });
+  for (const at of [3, 5, 0]) {
+    await page.locator('#overlay .spot').nth(at).click();
+    const [same, moving, title, name] = await page.evaluate((i) => [window.map.isConnected, window.map.getAnimations({ subtree: true }).filter((one) => !one.effect.target.closest('.spot')).map((one) => one.animationName ?? `${one.transitionProperty} of ${one.effect.target.className.baseVal ?? one.effect.target.className}`).join(), document.querySelector('.beside h3').textContent, document.querySelectorAll('#overlay .spot b')[i].textContent.replace('\n', ' ')], at);
+    if (!same) problems.push('the map is drawn anew for another place');
+    if (moving) problems.push(`on the map: ${moving}`);
+    if (title !== name) problems.push(`${title} is told about instead of ${name}`);
+  }
+  // Another leaf and back.
+  for (const at of [1, 2, 0]) await page.locator('#overlay .tab').nth(at).click();
+  if (await page.locator('#overlay .country').count() !== 1 || await page.locator('#overlay .beside').count() !== 1) problems.push('the map is not whole after another leaf');
+  await context.close();
+});

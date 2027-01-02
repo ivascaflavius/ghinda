@@ -63,6 +63,7 @@ export default {
     const fair = button(signed(left ? 'locks' : 'fair', left ? T.map.fairLocked(left) : on ? T.map.fairOn(party.at + 1) : T.map.fair), () => go('targ'), 'red');
     fair.disabled = left > 0;
     return {
+      calm: true, // the map stays while another place is told about beside it
       title: T.map.title,
       top,
       body: [
